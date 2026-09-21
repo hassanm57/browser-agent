@@ -100,6 +100,7 @@ export interface KeywordTopicItem {
   label: string;
   category: string;
   terms: string[];
+  tier?: number;
   boolean_query?: string;
   sample_tweets?: string[];
   source_headline?: string;

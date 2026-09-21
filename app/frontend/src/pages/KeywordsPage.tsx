@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import type { KeywordsData, KeywordTopicItem, TopicSourceReference } from "../types";
-import { Tags, Plus, X, Trash2, Download, Check, Copy, ExternalLink, Globe, Newspaper, Flame } from "lucide-react";
+import { Tags, Plus, X, Trash2, Download, Check, Copy, ExternalLink, Globe, Newspaper, Flame, Search } from "lucide-react";
 
 function XLogoIcon(props: { className?: string }) {
   return (
@@ -41,6 +41,10 @@ export function KeywordsPage(props: KeywordsPageProps) {
   // State for viewing all extracted sources in right-hand slide-over modal
   const [selectedTopicForSourcesModal, setSelectedTopicForSourcesModal] = useState<KeywordTopicItem | null>(null);
   const [copiedUrlString, setCopiedUrlString] = useState<string | null>(null);
+
+  // State for searching and filtering topics by tier
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTierFilter, setSelectedTierFilter] = useState<"all" | "tier1" | "tier2">("all");
 
   // Function to copy a source URL to clipboard
   function handleCopySourceUrl(urlToCopy: string) {
@@ -99,6 +103,7 @@ export function KeywordsPage(props: KeywordsPageProps) {
           source_headline: topicItem.source_headline,
           source_name: topicItem.source_name,
           source_url: topicItem.source_url,
+          tier: topicItem.tier,
           sources: topicItem.sources,
           specific_topics: topicItem.specific_topics
         });
@@ -137,6 +142,7 @@ export function KeywordsPage(props: KeywordsPageProps) {
           source_headline: topicItem.source_headline,
           source_name: topicItem.source_name,
           source_url: topicItem.source_url,
+          tier: topicItem.tier,
           sources: topicItem.sources,
           specific_topics: topicItem.specific_topics
         });
@@ -189,6 +195,7 @@ export function KeywordsPage(props: KeywordsPageProps) {
           source_headline: topicItem.source_headline,
           source_name: topicItem.source_name,
           source_url: topicItem.source_url,
+          tier: topicItem.tier,
           sources: topicItem.sources,
           specific_topics: topicItem.specific_topics
         });
@@ -264,16 +271,51 @@ export function KeywordsPage(props: KeywordsPageProps) {
     URL.revokeObjectURL(url);
   }
 
-  // Calculate total terms count
+  // Calculate total terms count and tier breakdown
   let totalTermsSum = 0;
+  let tier1Count = 0;
+  let tier2Count = 0;
   for (let topicIndex = 0; topicIndex < topicsList.length; topicIndex++) {
     totalTermsSum = totalTermsSum + topicsList[topicIndex].terms.length;
+    if (topicsList[topicIndex].tier === 1 || topicIndex < 13) {
+      tier1Count = tier1Count + 1;
+    } else {
+      tier2Count = tier2Count + 1;
+    }
   }
 
   // Render topics using traditional for loop
   const renderedTopicCards = [];
   for (let topicIndex = 0; topicIndex < topicsList.length; topicIndex++) {
     const topicItem = topicsList[topicIndex];
+    const isTier1 = topicItem.tier === 1 || topicIndex < 13;
+    const isTier2 = !isTier1;
+
+    // Filter by tier
+    if (selectedTierFilter === "tier1" && !isTier1) {
+      continue;
+    }
+    if (selectedTierFilter === "tier2" && !isTier2) {
+      continue;
+    }
+
+    // Filter by search query
+    if (searchQuery.trim().length > 0) {
+      const queryLower = searchQuery.toLowerCase().trim();
+      const labelMatches = topicItem.label.toLowerCase().includes(queryLower);
+      const booleanMatches = (topicItem.boolean_query || "").toLowerCase().includes(queryLower);
+      let termMatches = false;
+      for (let t = 0; t < topicItem.terms.length; t++) {
+        if (topicItem.terms[t].toLowerCase().includes(queryLower)) {
+          termMatches = true;
+          break;
+        }
+      }
+      if (!labelMatches && !booleanMatches && !termMatches) {
+        continue;
+      }
+    }
+
     const termsList = topicItem.terms;
 
     // Render keyword chips using traditional for loop
@@ -394,7 +436,15 @@ export function KeywordsPage(props: KeywordsPageProps) {
                     <Flame className="w-3 h-3 fill-amber-500 text-amber-500 animate-pulse" />
                     Trending #{topicIndex + 1}
                   </span>
-                ) : null}
+                ) : topicItem.tier === 1 || topicIndex < 13 ? (
+                  <span className="inline-flex items-center text-[10px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300 bg-blue-500/10 border border-blue-500/25 px-2 py-0.5 rounded-full shrink-0">
+                    Tier 1 Top Story
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full shrink-0">
+                    Tier 2 Priority
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground uppercase font-mono tracking-wider">
@@ -649,8 +699,84 @@ export function KeywordsPage(props: KeywordsPageProps) {
         </div>
       </div>
 
+      {/* Search and Tier Filter Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-card border border-border">
+        {/* Tier Filter Tabs */}
+        <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-lg">
+          <button
+            onClick={function () {
+              setSelectedTierFilter("all");
+            }}
+            className={
+              "px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer " +
+              (selectedTierFilter === "all"
+                ? "bg-card text-foreground shadow-xs border border-border/80"
+                : "text-muted-foreground hover:text-foreground")
+            }
+          >
+            All ({topicsList.length})
+          </button>
+          <button
+            onClick={function () {
+              setSelectedTierFilter("tier1");
+            }}
+            className={
+              "px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer " +
+              (selectedTierFilter === "tier1"
+                ? "bg-blue-500/15 text-blue-600 dark:text-blue-400 shadow-xs border border-blue-500/30"
+                : "text-muted-foreground hover:text-foreground")
+            }
+          >
+            Tier 1 Top Stories ({tier1Count})
+          </button>
+          <button
+            onClick={function () {
+              setSelectedTierFilter("tier2");
+            }}
+            className={
+              "px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer " +
+              (selectedTierFilter === "tier2"
+                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shadow-xs border border-emerald-500/30"
+                : "text-muted-foreground hover:text-foreground")
+            }
+          >
+            Tier 2 Extended ({tier2Count})
+          </button>
+        </div>
+
+        {/* Search Input */}
+        <div className="relative flex-1 sm:max-w-xs">
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder="Search topics, keywords..."
+            value={searchQuery}
+            onChange={function (e) {
+              setSearchQuery(e.target.value);
+            }}
+            className="w-full pl-8.5 pr-8 py-1.5 rounded-lg bg-muted/40 border border-border/80 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500 transition-colors"
+          />
+          {searchQuery.length > 0 ? (
+            <button
+              onClick={function () {
+                setSearchQuery("");
+              }}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          ) : null}
+        </div>
+      </div>
+
       {/* Topics List */}
-      <div className="space-y-4">{renderedTopicCards}</div>
+      {renderedTopicCards.length === 0 ? (
+        <div className="p-8 text-center text-muted-foreground text-xs bg-muted/20 rounded-xl border border-border">
+          No topics matched your search or tier filter.
+        </div>
+      ) : (
+        <div className="space-y-4">{renderedTopicCards}</div>
+      )}
 
       {/* Right-Hand Side Sources Slide-Over Modal */}
       {selectedTopicForSourcesModal !== null ? (

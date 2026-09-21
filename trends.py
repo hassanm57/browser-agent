@@ -4912,6 +4912,13 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
     ]
 
     for topic_item in topics_list:
+        # Optimization for Tier 2 topics:
+        # Tier 2 topics are created directly from remaining headline clusters and ALREADY have
+        # their sources (headlines, URLs, source names), primary source, and clean terms populated.
+        # Running the full 750-headline TF-IDF loop for hundreds of Tier 2 topics causes a massive bottleneck.
+        if topic_item.get("tier") == 2 and len(topic_item.get("sources", [])) > 0:
+            continue
+
         topic_label_string = str(topic_item.get("label", "")).lower()
         topic_terms_list = topic_item.get("terms", [])
 
@@ -5031,16 +5038,6 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if matched_in_summary:
                         matched_summary_tokens_count = matched_summary_tokens_count + 1
 
-            # Compute TF-IDF cosine similarity between the full topic description
-            # and the headline + summary snippet. This catches semantic matches that word overlap misses,
-            # like when a headline uses synonyms or different phrasing for the same story.
-            topic_full_text = topic_label_string + " " + " ".join(topic_terms_list)
-            embedding_similarity = compute_similarity_score_for_correlation(
-                topic_full_text,
-                headline_text,
-                summary_text=article_summary_text
-            )
-
             # Match term keywords against headline words
             matched_term_tokens_count = 0
             for term_word in term_keywords_list:
@@ -5048,6 +5045,24 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if term_word == headline_word:
                         matched_term_tokens_count = matched_term_tokens_count + 1
                         break
+
+            # Compute TF-IDF cosine similarity between the full topic description
+            # and the headline + summary snippet only if there is potential overlap.
+            # Headlines with 0 shared tokens, 0 bigrams, and 0 summary words will have ~0.0 similarity.
+            embedding_similarity = 0.0
+            has_potential_overlap = (
+                matched_label_tokens_count >= 1
+                or has_any_bigram_match
+                or matched_summary_tokens_count >= 1
+                or matched_term_tokens_count >= 1
+            )
+            if has_potential_overlap:
+                topic_full_text = topic_label_string + " " + " ".join(topic_terms_list)
+                embedding_similarity = compute_similarity_score_for_correlation(
+                    topic_full_text,
+                    headline_text,
+                    summary_text=article_summary_text
+                )
 
             # Check if summary matches or term matches provide additional token confidence
             effective_tokens_count = matched_label_tokens_count

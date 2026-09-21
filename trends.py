@@ -4401,6 +4401,499 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
     return deduplicated_topics_list
 
 
+# =====================================================================================
+# RELEVANCE PRIORITY CRITERIA & TIER 2 EXTENDED TOPIC GENERATION
+# Prioritizes news according to editorial significance:
+# 1. Pakistani military, defense, and government news (HIGHEST PRIORITY)
+# 2. Indian defense, military, weapon systems, and foreign strategic ties (SECOND)
+# 3. General international defense, military, and armed conflict news (THIRD)
+# 4. Diplomacy, foreign policy, treaties, summits, and sanctions (FOURTH)
+# 5. Multi-source confirmed reporting & general affairs
+# =====================================================================================
+
+PAKISTAN_DEFENSE_AND_GOVERNMENT_KEYWORDS = [
+    "pakistan", "pakistani", "islamabad", "rawalpindi", "ghq", "karachi", "lahore",
+    "quetta", "peshawar", "balochistan", "kpk", "khyber", "gwadar", "cpec",
+    "pak army", "pak navy", "paf", "pakistan air force", "pakistan army", "pakistan navy",
+    "ispr", "isi", "coas", "army chief", "asim munir", "munir", "field marshal",
+    "shehbaz sharif", "shahbaz sharif", "shehbaz", "nawaz sharif", "nawaz", "imran khan",
+    "bilawal", "bhutto", "zardari", "khawaja asif", "mohsin naqvi", "araghchi",
+    "national assembly", "senate", "supreme court", "high court",
+    "fbr", "state bank of pakistan", "sbp", "rupee", "circular debt",
+    "jf-17", "thunder", "shaheen", "babur", "ghauri", "nasr", "ra'ad", "al-khalid",
+    "al khalid", "haider tank", "hangor", "f-16",
+    "loc", "line of control", "parachinar", "kurram", "bannu", "waziristan", "swat",
+    "ttp", "bla", "terrorist", "counter-terrorism", "militant", "security forces",
+    "fc balochistan", "rangers", "intelligence based operation", "ibo", "dg ispr"
+]
+
+INDIAN_DEFENSE_AND_MILITARY_KEYWORDS = [
+    "india", "indian", "new delhi", "delhi",
+    "indian army", "indian navy", "indian air force", "iaf",
+    "drdo", "hal", "hindustan aeronautics", "modi", "rajnath singh",
+    "dhiraj seth", "anil chauhan", "cds", "chief of defence staff",
+    "tejas", "lca", "amca", "tedbf", "ins ", "vikrant", "vikramaditya",
+    "arihant", "arighat", "brahmos", "agni", "prithvi", "akash",
+    "pinaka", "k9 vajra", "arjun tank", "zorawar", "su-30mki", "mq-9b",
+    "aatmanirbhar", "make in india", "ladakh", "lac", "line of actual control",
+    "eastern ladakh", "arunachal", "idrw", "livefist"
+]
+
+GENERAL_DEFENSE_AND_MILITARY_KEYWORDS = [
+    "military", "defense", "defence", "army", "navy", "air force", "pentagon",
+    "dod", "nato", "kremlin", "pla", "armed forces",
+    "missile", "ballistic", "hypersonic", "cruise missile", "air defense",
+    "interception", "intercepted", "incursion", "drone", "uav", "unmanned",
+    "warship", "destroyer", "frigate", "submarine", "aircraft carrier",
+    "fighter jet", "stealth fighter", "bomber", "f-35", "f-22", "su-57",
+    "artillery", "howitzer", "ammunition", "warhead", "nuclear",
+    "troops", "battalion", "brigade", "soldier", "casualties", "strike",
+    "airstrike", "bombing", "combat", "warfare", "frontline", "hostilities",
+    "strait of hormuz", "red sea", "bab el-mandeb", "taiwan strait", "black sea",
+    "houthi", "hezbollah", "hamas", "gaza", "lebanon", "ukraine", "russia"
+]
+
+DIPLOMACY_AND_FOREIGN_AFFAIRS_KEYWORDS = [
+    "diplomacy", "diplomatic", "foreign minister", "foreign ministry",
+    "ambassador", "envoy", "bilateral", "multilateral", "summit",
+    "treaty", "accord", "ceasefire", "truce", "negotiations", "talks",
+    "sanctions", "embargo", "un security council", "unsc", "united nations",
+    "general assembly", "icj", "icc", "extradition", "sovereignty"
+]
+
+
+PAKISTAN_KEYWORDS_REGEX = re.compile(
+    r'\b(' + '|'.join([re.escape(k) for k in PAKISTAN_DEFENSE_AND_GOVERNMENT_KEYWORDS]) + r')\b',
+    re.IGNORECASE
+)
+INDIAN_DEFENSE_KEYWORDS_REGEX = re.compile(
+    r'\b(' + '|'.join([re.escape(k) for k in INDIAN_DEFENSE_AND_MILITARY_KEYWORDS]) + r')\b',
+    re.IGNORECASE
+)
+GENERAL_DEFENSE_KEYWORDS_REGEX = re.compile(
+    r'\b(' + '|'.join([re.escape(k) for k in GENERAL_DEFENSE_AND_MILITARY_KEYWORDS]) + r')\b',
+    re.IGNORECASE
+)
+DIPLOMACY_KEYWORDS_REGEX = re.compile(
+    r'\b(' + '|'.join([re.escape(k) for k in DIPLOMACY_AND_FOREIGN_AFFAIRS_KEYWORDS]) + r')\b',
+    re.IGNORECASE
+)
+PAKISTANI_MILITARY_TERMS_REGEX = re.compile(
+    r'\b(ispr|coas|army chief|asim munir|munir|pak army|pak navy|paf|pakistan air force|pakistan army|pakistan navy|security forces|counter-terrorism|intelligence based operation|ibo|dg ispr|ghq|rawalpindi|fc balochistan|rangers|jf-17|hangor|al-khalid|haider tank|shaheen|babur)\b',
+    re.IGNORECASE
+)
+PAKISTANI_DOMESTIC_INDICATORS_REGEX = re.compile(
+    r'\b(govt|government|cabinet|minister|pm|premier|president|parliament|assembly|court|judge|police|arrest|bail|tax|inflation|economy|budget|imf|secp|wapda|nepra|military|army|security|forces|border|blast|attack|election|ecp|pti|pmln|pml-n|ppp)\b',
+    re.IGNORECASE
+)
+
+
+def calculate_cluster_relevance_priority_score(cluster_dictionary, headline_sources_metadata_map=None):
+    # Calculates a numerical priority score for a news cluster so that:
+    # 1. Pakistani military, defense, and government news ranks at the highest priority
+    # 2. Indian defense and military news ranks second
+    # 3. International defense, military, and armed conflict news ranks third
+    # 4. Diplomacy, foreign policy, treaties, summits, and sanctions rank fourth
+    # 5. General news follows
+    representative_headline = str(cluster_dictionary.get("representative_headline", "")).strip()
+    all_headlines_list = cluster_dictionary.get("headlines", [])
+    all_sources_list = cluster_dictionary.get("source_names", [])
+
+    # Combine all headline texts for comprehensive keyword matching
+    combined_texts_list = [representative_headline]
+    for headline_text in all_headlines_list:
+        combined_texts_list.append(str(headline_text))
+
+    # Also include sub-article summaries if available in metadata
+    if headline_sources_metadata_map is not None:
+        for headline_text in all_headlines_list:
+            if headline_text in headline_sources_metadata_map:
+                summary_text = headline_sources_metadata_map[headline_text].get("summary", "")
+                if len(summary_text) > 15:
+                    combined_texts_list.append(summary_text)
+
+    combined_lower_text = (" ".join(combined_texts_list)).lower()
+
+    # Check for Pakistani news source indicators
+    has_pakistani_source = False
+    for source_name_item in all_sources_list:
+        source_name_lower = str(source_name_item).lower()
+        if (
+            "geo" in source_name_lower
+            or "dawn" in source_name_lower
+            or "tribune" in source_name_lower
+            or "quwa" in source_name_lower
+            or "the news" in source_name_lower
+            or "pakistan" in source_name_lower
+        ):
+            has_pakistani_source = True
+            break
+
+    # Check for Indian defense source indicators
+    has_indian_defense_source = False
+    for source_name_item in all_sources_list:
+        if is_indian_defence_source_name_or_url(str(source_name_item)):
+            has_indian_defense_source = True
+            break
+
+    # Count keyword matches across categories using word-boundary regexes
+    pakistan_keyword_matches_count = len(PAKISTAN_KEYWORDS_REGEX.findall(combined_lower_text))
+    indian_defense_keyword_matches_count = len(INDIAN_DEFENSE_KEYWORDS_REGEX.findall(combined_lower_text))
+    general_defense_keyword_matches_count = len(GENERAL_DEFENSE_KEYWORDS_REGEX.findall(combined_lower_text))
+    diplomacy_keyword_matches_count = len(DIPLOMACY_KEYWORDS_REGEX.findall(combined_lower_text))
+
+    # Check if a Pakistani publisher is reporting on domestic governance, politics, or security
+    is_pakistani_domestic_story = False
+    if pakistan_keyword_matches_count > 0:
+        is_pakistani_domestic_story = True
+    elif has_pakistani_source:
+        if PAKISTANI_DOMESTIC_INDICATORS_REGEX.search(combined_lower_text) is not None:
+            is_pakistani_domestic_story = True
+
+    total_priority_score = 0
+
+    # PRIORITY 1: Pakistani military, security, defense, and government affairs
+    if is_pakistani_domestic_story:
+        # Base score for any Pakistani story
+        total_priority_score = total_priority_score + 10000 + (pakistan_keyword_matches_count * 150)
+        # Extra high priority for Pakistani military, armed forces, ISPR, intelligence, or defense systems
+        if PAKISTANI_MILITARY_TERMS_REGEX.search(combined_lower_text) is not None:
+            total_priority_score = total_priority_score + 4000
+        elif general_defense_keyword_matches_count > 0:
+            total_priority_score = total_priority_score + 2000 + (general_defense_keyword_matches_count * 50)
+
+    # PRIORITY 2: Indian defense, military, and strategic developments
+    elif (has_indian_defense_source and (general_defense_keyword_matches_count > 0 or indian_defense_keyword_matches_count > 0 or diplomacy_keyword_matches_count > 0)) or (indian_defense_keyword_matches_count > 0 and general_defense_keyword_matches_count > 0):
+        total_priority_score = total_priority_score + 5000 + (indian_defense_keyword_matches_count * 100) + (general_defense_keyword_matches_count * 50)
+    elif indian_defense_keyword_matches_count > 0:
+        total_priority_score = total_priority_score + 3000 + (indian_defense_keyword_matches_count * 50)
+    elif has_indian_defense_source:
+        # Off-topic lifestyle or science post on defense site (e.g. fossils, coral reefs)
+        total_priority_score = total_priority_score + 100
+
+    # PRIORITY 3: General international defense, military, weapon systems, and armed conflict
+    elif general_defense_keyword_matches_count > 0:
+        total_priority_score = total_priority_score + 2000 + (general_defense_keyword_matches_count * 50)
+
+    # PRIORITY 4: Diplomacy, foreign policy, bilateral summits, and treaties
+    elif diplomacy_keyword_matches_count > 0:
+        total_priority_score = total_priority_score + 1000 + (diplomacy_keyword_matches_count * 30)
+
+    # PRIORITY 5: Multi-source reporting confirmation bonus
+    if cluster_dictionary.get("multi_source", False):
+        total_priority_score = total_priority_score + 500
+
+    # Tiebreaker: number of headlines clustered together
+    headline_count = cluster_dictionary.get("headline_count", len(all_headlines_list))
+    total_priority_score = total_priority_score + (headline_count * 10)
+
+    return total_priority_score
+
+
+def generate_extended_topics_from_remaining_clusters(
+    story_clusters_list,
+    existing_topics_list,
+    headline_sources_metadata_map=None,
+    news_sources_intel_dictionary=None
+):
+    # Generates Tier 2 topics procedurally from all remaining headline clusters
+    # that were not already covered by Tier 1 LLM-synthesized topics.
+    print(f"    Evaluating {len(story_clusters_list)} headline clusters for Tier 2 extended topics...")
+
+    # Collect labels and keywords from existing Tier 1 topics to prevent duplicates
+    existing_topic_labels_list = []
+    for existing_topic_item in existing_topics_list:
+        label_string = str(existing_topic_item.get("label", "")).strip()
+        if len(label_string) > 0:
+            existing_topic_labels_list.append(label_string)
+
+    # Filter out clusters that are already covered by Tier 1 topics or are noisy
+    candidate_clusters_list = []
+    for cluster_item in story_clusters_list:
+        representative_headline = str(cluster_item.get("representative_headline", "")).strip()
+        cleaned_representative = clean_headline_for_topic_label(representative_headline)
+
+        # Ignore headlines that are too short or contain DOM/browser artifacts
+        if len(cleaned_representative) < 18 or "scroll element" in cleaned_representative.lower():
+            continue
+
+        # Drop common web boilerplate headlines
+        rep_lower = cleaned_representative.lower()
+        if (
+            "privacy policy" in rep_lower
+            or "terms of service" in rep_lower
+            or "cookie policy" in rep_lower
+            or "subscribe to" in rep_lower
+            or "sign in" in rep_lower
+            or "log in" in rep_lower
+        ):
+            continue
+
+        # Check if the representative headline or any headline in this cluster
+        # is already covered by a Tier 1 topic
+        is_already_covered = False
+        cleaned_rep_norm = clean_headline_text_for_similarity(cleaned_representative)
+        rep_words_set = set(cleaned_rep_norm.split())
+
+        for existing_label in existing_topic_labels_list:
+            existing_label_norm = clean_headline_text_for_similarity(existing_label)
+            if cleaned_rep_norm == existing_label_norm:
+                is_already_covered = True
+                break
+
+            # Fast substantive word overlap pre-filter before TF-IDF
+            existing_words_set = set(existing_label_norm.split())
+            shared_words_count = 0
+            for word in rep_words_set:
+                if len(word) >= 4 and word in existing_words_set:
+                    shared_words_count = shared_words_count + 1
+
+            if shared_words_count >= 3:
+                is_already_covered = True
+                break
+            elif shared_words_count >= 2:
+                similarity_to_existing = compute_similarity_score_for_correlation(cleaned_representative, existing_label)
+                if similarity_to_existing >= 0.18:
+                    is_already_covered = True
+                    break
+
+        if is_already_covered:
+            continue
+
+        # Also check other headlines in this cluster against existing Tier 1 topics
+        for member_headline in cluster_item.get("headlines", []):
+            member_norm = clean_headline_text_for_similarity(str(member_headline))
+            member_words_set = set(member_norm.split())
+            for existing_label in existing_topic_labels_list:
+                existing_label_norm = clean_headline_text_for_similarity(existing_label)
+                if member_norm == existing_label_norm:
+                    is_already_covered = True
+                    break
+                shared_words_count = 0
+                for word in member_words_set:
+                    if len(word) >= 4 and word in set(existing_label_norm.split()):
+                        shared_words_count = shared_words_count + 1
+                if shared_words_count >= 3:
+                    is_already_covered = True
+                    break
+                elif shared_words_count >= 2:
+                    member_similarity = compute_similarity_score_for_correlation(str(member_headline), existing_label)
+                    if member_similarity >= 0.22:
+                        is_already_covered = True
+                        break
+            if is_already_covered:
+                break
+
+        if not is_already_covered:
+            candidate_clusters_list.append(cluster_item)
+
+    print(f"    Remaining candidate clusters after Tier 1 deduplication: {len(candidate_clusters_list)}")
+
+    # Score each candidate cluster by relevance priority
+    scored_clusters_list = []
+    for candidate_cluster_item in candidate_clusters_list:
+        priority_score = calculate_cluster_relevance_priority_score(
+            candidate_cluster_item,
+            headline_sources_metadata_map=headline_sources_metadata_map
+        )
+        scored_clusters_list.append({
+            "score": priority_score,
+            "cluster": candidate_cluster_item
+        })
+
+    # Procedural bubble sort descending by priority score
+    for outer_index in range(len(scored_clusters_list)):
+        for inner_index in range(outer_index + 1, len(scored_clusters_list)):
+            if scored_clusters_list[inner_index]["score"] > scored_clusters_list[outer_index]["score"]:
+                temporary_swap = scored_clusters_list[outer_index]
+                scored_clusters_list[outer_index] = scored_clusters_list[inner_index]
+                scored_clusters_list[inner_index] = temporary_swap
+
+    # Build Tier 2 topic records from the prioritized clusters
+    generated_tier_2_topics_list = []
+    registered_tier_2_labels_list = []
+    registered_tier_2_normalized_set = set()
+
+    for scored_record in scored_clusters_list:
+        cluster_data = scored_record["cluster"]
+        representative_headline = str(cluster_data.get("representative_headline", "")).strip()
+        cleaned_topic_label = clean_headline_for_topic_label(representative_headline)
+
+        # Check for duplication against already accepted Tier 2 topics using fast set & word overlap
+        cleaned_label_norm = clean_headline_text_for_similarity(cleaned_topic_label)
+        if cleaned_label_norm in registered_tier_2_normalized_set:
+            continue
+
+        is_tier_2_duplicate = False
+        topic_words_set = set(cleaned_label_norm.split())
+
+        for accepted_label_norm in registered_tier_2_normalized_set:
+            shared_words_count = 0
+            for word in topic_words_set:
+                if len(word) >= 4 and word in set(accepted_label_norm.split()):
+                    shared_words_count = shared_words_count + 1
+            if shared_words_count >= 4:
+                is_tier_2_duplicate = True
+                break
+
+        if is_tier_2_duplicate:
+            continue
+
+        # Extract 5 to 7 crisp, standalone key phrases from the representative headline
+        raw_key_phrases = extract_key_phrases_from_headline(representative_headline)
+        clean_terms_list = []
+
+        for raw_phrase_item in raw_key_phrases:
+            sanitized_phrase = clean_and_sanitize_keyword_phrase(raw_phrase_item)
+            sanitized_phrase = strip_dangling_trailing_words(sanitized_phrase)
+
+            if len(sanitized_phrase) >= 3 and not is_generic_fluff_term(sanitized_phrase) and not is_incomplete_stub_keyword(sanitized_phrase):
+                phrase_words_list = sanitized_phrase.split()
+                if len(phrase_words_list) > 9:
+                    sanitized_phrase = " ".join(phrase_words_list[:9])
+                    sanitized_phrase = strip_dangling_trailing_words(sanitized_phrase)
+
+                is_phrase_duplicate = False
+                for existing_term_item in clean_terms_list:
+                    if are_keyword_terms_duplicates(sanitized_phrase, existing_term_item):
+                        is_phrase_duplicate = True
+                        break
+
+                if not is_phrase_duplicate:
+                    clean_terms_list.append(sanitized_phrase)
+
+        # If fewer than 5 terms, extract from other headlines in the cluster
+        if len(clean_terms_list) < 5:
+            for other_member_headline in cluster_data.get("headlines", []):
+                if len(clean_terms_list) >= 7:
+                    break
+                if str(other_member_headline).strip() != representative_headline:
+                    other_phrases_list = extract_key_phrases_from_headline(str(other_member_headline))
+                    for other_phrase in other_phrases_list:
+                        sanitized_other_phrase = clean_and_sanitize_keyword_phrase(other_phrase)
+                        sanitized_other_phrase = strip_dangling_trailing_words(sanitized_other_phrase)
+
+                        if len(sanitized_other_phrase) >= 3 and not is_generic_fluff_term(sanitized_other_phrase) and not is_incomplete_stub_keyword(sanitized_other_phrase):
+                            is_other_duplicate = False
+                            for existing_term_item in clean_terms_list:
+                                if are_keyword_terms_duplicates(sanitized_other_phrase, existing_term_item):
+                                    is_other_duplicate = True
+                                    break
+                            if not is_other_duplicate:
+                                clean_terms_list.append(sanitized_other_phrase)
+                                if len(clean_terms_list) >= 7:
+                                    break
+
+        # If still fewer than 5 terms, pull phrases from metadata summary
+        if len(clean_terms_list) < 5 and headline_sources_metadata_map is not None:
+            for cluster_headline_item in cluster_data.get("headlines", []):
+                if cluster_headline_item in headline_sources_metadata_map:
+                    summary_text_item = headline_sources_metadata_map[cluster_headline_item].get("summary", "")
+                    if len(summary_text_item) > 20:
+                        summary_phrases_list = extract_key_phrases_from_headline(summary_text_item)
+                        for summary_phrase in summary_phrases_list:
+                            clean_summary_phrase = clean_and_sanitize_keyword_phrase(summary_phrase)
+                            clean_summary_phrase = strip_dangling_trailing_words(clean_summary_phrase)
+
+                            if len(clean_summary_phrase) >= 3 and not is_generic_fluff_term(clean_summary_phrase) and not is_incomplete_stub_keyword(clean_summary_phrase):
+                                is_summary_duplicate = False
+                                for existing_term_item in clean_terms_list:
+                                    if are_keyword_terms_duplicates(clean_summary_phrase, existing_term_item):
+                                        is_summary_duplicate = True
+                                        break
+                                if not is_summary_duplicate:
+                                    clean_terms_list.append(clean_summary_phrase)
+                                    if len(clean_terms_list) >= 7:
+                                        break
+                if len(clean_terms_list) >= 5:
+                    break
+
+        # If fewer than 3 terms could be extracted, skip this cluster
+        if len(clean_terms_list) < 3:
+            continue
+
+        # Formulate buzzword-dense Boolean query
+        boolean_search_query = create_boolean_query_from_terms(
+            clean_terms_list,
+            cleaned_topic_label,
+            primary_headline=representative_headline
+        )
+
+        # Categorize topic
+        combined_text_for_category = (cleaned_topic_label + " " + " ".join(clean_terms_list)).lower()
+        has_defense_category = False
+        for defense_word in GENERAL_DEFENSE_AND_MILITARY_KEYWORDS:
+            if defense_word in combined_text_for_category:
+                has_defense_category = True
+                break
+
+        if has_defense_category:
+            assigned_category = "defense"
+        else:
+            has_diplomacy_category = False
+            for diplomacy_word in DIPLOMACY_AND_FOREIGN_AFFAIRS_KEYWORDS:
+                if diplomacy_word in combined_text_for_category:
+                    has_diplomacy_category = True
+                    break
+            if has_diplomacy_category:
+                assigned_category = "diplomacy"
+            elif (
+                "economy" in combined_text_for_category
+                or "gdp" in combined_text_for_category
+                or "inflation" in combined_text_for_category
+                or "market" in combined_text_for_category
+                or "tax" in combined_text_for_category
+                or "imf" in combined_text_for_category
+            ):
+                assigned_category = "economic"
+            else:
+                assigned_category = "politics"
+
+        # Build sources list from cluster metadata
+        matched_cluster_sources_list = []
+        seen_cluster_source_urls = []
+        for headline_in_cluster in cluster_data.get("headlines", []):
+            if headline_sources_metadata_map is not None and headline_in_cluster in headline_sources_metadata_map:
+                meta_item = headline_sources_metadata_map[headline_in_cluster]
+                article_url_item = str(meta_item.get("url", "")).strip()
+                if len(article_url_item) > 0 and article_url_item not in seen_cluster_source_urls:
+                    seen_cluster_source_urls.append(article_url_item)
+                    matched_cluster_sources_list.append({
+                        "title": headline_in_cluster,
+                        "source_name": meta_item.get("source_name", "News Wire"),
+                        "url": article_url_item
+                    })
+
+        if len(matched_cluster_sources_list) == 0:
+            first_source_name = "News Wire"
+            if len(cluster_data.get("source_names", [])) > 0:
+                first_source_name = cluster_data.get("source_names", [])[0]
+            matched_cluster_sources_list.append({
+                "title": representative_headline,
+                "source_name": first_source_name,
+                "url": ""
+            })
+
+        tier_2_topic_record = {
+            "label": cleaned_topic_label,
+            "category": assigned_category,
+            "boolean_query": boolean_search_query,
+            "terms": clean_terms_list[:7],
+            "tier": 2,
+            "sources": matched_cluster_sources_list,
+            "source_headline": representative_headline,
+            "source_name": matched_cluster_sources_list[0]["source_name"],
+            "source_url": matched_cluster_sources_list[0]["url"]
+        }
+
+        generated_tier_2_topics_list.append(tier_2_topic_record)
+        registered_tier_2_labels_list.append(cleaned_topic_label)
+        registered_tier_2_normalized_set.add(cleaned_label_norm)
+
+    print(f"    Tier 2 extended topics generated: {len(generated_tier_2_topics_list)} topics")
+    return generated_tier_2_topics_list
+
+
 def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, curated_x_sources_tweets=None):
     """
     Finds and attaches ALL matching source headlines, source publication names,
@@ -4707,6 +5200,24 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     "url": "https://www.defensenews.com/"
                 })
 
+        # For Tier 2 topics, merge original cluster sources with any newly correlated sources
+        if topic_item.get("tier") == 2:
+            existing_cluster_sources = topic_item.get("sources", [])
+            merged_sources_list = []
+            seen_source_urls_set = set()
+            for cluster_src in existing_cluster_sources:
+                c_url = cluster_src.get("url", "")
+                if c_url and c_url not in seen_source_urls_set:
+                    seen_source_urls_set.add(c_url)
+                    merged_sources_list.append(cluster_src)
+            for correlated_src in final_matched_sources_list:
+                c_url = correlated_src.get("url", "")
+                if c_url and c_url not in seen_source_urls_set:
+                    seen_source_urls_set.add(c_url)
+                    merged_sources_list.append(correlated_src)
+            if len(merged_sources_list) > 0:
+                final_matched_sources_list = merged_sources_list
+
         topic_item["sources"] = final_matched_sources_list
         primary_source_headline = str(final_matched_sources_list[0]["title"]).strip()
         topic_item["source_headline"] = primary_source_headline
@@ -4868,8 +5379,22 @@ def sort_topics_by_editorial_importance(topics_list):
         "south china morning post", "usni", "usni news", "quwa"
     ]
 
-    cleaned_topics_list = []
+    tier_1_topics_input = []
+    tier_2_topics_input = []
+
     for topic_item in topics_list:
+        if topic_item.get("tier", 1) == 2:
+            tier_2_topics_input.append(topic_item)
+        else:
+            tier_1_topics_input.append(topic_item)
+
+    # If no tier field was set on any topic, treat all as Tier 1 (legacy behavior)
+    if len(tier_1_topics_input) == 0 and len(tier_2_topics_input) > 0:
+        tier_1_topics_input = tier_2_topics_input
+        tier_2_topics_input = []
+
+    cleaned_topics_list = []
+    for topic_item in tier_1_topics_input:
         label_text = str(topic_item.get("label", "")).strip()
         # Drop completely any topics that contain browser automation scroll artifacts
         if "scroll element" in label_text.lower():
@@ -5023,7 +5548,51 @@ def sort_topics_by_editorial_importance(topics_list):
         live_breaking_topic_item = sorted_topics_list.pop(live_breaking_topic_index)
         sorted_topics_list.insert(1, live_breaking_topic_item)
 
-    return sorted_topics_list
+    # Sort Tier 2 topics strictly by relevance priority score
+    scored_tier_2_records = []
+    for topic_item in tier_2_topics_input:
+        label_text = str(topic_item.get("label", "")).strip()
+        if "scroll element" in label_text.lower():
+            continue
+
+        sources_list = topic_item.get("sources", [])
+        headlines_for_scoring = [label_text]
+        source_names_for_scoring = []
+        for src in sources_list:
+            if isinstance(src, dict):
+                src_title = src.get("title", "")
+                if src_title:
+                    headlines_for_scoring.append(src_title)
+                src_name = src.get("source_name", "")
+                if src_name:
+                    source_names_for_scoring.append(src_name)
+
+        cluster_mock = {
+            "representative_headline": label_text,
+            "headlines": headlines_for_scoring,
+            "source_names": source_names_for_scoring,
+            "multi_source": len(sources_list) >= 2,
+            "headline_count": len(sources_list)
+        }
+        relevance_score = calculate_cluster_relevance_priority_score(cluster_mock)
+        scored_tier_2_records.append({
+            "score": relevance_score,
+            "topic": topic_item
+        })
+
+    # Procedural bubble sort descending by score
+    for outer_index in range(len(scored_tier_2_records)):
+        for inner_index in range(outer_index + 1, len(scored_tier_2_records)):
+            if scored_tier_2_records[inner_index]["score"] > scored_tier_2_records[outer_index]["score"]:
+                temp_record = scored_tier_2_records[outer_index]
+                scored_tier_2_records[outer_index] = scored_tier_2_records[inner_index]
+                scored_tier_2_records[inner_index] = temp_record
+
+    sorted_tier_2_topics = []
+    for record_entry in scored_tier_2_records:
+        sorted_tier_2_topics.append(record_entry["topic"])
+
+    return sorted_topics_list + sorted_tier_2_topics
 
 
 
@@ -5134,6 +5703,7 @@ def synthesize_topics_from_news_and_trends(
     regional_sections = []
     indian_exclusive_sections = []
 
+    story_clusters_list = []
     # Use embedding-based clustering to group similar headlines BEFORE building the dossier.
     # This way, the LLM sees related headlines from different sources grouped together,
     # which leads to better topic synthesis and deduplication.
@@ -5156,6 +5726,7 @@ def synthesize_topics_from_news_and_trends(
         indian_exclusive_sections = clustered_sections["clustered_indian_sections"]
     else:
         # Fallback: build dossier the old way (source-by-source) if sklearn is not available
+        cluster_id_counter = 0
         for source_name_key in news_sources_intel_dictionary:
             headlines_list = news_sources_intel_dictionary[source_name_key]
             clean_source_name = sanitize_untrusted_text_for_prompt(source_name_key)
@@ -5166,6 +5737,15 @@ def synthesize_topics_from_news_and_trends(
                     clean_headline = sanitize_untrusted_text_for_prompt(headlines_list[headline_index])
                     if len(clean_headline) > 0:
                         headline_lines.append("• " + clean_headline)
+                        story_clusters_list.append({
+                            "cluster_id": cluster_id_counter,
+                            "representative_headline": clean_headline,
+                            "headlines": [clean_headline],
+                            "source_names": [source_name_key],
+                            "headline_count": 1,
+                            "multi_source": False
+                        })
+                        cluster_id_counter = cluster_id_counter + 1
                 full_block_text = formatted_source_block + "\n" + "\n".join(headline_lines)
 
                 if is_indian_defence_source_name_or_url(source_name_key):
@@ -5715,11 +6295,37 @@ Remember: Respond ONLY with a valid, clean JSON array of 13 objects starting dir
             }
             final_validated_topics.insert(1, dedicated_live_topic_record)
 
+    # Tag all synthesized Tier 1 topics
+    for topic_item in final_validated_topics:
+        topic_item["tier"] = 1
+
     # Sort topics by editorial importance to enforce podium positions
     final_validated_topics = sort_topics_by_editorial_importance(final_validated_topics)
 
-    # Return validated topics preserving natural trending order sorted from hottest down
-    return final_validated_topics[:13]
+    # Strictly preserve the top 13 as Tier 1 topics
+    tier_1_topics_list = final_validated_topics[:13]
+    for topic_item in tier_1_topics_list:
+        topic_item["tier"] = 1
+
+    # Tier 2: Synthesize extended topics from all remaining headline clusters
+    print("    Synthesizing Tier 2 extended topics from all remaining headline clusters...")
+    extended_tier_2_topics_list = generate_extended_topics_from_remaining_clusters(
+        story_clusters_list=story_clusters_list,
+        existing_topics_list=tier_1_topics_list,
+        headline_sources_metadata_map=headline_sources_metadata_map,
+        news_sources_intel_dictionary=news_sources_intel_dictionary
+    )
+
+    all_synthesized_topics_list = []
+    for tier_1_topic in tier_1_topics_list:
+        all_synthesized_topics_list.append(tier_1_topic)
+    for tier_2_topic in extended_tier_2_topics_list:
+        all_synthesized_topics_list.append(tier_2_topic)
+
+    print(f"    Total synthesized topics: {len(all_synthesized_topics_list)} (Tier 1: {len(tier_1_topics_list)}, Tier 2: {len(extended_tier_2_topics_list)})")
+
+    # Return all synthesized topics preserving Tier 1 podium order and Tier 2 relevance ranking
+    return all_synthesized_topics_list
 
 
 def synthesize_keywords_with_llm(target_country_name, consolidated_intel_dictionary):

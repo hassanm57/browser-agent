@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-18T09:40:39.329745",
+  "generated_at": "2026-09-18T15:59:51.573191",
   "country": "Worldwide",
   "sources_consulted": [
     "x.com_native_explore_and_tweets",
@@ -64,341 +64,343 @@
   "total_topics": 13,
   "topics": [
     {
-      "label": "UN Finds Grounds to Believe US Committed War Crimes in Iran",
-      "category": "diplomacy",
-      "boolean_query": "un us iran war crimes",
+      "label": "US Approves $24.3 Billion F-35 Sale to Saudi Arabia Amid Regional Tensions",
+      "category": "economic",
+      "boolean_query": "us approves saudi arabia f-35 fighter sale",
       "terms": [
-        "UN war crimes Iran US strikes",
-        "UN fact-finding Iran",
-        "UN Iran war crimes",
-        "UN mission finds grounds sports centre",
-        "UN mission finds grounds",
-        "finds grounds to believe",
-        "mission finds grounds to believe"
+        "US approves Saudi Arabia F-35 fighter sale",
+        "Lockheed Martin F-35 Saudi Arabia arms deal",
+        "Saudi Arabia F-35 stealth fighter procurement",
+        "US Saudi Arabia 24 billion defense deal",
+        "Saudi Arabia F-35 Lightning II sale"
       ],
       "sources": [
         {
-          "title": "UN mission finds grounds to believe US committed war crimes in Iran",
+          "title": "US approves potential $24.3bn F-35 sale to Saudi Arabia",
           "source_name": "Geo TV World",
-          "url": "https://www.geo.tv/latest/682501-un-mission-finds-grounds-to-believe-us-committed-war-crimes-in-iran"
+          "url": "https://www.geo.tv/latest/682562-us-approves-potential-243bn-f-35-sale-to-saudi-arabia"
         },
         {
-          "title": "UN mission finds grounds to believe US committed war crimes in Iran with strikes on school, sports centre",
+          "title": "US approves sale of 48 F-35 jets to Saudi Arabia",
           "source_name": "Dawn News",
-          "url": "https://www.dawn.com/news/2030616/un-mission-finds-grounds-to-believe-us-committed-war-crimes-in-iran-with-strikes-on-school-sports-centre"
+          "url": "https://www.dawn.com/news/2030730/us-approves-sale-of-48-f-35-jets-to-saudi-arabia"
         },
         {
-          "title": "UN experts say grounds to believe US committed war crimes in Iran strikes",
+          "title": "US approves F-35 sale to Saudi Arabia",
+          "source_name": "Janes All Defence News",
+          "url": "https://www.janes.com/defence-intelligence-insights/all-defence-news"
+        },
+        {
+          "title": "US Clears $24.30 Billion F-35 Fighter Jet Deal With Saudi Arabia",
+          "source_name": "Indian Defence News RSS",
+          "url": "https://www.indiandefensenews.in/2026/09/us-clears-2430-billion-f-35-fighter-jet.html"
+        },
+        {
+          "title": "Defence 18 September 2026 US approves F-35 sale to Saudi Arabia",
+          "source_name": "Janes All Defence News",
+          "url": "https://www.janes.com/defence-intelligence-insights/defence-news/defence/us-approves-f-35-sale-to-saudi-arabia"
+        },
+        {
+          "title": "US clears $24B F-35 sale for Saudi Arabia",
+          "source_name": "Breaking Defense RSS",
+          "url": "https://breakingdefense.com/2026/09/us-clears-24b-f-35-sale-for-saudi-arabia/"
+        },
+        {
+          "title": "Why US plan to sell F-35 warplanes to Saudi Arabia is controversial",
           "source_name": "BBC World News Wire RSS",
-          "url": "https://www.bbc.co.uk/news/articles/cm9w4n5nverdo?at_medium=RSS&at_campaign=rss"
+          "url": "https://www.bbc.co.uk/news/articles/c3x2zrn01pxko?at_medium=RSS&at_campaign=rss"
         },
         {
-          "title": "White House dismisses UN report alleging US war crimes in Iran",
-          "source_name": "Geo TV Liveblog",
-          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34564"
+          "title": "[OSINTdefender | @sentdefender | 13h] The U.S. State Department has approved a possible $24.3 billion sale of 48 F-35A Lightning II fighters",
+          "source_name": "X.com (OSINTdefender (Global Conflicts))",
+          "url": "https://x.com/OSINTdefender (Global Conflicts)"
         }
       ],
-      "source_headline": "UN mission finds grounds to believe US committed war crimes in Iran",
+      "source_headline": "US approves potential $24.3bn F-35 sale to Saudi Arabia",
       "source_name": "Geo TV World",
-      "source_url": "https://www.geo.tv/latest/682501-un-mission-finds-grounds-to-believe-us-committed-war-crimes-in-iran",
+      "source_url": "https://www.geo.tv/latest/682562-us-approves-potential-243bn-f-35-sale-to-saudi-arabia",
       "sample_tweets": [
-        "[Reuters | @Reuters | 20h] UN mission finds grounds to believe US committed war in Iran , and Tehran against humanity reut.rs/4rpbYok UN mission finds grounds to believe US committed war crimes in Iran, and Tehran crimes against... 48K",
-        "[Megatron | @Megatron_ron | 18h] BREAKING: 🇺🇸🇺🇳 The UN has officially accused the United States of committing war CRIMES in Iran They claim they have found “reasonable grounds” to believe the United States committed war in two strikes in Iran where many children were killed 1.7K 17K 63K 716K",
-        "[Al Jazeera English | @AJEnglish | 2h] UN-backed human rights experts say the US committed possible war when it launched two strikes that killed more than 178 people, including 120 children, on February 28 - the start of the US-Israeli war on Iran",
-        "[Al Jazeera English | @AJEnglish | 2h] UN-backed human rights experts say the US committed possible war when it launched two strikes that killed more than 178 people, including 120 children, on February 28 - the start of the US-Israeli war on Iran 26K",
-        "[Globe Eye News | @GlobeEyeNews | 16h] United Nations mission finds reasonable grounds to believe US committed war in Iran 5.9K 118K",
-        "[BRICS News | @BRICSinfo | 20h] JUST IN: 🇺🇳🇺🇸 United Nations mission finds grounds to believe US committed war and against humanity in Iran . This comes following strikes on school that killed 120 children.",
-        "[BRICS News | @BRICSinfo | 20h] JUST IN: 🇺🇳🇺🇸 United Nations mission finds grounds to believe US committed war and against humanity in Iran . This comes following strikes on school that killed 120 children. 4.5K 20K 403K",
-        "[The Associated Press | @AP | 19h] UN-backed experts cite possible U.S. war in two deadly Iran strikes, including one on a school in the southern city of Minab. |scroll element (horizontal 0%)",
-        "[The Associated Press | @AP | 19h] UN-backed experts cite possible U.S. war in two deadly Iran strikes, including one on a school in the southern city of Minab. 2.3K 384K",
-        "[Russia X 🇷🇺 | @Rusia_HD | 13h] 🚨BREAKING: 🇺🇸🇺🇳 The UN has officially accused the United States of committing war CRIMES in Iran They claim they have found “reasonable grounds” to believe the United States committed war in two strikes in Iran where many children were killed. 1K 2.4K 42K",
-        "[Connect World News | @CWNBreaking | 20h] 🚨⚡ #BREAKING : 🇺🇳🇺🇸 United Nations mission finds grounds to believe US committed war and against humanity in Iran . This comes following strikes on school that killed 120 children. |scroll element| (horizontal 0%)",
-        "[@uninvhrc | 17h] #Iran 's repression of the 2025–2026 protests marked an unprecedented escalation from past crackdowns, characterized by mass casualties & arrests, the",
-        "[Ebrahim Zolfaghari ابراهیم ذوالفقاری | @EbrahimZolkxy | 13h] Commentary account 🚨 BREAKING: The UN has officially accused the United States of committing war in Iran . 🇺🇸🇺🇳 UN investigators state they have found “reasonable grounds” to believe the US committed war in two separate strikes that killed multiple children.",
-        "[Ebrahim Zolfaghari ابراهیم ذوالفقاری | @EbrahimZolkxy | 13h] Commentary account 🚨 BREAKING: The UN has officially accused the United States of committing war in Iran . 🇺🇸🇺🇳 UN investigators state they have found “reasonable grounds” to believe the US committed war in two separate strikes that killed multiple children. 0:09 1.3K",
-        "[Stew Peters | @realstewpeters | Sep 16] Sep 16 Elon Musk personally took my blue check away for calling out this exact thing two years ago. Quote War Correspondent",
-        "[Idrees Ali | @idreesali114 | 14h] GENEVA, Sept 17 (Reuters) - A UN fact-finding mission on Iran said on Thursday it had reasonable grounds to believe the United States was behind ‌two military strikes on a school and sports facility in Iran in February, and that these constituted war crimes. 2.2K"
+        "[SAMAA TV | @SAMAATV | 5h] The US Department of State said on Thursday it had approved the potential sale of Lockheed Martin's (LMT.N), opens new tab ‌ Lightning II fighter jets to Saudi Arabia , as the kingdom is drawn deeper into war in the Middle East. #SamaaTV 0:58 3.8K",
+        "[U.S. Embassy Riyadh | @USAinKSA | 14h] The U.S. Department of State has made a determination approving a possible foreign military sale to the Kingdom of Saudi Arabia for their purchase of Lightning II Joint Strike Fighter and related equipment. The estimated total cost is $24.3 billion. This proposed sale will",
+        "[RT Intl | @RT_on_X | 16h] US potential $24.3 BILLION sale to Saudi Arabia Deal includes 48 fighter jets in what would be the country’s FIRST-EVER purchase 16K",
+        "[BBC News (UK) | @BBCNews | 5h] Why US plan to sell warplanes to Saudi Arabia is controversial",
+        "[RT Intl | @RT_on_X | 16h] US potential $24.3 BILLION sale to Saudi Arabia Deal includes 48 fighter jets in what would be the country’s FIRST-EVER purchase 0:09 16K",
+        "[BBC News (UK) | @BBCNews | 5h] Why US plan to sell warplanes to Saudi Arabia is controversial Why US plan to sell F-35 warplanes to Saudi Arabia is controversial 37K",
+        "[Financial Times | @FT | 15h] Trump administration $24bn sale of jets to Saudi Arabia Trump administration approves $24bn sale of F-35 jets to Saudi Arabia 124K",
+        "[War Radar | @War_Radar2 | 12h] 🇸🇦🇺🇸 BREAKING: A major new chapter for Saudi Arabia ’s military power. The US State Department has approved the potential $24.3 BILLION sale of 48 stealth fighters to Saudi Arabia , along with 49 engines, weapons support equipment, training and logistics. If finalized, Saudi",
+        "[​SPC Media | @CP_Pres | Sep 15] Sep 15 🚨 BREAKING: US President Trump regarding \"not selling fighter jets to Turkey.. 33K",
+        "[Clash Report | @clashreport | 17h] BREAKING: The US is selling Saudi Arabia 48 x fighter jets in a deal worth up to $24.3 billion, Saudi Arabia 's first-ever purchase. The State Department notified Congress today and called it essential for \"improving the security of a major non-NATO ally.\"",
+        "[​SPC Media | @CP_Pres | Sep 15] Sep 15 🚨 BREAKING: US President Trump regarding \"not selling fighter jets to Turkey.. 0:28 SON LAİK BÜKÜCÜ 🇹🇷 33K",
+        "[Clash Report | @clashreport | 17h] BREAKING: The US is selling Saudi Arabia 48 x fighter jets in a deal worth up to $24.3 billion, Saudi Arabia 's first-ever purchase. The State Department notified Congress today and called it essential for \"improving the security of a major non-NATO ally.\" 2.4K 477K",
+        "[Saudi Embassy USA | @SaudiEmbassyUSA | 9h] The proposed sale reflects the strength and enduring nature of the Saudi-U.S. strategic partnership and the continued advancement of our defense cooperation. For decades, Saudi-U.S. security cooperation has contributed to regional stability, strengthened our collective",
+        "[WORLD NEWS | @_MAGA_NEWS_ | 16h] JUST NOW: The U.S. State Department approved a potential $24.3 billion sale of 48 -35s to Saudi Arabia fighter 4.6K",
+        "[CNN Politics | @CNNPolitics | 2h] The Trump administration said it has approved a potential multi-billion dollar sale of fighter jets to Saudi Arabia , bolstering the Gulf ally’s military capacity amid the threat of an expanding war in the Middle East.",
+        "[CNN Politics | @CNNPolitics | 2h] The Trump administration said it has approved a potential multi-billion dollar sale of fighter jets to Saudi Arabia , bolstering the Gulf ally’s military capacity amid the threat of an expanding war in the Middle East. 7.7K",
+        "[🇵🇰 قـيـس بـن حـارث 🇸🇦 | @Qais_99k2 | 16h] 🚨BREAKING: US CLEARS $24.3B DEAL FOR SAUDI ARABIA . 🇺🇸🇸🇦 48 Jets.✈️ First-Ever Sale to the Kingdom.✈️🇸🇦 State Department Notified Congress Today. Called “Essential” for a Major Non-NATO Ally.⚔️ THE REGION JUST GOT LOUDER.🔥 2.7K",
+        "[Janes | @JanesINTEL | 1h] US sale to Saudi Arabia",
+        "[🇵🇰 قـيـس بـن حـارث 🇸🇦 | @Qais_99k2 | 16h] 🚨BREAKING: US CLEARS $24.3B DEAL FOR SAUDI ARABIA . 🇺🇸🇸🇦 48 Jets.✈️ First-Ever to the Kingdom.✈️🇸🇦 State Department Notified Congress Today. Called “Essential” for a Major Non-NATO Ally.⚔️ THE REGION JUST GOT LOUDER.🔥 0:27 2.7K",
+        "[Janes | @JanesINTEL | 1h] US sale to Saudi Arabia The US government has approved the sale of Lockheed Martin Lightning II Joint Strike Fighter (JSF) aircraft to Saudi Arabia . 👉 hubs.la/Q04xQRzx0 1.1K",
+        "[Tactical Tribune | @TacticalTribun | 21h] 🔺🇸🇦🇨🇳❌🇮🇱: Israel is panicked on Saudi Arabia 's interest in Stealth Aircraft. Israel says, Saudi Arabia can leak info to China if US sales to Saudi Arabia 78K",
+        "[The Cradle | @TheCradleMedia | 1h] US possible $24.3 billion sale to Saudi Arabia —— The US State Department has approved a possible foreign military sale of Lightning II fighter jets and related equipment to Saudi Arabia , with the proposed deal estimated at $24.3 billion. The department said",
+        "[Idrees Ali | @idreesali114 | 16h] Sept 17 - Three pumping stations serving the vital East-West Pipeline in Saudi Arabia were damaged in an attack last week — one more than assessed previously — with a repair timeline unclear, according to satellite imagery and three industry sources. 13K",
+        "[Idrees Ali | @idreesali114 | 16h] WASHINGTON, Sept 17 (Reuters) - The US Department of State has approved the potential sale of Lockheed Martin's LMT.N F-35 Lightning II Joint Strike Fighter aircraft to Saudi Arabia for an estimated $24.3 billion, it said in a notice posted online on Thursday. 2.5K",
+        "[Idrees Ali | @idreesali114 | Sep 16] Sep 16 DUBAI/LONDON, Sept 16 (Reuters) - Two pumping stations serving the vital East-West Pipeline in Saudi Arabia were damaged in an attack last week, with a repair timeline unclear, according to assessments from three oil and security sources. 6.1K"
       ]
     },
     {
       "label": "South Korea says it will not deploy military to get involved in Middle East conflict",
       "category": "diplomacy",
-      "boolean_query": "south korea deploy military middle east conflict",
+      "boolean_query": "south korea it deploy military get",
       "terms": [
-        "South Korea will not deploy military",
-        "South Korea Middle East conflict",
-        "South Korea will not deploy military Middle East conflict",
-        "South Korea will not deploy military Middle East",
-        "South Korea deploy military Middle East conflict",
-        "South Korea not deploy military Middle East conflict",
-        "South Korea deploy military Middle East"
+        "South Korea military deployment",
+        "Seoul refuses Middle East military deployment",
+        "South Korea armed forces Middle East conflict",
+        "South Korea non-intervention Middle East war",
+        "South Korea defense policy",
+        "Seoul government troops Middle East crisis"
       ],
       "sources": [
+        {
+          "title": "South Korea's Lee says will not deploy military to get involved in Middle East conflict",
+          "source_name": "Geo TV Liveblog",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34566"
+        },
         {
           "title": "South Korea says it will not deploy military to get involved in Middle East conflict",
           "source_name": "Geo TV Front Page",
           "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates"
         },
         {
-          "title": "South Korea's Lee says will not deploy military to get involved in Middle East conflict",
+          "title": "South Korea rules out deployment of troops for military intervention in Iran",
+          "source_name": "Dawn News",
+          "url": "https://www.dawn.com/news/2030831/south-korea-rules-out-deployment-of-troops-for-military-intervention-in-iran"
+        },
+        {
+          "title": "South Korea rejects military deployment to Middle East amid Trump pressure",
+          "source_name": "The News International World",
+          "url": "https://www.thenews.com.pk/latest/category/world"
+        },
+        {
+          "title": "Barclays backs November BoE hike, warns Middle East conflict could spur more",
           "source_name": "Reuters World News",
-          "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNcHVWWW80X2pnalBXQzRpRlpIQnNiNGt0V1o3Q01OME0tSjg2X0ltaENaUjBXZ2NUWVFnLVRQUTNvRzBHdUh3am9SNExYc3RuQmtxdjkyeGNnMzRvOGdFeUxyTG83bUlEU2NJQ3FCb3ZhR1hjRFEzal84X0pDUW9KWUMtVElRYmI1VWljLTN3ZnNJNkNMLVVyR25DUWI0SmMwQkpqQzRGRUlnMFlSS0RObkRTaTBCRzVwZDN0QjJLUlNDTU96ZDhPb2RSWWtXNEcz?oc=5"
+          "url": "https://www.reuters.com/business/barclays-backs-november-boe-hike-warns-middle-east-conflict-could-spur-more-2026-09-18/"
         }
       ],
       "is_live_breaking_banner": true,
-      "source_headline": "South Korea says it will not deploy military to get involved in Middle East conflict",
-      "source_name": "Geo TV Front Page",
-      "source_url": "https://www.geo.tv/liveblog/israeliran-war-live-updates",
+      "source_headline": "South Korea's Lee says will not deploy military to get involved in Middle East conflict",
+      "source_name": "Geo TV Liveblog",
+      "source_url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34566",
       "sample_tweets": [
-        "[Al Jazeera English | @AJEnglish | 1h] BREAKING: Korea will not deploy troops for the US-Israel war on Iran, President Lee Jae Myung says, adding Seoul will only protect its merchant ships and oil routes amid protests over Strait of Hormuz deployment. 🔴 LIVE updates: aje.news/cc84eq 26K",
+        "[BRICS News | @BRICSinfo | 4h] JUST IN: 🇰🇷🇺🇸 Korea it will not send military to support US war in Iran despite President Trump's pressure. 1.4K 9.2K 166K",
+        "[Al Jazeera English | @AJEnglish | 7h] BREAKING: Korea will not deploy troops for the US-Israel war on Iran, President Lee Jae Myung says, adding Seoul will only protect its merchant ships and oil routes amid protests over Strait of Hormuz deployment. 🔴 LIVE updates: aje.news/cc84eq 1K 62K",
+        "[Clash Report | @clashreport | 3h] Korea will not deploy troops or military assets to intervene in the Iran war, President Lee said Friday. “There will be no involvement or intervention in the war,” Lee said, adding Seoul would carry out only “the minimum necessary activities” to protect Korean",
+        "[@ZelenskyyUa | Sep 17] Sep 17 Korea sent between 30,000 and 50,000 soldiers to Russia. Russia let them learn about real warfare and train. Not in a digital simulator, but in real life. It Korea . They could have done it only here: deploy , learn, and go back. Without major",
+        "[Reuters | @Reuters | 6h] Korea 's Lee says will not deploy military to get involved in Middle East conflict reut.rs/3Vh0I15",
+        "[Reuters | @Reuters | 6h] Korea 's Lee says will not deploy military to get involved in Middle East conflict reut.rs/3Vh0I15 South Korea's Lee says will not deploy military to get involved in Middle East conflict 58K",
+        "[Ryan Rozbiani | @RyanRozbiani | 3h] President of Korea : We Will NOT Deploy Any Military to Help Trump with Iran Quote Ryan Rozbiani",
+        "[geopol•pt | @GeopolPt | 43m] Translated from Portuguese Show original 🇰🇷 South Korea will not send troops or military means to intervene in the war in Iran, President Lee stated on Friday. \"There will be no involvement or intervention in the war,\" he said.",
+        "[Ryan Rozbiani | @RyanRozbiani | 3h] President of Korea : We Will NOT Deploy Any Military to Help Trump with Iran Quote South Korea REJECTS Helping Trump in the Strait of Hormuz South Korean President Lee Jae Myung: There will be no deployment that involves or intervenes in the war. I can state that clearly. 8.2K",
+        "[geopol•pt | @GeopolPt | 43m] Translated from Portuguese Show original 🇰🇷 South Korea will not send troops or military means to intervene in the war in Iran, President Lee stated on Friday. \"There will be no involvement or intervention in the war,\" he said. 0:55",
+        "[Reuters | @Reuters | 2h] Korea 's Lee says will not deploy military to get involved in Middle East conflict reut.rs/4AltOMP South Korea's Lee says will not deploy military to get involved in Middle East conflict 32K",
+        "[AFP News Agency | @AFP | 7h] BREAKING Korea will not deploy troops to intervene militarily in the Iran war, President Lee Jae Myung said Friday, following reports that Seoul was weighing a possible deployment to the Strait of Hormuz 37K",
+        "[SNN Finland | @snnfinalnd | 13m] The Korean President, Lee Jae Myung, has just announced that the nation will not enter the war against Iran. Lee stated that \"there will be no involvement or intervention in the war,\" adding that Seoul would carry out only \"the minimum necessary activities\" to protect",
+        "[geopol•pt | @GeopolPt | 43m] Translated from Portuguese Show original 🇰🇷 South Korea will not send troops or military means to intervene in the war in Iran, President Lee stated on Friday. \"There will be no involvement or intervention in the war,\" he said. 0:02 / 0:57",
+        "[The New York Times | @nytimes | 1h] President Lee Jae​ Myung of Korea pushed back against pressure from the Trump administration on Friday, declaring that his country would not deploy troops or military assets to support the U.S.-led war against Iran. Rejecting Trump, South Korean Leader Says He Will Not Send Troops to Iran 55K",
+        "[Al Jazeera Breaking News | @AJENews | 7h] BREAKING: Korea rules out troop deployment to intervene in Iran war 🔴 LIVE updates: aje.news/lkvdtg?update= GIF 30K",
+        "[The Specter | @specter_affairs | Sep 11] Sep 11 🇰🇷 | What is happening in Korea ? After reports that Seoul is preparing to send military forces to the Strait of Hormuz, anger began spreading online and on the streets. But Seoul had been trying to resist US pressure for more than half a year. So, what changed?",
         "[The Specter | @specter_affairs | Sep 11] Sep 11 🇰🇷 | What is happening in Korea ? After reports that Seoul is preparing to send military forces to the Strait of Hormuz, anger began spreading online and on the streets. But Seoul had been trying to resist US pressure for more than half a year. So, what changed? Quote The Specter",
-        "[Reuters | @Reuters | 38m] Korea 's Lee says will not deploy military to get involved in Middle East conflict reut.rs/3Vh0I15",
-        "[The Specter | @specter_affairs | Sep 11] Sep 11 🇰🇷 | What is happening in Korea ? After reports that Seoul is preparing to send military forces to the Strait of Hormuz, anger began spreading online and on the streets. But Seoul had been trying to resist US pressure for more than half a year. So, what changed? 1:29 Quote The Specter",
-        "[Reuters | @Reuters | 38m] Korea 's Lee says will not deploy military to get involved in Middle East conflict reut.rs/3Vh0I15 South Korea's Lee says will not deploy military to get involved in Middle East conflict 23K",
-        "[AFP News Agency | @AFP | 1h] BREAKING Korea will not deploy troops to intervene militarily in the Iran war, President Lee Jae Myung said Friday, following reports that Seoul was weighing a possible deployment to the Strait of Hormuz 17K",
-        "[Al Jazeera Breaking News | @AJENews | 1h] BREAKING: Korea rules out troop deployment to intervene in Iran war 🔴 LIVE updates: aje.news/lkvdtg?update= GIF 13K",
-        "[WW3 Monitor | @WW3_Monitor | 1h] Reuters: The Korean President affirmed that his country will not deploy any military assets in the Middle East that could draw it into a conflict related to the war with Iran",
-        "[The Specter | @specter_affairs | Sep 8] Sep 8 0:13 🇰🇷 | High tensions in South Korea as protests erupt against Iran war deployment plans. South Korea is actively preparing to become the first country to join the US militarily in the Strait of Hormuz — and Seoul has seen daily protests ever since officials confirmed it. Police 15K",
-        "[WW3 Monitor | @WW3_Monitor | 1h] Reuters: The Korean President affirmed that his country will not deploy any military assets in the Middle East that could draw it into a conflict related to the war with Iran 🇰🇷‼️‼️‼️‼️‼️‼️‼️‼️‼️‼️‼️‼️‼️ 6.9K",
-        "[Roya News English | @RoyaNewsEnglish | 1h] Korean President Lee Jae Myung said Seoul will not deploy military troops to support any US intervention in the war in Iran that could draw Korea into the conflict, according to Yonhap. For live updates: en.royanews.tv/news/73809#9761",
-        "[@ZelenskyyUa | 19h] Korea sent between 30,000 and 50,000 soldiers to Russia. Russia let them learn about real warfare and train. Not in a digital simulator, but in real life. It Korea . They could have done it only here: deploy , learn, and go back. Without major",
-        "[aqua | @aqua52043525 | 1h] Korean President, Lee Jae Myung \"There will be no wartime troop deployment.The principle of non-involvement and non-intervention in war has been observed until now, and it will continue to be observed going forward.\"",
-        "[aqua | @aqua52043525 | 1h] Korean President, Lee Jae Myung \"There will be no wartime troop deployment.The principle of non-involvement and non-intervention in war has been observed until now, and it will continue to be observed going forward.\" 2:04 Quote",
-        "[UnveiledChina | @Unveiled_ChinaX | Sep 15] Sep 15 Daegu, Korea , did it again last night. Korea and the Chinese Communist Party, on the same Banwoldang route this conservative city has been walking for months. Korean flags. American",
-        "[Geo English | @geonews_english | 13m] Korea it will not deploy military to get involved in Middle East conflict Read more: geo.tv/liveblog/israe",
-        "[aqua | @aqua52043525 | 1h] Korean President, Lee Jae Myung \"There will be no wartime troop deployment.The principle of non-involvement and non-intervention in war has been observed until now, and it will continue to be observed going forward.\" 0:02 / 2:06 Quote",
-        "[UnveiledChina | @Unveiled_ChinaX | Sep 15] Sep 15 Daegu, Korea , did it again last night. and the Chinese Communist Party, on the same Banwoldang route this conservative city has been walking for months. Korean flags. American",
-        "[Highlights | @highlightsnews1 | Sep 13] Sep 13 Koreans rally against potential West Asia troop deployment Frank Smith reports from Seoul. Follow: T.me/presstv 1.1K",
-        "[aqua | @aqua52043525 | Sep 14] Sep 14 The real reason the U.S. is relentlessly pressuring Korea is to use it as a 'lever' by setting the first domino to drag Japan and hesitant European countries into the conflict. \" Korean Government: Declare No Troop Deployment!\". Quote 한국대학생진보연합",
-        "[aqua | @aqua52043525 | Sep 14] Sep 14 The real reason the U.S. is relentlessly pressuring Korea is to use it as a 'lever' by setting the first domino to drag Japan and hesitant European countries into the conflict. \" Korean Government: Declare No Troop Deployment!\". 0:08 Quote 한국대학생진보연합",
-        "[ARMY LIFE | @Sarfarosh_1947 | 13h] 🚨🔴 US intel just dropped a MAJOR red flag on the Saudi F-35 deal 🔴🚨",
-        "[AFP News Agency | @AFP | 6m] Korea it will not deploy troops to intervene militarily in the Iran war. \"There will be no involvement or intervention in the war. We will not deploy troops or military assets in that manner,\" President Lee said Friday, dismissing reports Seoul was weighing a possible",
+        "[WW3 Monitor | @WW3_Monitor | 7h] Reuters: The Korean President affirmed that his country will not deploy any military assets in the Middle East that could draw it into a conflict related to the war with Iran 🇰🇷‼️‼️‼️‼️‼️‼️‼️‼️‼️‼️‼️‼️‼️ 15K",
+        "[Mario Nawfal | @MarioNawfal | 38m] 🇰🇷🇰🇵 Korea of being uncooperative in the 's efforts to manage the risk of hostilities: \"For peace and stability, we have to communicate and cooperate. If communication is cut off and hostility grows, the risks increase.",
+        "[0xNobler | @CryptoNobler | Sep 12] Sep 12 🚨 WARNING: SOMETHING EXTREMELY BAD JUST HAPPENED China has dumped $70 BILLION in U.S. Treasuries. It 's their biggest sell-off since the 2008 financial crisis. Meanwhile, China's gold reserves surged to a record $305 BILLION. They are preparing for a MASSIVE market crash:",
+        "[Global War Monitor | @GWarMonitor | 2h] JUST IN: Korea will not deploy troops or military assets to intervene in the Iran war, President Lee said Friday. “There will be no involvement or intervention in the war,” Lee said, adding Seoul would carry out only “the minimum necessary activities” to protect",
         "[Phil Stewart | @phildstewart | Aug 17] Aug 17 BREAKING - (Reuters) - Trump says he has instructed the Pentagon to substantially reduce joint military exercises with South Korea in a social media post that also mentions Seoul's refusal to take part in actions against Iran.",
         "[Phil Stewart | @phildstewart | Aug 17] Aug 17 BREAKING - (Reuters) - Trump says he has instructed the Pentagon to substantially reduce joint military exercises with South Korea in a social media post that also mentions Seoul's refusal to take part in actions against Iran. 191K"
       ]
     },
     {
-      "label": "Pakistan Abstains from UN Vote on Iran Sanctions Panel",
+      "label": "Pakistan Vows to Go to Any Extent to Defend Saudi Arabia Against Houthi Attacks",
       "category": "diplomacy",
-      "boolean_query": "pakistan iran sanctions un",
+      "boolean_query": "pakistan defends saudi arabia houthi attacks",
       "terms": [
-        "Pakistan UN Iran sanctions vote",
-        "China Russia veto Iran sanctions",
-        "Pakistan Iran relations UN",
-        "UN Iran sanctions monitoring",
-        "Pakistan Abstains from UN",
-        "Abstains from UN Vote",
-        "UN Vote on Iran"
+        "Pakistan defends Saudi Arabia against Houthi",
+        "DG ISPR Saudi Arabia defense pledge",
+        "Pakistan Houthi attack response",
+        "Saudi Arabia defense Pakistan vow",
+        "Houthi attacks Saudi Arabia Pakistan"
       ],
       "sources": [
         {
-          "title": "Pakistan abstains from UNSC vote on Iran sanctions panel",
-          "source_name": "Geo TV Front Page",
-          "url": "https://www.geo.tv/latest/682529-pakistan-abstains-from-unsc-vote-on-iran-sanctions-panel"
-        },
-        {
-          "title": "Pakistan abstains in UN vote on Iran sanctions panel",
+          "title": "'Our commitment is unconditional': Amid Houthi attacks, DG ISPR says Pakistan will 'go to any extent' to defend Saudi Arabia",
           "source_name": "Dawn News",
-          "url": "https://www.dawn.com/news/2030647/pakistan-abstains-in-un-vote-on-iran-sanctions-panel"
+          "url": "https://www.dawn.com/news/2030830/our-commitment-is-unconditional-amid-houthi-attacks-dg-ispr-says-pakistan-will-go-to-any-extent-to-defend-saudi-arabia"
         },
         {
-          "title": "Pakistan abstains as China, Russia veto Iran sanctions monitoring resolution",
+          "title": "Pakistan will go 'to any extent' to defend Saudi Arabia, vows ISPR DG",
+          "source_name": "Geo TV Front Page",
+          "url": "https://www.geo.tv/latest/682564-pakistan-will-go-to-any-extent-to-defend-saudi-arabia-vows-ispr-dg"
+        },
+        {
+          "title": "Pakistan will go to any extent in defending sovereignty of KSA: DG ISPR",
+          "source_name": "RADIO PAKISTAN",
+          "url": "https://www.radio.gov.pk/18-09-2026/pakistan-will-go-to-any-extent-in-defending-sovereignty-of-ksa-dg-ispr"
+        },
+        {
+          "title": "Pakistan will 'go to any extent' for Saudi defence Updated 1 hour ago",
           "source_name": "The Express Tribune",
-          "url": "https://tribune.com.pk/story/2629911/pakistan-abstains-as-china-russia-veto-iran-sanctions-monitoring-resolution"
-        },
-        {
-          "title": "Ghalibaf praises China, Russia for vetoing US Iran sanctions resolution",
-          "source_name": "Geo TV Liveblog",
-          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34561"
+          "url": "https://tribune.com.pk/story/2629961/pakistan-will-go-to-any-extent-for-saudi-defence"
         }
       ],
-      "source_headline": "Pakistan abstains from UNSC vote on Iran sanctions panel",
-      "source_name": "Geo TV Front Page",
-      "source_url": "https://www.geo.tv/latest/682529-pakistan-abstains-from-unsc-vote-on-iran-sanctions-panel",
+      "source_headline": "'Our commitment is unconditional': Amid Houthi attacks, DG ISPR says Pakistan will 'go to any extent' to defend Saudi Arabia",
+      "source_name": "Dawn News",
+      "source_url": "https://www.dawn.com/news/2030830/our-commitment-is-unconditional-amid-houthi-attacks-dg-ispr-says-pakistan-will-go-to-any-extent-to-defend-saudi-arabia",
       "sample_tweets": [
-        "[U.S. Mission to the UN | @USUN | 7h] Today's veto blocks a Panel of Experts that would've exposed UNSCR-prohibited defense cooperation between Iran and its partners. The U.S. won't stop pushing for a Panel of Experts, a Committee chair, and an updated list to enforce the Iran regime. 1:48 23K",
-        "[Al Jazeera Breaking News | @AJENews | 11h] BREAKING: Russia and China have vetoed a US draft resolution at the UN on Iran 🔴 LIVE updates: aje.news/cc84eq?update= GIF 68K",
-        "[Russia X 🇷🇺 | @Rusia_HD | 11h] 🚨 BREAKING: 🇨🇳🇷🇺 China and Russia vetoed US-led UN resolution to extend monitoring of on Iran 52K",
-        "[Globe Eye News | @GlobeEyeNews | 12h] BREAKING: China and Russia vetoed US-led UN resolution to extend monitoring of on Iran 5.3K 116K",
-        "[Russia X 🇷🇺 | @Rusia_HD | 11h] 🚨 BREAKING: 🇨🇳🇷🇺 China and Russia vetoed US-led UN resolution to extend monitoring of on Iran 0:01 52K",
-        "[Zard si Gana | @ZardSi | Sep 16] Sep 16 🇵🇰 Pakistan UN Ambassador at the UNSC, speaking on the Houthi blockade. “Any attempt to threaten, obstruct, or weaponize vital waterways will have consequences for international trade, commercial shipping, global supply chains, and energy security.” 2K",
-        "[TRT World | @trtworld | Sep 11] Sep 11 Pakistan calls on US, Iran to resume talks despite lingering lack of trust on both sides, while Washington networks accused of supporting Tehran Live updates👇 trt.world/c5gg GIF",
-        "[Zard si Gana | @ZardSi | Sep 16] Sep 16 🇵🇰 Pakistan UN Ambassador at the UNSC, speaking on the Houthi blockade. “Any attempt to threaten, obstruct, or weaponize vital waterways will have consequences for international trade, commercial shipping, global supply chains, and energy security.”",
-        "[TRT World | @trtworld | Sep 11] Sep 11 Pakistan calls on US, Iran to resume talks despite lingering lack of trust on both sides, while Washington networks accused of supporting Tehran Live updates👇 trt.world/c5gg GIF 15K",
-        "[🇷🇺Russia 14 | | @Russia14_Gft | 6h] 🚨 BREAKING: 🇨🇳🇷🇺 China and Russia vetoed a U.S.-backed UN Security Council resolution seeking to extend independent monitoring of on Iran . Pakistan and Somalia abstaining.",
-        "[China V | @China_V7 | 10h] 🚨 BREAKING: Russia and China veto a U.S.-led UN Security Council resolution to extend the mandate for independent monitoring of against Iran , terminating the panel's oversight operations. 🇺🇳🇷🇺🇨🇳 2K",
-        "[Shogri | @shogri786 | 1h] Russia and China veto a US bid to renew the mandate of UN experts monitoring nuclear against Iran",
-        "[The Content Factory | @tcf_updates | 2h] 🚨 US GRANTS VISAS TO IRANIAN LEADERS DESPITE ONGOING CONFLICT NEW YORK, UNITED STATES - The practical effect of this decision is larger than the visa paperwork itself. By allowing",
-        "[The Content Factory | @tcf_updates | 2h] 🚨 US GRANTS VISAS TO IRANIAN LEADERS DESPITE ONGOING CONFLICT NEW YORK, UNITED STATES - The practical effect of this decision is larger than the visa paperwork itself. By allowing Iran 's senior leadership into New York, Washington preserves a channel for diplomacy without",
-        "[Al Arabiya English | @AlArabiya_Eng | 6h] Russia and China veto a US bid to renew the mandate of UN experts monitoring nuclear against Iran at the Security Council. 2.3K",
-        "[Permanent Mission of Pakistan to the UN | @PakistanUN_NY | 12h] Pakistan remains concerned that the consideration of Iran nuclear issue, including by the Security Council, has become further complicated over a period of time. We have clearly come a long way from the spirit of cooperation and peaceful settlement of disputes that characterized"
-      ]
-    },
-    {
-      "label": "India Warns of US Tariff Threat Over Russian Oil Imports",
-      "category": "economic",
-      "boolean_query": "india us russia oil tariffs",
-      "terms": [
-        "India US Russia oil sanctions",
-        "India energy security concerns",
-        "India-Russia energy partnership",
-        "India faces 100 tariff threat",
-        "India faces 100 tariff threat Russian oil",
-        "India faces 100 tariff threat US House vote",
-        "Indian faces 100 submarine"
-      ],
-      "sources": [
-        {
-          "title": "India faces 100% tariff threat over Russian oil after US House vote",
-          "source_name": "BBC World News Wire RSS",
-          "url": "https://www.bbc.co.uk/news/articles/c3lyrn4p870yo?at_medium=RSS&at_campaign=rss"
-        },
-        {
-          "title": "India warns new US tariffs over Russian oil could hit ties, vows to protect energy security",
-          "source_name": "Geo TV World",
-          "url": "https://www.geo.tv/latest/682447-india-warns-new-us-tariffs-over-russian-oil-could-hit-ties-vows-to-protect-energy-security"
-        },
-        {
-          "title": "US House Clears Russia Sanctions Bill After Senate, Tariff Threat Over India’s Energy Trade Looms",
-          "source_name": "Indian Defence News RSS",
-          "url": "https://www.indiandefensenews.in/2026/09/us-house-clears-russia-sanctions-bill.html"
-        }
-      ],
-      "source_headline": "India faces 100% tariff threat over Russian oil after US House vote",
-      "source_name": "BBC World News Wire RSS",
-      "source_url": "https://www.bbc.co.uk/news/articles/c3lyrn4p870yo?at_medium=RSS&at_campaign=rss",
-      "sample_tweets": [
-        "[Global Explainer | @Globalexplainer | 20h] Breaking: India told US that imposing 100% tarrifs over India for buying Russian oil will have potential consequences. India said it have Right to secure energy needs for 1.4 billion people. Follow",
-        "[Sidhant Sibal | @sidhant | Sep 17] Sep 17 \"For China and India , It would be better if you improve your performance. Buy your oil US on those importing Russian energy Video source: Senator Blumenthal X 3.3K 802K",
-        "[Nabila Jamal | @nabilajamal_ | 21h] #BREAKING INDIA RESPONDS TO 100% US TARIFF THREAT India puts energy security first as a US sanctions bill opens the door to of up to 100% on countries buying Russian oil India will continue sourcing energy from diverse suppliers to meet the needs of",
-        "[Congress | @INCIndia | 19h] India , you better clean up your act. Buy your oil and gas somewhere else.” : US Senator Blumenthal The US India , and Modi stays silent. The US has now passed a bill to impose a 100% tariff on India . Modi has completely surrendered to the US . Whatever Washington",
-        "[Nabila Jamal | @nabilajamal_ | 21h] #BREAKING INDIA RESPONDS TO 100% US TARIFF THREAT will continue sourcing energy from diverse suppliers to meet the needs of",
-        "[RT_India | @RT_India_news | Sep 15] Sep 15 India Named In US Amendment For Potential 100% Russia A new House amendment seeks to explicitly name India among countries that could face additional US . The proposed measure also names China, Türkiye, the UAE and several other countries.",
-        "[World updates | @itswpceo | 22h] 🇮🇳 India US 🇺🇸 US : You can’t ignore Mighty American power. Buy your oil somewhere else or face 100% . 🇮🇳 India : Do what you want. We don’t care about your sanctions. 🇺🇸 US : You’re funding Putin. Last warning. 🇮🇳 India : 1.4 billion",
-        "[Sputnik India | @Sputnik_India | 18h] One US lawmaker is trying to lecture India Russia and China India and China to \"clean up\" their act and stop buying Russian oil and gas, and he is waving tariff threats at Russia ’s customers as if ordinary energy contracts were an insult to the",
-        "[Global Explainer | @Globalexplainer | Sep 16] Sep 16 Breaking: US congress passed Russia sanctioned bill which will impose 100% tarrif on india and china for buying Russian oil",
-        "[Global Explainer | @Globalexplainer | Sep 16] Sep 16 Breaking: US congress passed Russia sanctioned bill which will impose 100% tarrif on india and china for buying Russian oil 0:13 31K",
-        "[Amar Singh Chouhan | @amar_4inc | Sep 17] Sep 17 BREAKING: The US House just armed Modi's dearest friend Donald Trump with a 100% tariff hammer against India , China and 3 other top buyers of Russian oil . 262–159. Senate already passed it. Now on his desk. US leverage to choke the money funding",
-        "[Al Jazeera English | @AJEnglish | 19h] India has warned the US that new measures to levy over the purchase of Russian oil could impact ⁠bilateral ties, hours after the US Congress approved a bill that would give President Trump new abilities to punish buyers of Russian oil 72K",
-        "[Oxomiya Jiyori 🇮🇳 | @SouleFacts | Sep 17] Sep 17 Washington has once again decided it knows what is best for the whole world. The",
-        "[Global Explainer | @Globalexplainer | Sep 16] Sep 16 Breaking: US congress passed Russia sanctioned bill which will impose 100% tarrif on india and china for buying Russian oil 0:02 / 0:15 31K",
-        "[Oxomiya Jiyori 🇮🇳 | @SouleFacts | Sep 17] Sep 17 Washington has once again decided it knows what is best for the whole world. The US Congress has passed the Russia sanctions bill by 262 to 159, and it now waits only for President Trump’s signature. Once signed, it hands him the power to impose of up to 100% on",
-        "[Jayesh Thakkar | @Share_Market | 1h] US tariff : The new bill may subject the Russian imports of oil to a 100% tax. Indian refiners are relying heavily on cheap supplies of oil Russia to keep prices stable. It is difficult to find alternative suppliers, as supplies from Saudi Arabia and the UAE are",
-        "[Sputnik India | @Sputnik_India | 21h] 🚨 100% US on India ? Bharat puts energy security first India is firmly committed to the energy security of its 1.4 bln citizens, the MEA said after the US Congress cleared a Russia -Iran sanctions bill that could hit India and China, the top buyers of Russian oil . Early",
-        "[Global Explainer | @Globalexplainer | 2h] Breaking: India US for \" Russia and iran sanction bill\" that will impose 100% tarrif on india and china for importing Russian oil . China said: it opposes long-arm jurisdiction and unilateral sanctions. India said : it will have potential consequences on india-US",
-        "[The Diplomatix | @Diplomatix9 | 21h] #Breaking India sells $87B in goods to US yearly. New US bill lets Trump slap 100% on countries still buying Russian oil India included. It's not automatic, but if Trump uses it: Indian factories lose US orders, jobs go with them."
-      ]
-    },
-    {
-      "label": "Houthi Drone Intercepted Near Makkah as Saudi Warns of 'Red Line'",
-      "category": "defense",
-      "boolean_query": "houthi drone makkah red line",
-      "terms": [
-        "Houthi drone attack near Makkah",
-        "Saudi Arabia intercepts Houthi drone",
-        "Makkah holy sites drone threat",
-        "Houthi Yemen drone strike Saudi",
-        "Saudi air defense response Houthi",
-        "Houthi drone attack near Mecca",
-        "Mecca holy sites drone threat"
-      ],
-      "sources": [
-        {
-          "title": "Houthi drone intercepted near Makkah as Saudi-led coalition warns holy sites are 'red line",
-          "source_name": "Geo TV World",
-          "url": "https://www.geo.tv/latest/682272-houthi-drone-intercepted-near-makkah-as-saudi-coalition-warns-holy-sites-are-red-line"
-        },
-        {
-          "title": "Saudi Arabia says it shot down Houthi drone south of Mecca",
-          "source_name": "BBC World News Wire RSS",
-          "url": "https://www.bbc.co.uk/news/articles/cr89jqd1w45eo?at_medium=RSS&at_campaign=rss"
-        }
-      ],
-      "source_headline": "Houthi drone intercepted near Makkah as Saudi-led coalition warns holy sites are 'red line",
-      "source_name": "Geo TV World",
-      "source_url": "https://www.geo.tv/latest/682272-houthi-drone-intercepted-near-makkah-as-saudi-coalition-warns-holy-sites-are-red-line",
-      "sample_tweets": [
-        "[Hazal Aksoy | @HazalAksoy_ | Sep 16] Sep 16 ⚔️ Attack on one is attack on all. 🇹🇷 Turkey & 🇵🇰 Pakistan on high alert after Houthi drone strike near . The Holy Places were, are and always will be a red line . 🚫 Any harm to them will NOT be ignored. 0:24",
-        "[Mossad Commentary | @MOSSADil | Sep 16] Sep 16 SAUDI ARABIA INTERCEPTS HOUTHI DRONE NEAR MECCA Saudi air defenses destroyed a Houthi drone south of Mecca before it entered restricted airspace over Islam’s holiest city. Saudi Arabia says this was the Houthis’ second attempt to target Mecca, following a ballistic missile",
-        "[Global South World | @g_s_world | Sep 16] Sep 16 Islam’s holiest city is now allegedly a target in the war. That's if you ask Saudi Arabia, which says its air defences intercepted a Houthi drone south of Mecca, accusing the Yemen-based group of attempting to attack the sacred city. Riyadh declared the security of Mecca and",
-        "[The Middle East | @A_M_R_M1 | Sep 16] Sep 16 BREAKING | Saudi-led Arab Coalition: Saudi air defenses intercepted and destroyed a Houthi drone before it entered the restricted airspace over the holy city of Mecca.",
-        "[Strategic Vanguard ⚔️ | @StrategicVang | Sep 16] Sep 16 🚨🇸🇦 RED LINE : Saudi air defenses intercepted & destroyed a Houthi drone south of before it entered the Holy City’s restricted airspace. 🕋 “The security of the Two Holy Mosques & pilgrims is a red line .” May Allah ﷻ protect Makkah, Madinah & all worshippers. 🤲🇸🇦",
-        "[Strategic Vanguard ⚔️ | @StrategicVang | Sep 16] Sep 16 🚨🇸🇦 RED LINE : Saudi air defenses intercepted & destroyed a Houthi drone south of before it entered the Holy City’s restricted airspace. 🕋 “The security of the Two Holy Mosques & pilgrims is a red line .” May Allah ﷻ protect Makkah, Madinah & all worshippers. 🤲🇸🇦 1.6K",
-        "[Paul White Gold Eagle | @PaulGoldEagle | Sep 17] Sep 17 Breaking: Saudi Air Defense intercepted and destroyed a drone that entered Mecca's airspace. The Saudi-led military coalition in Yemen says the \"attempt to target Mecca with a drone will remain a black mark in the record of Houthi violations\" and that the security of the holy",
-        "[Sagar STORM🔳 | @AlexAllone1 | Sep 16] Sep 16 BIG BREAKING -:🚨 Soudi air defence system intercepted a drone in Mecca air space. Soudi led forces in Yeman says, \"\"attempt to target Mecca with a drone will remain a black mark in the record of Houthi violations\" \"Mecca and Madina is a red line \". 2.4K",
-        "[Ahmed Quraishi | @_AhmedQuraishi | Sep 16] Sep 16 Breaking: #Saudi Air Defense intercepted and destroyed a drone that entered #Mecca 's airspace. The Saudi-led military coalition in #Yemen says the \"attempt to target Mecca with a drone will remain a black mark in the record of Houthi violations\" and that the security of the holy",
-        "[The Geopolitics | @Newstoday555 | Sep 16] Sep 16 BREAKING: Saudi Arabia has heightened air defenses around after intercepting a Houthi drone south of the holy city. Saudi authorities called the Two Holy Mosques a “ red line .” 1.9K",
-        "[T.M | @BlueMist911 | Sep 16] Sep 16 𝗠𝗔𝗞𝗞𝗔𝗛 𝗨𝗡𝗗𝗘𝗥 𝗔𝗧𝗧𝗔𝗖𝗞: 𝗦𝗔𝗨𝗗𝗜 𝗗𝗘𝗙𝗘𝗡𝗦𝗘𝗦 𝗗𝗘𝗦𝗧𝗥𝗢𝗬 𝗛𝗢𝗨𝗧𝗛𝗜 𝗗𝗥𝗢𝗡𝗘 🇵🇰🇸🇦 Saudi Air Defense intercepted a Houthi drone in the sky before it could hit Holy .",
-        "[The Geopolitics | @Newstoday555 | Sep 16] Sep 16 BREAKING: Saudi Arabia has heightened air defenses around after intercepting a Houthi drone south of the holy city. Saudi authorities called the Two Holy Mosques a “ red line .” 0:21 1.9K",
-        "[𝐌𝐢𝐜𝐡𝐚𝐞𝐥 𝐀𝐫𝐢𝐳𝐚𝐧𝐭𝐢 | @ColdBrief | 23h] Houthi drone was shot down south of Mecca before it could enter the airspace over the holy city. The coalition says it was the second attempt. A drone heading for Mecca is not a targeting error. And a movement that shells a camp of displaced Yemenis in Marib, killing two",
-        "[Idrees Ali | @idreesali114 | Sep 16] Sep 16 The Houthis clearly have capable surface to air systems, which have brought down a number of U.S. military drones in recent years. Quote IRNA News Agency ☫",
-        "[Idrees Ali | @idreesali114 | Sep 15] Sep 15 LONDON, Sept 15 (Reuters) - Oil loadings at Saudi Arabia's Red Sea port of Yanbu have been suspended, days after the world's biggest crude exporter closed its East-West pipeline due to an attack by Yemen's Iran-aligned Houthis, shipping industry sources said on Tuesday.",
-        "[Idrees Ali | @idreesali114 | Sep 15] Sep 15 LONDON, Sept 15 (Reuters) - Oil loadings at Saudi Arabia's Red Sea port of Yanbu have been suspended, days after the world's biggest crude exporter closed its East-West pipeline due to an attack by Yemen's Iran-aligned Houthis, shipping industry sources said on Tuesday. 84K"
-      ]
-    },
-    {
-      "label": "US Approves $24.3 Billion F-35 Sale to Saudi Arabia",
-      "category": "defense",
-      "boolean_query": "us f-35 sale saudi arabia",
-      "terms": [
-        "Lockheed Martin F-35 contract Saudi Arabia",
-        "Saudi Arabia F-35 procurement 2026",
-        "clears way for 24",
-        "way for 24 billion",
-        "clears way for 24 billion",
-        "way for 24 billion fighter",
-        "clears way for 24 billion fighter"
-      ],
-      "sources": [
-        {
-          "title": "US clears way for $24.3 billion fighter jet sale to Saudi Arabia",
-          "source_name": "Reuters World News",
-          "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxONTlQX01aWTdhM21Pc2N5Q3hWVDFSbTM1WFhhTjBadHptcmg1RGRnWkZhakttQjVWMWI1cGU4WkE1Nmp0b1lBVlpDMktBMzdKZjJ6RGtxOGF3TmlpVjQyZDVoMmg0MGlENFJsVEpwOXdtc2F5NXBHZ1RPYUhMODBFcnhuTlV5SUNteXlGUWVwWnZLVEVXM1lrNENJREptVEtnZnhGdlAzc3pTMk0zUmtiSFRIdzkzeDRRX1gxRWt6SHRLanhmLVNEbDd3YlNsRkdiOV9JeS1DNWpwaDQ?oc=5"
-        }
-      ],
-      "source_headline": "US clears way for $24.3 billion fighter jet sale to Saudi Arabia",
-      "source_name": "Reuters World News",
-      "source_url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxONTlQX01aWTdhM21Pc2N5Q3hWVDFSbTM1WFhhTjBadHptcmg1RGRnWkZhakttQjVWMWI1cGU4WkE1Nmp0b1lBVlpDMktBMzdKZjJ6RGtxOGF3TmlpVjQyZDVoMmg0MGlENFJsVEpwOXdtc2F5NXBHZ1RPYUhMODBFcnhuTlV5SUNteXlGUWVwWnZLVEVXM1lrNENJREptVEtnZnhGdlAzc3pTMk0zUmtiSFRIdzkzeDRRX1gxRWt6SHRLanhmLVNEbDd3YlNsRkdiOV9JeS1DNWpwaDQ?oc=5",
-      "sample_tweets": [
-        "[U.S. Embassy Riyadh | @USAinKSA | 8h] The U.S. Department of State has made a determination approving a possible foreign military sale to the Kingdom of Saudi Arabia for their purchase of Lightning II Joint Strike Fighter and related equipment. The estimated total cost is $24.3 billion. This proposed sale will",
-        "[RT Intl | @RT_on_X | 10h] US approves potential $24.3 BILLION sale to Saudi Arabia Deal includes 48 fighter jets in what would be the country’s FIRST-EVER purchase 0:10 14K",
-        "[Clash Report | @clashreport | 10h] BREAKING: The US is selling Saudi Arabia 48 x fighter jets in a deal worth up to $24.3 billion, Saudi Arabia 's first-ever purchase. The State Department notified Congress today and called it essential for \"improving the security of a major non-NATO ally.\" 2.1K 368K",
-        "[Financial Times | @FT | 9h] Trump administration approves $24bn sale of jets to Saudi Arabia Trump administration approves $24bn sale of F-35 jets to Saudi Arabia",
-        "[RT Intl | @RT_on_X | 10h] US approves potential $24.3 BILLION sale to Saudi Arabia Deal includes 48 fighter jets in what would be the country’s FIRST-EVER purchase 0:01 / 0:11 14K",
-        "[Financial Times | @FT | 9h] Trump administration approves $24bn sale of jets to Saudi Arabia Trump administration approves $24bn sale of F-35 jets to Saudi Arabia 97K",
-        "[RT | @RT_com | 2h] Saudi Embassy in Washington says $24.3 BILLION SALE reflects ‘STRENGTH & ENDURING NATURE’ of Saudi-US strategic partnership Says DECADES of DEFENSE TIES have contributed to 'REGIONAL STABILITY' & advanced 'SHARED SECURITY INTERESTS' 13K",
-        "[Tactical Tribune | @TacticalTribun | 15h] 🔺🇸🇦🇨🇳❌🇮🇱: Israel is panicked on Saudi Arabia 's interest in Stealth Aircraft. Israel says, Saudi Arabia can leak info to China if US sales to Saudi Arabia 71K",
-        "[Reuters | @Reuters | 7h] US clears way for $24.3 billion fighter jet sale to Saudi Arabia",
-        "[Tactical Tribune | @TacticalTribun | 15h] 🔺🇸🇦🇨🇳❌🇮🇱: Israel is panicked on Saudi Arabia 's interest in Stealth Aircraft. Israel says, Saudi Arabia can leak info to China if US sales to Saudi Arabia 0:10 71K",
-        "[Reuters | @Reuters | 7h] US clears way for $24.3 billion fighter jet sale to Saudi Arabia reut.rs/46A8VQv US clears way for $24.3 billion fighter jet sale to Saudi Arabia 90K",
-        "[Tactical Tribune | @TacticalTribun | Sep 12] Sep 12 🔺🇹🇷🇺🇸❌🇮🇱: Turkey wants its local local cruise missiles integration on US-made in future. The biggest hurdle is Israeli lobby, opposing the sales and integration. 28K",
-        "[WORLD NEWS | @_MAGA_NEWS_ | 9h] JUST NOW: The U.S. State Department approved a potential $24.3 billion sale of 48 -35s to Saudi Arabia , the kingdom’s first purchase of the stealth fighter.",
-        "[Tactical Tribune | @TacticalTribun | 15h] 🔺🇸🇦🇨🇳❌🇮🇱: Israel is panicked on Saudi Arabia 's interest in Stealth Aircraft. Israel says, Saudi Arabia can leak info to China if US sales to Saudi Arabia 0:02 / 0:12 71K",
-        "[WORLD NEWS | @_MAGA_NEWS_ | 9h] JUST NOW: The U.S. State Department approved a potential $24.3 billion sale of 48 -35s to Saudi Arabia , the kingdom’s first purchase of the stealth fighter. 0:03 4.2K",
-        "[War Radar | @War_Radar2 | 5h] 🇸🇦🇺🇸 BREAKING: A major new chapter for Saudi Arabia ’s military power. The US State Department has approved the potential $24.3 BILLION sale of 48 stealth fighters to Saudi Arabia , along with 49 engines, weapons support equipment, training and logistics. If finalized, Saudi",
-        "[Saudi Embassy USA | @SaudiEmbassyUSA | 3h] The proposed sale reflects the strength and enduring nature of the Saudi-U.S. strategic partnership and the continued advancement of our defense cooperation. For decades, Saudi-U.S. security cooperation has contributed to regional stability, strengthened our collective",
-        "[WORLD NEWS | @_MAGA_NEWS_ | 9h] JUST NOW: The U.S. State Department approved a potential $24.3 billion sale of 48 -35s to Saudi Arabia , the kingdom’s first purchase of the stealth fighter. 0:02 / 0:05 4.2K",
-        "[War Radar | @War_Radar2 | 5h] 🇸🇦🇺🇸 BREAKING: A major new chapter for Saudi Arabia ’s military power. The US State Department has approved the potential $24.3 BILLION sale of 48 stealth fighters to Saudi Arabia , along with 49 engines, weapons support equipment, training and logistics. If finalized, 0:14 7.4K",
-        "[BRICS News | @BRICSinfo | 10h] JUST IN: 🇺🇸🇸🇦 US approves possible $24 billion sale of 48 fighter jets to Saudi Arabia 5.5K 266K",
-        "[Reuters | @Reuters | 3h] US clears way for $24.3 billion fighter jet sale to Saudi Arabia reut.rs/3Teqsul US clears way for $24.3 billion fighter jet sale to Saudi Arabia 51K",
-        "[War Radar | @War_Radar2 | Sep 12] Sep 12 JUST IN: 🇸🇦 Saudi Arabia Up to 200 -15s and Eurofighter Typhoons are reportedly ready for action. 👀 Airstrikes could begin at any moment. Iran’s proxy forces may be facing their toughest days yet. 5.2K 578K",
-        "[Idrees Ali | @idreesali114 | 10h] Sept 17 - Three pumping stations serving the vital East-West Pipeline in Saudi Arabia were damaged in an attack last week — one more than assessed previously — with a repair timeline unclear, according to satellite imagery and three industry sources. 13K",
-        "[Idrees Ali | @idreesali114 | 10h] WASHINGTON, Sept 17 (Reuters) - The US Department of State has approved the potential sale of Lockheed Martin's LMT.N F-35 Lightning II Joint Strike Fighter aircraft to Saudi Arabia for an estimated $24.3 billion, it said in a notice posted online on Thursday. 2.4K",
+        "[Arab News | @arabnews | 15h] EXCLUSIVE: Pakistan Army says its support for Saudi Arabia arab.news/zbxzn 1:55 2K 264K",
+        "[The Jerusalem Post | @Jerusalem_Post | Sep 15] Sep 15 Israel is providing intelligence aid to Saudi Arabia Houthi Israel provided Saudi Arabia with intel. assistance as Houthi attacks on Riyadh's assets continue 1.5K 3.9K 1.1M",
+        "[Firstpost | @firstpost | Sep 16] Sep 16 Saudi Arabia has reportedly sought intelligence assistance from Israel to counter escalating by Iran-backed Houthi forces, with talks between Riyadh and Tel Aviv facilitated by the U.S. Central Command. 1.8K 95K",
+        "[Al Jazeera English | @AJEnglish | Sep 16] Sep 16 Saudi Arabia has cancelled some oil deliveries to Europe after drone shut down its key export pipeline to the Red Sea. The rare move has caused global panic and forced buyers to rush for alternatives.",
+        "[Al Jazeera English | @AJEnglish | Sep 16] Sep 16 Saudi Arabia has cancelled some oil deliveries to Europe after drone shut down its key export pipeline to the Red Sea. The rare move has caused global panic and forced buyers to rush for alternatives. 114K",
+        "[KOSO🇳🇬 | @KosoNwa1 | Sep 15] Sep 15 🇸🇦🚨 JEDDAH: Saudi air defenses were seen attempting to intercept incoming missiles over the city earlier this morning amid the latest Houthi Saudi authorities had issued emergency alerts for Jeddah and other cities as tensions continue to escalate.",
+        "[KOSO🇳🇬 | @KosoNwa1 | Sep 15] Sep 15 🇸🇦🚨 JEDDAH: Saudi air defenses were seen attempting to intercept incoming missiles over the city earlier this morning amid the latest Houthi Saudi authorities had issued emergency alerts for Jeddah and other cities as tensions continue to escalate. 0:24 56K",
+        "[【🇵🇰 𝐏𝐀𝐊𝐈𝐒𝐓𝐀𝐍 𝐔𝐏𝐃𝐀𝐓𝐄𝐒】 | @pk_updates786 | Sep 15] Sep 15 🚨🇵🇰🇸🇦 MAKKAH - THE RED LINE Patriot systems are active over the Holy City amid rising tensions. Sacred to the entire Ummah. Pakistan Saudi Arabia ready to defend Makkah. 139K",
+        "[Al Jazeera English | @AJEnglish | Sep 17] Sep 17 Houthi forces have released a video claiming to show a Saudi fighter jet the group says was shot down in Yemen’s Marib Governorate. Saudi Arabia",
+        "[KOSO🇳🇬 | @KosoNwa1 | Sep 15] Sep 15 🇸🇦🚨 JEDDAH: Saudi air defenses were seen attempting to intercept incoming missiles over the city earlier this morning amid the latest Houthi Saudi authorities had issued emergency alerts for Jeddah and other cities as tensions continue to escalate. 0:02 / 0:26 56K",
+        "[Al Jazeera English | @AJEnglish | Sep 17] Sep 17 Houthi forces have released a video claiming to show a Saudi fighter jet the group says was shot down in Yemen’s Marib Governorate. Saudi Arabia 1:12 1.2K 119K",
+        "[Tom Bike | @tom_bike | 16h] Saudi Arabia 🇸🇦 F-15 fighter jet downed by Houthi 🏴‍☠️ spotted YESTERDAY at 15.5419, 45.0808 - located by",
+        "[Raylan Givens | @JewishWarrior13 | Sep 15] Sep 15 🚨 The Houthi on Saudi Arabia are much broader than reported |scroll element (horizontal 0%)",
+        "[Al Jazeera English | @AJEnglish | Sep 17] Sep 17 Houthi forces have released a video claiming to show a Saudi fighter jet the group says was shot down in Yemen’s Marib Governorate. Saudi Arabia 0:02 / 1:14 1.2K 119K",
+        "[Raylan Givens | @JewishWarrior13 | Sep 15] Sep 15 🚨 The Houthi on Saudi Arabia are much broader than reported 0:57 43K",
+        "[Mario Nawfal | @MarioNawfal | Sep 16] Sep 16 🚨🇾🇪🇸🇦 Yemen’s Houthis just dropped footage they say shows a Saudi F-15 getting hit over Marib... The video shows what they claim is one of their homemade missiles striking the jet, followed by wreckage on the ground. One tail piece appears to show the Saudi Houthi",
+        "[Sentletse 🇿🇦🇷🇺🇵🇸🇱🇧 | @Sentletse | Sep 11] Sep 11 Aramco oil facilities are getting decommissioned by the Houthis. The only pipeline used to export oil has also been set on fire. Saudi Arabia is fucked! MBS called Trump to intervene militarily and he refused. Iran is stressing him. Pakistan after signing a mutual defence",
+        "[الإعلام الحربي اليمني | @MMY1444 | Sep 16] Sep 16 3:48 Translated from Arabic Quality footage of the downing of a Saudi F-15 fighter jet and its wreckage in the Marib Governorate - 16 September 2026 148K",
+        "[Raylan Givens | @JewishWarrior13 | Sep 15] Sep 15 🚨 The Houthi on Saudi Arabia are much broader than reported 0:02 / 0:59 43K",
+        "[Open Source Intel | @Osint613 | Sep 15] Sep 15 26 minutes of madness. One of the most extraordinary desert wars is unfolding right now. Houthi footage shows today’s attack on forces backed by Saudi Arabia in Al Jawf. 4.4K 810K",
+        "[Tactical Tribune | @TacticalTribun | Sep 11] Sep 11 🔺🇵🇰🇹🇷🇸🇦❌🇾🇪: Pakistan and Turkey informed Saudi Arabia that they will give technical support, but will not directly participate in war against Houthi as of now. 18K",
+        "[Visegrád 24 | @visegrad24 | Sep 16] Sep 16 A video released earlier today shows just how much damage the Houthi strikes against Saudi Aramco’s Abha bulk plant in southwestern Saudi",
+        "[Idrees Ali | @idreesali114 | 16h] Sept 17 - Three pumping stations serving the vital East-West Pipeline in Saudi Arabia were damaged in an attack last week — one more than assessed previously — with a repair timeline unclear, according to satellite imagery and three industry sources. 13K",
+        "[Idrees Ali | @idreesali114 | 16h] WASHINGTON, Sept 17 (Reuters) - The US Department of State has approved the potential sale of Lockheed Martin's LMT.N F-35 Lightning II Joint Strike Fighter aircraft to Saudi Arabia for an estimated $24.3 billion, it said in a notice posted online on Thursday. 2.5K",
         "[Idrees Ali | @idreesali114 | Sep 16] Sep 16 DUBAI/LONDON, Sept 16 (Reuters) - Two pumping stations serving the vital East-West Pipeline in Saudi Arabia were damaged in an attack last week, with a repair timeline unclear, according to assessments from three oil and security sources. 6.1K"
       ]
     },
     {
-      "label": "F-16 Crashes in Michigan During Training Exercise",
-      "category": "defense",
-      "boolean_query": "f-16 crashes during training exercise in michigan",
+      "label": "Strait of Hormuz Tanker Traffic Dwindles to Three Ships Per Day",
+      "category": "economic",
+      "boolean_query": "strait hormuz tanker incident traffic drop",
       "terms": [
-        "Michigan F-16 pilot ejection",
-        "Texas Air National Guard crash",
-        "F-16 training accident",
-        "F-16 Crashes During Training Pilot Ejects",
-        "F-16 Crashes During Training",
-        "Crashes During Training Exercise",
-        "F-16 Crashes During Training Exercise in Michigan"
+        "Strait of Hormuz tanker traffic decline",
+        "Hormuz shipping disruption vessel count",
+        "Tanker traffic reduction Hormuz Strait",
+        "Strait of Hormuz vessel transit drop",
+        "Hormuz tanker movement reduction",
+        "Iran attacks Togo tanker Hormuz",
+        "Strait of Hormuz tanker strike Iran"
+      ],
+      "sources": [
+        {
+          "title": "IRGC says it struck Togo-flagged tanker in Strait of Hormuz",
+          "source_name": "Geo TV Liveblog",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34563"
+        },
+        {
+          "title": "Iran says struck Togo-flagged oil tanker in Strait of Hormuz",
+          "source_name": "The Express Tribune",
+          "url": "https://tribune.com.pk/story/2629993/yemeni-army-says-30-houthis-killed-in-clashes-west-of-taiz"
+        },
+        {
+          "title": "[Idrees Ali | @idreesali114 | 23h] NEW DELHI, Sept 17 (Reuters) - Commodity vessel transits through the Strait of Hormuz dwindled to just th",
+          "source_name": "X.com (Idrees Ali (Reuters Pentagon))",
+          "url": "https://x.com/Idrees Ali (Reuters Pentagon)"
+        },
+        {
+          "title": "Tanker hit by unknown projectile in Hormuz, fire extinguished, crew safe: UKMTO",
+          "source_name": "Geo TV Liveblog",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34568"
+        }
+      ],
+      "source_headline": "IRGC says it struck Togo-flagged tanker in Strait of Hormuz",
+      "source_name": "Geo TV Liveblog",
+      "source_url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34563",
+      "sample_tweets": [
+        "[Eric Daugherty | @EricLDaugh | Sep 15] Sep 15 Tanker Trackers finds the Strait of Hormuz region appears to be SIGNIFICANTLY more open than reported by the Fake News — with bidirectional daytime traffic \"Greater volumes of crude oil,",
+        "[Iran Mil Updates | @tvir_X | Sep 11] Sep 11 🚨 Breaking: Iranian naval forces are now shelling a US oil tanker that violated the Iranian blockade in the Strait of Hormuz ! 🚀💥🔥 🇺🇸 22K",
+        "[Jackson Hinkle 🇺🇸 | @jacksonhinkle | 58m] NEW: Togo-flagged tanker Strait of Hormuz — IRGC 10K",
+        "[Al Jazeera Breaking News | @AJENews | 3h] BREAKING: Tanker hit by unknown projectile in Strait of Hormuz 🔴 LIVE updates:",
+        "[Jackson Hinkle 🇺🇸 | @jacksonhinkle | 58m] NEW: Togo-flagged tanker Strait of Hormuz — IRGC 0:57 10K",
+        "[Al Jazeera Breaking News | @AJENews | 3h] BREAKING: Tanker hit by unknown projectile in Strait of Hormuz 🔴 LIVE updates: aje.news/lkvdtg?update= GIF 22K",
+        "[Ebrahim Zolfaghari | @IranTimes72 | 17h] Iran has struck a U.S. vessel after it attempted to cross the Strait of Hormuz without Iranian authorization. The incident highlights Iran’s warning that vessels violating its maritime restrictions could face direct action. 1.2K 22K",
+        "[Open Source Intel | @Osint613 | Sep 15] Sep 15 Footage of the supertanker El Gaia have been released by Iranian media. It claimed the vessel reportedly ran into an incident while trying to cross a restricted zone south of the Strait of Hormuz . The IRGC Navy claims the strait is closed and under its control, warning that",
+        "[Jackson Hinkle 🇺🇸 | @jacksonhinkle | 58m] NEW: Togo-flagged tanker Strait of Hormuz — IRGC 0:02 / 0:59 10K",
+        "[Ebrahim Zolfaghari | @IranTimes72 | 17h] Iran has struck a U.S. vessel after it attempted to cross the Strait of 1.2K 22K",
+        "[TRT World | @trtworld | 10h] Iran says it struck a Togo-flagged oil tanker in the Strait of Hormuz after vessel attempted to \"illegally\" pass, while Israel continues to attack southern Lebanon, breaching agreed truce Follow live updates 👇 trt.world/c532 GIF 5.3K",
+        "[Commentary Trump Daily Posts | @TrumpDailyPosts | Sep 16] Sep 16 Commentary account 🔴JUST IN: Energy Secretary Chris Wright said on Fox that about 18 million barrels moved out of the Persian Gulf yesterday, “basically pre conflict levels!” Pre war Hormuz traffic was often cited near 20 million barrels per day. Proof the US military has control of the Strait",
+        "[Commentary Trump Daily Posts | @TrumpDailyPosts | Sep 16] Sep 16 Commentary account 🔴JUST IN: Energy Secretary Chris Wright said on Fox that about 18 million barrels moved out of the Persian Gulf yesterday, “basically pre conflict levels!” Pre war Hormuz traffic was often cited near 20 million barrels per day. Proof the US military has control of the Strait 0:22 1.4K 137K",
+        "[Reuters | @Reuters | Sep 14] Sep 14 Strait of Hormuz traffic",
+        "[Armed Forces Update | @ArmedUpdat1947 | Sep 15] Sep 15 🚨 BREAKING: Saudi Arabia has completely Suspended the Oil loadings at Yanbu Port after Drone Attacks on East-West Pipeline. Yanbu can Normally Handle nearly 5 million Barrels of Oil a day. But the Halt, combined with the closure of the Strait of Hormuz",
+        "[Commentary Trump Daily Posts | @TrumpDailyPosts | Sep 16] Sep 16 Commentary account 🔴JUST IN: Energy Secretary Chris Wright said on Fox that about 18 million barrels moved out of the Persian Gulf yesterday, “basically pre conflict levels!” Pre war Hormuz traffic was often cited near 20 million barrels per day. Proof the US military has control of the Strait 0:03 / 0:25 1.4K 137K",
+        "[Clash Report | @clashreport | Sep 15] Sep 15 Iranian media released images of the supertanker El Gaia, which reportedly suffered an incident while attempting to cross a restricted area south of the Strait of Hormuz . The IRGC Navy said the strait",
+        "[TRT World | @trtworld | Sep 15] Sep 15 Shipping traffic at the Strait of Hormuz Follow our live coverage 👇️ trt.world/c153 |scroll element (horizontal 0%)",
+        "[TRT World | @trtworld | Sep 15] Sep 15 Shipping traffic at the Strait of Hormuz Follow our live coverage 👇️ trt.world/c153 GIF 8.1K",
+        "[TankerTrackers.com, Inc. | @TankerTrackers | Sep 15] Sep 15 EXCLUSIVE: Based on our satellite imagery analysis conducted on 2026-09-14, we can see that the Strait of Hormuz now hosts bi-directional daytime traffic of VLCC supertankers. Furthermore, greater volumes of crude oil, LNG and LPG are being exchanged via STS transfer in the Gulf",
+        "[IRAN IRGCC | @IranIRGCC | 7h] 🚨⚡️TRUMP WEIGHS 'BIG DECISION' ON IRAN, TANKER HIT IN STRAIT OF HORMUZ ....",
+        "[Idrees Ali | @idreesali114 | 23h] NEW DELHI, Sept 17 (Reuters) - Commodity vessel transits through the Strait of Hormuz dwindled to just three ships on Wednesday, down from ‌12 a day earlier and well below the 10-day average of about 17, preliminary ship-tracking data showed on Thursday. A 3.3K",
+        "[Idrees Ali | @idreesali114 | 23h] NEW DELHI, Sept 17 (Reuters) - Commodity vessel transits through the Strait of Hormuz dwindled to just three ships on Wednesday, down from ‌12 a day earlier and well below the 10-day average of about 17, preliminary ship-tracking data showed on Thursday. A"
+      ]
+    },
+    {
+      "label": "China Warns Against Space 'Battlefield' After US Says Weapons Deployed",
+      "category": "defense",
+      "boolean_query": "china space battlefield us weapons",
+      "terms": [
+        "China space battlefield US weapons",
+        "US space weapons China warning",
+        "China-US space battlefield warning",
+        "China Space Battlefield Weapons Deployed",
+        "China space battlefield weapons"
+      ],
+      "sources": [
+        {
+          "title": "China warns against space 'battlefield' after US says weapons deployed",
+          "source_name": "Geo TV World",
+          "url": "https://www.geo.tv/latest/682188-china-warns-against-space-battlefield-after-us-says-weapons-deployed"
+        },
+        {
+          "title": "China warns US space weapons could fuel arms race",
+          "source_name": "Defense News RSS",
+          "url": "https://www.defensenews.com/global/2026/09/16/china-warns-us-space-weapons-could-fuel-arms-race/"
+        }
+      ],
+      "source_headline": "China warns against space 'battlefield' after US says weapons deployed",
+      "source_name": "Geo TV World",
+      "source_url": "https://www.geo.tv/latest/682188-china-warns-against-space-battlefield-after-us-says-weapons-deployed",
+      "sample_tweets": [
+        "[Ahmad Shah Mohibi | @WarGuy_ | Sep 17] Sep 17 Space is becoming a military domain in public, not just in classified planning. 🇷🇺 Russia and China are warning against an arms race in space , after the US confirmed for the first time that it has deployed a weapon in Earth’s orbit. Once",
+        "[TRT World Now | @TRTWorldNow | Sep 16] Sep 16 China warns Washington of turning space into a battlefield after the US Air Force publicly confirmed it sent 2.6K",
+        "[Channel 4 News | @Channel4News | Sep 15] Sep 15 The US has confirmed that it has deployed in space , marking the first public acknowledgement of having such capabilities in orbit. US Secretary of the Air Force, Troy Meink, said the were necessary to counter hostile enemy action, without providing further",
+        "[Tim Hack | @realTimHack | 15h] I believe the US and China are already in WW3, because in the same week the US announced in space , the Chinese spy satellite that was helping Iran and the Houthis target American and Saudi bases was destroyed. That would mark the first direct confrontation between these",
+        "[Mindsetofthetruth | @mindsetoftruth | Sep 17] Sep 17 China just told the US to stop turning space into a battlefield . Meanwhile they deploy orbital wepons and act shocked when someone pushes back. International law barely covers this. No real rules for in orbit, only a ban on of mass destruction up there. Two",
+        "[Axios | @axios | Sep 16] Sep 16 There are American in space There are American weapons in space 21K",
+        "[Lerato Khumalo | @KhumaloLer | 22h] China has warned against turning outer space into a “ battlefield ” after deployed in orbit Dear China , you have also deployed extensive counterspace & anti-satellite capabilities. Space militarization is not a one-sided story New arms race?: China warns against space 'battlefield' after US says weapons deployed",
+        "[Lerato Khumalo | @KhumaloLer | 22h] China has warned against turning outer space into a “ battlefield ” after deployed in orbit Dear China , you have also deployed extensive counterspace & anti-satellite capabilities. Space militarization is not a one-sided story New arms race?: China warns against space 'battlefield' after US says weapons deployed today.rtl.lu",
+        "[Highlights | @highlightsnews1 | Sep 15] Sep 15 China urged the US to stop preparing for war in outer space , after Washington confirmed the deployment of into orbit for the first time. Follow: T.me/PressTV",
+        "[New York Post | @nypost | Sep 15] Sep 15 US into space in move against China trib.al/kCJHk5r 38K",
+        "[Defense News | @defense_news | Sep 16] Sep 16 China urged the United States to halt its military build-up in outer space deployed in orbit.",
+        "[Defense News | @defense_news | Sep 16] Sep 16 China urged the United States to halt its military build-up in outer space deployed in orbit. China warns US space weapons could fuel arms race 6.8K",
+        "[Koli_mir? | @Alex904Romanoff | Sep 17] Sep 17 🛰️🇺🇸⚔️🇷🇺🇨🇳🌕🚀 #US #Space #Russia #China #Moon #BBG US orbital now part of arsenal vs Russian & Chinese satellites. Details scarce. US forces must prepare for combat not only in Earth orbit but around the Moon — Gen Dan Caine. — BBG",
+        "[Reuters | @Reuters | Sep 16] Sep 16 China US space could fuel arms race reut.rs/4raWl3u China warns US space weapons could fuel arms race 52K",
+        "[Viory Video | @vioryvideo | Sep 15] Sep 15 China US to halt ‘ space arms race’ after orbital disclosure “We urge the US to cease its military build-up in outer space and to take concrete actions to safeguard global strategic stability,” Chinese Ministry of Foreign Affairs spokesperson said.",
+        "[Mario Nawfal | @MarioNawfal | Sep 16] Sep 16 🇨🇳🇺🇸 China warned the U.S. that orbital could spark a space arms race, one day after Washington confirmed it already has them. Air Force Secretary Troy Meink said America now fields “on-orbit space control ” to defend the joint force. Beijing called it a bid for",
+        "[US Homeland Security News | @defense_civil25 | Sep 17] Sep 17 Commentary account Space Force declares they have a fleet of starships and space that can knock Russia and China out of orbit!!"
+      ]
+    },
+    {
+      "label": "F-16 Crash in Michigan During Training Exercise, Pilot Ejects Safely",
+      "category": "defense",
+      "boolean_query": "f-16 crash michigan training exercise pilot",
+      "terms": [
+        "F-16 crash Michigan training exercise",
+        "Pilot ejects during F-16 crash",
+        "US Air Force F-16 crash Michigan",
+        "Michigan F-16 crash pilot survival",
+        "F-16 training exercise crash"
       ],
       "sources": [
         {
@@ -409,29 +411,133 @@
         {
           "title": "US military F-16 crashes in Michigan during training exercise, pilot ejects to safety",
           "source_name": "The News International World",
-          "url": "https://www.thenews.com.pk/latest/category/world"
+          "url": "https://www.thenews.com.pk/latest/1416657-us-military-f-16-crashes-in-michigan-during-training-exercise-pilot-ejects-to-safety"
+        },
+        {
+          "title": "F-16 Crashes In Michigan Training Mission, Pilot Injured And Residents Evacuated",
+          "source_name": "Indian Defence News RSS",
+          "url": "https://www.indiandefensenews.in/2026/09/f-16-crashes-in-michigan-training.html"
         }
       ],
       "source_headline": "F-16 Crashes During Training Exercise in Michigan; Pilot Ejects",
       "source_name": "Air & Space Forces Magazine",
       "source_url": "https://www.airandspaceforces.com/f-16-crashes-during-training-exercise-in-michigan-pilot-ejects/",
       "sample_tweets": [
-        "[Jonathan Beale | @bealejonathan | Sep 4] Sep 4 British army told to stop non-essential training exercises to save money bbc.co.uk 6K",
-        "[OSINTdefender | @sentdefender | 5h] The Texas Air National Guard has issued a statement confirming that the F-16 \"Fighting Falcon\" that crashed in Blair Township near Traverse City, Michigan belonged to the 149th Fighter Wing based at Joint Base San Antonio-Lackland, Texas and was conducting routine training in the"
+        "[Info Room | @InfoR00M | 15h] A military fighter jet crashed today in Blair Township, Michigan 🇺🇸. - Emergency crews are on scene, roads are closed, and reports indicate the pilot safely ejected with a parachute. 0:56 1:32 1.5K",
+        "[Steve Gruber | @stevegrubershow | 14h] ✈️ fighter jet crashes during training exercise in northern Michigan pilot in stable condition The plane was participating in training exercises at a National Guard Base in Alpena, Michigan . The was in Blair Township, which is southwest of Traverse City in Grand",
+        "[Thenewarea51 | @thenewarea51 | 15h] ATC audio, BUCK 11 flt x2 -16s were flying along the VFR low level route VR634 when the 11 advised MINNEAPOLIS CENTER that his wingman may have hit a bird and was going to eject just south of Traverse City, Michigan Audio via",
+        "[CBS News | @CBSNews | 14h] An fighter jet crashed in Grand Traverse County, Michigan , on Thursday, and an evacuation order is in effect along part of County Road 633, the county's emergency management said. A spokesperson with the 149th Fighter Wing of the Texas National Guard confirmed that the",
+        "[GeoTechWar | @geotechwar | 15h] BREAKING: An fighter jet crashed in Blair Township, Grand Traverse County, northern Michigan , near County Road 633. The pilot ejected successfully and is reported to be conscious and alert. Plane - Michigan",
+        "[GeoTechWar | @geotechwar | 15h] BREAKING: An fighter jet crashed in Blair Township, Grand Traverse County, northern Michigan , near County Road 633. The pilot ejected successfully and is reported to be conscious and alert. Plane - Michigan 0:05 25K",
+        "[Nick Sortor | @nicksortor | 15h] 🚨 JUST IN: An has CRASHED in northern Michigan Eyewitnesses state the pilot successfully EJECTED and is \"conscious and alert,\" per",
+        "[sebastian oliver pembroke | @PembrokeOliver | 9h] Crashes in Michigan Training Flight — Pilot Ejects Safely After Suspected Bird Strike Pilot walks away after punching out of a flaming in Michigan . Ejection seat did its job. Jet didn’t. Training is dangerous for a reason — glad he made it.",
+        "[GeoTechWar | @geotechwar | 15h] BREAKING: An fighter jet crashed in Blair Township, Grand Traverse County, northern Michigan , near County Road 633. The pilot ejected successfully and is reported to be conscious and alert. Plane - Michigan 0:02 / 0:07 25K",
+        "[New York Post | @nypost | 11h] An fighter jet crashed in Michigan pilot safely ejected. Video shows the aftermath as emergency crews respond to the site. 31K",
+        "[New York Post | @nypost | 11h] An fighter jet crashed in Michigan pilot safely ejected. Video shows the aftermath as emergency crews respond to the site. 0:12 31K",
+        "[Sputnik Nusantara | @Spt_Nusantara | 6h] Translated from Indonesian Show original F-16 TEXAS AIR NATIONAL GUARD CRASHES IN MICHIGAN An F-16 Fighting Falcon from the 149th Fighter Wing, Texas Air National Guard, crashed in Grand Traverse County, Michigan, on September 17 while conducting a routine training mission.",
+        "[Mario Nawfal | @MarioNawfal | 15h] 🚨🇺🇸 An has crashed in Blair Township, Michigan . Reports indicate the pilot was able to eject safely. The cause of the is still unknown. Writer: Sol 56K |scroll element (horizontal 0%)",
+        "[Babak Taghvaee - The Crisis Watch | @BabakTaghvaee1 | 16h] BREAKING: A U.S. Air National Guard -16C Fighting Falcon fighter jet has crashed in Blair Township, northern Michigan , near County Road 633 and Blair Townhall Road.",
+        "[Scope Report | @ScopeReport_ | 16h] BREAKING: crashes in northern Michigan ; early reports indicate the pilot is conscious. Details are still emerging.",
+        "[OSINTdefender | @sentdefender | 11h] The Texas Air National Guard has issued a statement confirming that the F-16 \"Fighting Falcon\" that crashed in Blair Township near Traverse City, Michigan belonged to the 149th Fighter Wing based at Joint Base San Antonio-Lackland, Texas and was conducting routine training in the",
+        "[OSINTdefender | @sentdefender | 15h] Following an F-16 crash in Blair County, Michigan, local reports indicate that the pilot is “conscious and alert” and that locals saw a parachute before the crash. Much thanks to Skeeterdiggs23 on IG for the first photo.",
+        "[OSINTdefender | @sentdefender | 15h] Following an F-16 crash in Blair County, Michigan, local reports indicate that the pilot is “conscious and alert” and that locals saw a parachute before the crash. Much thanks to Skeeterdiggs23 on IG for the first photo. 1.9K 343K",
+        "[OSINTdefender | @sentdefender | 16h] Early reports just now of an F-16 crash in Blair County, Michigan. More to come.",
+        "[OSINTdefender | @sentdefender | 16h] Early reports just now of an F-16 crash in Blair County, Michigan. More to come. 2.3K 215K"
       ]
     },
     {
-      "label": "India-Pakistan Naval Collision Sparks Diplomatic Alarm",
-      "category": "diplomacy",
-      "boolean_query": "india pakistan naval collision",
+      "label": "India Warns New US Tariffs on Russian Oil Could Impact Ties",
+      "category": "economic",
+      "boolean_query": "india us tariffs russian oil impact",
       "terms": [
-        "Indian Navy PNS Hunain collision",
-        "India Pakistan EEZ dispute",
-        "Naval incident Arabian Sea",
-        "India summons Pakistan envoy",
-        "Naval ROE escalation risk",
-        "India-Pakistan navy ship collision sparks alarm",
-        "India-Pakistan navy ship collision unintended escalation"
+        "India US tariffs Russian oil impact",
+        "US tariffs Russian oil India warning",
+        "India Russia oil US tariffs",
+        "India-US trade Russian oil tariffs",
+        "US-Russia oil tariffs India"
+      ],
+      "sources": [
+        {
+          "title": "India warns new US tariffs over Russian oil could impact ties",
+          "source_name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2026/9/17/india-warns-new-us-tariffs-over-russian-oil-could-impact-ties"
+        },
+        {
+          "title": "India warns new US tariffs over Russian oil could hit ties, vows to protect energy security",
+          "source_name": "Geo TV World",
+          "url": "https://www.geo.tv/latest/682447-india-warns-new-us-tariffs-over-russian-oil-could-hit-ties-vows-to-protect-energy-security"
+        }
+      ],
+      "source_headline": "India warns new US tariffs over Russian oil could impact ties",
+      "source_name": "Al Jazeera",
+      "source_url": "https://www.aljazeera.com/news/2026/9/17/india-warns-new-us-tariffs-over-russian-oil-could-impact-ties"
+    },
+    {
+      "label": "North Korea Warns of 'More Offensive' Response to US-Led Military Drills",
+      "category": "defense",
+      "boolean_query": "north korea us military drills response",
+      "terms": [
+        "North Korea US military drills response",
+        "North Korea warns US drills offensive",
+        "US military drills North Korea threat",
+        "US-North Korea drills offensive warning",
+        "DPRK US military drills response",
+        "DPRK warns US drills offensive"
+      ],
+      "sources": [
+        {
+          "title": "North Korea warns of ‘more offensive’ response to US-led military drills",
+          "source_name": "The Express Tribune",
+          "url": "https://tribune.com.pk/story/2630010/north-korea-warns-of-more-offensive-response-to-us-led-military-drills"
+        }
+      ],
+      "source_headline": "North Korea warns of ‘more offensive’ response to US-led military drills",
+      "source_name": "The Express Tribune",
+      "source_url": "https://tribune.com.pk/story/2630010/north-korea-warns-of-more-offensive-response-to-us-led-military-drills",
+      "sample_tweets": [
+        "[Phil Stewart | @phildstewart | Aug 17] Aug 17 BREAKING - (Reuters) - Trump says he has instructed the Pentagon to substantially reduce joint military exercises with South Korea in a social media post that also mentions Seoul's refusal to take part in actions against Iran.",
+        "[Phil Stewart | @phildstewart | Aug 17] Aug 17 BREAKING - (Reuters) - Trump says he has instructed the Pentagon to substantially reduce joint military exercises with South Korea in a social media post that also mentions Seoul's refusal to take part in actions against Iran. 191K"
+      ]
+    },
+    {
+      "label": "India-Russia Defence Cooperation Expands with Army Chief Dhiraj Seth's Engagement",
+      "category": "diplomacy",
+      "boolean_query": "india russia army chief dhiraj seth",
+      "terms": [
+        "India Russia army chief Dhiraj Seth",
+        "Dhiraj Seth Russia India defense",
+        "Indian Army Chief Russia engagement",
+        "Dhiraj Seth Russia defense talks",
+        "Indian Army Chief Moscow defense talks",
+        "India Russia military cooperation Dhiraj Seth",
+        "Dhiraj Seth Russian military training engagement"
+      ],
+      "sources": [
+        {
+          "title": "India-Russia Defence Cooperation Deepens As Army Chief Dhiraj Seth Expands Training And Capability Engagements",
+          "source_name": "Indian Defence News RSS",
+          "url": "https://www.indiandefensenews.in/2026/09/india-russia-defence-cooperation.html"
+        },
+        {
+          "title": "General Dhiraj Seth Takes Over as Indian Army Chief, First From Armoured Corps in 32 Years",
+          "source_name": "Defence Capital RSS",
+          "url": "https://defencecapital.in/2026/06/30/general-dhiraj-seth-takes-over-as-indian-army-chief-first-from-armoured-corps-in-32-years/"
+        }
+      ],
+      "source_headline": "India-Russia Defence Cooperation Deepens As Army Chief Dhiraj Seth Expands Training And Capability Engagements",
+      "source_name": "Indian Defence News RSS",
+      "source_url": "https://www.indiandefensenews.in/2026/09/india-russia-defence-cooperation.html"
+    },
+    {
+      "label": "India-Pakistan navy ship collision sparks alarm over unintended escalation",
+      "category": "defense",
+      "boolean_query": "india-pakistan maritime boundary naval ship encounter",
+      "terms": [
+        "India-Pakistan naval warship maritime collision incident",
+        "India-Pakistan international waters naval collision response",
+        "India-Pakistan diplomatic envoy summoned naval incident",
+        "India-Pakistan maritime boundary naval ship encounter",
+        "India-Pakistan international waters naval patrol altercation"
       ],
       "sources": [
         {
@@ -440,19 +546,9 @@
           "url": "https://www.aljazeera.com/news/2026/9/17/india-pakistan-navy-ship-collision-sparks-alarm-over-unintended-escalation"
         },
         {
-          "title": "Pakistan Claims Indian Ship Provoked Naval Collision",
-          "source_name": "IDRW India Category",
-          "url": "https://idrw.org/pakistan-claims-indian-ship-provoked-naval-collision/#respond"
-        },
-        {
-          "title": "India summons Pakistani diplomat after incident in Arabian Sea",
-          "source_name": "Al Jazeera",
-          "url": "https://www.aljazeera.com/news/2026/9/16/india-summons-pakistani-diplomat-after-incident-in-arabian-sea"
-        },
-        {
-          "title": "Pakistani Warship PNS Hunain Suffers Heavy Damage After Collision With Indian Navy Vessel In Arabian Sea: Report",
-          "source_name": "Indian Defence News RSS",
-          "url": "https://www.indiandefensenews.in/2026/09/pakistani-warship-pns-hunain-suffers.html"
+          "title": "Modi Commissions Three Indian Navy Ships in Kolkata, Links Shipbuilding to National Growth",
+          "source_name": "Defence Capital RSS",
+          "url": "https://defencecapital.in/2026/06/21/modi-commissions-three-indian-navy-ships-in-kolkata-links-shipbuilding-to-national-growth/"
         }
       ],
       "source_headline": "India-Pakistan navy ship collision sparks alarm over unintended escalation",
@@ -460,149 +556,90 @@
       "source_url": "https://www.aljazeera.com/news/2026/9/17/india-pakistan-navy-ship-collision-sparks-alarm-over-unintended-escalation"
     },
     {
-      "label": "US Navy Awards $200M for Blackbeard Hypersonic Missile",
+      "label": "India Seals Deal with KNDS for 126 THL20 Turrets for Light Combat Helicopter",
       "category": "defense",
-      "boolean_query": "us navy blackbeard hypersonic",
+      "boolean_query": "india knds thl20 turrets helicopter",
       "terms": [
-        "Castelion hypersonic weapon development",
-        "Blackbeard missile carrier integration",
-        "Awards 200M for Blackbeard",
-        "200M for Blackbeard Hypersonic",
-        "Hypersonic Missile for Carrier",
-        "Missile for Carrier Fighters",
-        "Navy Awards 200M for Blackbeard"
+        "India KNDS THL20 turrets helicopter",
+        "THL20 turrets for Indian helicopter",
+        "India-KNDS light combat helicopter",
+        "KNDS THL20 turrets India deal",
+        "Indian helicopter THL20 turrets"
       ],
       "sources": [
-        {
-          "title": "Navy Awards $200M for Blackbeard Hypersonic Missile for Carrier Fighters",
-          "source_name": "USNI News (U.S. Naval Institute)",
-          "url": "https://news.usni.org/2026/09/16/navy-awards-200m-for-blackbeard-hypersonic-missile-for-carrier-fighters"
-        },
-        {
-          "title": "US Navy awards defense startup $200 million for Blackbeard hypersonic missile",
-          "source_name": "Defense News RSS",
-          "url": "https://www.defensenews.com/news/your-navy/2026/09/17/us-navy-awards-defense-startup-200-million-for-blackbeard-hypersonic-missile/"
-        },
-        {
-          "title": "Castelion Secures U.S. Navy Production Order for Blackbeard Hypersonic Weapon",
-          "source_name": "Naval News Global",
-          "url": "https://www.navalnews.com/naval-news/2026/09/castelion-secures-u-s-navy-production-order-for-blackbeard-hypersonic-weapon/"
-        }
-      ],
-      "source_headline": "Navy Awards $200M for Blackbeard Hypersonic Missile for Carrier Fighters",
-      "source_name": "USNI News (U.S. Naval Institute)",
-      "source_url": "https://news.usni.org/2026/09/16/navy-awards-200m-for-blackbeard-hypersonic-missile-for-carrier-fighters"
-    },
-    {
-      "label": "KNDS THL20 Turrets Selected for India's Prachand Helicopter",
-      "category": "defense",
-      "boolean_query": "knds thl20 prachand",
-      "terms": [
-        "India Prachand helicopter upgrades",
-        "KNDS THL20 turret integration",
-        "Indian Light Combat Helicopter",
-        "HAL Prachand weapon system",
-        "France-India defense collaboration",
-        "Indian THL20 submarine",
-        "Indian THL20"
-      ],
-      "sources": [
-        {
-          "title": "KNDS THL20 Turrets Selected For India’s New Light Combat Helicopter Program",
-          "source_name": "IDRW RSS Feed",
-          "url": "https://idrw.org/knds-thl20-turrets-selected-for-indias-new-light-combat-helicopter-program/"
-        },
         {
           "title": "HAL Seals Deal With KNDS For 126 THL20 Turrets To Boost Light Combat Helicopter Prachand Firepower",
           "source_name": "Indian Defence News RSS",
           "url": "https://www.indiandefensenews.in/2026/09/hal-seals-deal-with-knds-for-126-thl20.html"
+        },
+        {
+          "title": "KNDS THL20 Turrets Selected For India’s New Light Combat Helicopter Program",
+          "source_name": "IDRW India Category",
+          "url": "https://idrw.org/knds-thl20-turrets-selected-for-indias-new-light-combat-helicopter-program/#respond"
         }
       ],
-      "source_headline": "KNDS THL20 Turrets Selected For India’s New Light Combat Helicopter Program",
-      "source_name": "IDRW RSS Feed",
-      "source_url": "https://idrw.org/knds-thl20-turrets-selected-for-indias-new-light-combat-helicopter-program/"
+      "source_headline": "HAL Seals Deal With KNDS For 126 THL20 Turrets To Boost Light Combat Helicopter Prachand Firepower",
+      "source_name": "Indian Defence News RSS",
+      "source_url": "https://www.indiandefensenews.in/2026/09/hal-seals-deal-with-knds-for-126-thl20.html",
+      "sample_tweets": [
+        "[OSINTdefender | @sentdefender | 13h] The U.S. State Department has approved a possible $24.3 billion sale of 48 F-35A Lightning II fighters to Saudi Arabia, marking a major expansion of the Kingdom’s advanced combat aircraft capabilities. The proposed package includes 49 Pratt & Whitney F135-PW-100 engines, along"
+      ]
     },
     {
-      "label": "HAL Delivers Tejas Twin-Seaters and Dhruv Copters to IAF",
+      "label": "HAL Completes Structural Assembly of LCA Mk2 Airframe for IAF",
       "category": "defense",
-      "boolean_query": "hal tejas dhruv iaf delivery",
+      "boolean_query": "hal lca mk2 airframe iaf assembly",
       "terms": [
-        "HAL Tejas Mk1A delivery IAF",
-        "Dhruv NG helicopter IAF",
-        "HAL aircraft production 2026",
-        "Indian Air Force modernization",
-        "HAL IAF procurement update",
-        "HAL to Deliver Tejas Twin-Seaters",
-        "HAL to Deliver Tejas Twin-Seaters HTT-40 Trainers"
+        "HAL LCA Mk2 airframe IAF assembly",
+        "LCA Mk2 structural assembly HAL",
+        "LCA Mk2 airframe completion HAL",
+        "HAL LCA Mk2 airframe assembly Indian Air Force",
+        "Tejas LCA Mk2 fighter jet HAL development",
+        "Indian Air Force LCA Mk2 ground run 2027",
+        "HAL Tejas Mk2 fighter aircraft assembly"
       ],
       "sources": [
         {
-          "title": "HAL to Deliver Tejas Twin-Seaters, HTT-40 Trainers to IAF and Dhruv Copters to Pawan Hans on Sept 18",
-          "source_name": "Defence.in Forum & News",
-          "url": "https://defence.in/"
-        },
-        {
-          "title": "HAL to Hand Over Tejas, HTT-40 and Dhruv NG to IAF",
+          "title": "LCA Mk2 Airframe Ready, Ground Run Set for March 2027 Say HAL",
           "source_name": "IDRW RSS Feed",
-          "url": "https://idrw.org/hal-to-hand-over-tejas-htt-40-and-dhruv-ng-to-iaf/"
+          "url": "https://idrw.org/lca-mk2-airframe-ready-ground-run-set-for-march-2027-say-hal/"
         }
       ],
-      "source_headline": "HAL to Deliver Tejas Twin-Seaters, HTT-40 Trainers to IAF and Dhruv Copters to Pawan Hans on Sept 18",
-      "source_name": "Defence.in Forum & News",
-      "source_url": "https://defence.in/"
+      "source_headline": "LCA Mk2 Airframe Ready, Ground Run Set for March 2027 Say HAL",
+      "source_name": "IDRW RSS Feed",
+      "source_url": "https://idrw.org/lca-mk2-airframe-ready-ground-run-set-for-march-2027-say-hal/"
     },
     {
-      "label": "Pakistan-US Drone Deal Sparks Regional Tensions",
+      "label": "China's Fourth Aircraft Carrier May Rival US Ford Class in Size",
       "category": "defense",
-      "boolean_query": "pakistan us drone deal",
+      "boolean_query": "china fourth carrier ford class size",
       "terms": [
-        "Pakistan Powerus drone contract",
-        "Pakistan Army drone procurement",
-        "Trump sons drone company",
-        "Pak Army Signs Drone",
-        "Army Signs Drone Deal",
-        "Pak Army Signs Drone Deal",
-        "Drone Deal With US Firm"
+        "China fourth aircraft carrier size Ford class",
+        "China carrier rival Ford class size",
+        "Chinas fourth carrier Ford class comparison",
+        "US Ford class vs China carrier size",
+        "China carrier development Ford class"
       ],
       "sources": [
         {
-          "title": "Pak Army Signs Drone Deal With US Firm Linked To Trump's Sons: Report",
-          "source_name": "NDTV",
-          "url": "https://www.ndtv.com/world-news/pakistan-army-signs-drone-deal-with-us-firm-linked-to-donald-trumps-sons-report-12061234"
-        }
-      ],
-      "source_headline": "Pak Army Signs Drone Deal With US Firm Linked To Trump's Sons: Report",
-      "source_name": "NDTV",
-      "source_url": "https://www.ndtv.com/world-news/pakistan-army-signs-drone-deal-with-us-firm-linked-to-donald-trumps-sons-report-12061234"
-    },
-    {
-      "label": "US-Saudi Civil Nuclear Cooperation Agreement Under Scrutiny",
-      "category": "economic",
-      "boolean_query": "us us-saudi civil nuclear deal",
-      "terms": [
-        "Kelsey Davenport nuclear FAQs",
-        "Saudi nuclear energy program",
-        "Nuclear proliferation risks",
-        "Saudi Agreement for Civil",
-        "Agreement for Civil Nuclear",
-        "Civil Nuclear Cooperation Answers",
-        "Saudi Agreement for Civil Nuclear"
-      ],
-      "sources": [
-        {
-          "title": "The U.S.-Saudi Agreement for Civil Nuclear Cooperation: Answers to FAQs By Kelsey Davenport",
-          "source_name": "Arms Control Association",
-          "url": "https://www.armscontrol.org/blog/2026-08-07/us-saudi-agreement-civil-nuclear-cooperation-answers-frequently-asked-questions"
+          "title": "Satellite imagery suggests China's fourth carrier could rival Ford class in size",
+          "source_name": "Janes All Defence News",
+          "url": "https://www.janes.com/defence-intelligence-insights/all-defence-news"
         },
         {
-          "title": "The U.S.-Saudi Agreement for Civil Nuclear Cooperation: Answers to FAQs",
-          "source_name": "Arms Control Association",
-          "url": "https://www.armscontrol.org/"
+          "title": "18 September 2026 Satellite imagery suggests China's fourth carrier could rival Ford class in size",
+          "source_name": "Janes All Defence News",
+          "url": "https://www.janes.com/defence-intelligence-insights/defence-news/sea/satellite-imagery-suggests-chinas-fourth-carrier-could-rival-ford-class-in-size"
+        },
+        {
+          "title": "Indonesia’s First Aircraft Carrier: Former Italian Ship ‘Garibaldi’ Reaches Domestic Waters",
+          "source_name": "Naval News Global",
+          "url": "https://www.navalnews.com/naval-news/2026/09/indonesias-first-aircraft-carrier-former-italian-ship-garibaldi-reaches-domestic-waters/"
         }
       ],
-      "source_headline": "The U.S.-Saudi Agreement for Civil Nuclear Cooperation: Answers to FAQs By Kelsey Davenport",
-      "source_name": "Arms Control Association",
-      "source_url": "https://www.armscontrol.org/blog/2026-08-07/us-saudi-agreement-civil-nuclear-cooperation-answers-frequently-asked-questions"
+      "source_headline": "Satellite imagery suggests China's fourth carrier could rival Ford class in size",
+      "source_name": "Janes All Defence News",
+      "source_url": "https://www.janes.com/defence-intelligence-insights/all-defence-news"
     }
   ]
 }

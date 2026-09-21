@@ -17,7 +17,20 @@ from browser_use import Browser
 from browser_use.browser.events import ScrollEvent
 from browser_use.llm import ChatOpenAI, UserMessage, SystemMessage
 
-# Scikit-learn imports for semantic headline grouping and 2D visualization via TF-IDF, PCA, and t-SNE
+# Machine Learning imports for dense semantic embeddings (Sentence-Transformers) and HDBSCAN clustering
+try:
+    from sentence_transformers import SentenceTransformer
+    SENTENCE_TRANSFORMERS_AVAILABLE = True
+except ImportError:
+    SENTENCE_TRANSFORMERS_AVAILABLE = False
+    print("Warning: sentence-transformers not installed. Semantic clustering will fall back to TF-IDF.")
+
+try:
+    from sklearn.cluster import HDBSCAN
+    HDBSCAN_AVAILABLE = True
+except ImportError:
+    HDBSCAN_AVAILABLE = False
+
 try:
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.metrics.pairwise import cosine_similarity
@@ -27,6 +40,26 @@ try:
 except ImportError:
     SKLEARN_AVAILABLE = False
     print("Warning: scikit-learn not installed. Headline grouping will fall back to source-based ordering.")
+
+# Global in-memory cache for the SentenceTransformer model instance
+global_sentence_transformer_model_instance = None
+
+def get_sentence_transformer_model():
+    # This helper function loads the lightweight all-MiniLM-L6-v2 model once and keeps it in memory
+    global global_sentence_transformer_model_instance
+    if global_sentence_transformer_model_instance is not None:
+        return global_sentence_transformer_model_instance
+
+    if not SENTENCE_TRANSFORMERS_AVAILABLE:
+        return None
+
+    try:
+        loaded_model = SentenceTransformer("all-MiniLM-L6-v2")
+        global_sentence_transformer_model_instance = loaded_model
+        return global_sentence_transformer_model_instance
+    except Exception as model_load_error:
+        print("Warning: Failed to load SentenceTransformer model:", model_load_error)
+        return None
 
 # Load environment configuration values from .env file with override enabled
 load_dotenv(override=True)
@@ -4102,35 +4135,20 @@ def compute_headline_similarity_matrix(headlines_list):
 
 def group_headlines_into_story_clusters(
     news_sources_intel_dictionary,
-    similarity_threshold=0.18,
-    minimum_cluster_size=1,
+    similarity_threshold=0.65,
+    minimum_cluster_size=2,
     maximum_cluster_size=15,
     headline_sources_metadata_map=None
 ):
     """
-    Groups similar headlines from different sources into "story clusters".
+    Groups similar headlines from different sources into 'story clusters' using
+    dense semantic embeddings (Sentence-Transformers all-MiniLM-L6-v2) and HDBSCAN
+    density clustering with semantic medoid verification.
 
     Each cluster represents a single real-world news story that multiple sources
-    may have reported on with slightly different wording.
-
-    Parameters:
-        news_sources_intel_dictionary: Dict[str, List[str]] mapping source_name -> headlines
-        similarity_threshold: Minimum cosine similarity to consider two headlines as the same story.
-                              0.30 is intentionally permissive to catch paraphrased headlines.
-        minimum_cluster_size: Minimum number of headlines in a cluster (1 = include singles)
-        maximum_cluster_size: Maximum headlines per cluster to prevent mega-clusters
-        headline_sources_metadata_map: Optional dict mapping headline -> metadata (including summary)
-
-    Returns:
-        List of cluster dictionaries, each containing:
-        - "cluster_id": integer index
-        - "representative_headline": the longest/most descriptive headline in the cluster
-        - "headlines": list of all headline strings in this cluster
-        - "source_names": list of source names that contributed headlines to this cluster
-        - "headline_count": number of headlines in the cluster
-        - "multi_source": True if headlines came from 2+ different sources
+    may have reported on with paraphrased wording.
     """
-    print("    Grouping similar headlines using TF-IDF + cosine similarity...")
+    print("    Grouping headlines using Dense Semantic Embeddings + HDBSCAN...")
 
     # Step 1: Flatten all headlines into a single list, tracking which source each came from
     all_headlines_flat_list = []
@@ -4143,23 +4161,25 @@ def group_headlines_into_story_clusters(
             headline_text = headlines_for_this_source[headline_index]
             if "scroll element" in headline_text.lower():
                 continue
-            all_headlines_flat_list.append(headline_text)
+            if not headline_text.strip():
+                continue
+
+            all_headlines_flat_list.append(headline_text.strip())
             all_source_names_flat_list.append(source_name)
 
             # Enrich clustering representation with sub-headline summary if available
-            clustering_text = headline_text
+            clustering_text = headline_text.strip()
             if headline_sources_metadata_map is not None and headline_text in headline_sources_metadata_map:
                 metadata_entry = headline_sources_metadata_map[headline_text]
                 summary_text = metadata_entry.get("summary", "")
                 if summary_text and len(summary_text.strip()) > 15:
-                    clustering_text = headline_text + " " + summary_text.strip()
+                    clustering_text = headline_text.strip() + ". " + summary_text.strip()[:200]
             all_clustering_texts_list.append(clustering_text)
 
     total_headline_count = len(all_headlines_flat_list)
     print(f"    Total headlines to cluster: {total_headline_count}")
 
     if total_headline_count < 2:
-        # Not enough headlines to cluster, just return each as its own cluster
         single_cluster_list = []
         for index in range(total_headline_count):
             single_cluster_list.append({
@@ -4172,91 +4192,149 @@ def group_headlines_into_story_clusters(
             })
         return single_cluster_list
 
-    # Step 2: Compute the similarity matrix using enriched headline + summary texts
-    similarity_matrix = compute_headline_similarity_matrix(all_clustering_texts_list)
+    # Step 2: Attempt dense embedding clustering via Sentence-Transformers and HDBSCAN
+    sentence_model = get_sentence_transformer_model()
+    use_dense_clustering = sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE and HDBSCAN_AVAILABLE
 
-    if similarity_matrix is None:
-        # Fallback: return each headline as its own cluster if similarity computation failed
-        fallback_clusters_list = []
+    final_cluster_assignment_map = {}
+    singleton_id_counter = 100000
+
+    if use_dense_clustering:
+        print("    Computing 384-dimensional dense semantic embeddings via all-MiniLM-L6-v2...")
+        dense_embeddings = sentence_model.encode(
+            all_clustering_texts_list,
+            normalize_embeddings=True,
+            show_progress_bar=False
+        )
+
+        print("    Running HDBSCAN density clustering with semantic medoid verification...")
+        hdbscan_clusterer = HDBSCAN(
+            min_cluster_size=2,
+            min_samples=1,
+            metric="euclidean",
+            copy=True
+        )
+        raw_cluster_labels = hdbscan_clusterer.fit_predict(dense_embeddings)
+
+        # Collect unique raw cluster labels
+        unique_raw_labels_set = set()
+        for label_index in range(len(raw_cluster_labels)):
+            unique_raw_labels_set.add(int(raw_cluster_labels[label_index]))
+
+        for current_raw_label in unique_raw_labels_set:
+            member_headline_indices = []
+            for headline_index in range(len(raw_cluster_labels)):
+                if int(raw_cluster_labels[headline_index]) == current_raw_label:
+                    member_headline_indices.append(headline_index)
+
+            # Isolated outliers or singletons (-1) are assigned unique individual IDs
+            if current_raw_label == -1 or len(member_headline_indices) < 2:
+                for member_index in member_headline_indices:
+                    final_cluster_assignment_map[member_index] = singleton_id_counter
+                    singleton_id_counter = singleton_id_counter + 1
+                continue
+
+            # Calculate pairwise cosine similarity among cluster members
+            member_embeddings_array = dense_embeddings[member_headline_indices]
+            pairwise_similarity_matrix = cosine_similarity(member_embeddings_array)
+
+            # Find the semantic medoid (member with highest total similarity to other members)
+            highest_similarity_sum = -1.0
+            medoid_local_index = 0
+            for row_index in range(len(member_headline_indices)):
+                current_row_sum = 0.0
+                for col_index in range(len(member_headline_indices)):
+                    current_row_sum = current_row_sum + float(pairwise_similarity_matrix[row_index][col_index])
+                if current_row_sum > highest_similarity_sum:
+                    highest_similarity_sum = current_row_sum
+                    medoid_local_index = row_index
+
+            # Filter out members that do not meet the minimum semantic threshold to the medoid
+            valid_cohesive_member_indices = []
+            for local_index in range(len(member_headline_indices)):
+                similarity_to_medoid = float(pairwise_similarity_matrix[local_index][medoid_local_index])
+                actual_headline_index = member_headline_indices[local_index]
+                if similarity_to_medoid >= similarity_threshold:
+                    valid_cohesive_member_indices.append(actual_headline_index)
+                else:
+                    final_cluster_assignment_map[actual_headline_index] = singleton_id_counter
+                    singleton_id_counter = singleton_id_counter + 1
+
+            if len(valid_cohesive_member_indices) >= 2:
+                for valid_index in valid_cohesive_member_indices:
+                    final_cluster_assignment_map[valid_index] = current_raw_label
+            else:
+                for valid_index in valid_cohesive_member_indices:
+                    final_cluster_assignment_map[valid_index] = singleton_id_counter
+                    singleton_id_counter = singleton_id_counter + 1
+
+    else:
+        # Fallback to TF-IDF cosine similarity if sentence transformers or HDBSCAN are unavailable
+        print("    Notice: Falling back to TF-IDF cosine similarity clustering...")
+        similarity_matrix = compute_headline_similarity_matrix(all_clustering_texts_list)
+        if similarity_matrix is None:
+            fallback_clusters_list = []
+            for index in range(total_headline_count):
+                fallback_clusters_list.append({
+                    "cluster_id": index,
+                    "representative_headline": all_headlines_flat_list[index],
+                    "headlines": [all_headlines_flat_list[index]],
+                    "source_names": [all_source_names_flat_list[index]],
+                    "headline_count": 1,
+                    "multi_source": False
+                })
+            return fallback_clusters_list
+
+        cluster_assignment_list = []
         for index in range(total_headline_count):
-            fallback_clusters_list.append({
-                "cluster_id": index,
-                "representative_headline": all_headlines_flat_list[index],
-                "headlines": [all_headlines_flat_list[index]],
-                "source_names": [all_source_names_flat_list[index]],
-                "headline_count": 1,
-                "multi_source": False
-            })
-        return fallback_clusters_list
+            cluster_assignment_list.append(index)
 
-    # Step 3: Agglomerative-style clustering using greedy merging
-    # We assign each headline to a cluster. Start with each headline in its own cluster.
-    # Then merge clusters whose headlines have similarity above the threshold.
+        def find_cluster_root(headline_index):
+            root_index = headline_index
+            while cluster_assignment_list[root_index] != root_index:
+                root_index = cluster_assignment_list[root_index]
+            current_index = headline_index
+            while current_index != root_index:
+                next_index = cluster_assignment_list[current_index]
+                cluster_assignment_list[current_index] = root_index
+                current_index = next_index
+            return root_index
 
-    # Track which cluster each headline belongs to (initially, each headline is its own cluster)
-    cluster_assignment_list = []
-    for index in range(total_headline_count):
-        cluster_assignment_list.append(index)
+        for row_index in range(total_headline_count):
+            for col_index in range(row_index + 1, total_headline_count):
+                similarity_score = similarity_matrix[row_index][col_index]
+                if similarity_score >= 0.25:
+                    root_of_row = find_cluster_root(row_index)
+                    root_of_col = find_cluster_root(col_index)
+                    if root_of_row != root_of_col:
+                        count_for_row_cluster = 0
+                        count_for_col_cluster = 0
+                        for check_index in range(total_headline_count):
+                            check_root = find_cluster_root(check_index)
+                            if check_root == root_of_row:
+                                count_for_row_cluster = count_for_row_cluster + 1
+                            if check_root == root_of_col:
+                                count_for_col_cluster = count_for_col_cluster + 1
+                        if (count_for_row_cluster + count_for_col_cluster) <= maximum_cluster_size:
+                            cluster_assignment_list[root_of_col] = root_of_row
 
-    # Find the root cluster ID for a headline (with path compression for union-find)
-    def find_cluster_root(headline_index):
-        # Follow the chain until we find a headline that points to itself
-        root_index = headline_index
-        while cluster_assignment_list[root_index] != root_index:
-            root_index = cluster_assignment_list[root_index]
+        for headline_index in range(total_headline_count):
+            final_cluster_assignment_map[headline_index] = find_cluster_root(headline_index)
 
-        # Path compression: point all intermediate nodes directly to root
-        current_index = headline_index
-        while current_index != root_index:
-            next_index = cluster_assignment_list[current_index]
-            cluster_assignment_list[current_index] = root_index
-            current_index = next_index
-
-        return root_index
-
-    # Merge headlines that are similar enough
-    for row_index in range(total_headline_count):
-        for col_index in range(row_index + 1, total_headline_count):
-            similarity_score = similarity_matrix[row_index][col_index]
-
-            if similarity_score >= similarity_threshold:
-                # These two headlines are similar enough to be the same story
-                root_of_row = find_cluster_root(row_index)
-                root_of_col = find_cluster_root(col_index)
-
-                if root_of_row != root_of_col:
-                    # Count how many headlines are already in each cluster
-                    count_for_row_cluster = 0
-                    count_for_col_cluster = 0
-                    for check_index in range(total_headline_count):
-                        check_root = find_cluster_root(check_index)
-                        if check_root == root_of_row:
-                            count_for_row_cluster = count_for_row_cluster + 1
-                        if check_root == root_of_col:
-                            count_for_col_cluster = count_for_col_cluster + 1
-
-                    merged_size = count_for_row_cluster + count_for_col_cluster
-
-                    # Only merge if the combined cluster wouldn't exceed our maximum
-                    if merged_size <= maximum_cluster_size:
-                        cluster_assignment_list[root_of_col] = root_of_row
-
-    # Step 4: Collect headlines into their final clusters
+    # Step 3: Group headline indices by their final cluster ID
     clusters_dictionary = {}
     for headline_index in range(total_headline_count):
-        cluster_root = find_cluster_root(headline_index)
-        if cluster_root not in clusters_dictionary:
-            clusters_dictionary[cluster_root] = {
-                "headline_indices": []
-            }
-        clusters_dictionary[cluster_root]["headline_indices"].append(headline_index)
+        cluster_key = final_cluster_assignment_map[headline_index]
+        if cluster_key not in clusters_dictionary:
+            clusters_dictionary[cluster_key] = []
+        clusters_dictionary[cluster_key].append(headline_index)
 
-    # Step 5: Build the output cluster list with metadata
+    # Step 4: Build output cluster objects with semantic medoids
     output_clusters_list = []
     cluster_id_counter = 0
 
-    for cluster_root_id in clusters_dictionary:
-        member_indices = clusters_dictionary[cluster_root_id]["headline_indices"]
+    for cluster_key in clusters_dictionary:
+        member_indices = clusters_dictionary[cluster_key]
 
         cluster_headlines_list = []
         cluster_source_names_list = []
@@ -4267,11 +4345,27 @@ def group_headlines_into_story_clusters(
             if source_name not in cluster_source_names_list:
                 cluster_source_names_list.append(source_name)
 
-        # Pick the representative headline as the longest one (usually most descriptive)
-        representative_headline = cluster_headlines_list[0]
-        for headline in cluster_headlines_list:
-            if len(headline) > len(representative_headline):
-                representative_headline = headline
+        # Select representative headline:
+        # If dense embeddings are available and cluster has 2+ headlines, use semantic medoid
+        if use_dense_clustering and len(member_indices) >= 2:
+            member_embeddings_array = dense_embeddings[member_indices]
+            pairwise_similarity_matrix = cosine_similarity(member_embeddings_array)
+            highest_similarity_sum = -1.0
+            medoid_local_index = 0
+            for row_index in range(len(member_indices)):
+                current_row_sum = 0.0
+                for col_index in range(len(member_indices)):
+                    current_row_sum = current_row_sum + float(pairwise_similarity_matrix[row_index][col_index])
+                if current_row_sum > highest_similarity_sum:
+                    highest_similarity_sum = current_row_sum
+                    medoid_local_index = row_index
+            representative_headline = cluster_headlines_list[medoid_local_index]
+        else:
+            # Fallback: pick longest headline
+            representative_headline = cluster_headlines_list[0]
+            for headline_item in cluster_headlines_list:
+                if len(headline_item) > len(representative_headline):
+                    representative_headline = headline_item
 
         is_multi_source = len(cluster_source_names_list) >= 2
 
@@ -4286,14 +4380,12 @@ def group_headlines_into_story_clusters(
 
         cluster_id_counter = cluster_id_counter + 1
 
-    # Step 6: Sort clusters so multi-source clusters appear first (they represent
-    # more broadly reported stories), then by headline count descending
+    # Step 5: Sort clusters so multi-source clusters appear first, then by headline count descending
     for outer_index in range(len(output_clusters_list)):
         for inner_index in range(outer_index + 1, len(output_clusters_list)):
             outer_cluster = output_clusters_list[outer_index]
             inner_cluster = output_clusters_list[inner_index]
 
-            # Multi-source clusters get priority
             outer_priority = 0
             if outer_cluster["multi_source"]:
                 outer_priority = 1000 + outer_cluster["headline_count"]
@@ -4324,7 +4416,6 @@ def group_headlines_into_story_clusters(
     print(f"      → {multi_source_count} multi-source clusters (same story from 2+ sources)")
     print(f"      → {single_source_count} single-source clusters (unique stories)")
 
-    # Print top 5 multi-source clusters for visibility
     printed_multi_source_count = 0
     for cluster in output_clusters_list:
         if cluster["multi_source"] and printed_multi_source_count < 5:
@@ -4490,24 +4581,39 @@ def build_clustered_dossier_sections(
 
 def compute_similarity_score_for_correlation(topic_text, headline_text, summary_text=""):
     """
-    Computes a TF-IDF cosine similarity score between a topic description
-    and a single headline (optionally enriched with its summary snippet).
-    Used by correlate_topics_with_sources to improve matching accuracy beyond simple word overlap.
+    Computes a dense semantic cosine similarity score between a topic description
+    and a single headline (optionally enriched with its summary snippet) using
+    Sentence-Transformers all-MiniLM-L6-v2, falling back to TF-IDF if unavailable.
+    Used by correlate_topics_with_sources to accurately connect stories across outlets.
 
     Returns a float between 0.0 and 1.0.
     """
-    if not SKLEARN_AVAILABLE:
-        return 0.0
-
     cleaned_topic = clean_headline_text_for_similarity(topic_text)
 
     headline_content_to_compare = headline_text
     if summary_text is not None and len(summary_text.strip()) > 10:
-        headline_content_to_compare = headline_text + " " + summary_text.strip()
+        headline_content_to_compare = headline_text + ". " + summary_text.strip()[:200]
 
     cleaned_headline = clean_headline_text_for_similarity(headline_content_to_compare)
 
     if len(cleaned_topic) < 3 or len(cleaned_headline) < 3:
+        return 0.0
+
+    # Attempt dense embedding similarity first
+    sentence_model = get_sentence_transformer_model()
+    if sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE:
+        try:
+            pair_embeddings = sentence_model.encode(
+                [cleaned_topic, cleaned_headline],
+                normalize_embeddings=True,
+                show_progress_bar=False
+            )
+            dense_similarity_score = float(cosine_similarity(pair_embeddings[0:1], pair_embeddings[1:2])[0][0])
+            return dense_similarity_score
+        except Exception:
+            pass
+
+    if not SKLEARN_AVAILABLE:
         return 0.0
 
     texts_to_compare = [cleaned_topic, cleaned_headline]
@@ -4530,35 +4636,57 @@ def compute_similarity_score_for_correlation(topic_text, headline_text, summary_
 
 def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similarity_threshold=0.20):
     # Rigorously detects and merges duplicate synthesized topics that cover the same breaking event.
-    # Uses TF-IDF + cosine similarity across the normalized label and terms of each topic.
-    # If two topics exceed the similarity threshold (default 0.20), the lower-ranked duplicate topic
+    # Uses dense semantic embeddings from Sentence-Transformers when available, falling back to TF-IDF.
+    # If two topics exceed the similarity threshold, the lower-ranked duplicate topic
     # is merged into the higher-ranked one (combining unique terms and sources) and removed.
-    if not SKLEARN_AVAILABLE or len(topics_list) < 2:
+    if len(topics_list) < 2:
         return topics_list
 
-    print("    Running topic-level cosine similarity deduplication...")
+    print("    Running topic-level semantic deduplication...")
 
-    # Build text representation for each topic: double-weight label + terms
+    # Build text representation for each topic: label and terms
     topic_text_representations = []
     for topic_item in topics_list:
         topic_label = str(topic_item.get("label", ""))
         topic_terms = " ".join([str(t) for t in topic_item.get("terms", [])])
-        combined_text = f"{topic_label} {topic_label} {topic_terms}"
+        combined_text = f"{topic_label}. {topic_terms}"
         cleaned_rep = clean_headline_text_for_similarity(combined_text)
         topic_text_representations.append(cleaned_rep)
 
-    vectorizer = TfidfVectorizer(
-        ngram_range=(1, 2),
-        min_df=1,
-        stop_words='english',
-        sublinear_tf=True
-    )
+    sentence_model = get_sentence_transformer_model()
+    sim_matrix = None
+    active_dedup_threshold = similarity_threshold
 
-    try:
-        tfidf_matrix = vectorizer.fit_transform(topic_text_representations)
-        sim_matrix = cosine_similarity(tfidf_matrix)
-    except Exception as err:
-        print(f"    Notice: Topic deduplication similarity calculation skipped: {err}")
+    if sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE:
+        try:
+            dense_topic_embeddings = sentence_model.encode(
+                topic_text_representations,
+                normalize_embeddings=True,
+                show_progress_bar=False
+            )
+            sim_matrix = cosine_similarity(dense_topic_embeddings)
+            # For dense embeddings, 0.78 indicates identical real-world event coverage
+            active_dedup_threshold = 0.78
+        except Exception as dense_error:
+            print(f"    Notice: Dense topic deduplication error ({dense_error}), falling back to TF-IDF...")
+            sim_matrix = None
+
+    if sim_matrix is None and SKLEARN_AVAILABLE:
+        try:
+            vectorizer = TfidfVectorizer(
+                ngram_range=(1, 2),
+                min_df=1,
+                stop_words='english',
+                sublinear_tf=True
+            )
+            tfidf_matrix = vectorizer.fit_transform(topic_text_representations)
+            sim_matrix = cosine_similarity(tfidf_matrix)
+            active_dedup_threshold = similarity_threshold
+        except Exception as err:
+            print(f"    Notice: Topic deduplication similarity calculation skipped: {err}")
+            return topics_list
+
+    if sim_matrix is None:
         return topics_list
 
     duplicate_indices_set = set()
@@ -4572,7 +4700,7 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                 continue
 
             similarity_score = float(sim_matrix[outer_idx][inner_idx])
-            if similarity_score >= similarity_threshold:
+            if similarity_score >= active_dedup_threshold:
                 primary_topic = topics_list[outer_idx]
                 duplicate_topic = topics_list[inner_idx]
                 print(f"    Detected duplicate topic (cosine similarity: {similarity_score:.2f}):")
@@ -6820,26 +6948,50 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
             "sources_summary": []
         }
 
-    # Extract all headline text strings for vectorization
+    # Extract all headline text strings for vectorization and projection
     headline_texts_for_projection = []
     for article_item in flat_articles_list:
-        headline_texts_for_projection.append(article_item["headline"])
+        text_entry = article_item["headline"]
+        if article_item.get("summary") and len(article_item["summary"].strip()) > 15:
+            text_entry = text_entry + ". " + article_item["summary"].strip()[:150]
+        headline_texts_for_projection.append(text_entry)
 
     # Compute 2D projections via PCA and t-SNE
     raw_pca_coordinates = []
     raw_tsne_coordinates = []
 
-    if SKLEARN_AVAILABLE and total_articles_count >= 3:
+    sentence_model = get_sentence_transformer_model()
+    use_dense_projection = sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE and total_articles_count >= 3
+
+    if use_dense_projection:
+        try:
+            dense_semantic_vectors = sentence_model.encode(
+                headline_texts_for_projection,
+                normalize_embeddings=True,
+                show_progress_bar=False
+            )
+
+            # Compute PCA coordinates from dense semantic vectors
+            pca_model = PCA(n_components=2, random_state=42)
+            raw_pca_coordinates = pca_model.fit_transform(dense_semantic_vectors)
+
+            # Compute t-SNE coordinates from dense semantic vectors
+            perplexity_setting = min(30, max(5, total_articles_count // 10))
+            tsne_model = TSNE(n_components=2, perplexity=perplexity_setting, random_state=42, init="pca", learning_rate="auto")
+            raw_tsne_coordinates = tsne_model.fit_transform(dense_semantic_vectors)
+        except Exception as dense_error:
+            print("Notice: Dense projection calculation failed, falling back to TF-IDF:", dense_error)
+            use_dense_projection = False
+
+    if not use_dense_projection and SKLEARN_AVAILABLE and total_articles_count >= 3:
         try:
             tfidf_vectorizer = TfidfVectorizer(stop_words="english", min_df=1, ngram_range=(1, 2))
             tfidf_matrix = tfidf_vectorizer.fit_transform(headline_texts_for_projection)
 
-            # Compute PCA coordinates
             pca_model = PCA(n_components=2, random_state=42)
             dense_tfidf_matrix = tfidf_matrix.toarray()
             raw_pca_coordinates = pca_model.fit_transform(dense_tfidf_matrix)
 
-            # Compute t-SNE coordinates with TruncatedSVD pre-reduction
             max_components = min(30, tfidf_matrix.shape[1] - 1)
             if max_components >= 2:
                 truncated_svd_model = TruncatedSVD(n_components=max_components, random_state=42)
@@ -6851,7 +7003,7 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
             tsne_model = TSNE(n_components=2, perplexity=perplexity_setting, random_state=42, init="pca", learning_rate="auto")
             raw_tsne_coordinates = tsne_model.fit_transform(reduced_feature_matrix)
         except Exception as error_message:
-            print("Error during projection calculation:", error_message)
+            print("Error during fallback projection calculation:", error_message)
             raw_pca_coordinates = []
             raw_tsne_coordinates = []
 

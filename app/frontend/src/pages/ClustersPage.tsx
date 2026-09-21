@@ -568,7 +568,7 @@ export function ClustersPage(props: ClustersPageProps) {
                 Visualise News Clusters
               </h1>
               <p className="text-xs text-muted-foreground">
-                2D Semantic space projection of raw news story clusters and articles using TF-IDF + {currentProjectionAlgorithm.toUpperCase()}
+                2D Semantic space projection of raw news story clusters and articles using Dense Embeddings (all-MiniLM-L6-v2) + {currentProjectionAlgorithm.toUpperCase()}
               </p>
             </div>
           </div>

@@ -372,6 +372,11 @@ def get_single_run_details(run_identifier: int):
 @app.post("/api/database/clear")
 @app.delete("/api/runs")
 def clear_entire_database_and_all_intelligence():
+    global cached_clusters_visualization_result
+    global cached_clusters_visualization_key
+    cached_clusters_visualization_result = {}
+    cached_clusters_visualization_key = None
+
     # Clears all run records in the SQLite database
     clear_all_pipeline_runs()
 

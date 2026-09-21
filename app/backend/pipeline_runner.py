@@ -292,7 +292,9 @@ async def run_single_country_pipeline(
                     xml_root = trends.ElementTree.fromstring(response.content)
                     channel_element = xml_root.find("channel")
                     if channel_element is not None:
-                        for feed_item in channel_element.findall("item"):
+                        # Process only the first 15 items on the landing feed to avoid deep historical archives
+                        feed_items_slice = channel_element.findall("item")[:15]
+                        for feed_item in feed_items_slice:
                             title_element = feed_item.find("title")
                             link_element = feed_item.find("link")
                             desc_element = feed_item.find("description")
@@ -321,6 +323,14 @@ async def run_single_country_pipeline(
                 response = trends.requests.get(source_url, timeout=12, headers=desktop_browser_headers)
                 if response.status_code == 200:
                     html_soup = trends.BeautifulSoup(response.text, "html.parser")
+
+                    # Remove non-content elements before extracting headlines to prevent grabbing old archives or sidebar links
+                    for unwanted_tag in html_soup.find_all(["footer", "nav", "aside", "header", "script", "style"]):
+                        unwanted_tag.decompose()
+                    for unwanted_container in html_soup.find_all(attrs={"class": re.compile(r'footer|archive|pagination|sidebar|related|recommended|most-popular|most-read', re.IGNORECASE)}):
+                        unwanted_container.decompose()
+                    for unwanted_container in html_soup.find_all(attrs={"id": re.compile(r'footer|archive|pagination|sidebar|related|recommended|most-popular|most-read', re.IGNORECASE)}):
+                        unwanted_container.decompose()
 
                     # Priority extraction for Geo TV: capture breaking LIVE banner headlines and top stories first
                     if "geo.tv" in source_url.lower():

@@ -209,6 +209,7 @@ DANGLING_TRAILING_WORDS_SET = {
     "single", "joint", "total", "major", "time", "been",
     "could", "would", "should", "might", "will", "can", "may", "new", "also",
     "says", "urges", "claims", "hopes", "signals", "seeks",
+    "threatens", "threaten", "threatened", "vows", "vow", "vowing",
     "russian", "chinese", "indian", "pakistani", "american", "saudi",
     "iranian", "israeli", "yemeni", "british", "french", "german", "korean",
     "ukrainian", "turkish", "taiwanese", "japanese",
@@ -225,6 +226,7 @@ DANGLING_LEADING_WORDS_SET = {
     "between", "from", "that", "which", "amid", "into", "about", "could", "would",
     "should", "will", "can", "also", "after", "before", "during", "without", "within",
     "says", "warns", "claims", "urges", "amidst", "because", "while", "when",
+    "threatens", "threaten", "threatened",
     "the", "a", "an",
     "it", "they", "he", "she", "we", "its", "their", "our", "my", "your", "his", "her",
     "get", "got", "involved",
@@ -507,14 +509,20 @@ def clean_and_sanitize_keyword_phrase(raw_term_string):
     # 8. Remove stray dashes surrounded by spaces, while preserving internal hyphens in words like DF-15A or Saudi-led
     cleaned_phrase = re.sub(r'\s+-\s+', ' ', cleaned_phrase)
 
-    # 9. Remove weird symbols like @, ~, |, \, /, ^, *, ?, !, :, ;, % (preserve hyphens, hashtags, and dollar signs)
-    cleaned_phrase = re.sub(r'[^a-zA-Z0-9\s\-#$]', '', cleaned_phrase)
+    # 9. Remove weird symbols like @, ~, |, \, /, ^, *, ?, !, :, ; while preserving:
+    #    - Percentages (%) e.g. 10.1%, 5%
+    #    - Currency symbols ($, €, £, ₹) e.g. $24.3B, $200M
+    #    - Hyphens (-) e.g. DF-15A, N-25
+    #    - Decimals in numbers (e.g. 10.1%, $24.3B)
+    cleaned_phrase = re.sub(r'(?<=\d)\.(?=\d)', '___NUMDEC___', cleaned_phrase)
+    cleaned_phrase = re.sub(r'[^a-zA-Z0-9\s\-#$€£₹%_]', '', cleaned_phrase)
+    cleaned_phrase = cleaned_phrase.replace('___NUMDEC___', '.')
 
     # 10. Normalize internal whitespace
     cleaned_phrase = re.sub(r'\s+', ' ', cleaned_phrase).strip()
 
     # 11. Strip any trailing or leading punctuation and dangling prepositions/conjunctions
-    cleaned_phrase = cleaned_phrase.rstrip(":, -–—\"'")
+    cleaned_phrase = cleaned_phrase.rstrip(":, -–—\"'.")
     cleaned_phrase = strip_dangling_trailing_words(cleaned_phrase)
     cleaned_phrase = strip_dangling_leading_words(cleaned_phrase)
 
@@ -530,6 +538,10 @@ def clean_headline_for_search_term(raw_headline_text):
     # 1. Strip raw HTML tags and entities
     cleaned_term = re.sub(r'<[^>]+>', ' ', cleaned_term)
     cleaned_term = re.sub(r'&[a-zA-Z]+;', ' ', cleaned_term)
+
+    # 1b. Strip leading ranking numbers or list counters (e.g. '2\n', '02\n', '1. ', '2) ', '#3 ')
+    cleaned_term = re.sub(r'^\s*#?\d{1,2}\s*[\n\r]+\s*', '', cleaned_term)
+    cleaned_term = re.sub(r'^\s*#?\d{1,2}\s*[\.\)\:\-]\s+', '', cleaned_term)
 
     # 2. Fix glued media indicators like '?Video' into '?'
     cleaned_term = re.sub(r'\?(Video|Photos?|Audio|Updated|Reports?|Watch)\b', '?', cleaned_term, flags=re.IGNORECASE)
@@ -560,24 +572,7 @@ def clean_headline_for_search_term(raw_headline_text):
     # 10. Normalize internal whitespace
     cleaned_term = " ".join(cleaned_term.split())
 
-    # 11. Manage character length up to 120 chars without cutting mid-word or mid-clause
-    if len(cleaned_term) > 120:
-        boundary_cut_position = -1
-        for separator in [';', ' - ', ': ', ', ']:
-            position = cleaned_term[:120].rfind(separator)
-            if position > 50:
-                boundary_cut_position = position
-                break
-        if boundary_cut_position > 50:
-            cleaned_term = cleaned_term[:boundary_cut_position]
-        else:
-            space_position = cleaned_term[:120].rfind(' ')
-            if space_position > 50:
-                cleaned_term = cleaned_term[:space_position]
-            else:
-                cleaned_term = cleaned_term[:120]
-
-    # 12. Strip any dangling trailing prepositions or conjunctions
+    # 11. Strip any dangling trailing prepositions or conjunctions
     cleaned_term = strip_dangling_trailing_words(cleaned_term)
 
     return cleaned_term.strip()
@@ -839,7 +834,8 @@ def fetch_headlines_from_configured_sources(sources_list):
                 xml_root_element = ElementTree.fromstring(http_response_object.content)
                 channel_element = xml_root_element.find("channel")
                 if channel_element is not None:
-                    feed_items_list = channel_element.findall("item")
+                    # Process only the first 15 items on the landing feed to avoid deep historical archives
+                    feed_items_list = channel_element.findall("item")[:15]
                     for item_index in range(len(feed_items_list)):
                         current_feed_item = feed_items_list[item_index]
                         title_element = current_feed_item.find("title")
@@ -859,6 +855,14 @@ def fetch_headlines_from_configured_sources(sources_list):
                 http_response_object = requests.get(source_url, headers=request_headers_dictionary, timeout=12)
                 http_response_object.encoding = "utf-8"
                 html_soup_parser = BeautifulSoup(http_response_object.text, "html.parser")
+
+                # Remove non-content elements before extracting headlines to prevent grabbing old archives or sidebar links
+                for unwanted_tag in html_soup_parser.find_all(["footer", "nav", "aside", "header", "script", "style"]):
+                    unwanted_tag.decompose()
+                for unwanted_container in html_soup_parser.find_all(attrs={"class": re.compile(r'footer|archive|pagination|sidebar|related|recommended|most-popular|most-read', re.IGNORECASE)}):
+                    unwanted_container.decompose()
+                for unwanted_container in html_soup_parser.find_all(attrs={"id": re.compile(r'footer|archive|pagination|sidebar|related|recommended|most-popular|most-read', re.IGNORECASE)}):
+                    unwanted_container.decompose()
 
                 # Priority extraction for Geo TV: capture breaking LIVE banner headlines and top stories first
                 if "geo.tv" in source_url.lower():
@@ -2985,7 +2989,8 @@ BUZZWORD_STOP_WORDS = {
     "makes", "made", "seen", "reportedly", "allegedly", "updated", "hours", "ago",
     "begins", "began", "starts", "started", "part", "near", "across", "ahead",
     "first", "second", "third", "its", "their", "our", "could", "would", "marks",
-    "shows", "as", "is", "are", "was", "were", "be", "being", "been", "holy", "sites"
+    "shows", "as", "is", "are", "was", "were", "be", "being", "been", "holy", "sites",
+    "threatens", "threaten", "threatened", "vows", "vow", "vowing"
 }
 
 BUZZWORD_COUNTRY_NORMALIZATION_MAP = {
@@ -3030,6 +3035,11 @@ def get_word_buzzword_weight(clean_word_string):
     if clean_word_string in event_action_words_list:
         return 5
 
+    # Percentages, dollar/money figures, and numeric codes (e.g., 10.1%, $24.3b, $200m, 50%, DF-15A)
+    # These carry exceptionally high information density and should be heavily weighted
+    if "%" in clean_word_string or any(curr in clean_word_string for curr in ["$", "€", "£", "₹"]):
+        return 8
+
     # Numeric codes or alphanumeric model designations (e.g., DF-15A, P-75I, MQ-25A)
     if len(clean_word_string) >= 4 and not clean_word_string.isalpha():
         return 6
@@ -3039,8 +3049,11 @@ def get_word_buzzword_weight(clean_word_string):
 
 
 def extract_headline_buzzwords_list(headline_text_string):
-    # Extracts all high-weight buzzwords from a headline for query scoring
-    clean_text = re.sub(r"[^a-zA-Z0-9\s]", " ", headline_text_string)
+    # Extracts all high-weight buzzwords from a headline for query scoring,
+    # preserving decimals in numbers, percentages, and currencies
+    protected_text = re.sub(r'(?<=\d)\.(?=\d)', '___NUMDEC___', str(headline_text_string or ""))
+    clean_text = re.sub(r"[^a-zA-Z0-9\s\-%$€£₹_]", " ", protected_text)
+    clean_text = clean_text.replace('___NUMDEC___', '.')
     words_list = clean_text.split()
     buzzwords_list = []
     seen_words_set = set()
@@ -3170,7 +3183,10 @@ def refine_boolean_query_with_buzzwords(candidate_query_string, label_text_strin
         return best_candidate_term
 
     # Fallback: construct directly from the topic label's most impactful buzzwords
-    clean_label_text = re.sub(r"[^a-zA-Z0-9\s]", " ", label_text_string)
+    # Protect decimal numbers, percentages, and currencies so they are preserved in queries
+    protected_label = re.sub(r'(?<=\d)\.(?=\d)', '___NUMDEC___', str(label_text_string or ""))
+    clean_label_text = re.sub(r"[^a-zA-Z0-9\s\-%$€£₹_]", " ", protected_label)
+    clean_label_text = clean_label_text.replace('___NUMDEC___', '.')
     selected_query_words = []
     seen_query_words_set = set()
 
@@ -3194,10 +3210,15 @@ def refine_boolean_query_with_buzzwords(candidate_query_string, label_text_strin
                 break
 
     if len(selected_query_words) >= 3:
-        return " ".join(selected_query_words)
+        fallback_query = " ".join(selected_query_words)
+        fallback_query = strip_dangling_trailing_words(fallback_query)
+        fallback_query = strip_dangling_leading_words(fallback_query)
+        return fallback_query
 
     # Last resort fallback to first 5 words of label
-    return " ".join(clean_label_text.lower().split()[:5])
+    last_resort = " ".join(clean_label_text.lower().split()[:5])
+    last_resort = strip_dangling_trailing_words(last_resort)
+    return last_resort
 
 
 def validate_and_sanitize_synthesized_topics(raw_topics_data, default_country_name="Worldwide"):
@@ -3426,6 +3447,10 @@ def clean_headline_for_topic_label(raw_headline_text):
     # Strip attribution prefixes and leading fluff from headlines to keep labels concise and crisp
     cleaned_label = raw_headline_text.strip()
 
+    # 0. Strip leading ranking numbers or list counters (e.g. '2\n', '02\n', '1. ', '2) ', '#3 ')
+    cleaned_label = re.sub(r'^\s*#?\d{1,2}\s*[\n\r]+\s*', '', cleaned_label)
+    cleaned_label = re.sub(r'^\s*#?\d{1,2}\s*[\.\)\:\-]\s+', '', cleaned_label)
+
     # 1. Remove leading bracketed source tags like [IDRW] or (Reuters)
     cleaned_label = re.sub(r'^[\[\(][A-Za-z0-9\s\.\-_]+[\]\)]\s*[:\-]?\s*', '', cleaned_label)
 
@@ -3458,14 +3483,6 @@ def clean_headline_for_topic_label(raw_headline_text):
         cleaned_label = re.sub(prefix_pattern, '', cleaned_label, flags=re.IGNORECASE)
 
     cleaned_label = cleaned_label.strip()
-    if len(cleaned_label) > 100:
-        truncated_slice = cleaned_label[:100]
-        last_space_position = truncated_slice.rfind(' ')
-        if last_space_position > 50:
-            cleaned_label = truncated_slice[:last_space_position]
-        else:
-            cleaned_label = truncated_slice
-
     cleaned_label = strip_dangling_trailing_words(cleaned_label)
     return cleaned_label.strip()
 
@@ -3518,13 +3535,58 @@ def extract_key_phrases_from_headline(headline_text):
         generated_phrases_list.append("US Saudi Arabia 24 billion defense deal")
         generated_phrases_list.append("Saudi Arabia F-35 Lightning II sale")
 
-    # Case: Pakistan defense commitment to Saudi Arabia amid Houthi attacks
-    elif "pakistan" in lower_headline and "saudi" in lower_headline and ("houthi" in lower_headline or "defend" in lower_headline):
-        generated_phrases_list.append("Pakistan vows defense of Saudi Arabia")
-        generated_phrases_list.append("DG ISPR Pakistan Saudi Arabia security")
-        generated_phrases_list.append("Pakistan military assistance Saudi Arabia Houthis")
-        generated_phrases_list.append("Pakistan Saudi Arabia mutual defense pact")
-        generated_phrases_list.append("Pakistan response to Houthi attacks Saudi Arabia")
+    # Case: Pakistan / DG ISPR defense commitment to Saudi Arabia amid Houthi attacks
+    elif ("houthi" in lower_headline or "houthis" in lower_headline) and (
+        "dg ispr" in lower_headline
+        or "ispr" in lower_headline
+        or "pakistan" in lower_headline
+        or "pak" in lower_headline
+        or "saudi" in lower_headline
+    ):
+        generated_phrases_list.append("houthi attack dg ispr pakistan")
+        generated_phrases_list.append("dg ispr go any extent houthis")
+        generated_phrases_list.append("pakistan defend saudi arabia houthis")
+        generated_phrases_list.append("dg ispr unconditional commitment saudi arabia")
+        generated_phrases_list.append("pakistan vows support saudi houthis")
+        generated_phrases_list.append("dg ispr saudi arabia houthi attacks")
+        generated_phrases_list.append("houthi attacks saudi arabia dg ispr")
+
+    # Case: Turkiye vows to meet Saudi military needs under Makkah pact
+    elif ("turkey" in lower_headline or "turkiye" in lower_headline or "fidan" in lower_headline) and ("saudi" in lower_headline or "makkah" in lower_headline):
+        generated_phrases_list.append("turkiye meet saudi military needs houthis")
+        generated_phrases_list.append("turkey saudi arabia makkah defense pact")
+        generated_phrases_list.append("hakan fidan saudi military support houthis")
+        generated_phrases_list.append("turkiye saudi arabia bilateral defense agreement")
+        generated_phrases_list.append("makkah pact turkey saudi houthi attacks")
+
+    # Case: Pakistan security forces operation on N-25 highway
+    elif ("n-25" in lower_headline or "highway" in lower_headline or "balochistan" in lower_headline) and ("terrorist" in lower_headline or "abductee" in lower_headline or "security forces" in lower_headline):
+        generated_phrases_list.append("security forces kill terrorists n-25 highway")
+        generated_phrases_list.append("security forces recover abductees n-25")
+        generated_phrases_list.append("counter terrorism operation n-25 highway")
+        generated_phrases_list.append("security forces operation 5 terrorists killed")
+        generated_phrases_list.append("pakistan security forces operation balochistan")
+        generated_phrases_list.append("n-25 highway operation terrorists abductees")
+
+    # Case: Recurrent bombings and internal security challenge in Pakistan
+    elif ("bombing" in lower_headline or "bombings" in lower_headline) and ("pakistan" in lower_headline or "pak" in lower_headline):
+        generated_phrases_list.append("pakistan recurrent bombings security challenge")
+        generated_phrases_list.append("pakistan counter terrorism bombings analysis")
+        generated_phrases_list.append("pakistan security forces militant bombings")
+        generated_phrases_list.append("bombings challenge internal security pakistan")
+        generated_phrases_list.append("pakistan militant violence security forces")
+
+    # Case: Iran economy wartime hit / percentage hit
+    elif "iran" in lower_headline and "economy" in lower_headline and ("hit" in lower_headline or "wartime" in lower_headline or "%" in lower_headline or "threatens" in lower_headline):
+        percent_match = re.search(r'\b\d+(?:\.\d+)?%', headline_text)
+        percent_str = percent_match.group(0) if percent_match else "10.1%"
+
+        generated_phrases_list.append(f"iran economy {percent_str} wartime hit")
+        generated_phrases_list.append(f"iran {percent_str} wartime economic hit")
+        generated_phrases_list.append(f"iran economy takes {percent_str} hit")
+        generated_phrases_list.append(f"us threatens iran economy {percent_str}")
+        generated_phrases_list.append(f"tehran vows retaliation {percent_str} economy")
+        generated_phrases_list.append(f"iran wartime economic impact {percent_str}")
 
     # Case: Houthi attacks on Saudi oil pipelines
     elif "houthi" in lower_headline and "pipeline" in lower_headline:
@@ -3594,18 +3656,162 @@ def extract_key_phrases_from_headline(headline_text):
         generated_phrases_list.append("military AI nuclear deterrence strategy")
 
     # 2. General procedural fallback for any other headline:
-    # Extracts proper nouns (who/where) and matches with event actions (what)
+    # Extracts recognized actors/entities and matches with event actions
     if len(generated_phrases_list) < 5:
-        proper_nouns_list = []
-        for word in base_headline_text.split():
-            clean_word = re.sub(r'[^a-zA-Z0-9\-]', '', word)
-            if len(clean_word) >= 2 and clean_word[0].isupper():
-                if clean_word.lower() not in DANGLING_LEADING_WORDS_SET and clean_word.lower() not in DANGLING_TRAILING_WORDS_SET:
-                    if clean_word not in proper_nouns_list:
-                        proper_nouns_list.append(clean_word)
+        # Step A: Identify recognized actors and entities in the headline
+        candidate_entities_found = []
+        entity_recognition_tuples = [
+            ("dg ispr", "dg ispr"),
+            ("ispr", "dg ispr"),
+            ("pakistan army", "pakistan army"),
+            ("pak army", "pakistan army"),
+            ("pakistan air force", "pakistan air force"),
+            ("paf", "pakistan air force"),
+            ("pakistan navy", "pakistan navy"),
+            ("security forces", "security forces"),
+            ("pakistan", "pakistan"),
+            ("pak", "pakistan"),
+            ("indian army", "indian army"),
+            ("indian air force", "indian air force"),
+            ("iaf", "indian air force"),
+            ("indian navy", "indian navy"),
+            ("dhiraj seth", "dhiraj seth"),
+            ("drdo", "drdo"),
+            ("hal", "hal"),
+            ("india", "india"),
+            ("us navy", "us navy"),
+            ("us air force", "us air force"),
+            ("us military", "us military"),
+            ("pentagon", "pentagon"),
+            ("white house", "white house"),
+            ("united states", "us"),
+            ("us", "us"),
+            ("russia", "russia"),
+            ("russian", "russia"),
+            ("moscow", "moscow"),
+            ("china", "china"),
+            ("chinese", "china"),
+            ("beijing", "beijing"),
+            ("pla", "pla"),
+            ("iran", "iran"),
+            ("iranian", "iran"),
+            ("tehran", "tehran"),
+            ("irgc", "irgc"),
+            ("israel", "israel"),
+            ("israeli", "israel"),
+            ("idf", "idf"),
+            ("saudi arabia", "saudi arabia"),
+            ("saudi", "saudi arabia"),
+            ("riyadh", "riyadh"),
+            ("houthi", "houthis"),
+            ("houthis", "houthis"),
+            ("turkiye", "turkiye"),
+            ("turkey", "turkiye"),
+            ("ankara", "ankara"),
+            ("south korea", "south korea"),
+            ("seoul", "seoul"),
+            ("north korea", "north korea"),
+            ("japan", "japan"),
+            ("tokyo", "tokyo"),
+            ("un", "un"),
+            ("unsc", "unsc"),
+            ("nato", "nato")
+        ]
 
-        lead_entities = " ".join(proper_nouns_list[:2]) if len(proper_nouns_list) >= 2 else (proper_nouns_list[0] if len(proper_nouns_list) > 0 else "Military Defense")
-        trailing_location = proper_nouns_list[2] if len(proper_nouns_list) >= 3 else ""
+        for pattern_text, canonical_name in entity_recognition_tuples:
+            if re.search(r'\b' + re.escape(pattern_text) + r'\b', lower_headline):
+                if canonical_name not in candidate_entities_found:
+                    candidate_entities_found.append(canonical_name)
+
+        # Step B: Identify recognized weapon systems
+        candidate_systems_found = []
+        system_recognition_tuples = [
+            ("f-35", "f-35 fighter"),
+            ("f-16", "f-16 fighter"),
+            ("tejas", "tejas fighter"),
+            ("lca mk2", "lca mk2"),
+            ("mk2", "lca mk2"),
+            ("brahmos", "brahmos missile"),
+            ("s-400", "s-400 air defense"),
+            ("su-30", "su-30 fighter"),
+            ("su-35", "su-35 fighter"),
+            ("rafale", "rafale fighter"),
+            ("blackbeard", "blackbeard hypersonic missile"),
+            ("zorawar", "zorawar tank"),
+            ("pinaka", "pinaka rocket system"),
+            ("hypersonic", "hypersonic missile"),
+            ("ballistic missile", "ballistic missile"),
+            ("drone strike", "drone strike"),
+            ("drone", "military drone"),
+            ("warship", "naval warship"),
+            ("submarine", "naval submarine"),
+            ("radar", "radar system")
+        ]
+
+        for pattern_text, canonical_name in system_recognition_tuples:
+            if re.search(r'\b' + re.escape(pattern_text) + r'\b', lower_headline):
+                if canonical_name not in candidate_systems_found:
+                    candidate_systems_found.append(canonical_name)
+
+        # Step C: Identify recognized geographic locations
+        candidate_locations_found = []
+        location_recognition_tuples = [
+            ("strait of hormuz", "strait of hormuz"),
+            ("hormuz", "strait of hormuz"),
+            ("red sea", "red sea"),
+            ("balochistan", "balochistan"),
+            ("n-25 highway", "n-25 highway"),
+            ("n-25", "n-25 highway"),
+            ("kashmir", "kashmir"),
+            ("loc", "line of control"),
+            ("lac", "line of actual control"),
+            ("ladakh", "ladakh"),
+            ("taiwan strait", "taiwan strait"),
+            ("black sea", "black sea"),
+            ("persian gulf", "persian gulf"),
+            ("middle east", "middle east")
+        ]
+
+        for pattern_text, canonical_name in location_recognition_tuples:
+            if re.search(r'\b' + re.escape(pattern_text) + r'\b', lower_headline):
+                if canonical_name not in candidate_locations_found:
+                    candidate_locations_found.append(canonical_name)
+
+        # Step D: Extract substantive content words, excluding stop words and conversational verbs
+        DISCARD_WORDS_SET = {
+            "the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for", "of", "with", "by", "from",
+            "up", "about", "into", "through", "after", "before", "amid", "amidst", "says", "vows", "warns",
+            "urges", "claims", "will", "would", "could", "can", "may", "has", "have", "had", "is", "are",
+            "was", "were", "be", "been", "being", "our", "their", "its", "his", "her", "my", "your", "we",
+            "they", "it", "he", "she", "what", "which", "who", "whom", "this", "that", "these", "those",
+            "how", "why", "when", "where", "go", "any", "all", "some", "much", "many", "more", "most",
+            "over", "under", "per", "full", "while", "during", "extent", "commitment"
+        }
+
+        substantive_tokens_list = []
+        # Protect decimals between digits so e.g. 10.1% or $24.3B are not destroyed
+        protected_headline = re.sub(r'(?<=\d)\.(?=\d)', '___NUMDEC___', lower_headline)
+        for word in protected_headline.split():
+            cleaned_word = re.sub(r'[^a-zA-Z0-9\-%$€£₹_]', '', word).replace('___NUMDEC___', '.')
+            cleaned_word = cleaned_word.strip("-'\"")
+            if len(cleaned_word) >= 2 and cleaned_word not in DISCARD_WORDS_SET:
+                if cleaned_word not in substantive_tokens_list:
+                    substantive_tokens_list.append(cleaned_word)
+
+        # Assemble lead entity string
+        if len(candidate_entities_found) >= 2:
+            lead_entities = candidate_entities_found[0] + " " + candidate_entities_found[1]
+        elif len(candidate_entities_found) == 1:
+            if len(candidate_systems_found) > 0:
+                lead_entities = candidate_entities_found[0] + " " + candidate_systems_found[0]
+            else:
+                lead_entities = candidate_entities_found[0]
+        elif len(candidate_systems_found) > 0:
+            lead_entities = candidate_systems_found[0]
+        else:
+            lead_entities = " ".join(substantive_tokens_list[:2]) if len(substantive_tokens_list) >= 2 else "defense military"
+
+        trailing_location = candidate_locations_found[0] if len(candidate_locations_found) > 0 else ""
 
         # Procedural event noun templates based on domain themes and core action verbs
         action_themes = []
@@ -3686,30 +3892,28 @@ def extract_key_phrases_from_headline(headline_text):
             candidate_clean = clean_and_sanitize_keyword_phrase(candidate_query)
             candidate_clean = deduplicate_words_in_phrase(candidate_clean)
             words_count = len(candidate_clean.split())
-            if 4 <= words_count <= 9 and not is_incomplete_stub_keyword(candidate_clean):
+            if 3 <= words_count <= 9 and not is_incomplete_stub_keyword(candidate_clean):
                 if not any(are_keyword_terms_duplicates(candidate_clean, existing) for existing in generated_phrases_list):
                     generated_phrases_list.append(candidate_clean)
 
         # Substantive noun combination fallback if still below 5 phrases
         if len(generated_phrases_list) < 5:
+            lead_tokens_set = set(lead_entities.lower().split())
             remaining_nouns = []
-            lead_entities_lower_tokens = set(lead_entities.lower().split())
-            for word_item in base_headline_text.split():
-                clean_word_item = re.sub(r'[^a-zA-Z0-9\-]', '', word_item)
-                clean_word_lower = clean_word_item.lower()
-                if len(clean_word_item) >= 3 and clean_word_lower not in DANGLING_LEADING_WORDS_SET and clean_word_lower not in DANGLING_TRAILING_WORDS_SET:
-                    if clean_word_lower not in lead_entities_lower_tokens and clean_word_lower not in {"says", "warns", "vows", "urges", "amid", "after", "while", "during"}:
-                        if clean_word_item not in remaining_nouns:
-                            remaining_nouns.append(clean_word_item)
+            for word_item in substantive_tokens_list:
+                if word_item.lower() not in lead_tokens_set:
+                    remaining_nouns.append(word_item)
 
             for noun_index in range(0, len(remaining_nouns), 2):
                 chunk_slice = remaining_nouns[noun_index:noun_index + 3]
                 if len(chunk_slice) >= 2:
                     joined_candidate = f"{lead_entities} " + " ".join(chunk_slice)
+                    if trailing_location and trailing_location.lower() not in joined_candidate.lower():
+                        joined_candidate = joined_candidate + " " + trailing_location
                     candidate_clean = clean_and_sanitize_keyword_phrase(joined_candidate)
                     candidate_clean = deduplicate_words_in_phrase(candidate_clean)
                     words_count = len(candidate_clean.split())
-                    if 4 <= words_count <= 9 and not is_incomplete_stub_keyword(candidate_clean):
+                    if 3 <= words_count <= 9 and not is_incomplete_stub_keyword(candidate_clean):
                         if not any(are_keyword_terms_duplicates(candidate_clean, existing) for existing in generated_phrases_list):
                             generated_phrases_list.append(candidate_clean)
 

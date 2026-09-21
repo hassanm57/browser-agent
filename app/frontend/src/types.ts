@@ -5,12 +5,61 @@ export type NavigationTabType =
   | "pipeline"
   | "trends"
   | "headlines"
+  | "clusters"
   | "tweets"
   | "keywords"
   | "twitter_handles"
   | "sources"
   | "history"
   | "settings";
+
+export interface ClusterVisualizationArticle {
+  article_id: string;
+  headline: string;
+  source_name: string;
+  url: string;
+  summary: string;
+  cluster_id: number;
+  representative_headline: string;
+  cluster_color: string;
+  multi_source: boolean;
+  pca_x: number;
+  pca_y: number;
+  tsne_x: number;
+  tsne_y: number;
+  x: number;
+  y: number;
+}
+
+export interface ClusterVisualizationItem {
+  cluster_id: number;
+  representative_headline: string;
+  headline_count: number;
+  multi_source: boolean;
+  source_names: string[];
+  color: string;
+  pca_x: number;
+  pca_y: number;
+  tsne_x: number;
+  tsne_y: number;
+  x: number;
+  y: number;
+  articles: ClusterVisualizationArticle[];
+}
+
+export interface ClusterVisualizationSourceSummary {
+  source_name: string;
+  count: number;
+}
+
+export interface ClusterVisualizationData {
+  total_clusters: number;
+  total_articles: number;
+  multi_source_clusters_count: number;
+  clusters: ClusterVisualizationItem[];
+  articles: ClusterVisualizationArticle[];
+  sources_summary: ClusterVisualizationSourceSummary[];
+}
 
 export interface TwitterHandleItem {
   id: number;

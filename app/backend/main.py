@@ -270,6 +270,7 @@ def get_latest_pipeline_results():
         except Exception:
             pass
             
+            
     return {
         "run_id": None,
         "country_name": "Worldwide",
@@ -279,6 +280,60 @@ def get_latest_pipeline_results():
         "raw_sources": raw_sources_disk,
         "keywords": keywords_disk
     }
+
+# Cached visualization data dictionary to make page loads instant
+cached_clusters_visualization_result = {}
+cached_clusters_visualization_key = None
+
+@app.get("/api/clusters/visualization")
+def get_clusters_visualization_data(run_id: Optional[int] = None):
+    # This endpoint returns 2D projected cluster and article data for graph visualization
+    global cached_clusters_visualization_result
+    global cached_clusters_visualization_key
+
+    # Check if a specific run was requested
+    target_raw_sources_dictionary = None
+    cache_lookup_key = f"run_{run_id}" if run_id is not None else "latest"
+
+    if run_id is not None:
+        run_record = get_pipeline_run_details(run_id)
+        if run_record and run_record.get("raw_sources_json"):
+            try:
+                target_raw_sources_dictionary = json.loads(run_record["raw_sources_json"])
+            except Exception:
+                target_raw_sources_dictionary = None
+    else:
+        # Check SQLite latest run first
+        all_runs = get_all_pipeline_runs()
+        if len(all_runs) > 0:
+            latest_run_id = all_runs[0]["id"]
+            run_record = get_pipeline_run_details(latest_run_id)
+            if run_record and run_record.get("raw_sources_json"):
+                try:
+                    target_raw_sources_dictionary = json.loads(run_record["raw_sources_json"])
+                    cache_lookup_key = f"run_{latest_run_id}"
+                except Exception:
+                    target_raw_sources_dictionary = None
+
+    # Check file modification time if reading from disk
+    if target_raw_sources_dictionary is None and os.path.exists(RAW_SOURCES_FILE_PATH):
+        file_mtime = os.path.getmtime(RAW_SOURCES_FILE_PATH)
+        cache_lookup_key = f"file_{file_mtime}"
+
+    # Return cached data if valid
+    if cached_clusters_visualization_key == cache_lookup_key and len(cached_clusters_visualization_result) > 0:
+        return cached_clusters_visualization_result
+
+    # Compute visualization coordinates
+    visualization_data = trends.generate_story_clusters_visualization_data(
+        raw_sources_file_path=RAW_SOURCES_FILE_PATH,
+        raw_sources_dictionary=target_raw_sources_dictionary
+    )
+
+    cached_clusters_visualization_key = cache_lookup_key
+    cached_clusters_visualization_result = visualization_data
+
+    return visualization_data
 
 @app.get("/api/runs/{run_identifier}")
 def get_single_run_details(run_identifier: int):

@@ -17,10 +17,12 @@ from browser_use import Browser
 from browser_use.browser.events import ScrollEvent
 from browser_use.llm import ChatOpenAI, UserMessage, SystemMessage
 
-# Scikit-learn imports for semantic headline grouping via TF-IDF + cosine similarity
+# Scikit-learn imports for semantic headline grouping and 2D visualization via TF-IDF, PCA, and t-SNE
 try:
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.metrics.pairwise import cosine_similarity
+    from sklearn.decomposition import PCA, TruncatedSVD
+    from sklearn.manifold import TSNE
     SKLEARN_AVAILABLE = True
 except ImportError:
     SKLEARN_AVAILABLE = False
@@ -6683,6 +6685,336 @@ def run_country_hot_news_pipeline():
         print(f"   Query: {topic_boolean_query}")
         print(f"   Keywords: {', '.join(topic_terms[:8])}...")
         print("")
+
+
+def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_sources_dictionary=None):
+    # This function processes the story clusters from raw sources into 2D coordinates for interactive visualization
+    if raw_sources_dictionary is None:
+        target_file_path = raw_sources_file_path
+        if target_file_path is None:
+            current_directory_path = os.path.dirname(os.path.abspath(__file__))
+            target_file_path = os.path.join(current_directory_path, "raw_sources.json")
+
+        if not os.path.exists(target_file_path):
+            return {
+                "total_clusters": 0,
+                "total_articles": 0,
+                "multi_source_clusters_count": 0,
+                "clusters": [],
+                "articles": [],
+                "sources_summary": []
+            }
+
+        file_handle = open(target_file_path, "r", encoding="utf-8")
+        raw_content = file_handle.read()
+        file_handle.close()
+        raw_sources_dictionary = json.loads(raw_content)
+
+    story_clusters_list = raw_sources_dictionary.get("story_clusters", [])
+    if len(story_clusters_list) == 0:
+        return {
+            "total_clusters": 0,
+            "total_articles": 0,
+            "multi_source_clusters_count": 0,
+            "clusters": [],
+            "articles": [],
+            "sources_summary": []
+        }
+
+    # Load sources.json to find fallback URLs for news publications
+    sources_configuration_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sources.json")
+    sources_url_lookup_map = {}
+    if os.path.exists(sources_configuration_path):
+        sources_file_handle = open(sources_configuration_path, "r", encoding="utf-8")
+        sources_file_contents = sources_file_handle.read()
+        sources_file_handle.close()
+        try:
+            sources_list_parsed = json.loads(sources_file_contents)
+            for configured_source_item in sources_list_parsed:
+                source_name_clean = configured_source_item.get("name", "").strip().lower()
+                sources_url_lookup_map[source_name_clean] = configured_source_item.get("url", "")
+        except Exception:
+            pass
+
+    # Build headline to source mapping from news_sources_intel to resolve unknown sources
+    news_sources_intel_dictionary = raw_sources_dictionary.get("news_sources_intel", {})
+    headline_to_intel_source_map = {}
+    for news_source_name in news_sources_intel_dictionary:
+        headlines_for_source = news_sources_intel_dictionary[news_source_name]
+        for single_headline_text in headlines_for_source:
+            clean_lookup_key = single_headline_text.strip().lower()
+            headline_to_intel_source_map[clean_lookup_key] = news_source_name
+
+    # Build headline to metadata mapping
+    headline_sources_metadata_map = raw_sources_dictionary.get("headline_sources_metadata", {})
+
+    # Flatten all articles across all story clusters
+    flat_articles_list = []
+    source_article_counts = {}
+
+    for cluster_index in range(len(story_clusters_list)):
+        current_cluster_item = story_clusters_list[cluster_index]
+        cluster_identifier = current_cluster_item.get("cluster_id", cluster_index)
+        representative_headline_text = current_cluster_item.get("representative_headline", "")
+        is_multi_source_cluster = current_cluster_item.get("multi_source", False)
+        articles_in_current_cluster = current_cluster_item.get("articles", [])
+
+        # Assign a distinct color to each cluster using the golden ratio hue distribution
+        calculated_hue_value = (int(cluster_identifier) * 137.508) % 360
+        cluster_color_string = f"hsl({calculated_hue_value:.1f}, 75%, 55%)"
+
+        for article_index in range(len(articles_in_current_cluster)):
+            raw_article_dictionary = articles_in_current_cluster[article_index]
+            article_headline_string = raw_article_dictionary.get("headline", "").strip()
+            if not article_headline_string:
+                continue
+
+            article_source_name = raw_article_dictionary.get("source_name", "Unknown")
+            article_url_string = raw_article_dictionary.get("url", "")
+            article_summary_string = raw_article_dictionary.get("summary", "")
+
+            # If source name is Unknown, attempt resolution from news_sources_intel
+            lookup_headline_key = article_headline_string.lower()
+            if article_source_name == "Unknown" or not article_source_name:
+                if lookup_headline_key in headline_to_intel_source_map:
+                    article_source_name = headline_to_intel_source_map[lookup_headline_key]
+
+            # If url is missing, attempt resolution from headline_sources_metadata
+            if not article_url_string and article_headline_string in headline_sources_metadata_map:
+                meta_item = headline_sources_metadata_map[article_headline_string]
+                article_url_string = meta_item.get("url", "")
+                if not article_summary_string:
+                    article_summary_string = meta_item.get("summary", "")
+
+            # If still missing url, check configured sources.json
+            if not article_url_string:
+                source_key_lower = article_source_name.strip().lower()
+                if source_key_lower in sources_url_lookup_map:
+                    article_url_string = sources_url_lookup_map[source_key_lower]
+
+            # Track source article counts
+            if article_source_name not in source_article_counts:
+                source_article_counts[article_source_name] = 0
+            source_article_counts[article_source_name] = source_article_counts[article_source_name] + 1
+
+            flat_articles_list.append({
+                "article_id": f"cluster_{cluster_identifier}_article_{article_index}",
+                "headline": article_headline_string,
+                "source_name": article_source_name,
+                "url": article_url_string,
+                "summary": article_summary_string,
+                "cluster_id": cluster_identifier,
+                "representative_headline": representative_headline_text,
+                "cluster_color": cluster_color_string,
+                "multi_source": is_multi_source_cluster
+            })
+
+    total_articles_count = len(flat_articles_list)
+    if total_articles_count == 0:
+        return {
+            "total_clusters": 0,
+            "total_articles": 0,
+            "multi_source_clusters_count": 0,
+            "clusters": [],
+            "articles": [],
+            "sources_summary": []
+        }
+
+    # Extract all headline text strings for vectorization
+    headline_texts_for_projection = []
+    for article_item in flat_articles_list:
+        headline_texts_for_projection.append(article_item["headline"])
+
+    # Compute 2D projections via PCA and t-SNE
+    raw_pca_coordinates = []
+    raw_tsne_coordinates = []
+
+    if SKLEARN_AVAILABLE and total_articles_count >= 3:
+        try:
+            tfidf_vectorizer = TfidfVectorizer(stop_words="english", min_df=1, ngram_range=(1, 2))
+            tfidf_matrix = tfidf_vectorizer.fit_transform(headline_texts_for_projection)
+
+            # Compute PCA coordinates
+            pca_model = PCA(n_components=2, random_state=42)
+            dense_tfidf_matrix = tfidf_matrix.toarray()
+            raw_pca_coordinates = pca_model.fit_transform(dense_tfidf_matrix)
+
+            # Compute t-SNE coordinates with TruncatedSVD pre-reduction
+            max_components = min(30, tfidf_matrix.shape[1] - 1)
+            if max_components >= 2:
+                truncated_svd_model = TruncatedSVD(n_components=max_components, random_state=42)
+                reduced_feature_matrix = truncated_svd_model.fit_transform(tfidf_matrix)
+            else:
+                reduced_feature_matrix = dense_tfidf_matrix
+
+            perplexity_setting = min(30, max(5, total_articles_count // 10))
+            tsne_model = TSNE(n_components=2, perplexity=perplexity_setting, random_state=42, init="pca", learning_rate="auto")
+            raw_tsne_coordinates = tsne_model.fit_transform(reduced_feature_matrix)
+        except Exception as error_message:
+            print("Error during projection calculation:", error_message)
+            raw_pca_coordinates = []
+            raw_tsne_coordinates = []
+
+    # Helper function to normalize 2D coordinates to canvas boundaries
+    def normalize_coordinates_array(coordinates_array, canvas_minimum_x=60.0, canvas_maximum_x=940.0, canvas_minimum_y=60.0, canvas_maximum_y=640.0):
+        if len(coordinates_array) == 0:
+            return []
+
+        minimum_x_value = float(coordinates_array[0][0])
+        maximum_x_value = float(coordinates_array[0][0])
+        minimum_y_value = float(coordinates_array[0][1])
+        maximum_y_value = float(coordinates_array[0][1])
+
+        for row_index in range(len(coordinates_array)):
+            current_x = float(coordinates_array[row_index][0])
+            current_y = float(coordinates_array[row_index][1])
+            if current_x < minimum_x_value:
+                minimum_x_value = current_x
+            if current_x > maximum_x_value:
+                maximum_x_value = current_x
+            if current_y < minimum_y_value:
+                minimum_y_value = current_y
+            if current_y > maximum_y_value:
+                maximum_y_value = current_y
+
+        spread_x = maximum_x_value - minimum_x_value
+        if spread_x == 0:
+            spread_x = 1.0
+
+        spread_y = maximum_y_value - minimum_y_value
+        if spread_y == 0:
+            spread_y = 1.0
+
+        normalized_result_list = []
+        for row_index in range(len(coordinates_array)):
+            current_x = float(coordinates_array[row_index][0])
+            current_y = float(coordinates_array[row_index][1])
+            scaled_x = canvas_minimum_x + ((current_x - minimum_x_value) / spread_x) * (canvas_maximum_x - canvas_minimum_x)
+            scaled_y = canvas_minimum_y + ((current_y - minimum_y_value) / spread_y) * (canvas_maximum_y - canvas_minimum_y)
+            normalized_result_list.append((round(scaled_x, 2), round(scaled_y, 2)))
+
+        return normalized_result_list
+
+    normalized_pca_points = normalize_coordinates_array(raw_pca_coordinates)
+    normalized_tsne_points = normalize_coordinates_array(raw_tsne_coordinates)
+
+    # Attach coordinates to articles
+    for article_index in range(total_articles_count):
+        article_data = flat_articles_list[article_index]
+
+        # Use PCA coordinates if available, otherwise use fallback grid
+        if len(normalized_pca_points) > article_index:
+            article_data["pca_x"] = normalized_pca_points[article_index][0]
+            article_data["pca_y"] = normalized_pca_points[article_index][1]
+        else:
+            grid_row = article_index // 25
+            grid_col = article_index % 25
+            article_data["pca_x"] = round(60.0 + grid_col * 35.0, 2)
+            article_data["pca_y"] = round(60.0 + grid_row * 35.0, 2)
+
+        # Use t-SNE coordinates if available, otherwise mirror PCA
+        if len(normalized_tsne_points) > article_index:
+            article_data["tsne_x"] = normalized_tsne_points[article_index][0]
+            article_data["tsne_y"] = normalized_tsne_points[article_index][1]
+        else:
+            article_data["tsne_x"] = article_data["pca_x"]
+            article_data["tsne_y"] = article_data["pca_y"]
+
+        # Default x and y coordinates set to t-SNE projection
+        article_data["x"] = article_data["tsne_x"]
+        article_data["y"] = article_data["tsne_y"]
+
+    # Group articles by cluster to compute cluster centroids and summary objects
+    articles_grouped_by_cluster_id = {}
+    for article_record in flat_articles_list:
+        cluster_id_value = article_record["cluster_id"]
+        if cluster_id_value not in articles_grouped_by_cluster_id:
+            articles_grouped_by_cluster_id[cluster_id_value] = []
+        articles_grouped_by_cluster_id[cluster_id_value].append(article_record)
+
+    output_clusters_list = []
+    multi_source_clusters_counter = 0
+
+    for cluster_index in range(len(story_clusters_list)):
+        raw_cluster_item = story_clusters_list[cluster_index]
+        cluster_id_key = raw_cluster_item.get("cluster_id", cluster_index)
+        representative_headline_string = raw_cluster_item.get("representative_headline", "")
+        articles_belonging_to_cluster = articles_grouped_by_cluster_id.get(cluster_id_key, [])
+
+        if len(articles_belonging_to_cluster) == 0:
+            continue
+
+        cluster_color = articles_belonging_to_cluster[0]["cluster_color"]
+
+        # Collect unique sources in this cluster
+        unique_sources_in_cluster = []
+        for single_article in articles_belonging_to_cluster:
+            source_name_item = single_article["source_name"]
+            if source_name_item not in unique_sources_in_cluster:
+                unique_sources_in_cluster.append(source_name_item)
+
+        is_multi_source = len(unique_sources_in_cluster) >= 2
+        if is_multi_source:
+            multi_source_clusters_counter = multi_source_clusters_counter + 1
+
+        # Calculate cluster centroid coordinates by averaging member coordinates
+        accumulated_pca_x = 0.0
+        accumulated_pca_y = 0.0
+        accumulated_tsne_x = 0.0
+        accumulated_tsne_y = 0.0
+
+        for single_article in articles_belonging_to_cluster:
+            accumulated_pca_x = accumulated_pca_x + single_article["pca_x"]
+            accumulated_pca_y = accumulated_pca_y + single_article["pca_y"]
+            accumulated_tsne_x = accumulated_tsne_x + single_article["tsne_x"]
+            accumulated_tsne_y = accumulated_tsne_y + single_article["tsne_y"]
+
+        number_of_member_articles = len(articles_belonging_to_cluster)
+        centroid_pca_x = round(accumulated_pca_x / float(number_of_member_articles), 2)
+        centroid_pca_y = round(accumulated_pca_y / float(number_of_member_articles), 2)
+        centroid_tsne_x = round(accumulated_tsne_x / float(number_of_member_articles), 2)
+        centroid_tsne_y = round(accumulated_tsne_y / float(number_of_member_articles), 2)
+
+        output_clusters_list.append({
+            "cluster_id": cluster_id_key,
+            "representative_headline": representative_headline_string,
+            "headline_count": number_of_member_articles,
+            "multi_source": is_multi_source,
+            "source_names": unique_sources_in_cluster,
+            "color": cluster_color,
+            "pca_x": centroid_pca_x,
+            "pca_y": centroid_pca_y,
+            "tsne_x": centroid_tsne_x,
+            "tsne_y": centroid_tsne_y,
+            "x": centroid_tsne_x,
+            "y": centroid_tsne_y,
+            "articles": articles_belonging_to_cluster
+        })
+
+    # Sort sources summary by article count descending
+    sources_summary_list = []
+    for source_name_key in source_article_counts:
+        sources_summary_list.append({
+            "source_name": source_name_key,
+            "count": source_article_counts[source_name_key]
+        })
+
+    # Explicit bubble sort to avoid lambda/reverse key functions
+    for outer_loop_index in range(len(sources_summary_list)):
+        for inner_loop_index in range(0, len(sources_summary_list) - outer_loop_index - 1):
+            if sources_summary_list[inner_loop_index]["count"] < sources_summary_list[inner_loop_index + 1]["count"]:
+                temporary_swap = sources_summary_list[inner_loop_index]
+                sources_summary_list[inner_loop_index] = sources_summary_list[inner_loop_index + 1]
+                sources_summary_list[inner_loop_index + 1] = temporary_swap
+
+    return {
+        "total_clusters": len(output_clusters_list),
+        "total_articles": len(flat_articles_list),
+        "multi_source_clusters_count": multi_source_clusters_counter,
+        "clusters": output_clusters_list,
+        "articles": flat_articles_list,
+        "sources_summary": sources_summary_list
+    }
 
 
 if __name__ == "__main__":

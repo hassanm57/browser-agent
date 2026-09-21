@@ -18,7 +18,8 @@ import {
   Settings,
   AtSign,
   Sun,
-  Moon
+  Moon,
+  Network
 } from "lucide-react";
 import type {
   NavigationTabType,
@@ -36,6 +37,7 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { PipelinePage } from "./pages/PipelinePage";
 import { TrendsPage } from "./pages/TrendsPage";
 import { HeadlinesPage } from "./pages/HeadlinesPage";
+import { ClustersPage } from "./pages/ClustersPage";
 import { TweetsPage } from "./pages/TweetsPage";
 import { KeywordsPage } from "./pages/KeywordsPage";
 import { SourcesPage } from "./pages/SourcesPage";
@@ -609,6 +611,7 @@ export default function App() {
     pipeline: "Run Pipeline",
     trends: "Trending Topics",
     headlines: "News Headlines",
+    clusters: "Visualise Clusters",
     tweets: "Extracted Tweets",
     keywords: "Keywords",
     twitter_handles: "Twitter Scraper",
@@ -650,6 +653,13 @@ export default function App() {
           icon: Globe,
           badge: totalHeadlinesCount > 0 ? String(totalHeadlinesCount) : undefined,
           badgeClassName: "bg-blue-500/15 text-blue-400 font-semibold"
+        },
+        {
+          id: "clusters",
+          title: "Visualise Clusters",
+          icon: Network,
+          badge: "2D",
+          badgeClassName: "bg-emerald-500/15 text-emerald-400 font-semibold"
         },
         {
           id: "tweets",
@@ -705,6 +715,7 @@ export default function App() {
     { id: "pipeline", label: "Run Pipeline", desc: "Trigger autonomous intelligence pipeline" },
     { id: "trends", label: "Trending Topics", desc: "Hot news headlines and X.com explore trends" },
     { id: "headlines", label: "News Headlines", desc: "Ingested news headlines across all configured sources" },
+    { id: "clusters", label: "Visualise Clusters", desc: "Interactive 2D graph of story clusters across news outlets" },
     { id: "tweets", label: "Extracted Tweets", desc: "Live tweets mined directly from X.com search timelines" },
     { id: "keywords", label: "Synthesized Keywords", desc: "High-precision keywords generated via Strategic AI Engine" },
     { id: "twitter_handles", label: "Twitter Scraper", desc: "Multi-browser tweet scraper" },
@@ -901,6 +912,10 @@ export default function App() {
 
           {currentActiveTab === "headlines" && (
             <HeadlinesPage rawSourcesData={rawSourcesData} />
+          )}
+
+          {currentActiveTab === "clusters" && (
+            <ClustersPage backendApiBaseUrl={BACKEND_API_BASE_URL} />
           )}
 
           {currentActiveTab === "tweets" && (

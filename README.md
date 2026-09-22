@@ -311,8 +311,9 @@ Set up and launch the complete application (Python virtual environment, backend/
 | **Windows (PowerShell)** | `.\scripts\setup_windows.ps1` | `.\scripts\run_windows.ps1` |
 
 ---
+---
 
-### Step-by-Step Instructions
+### Step-by-Step Instructions To Run
 
 #### 🍎 macOS & 🐧 Linux
 

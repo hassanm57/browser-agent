@@ -1379,7 +1379,8 @@ def get_top_trends_endpoint(
 def get_keywords_endpoint(
     run_id: Optional[int] = Query(default=None, description="Optional pipeline run ID"),
     flat: bool = Query(default=False, description="If true, returns a flat list of keywords"),
-    format: str = Query(default="json", description="Output format: 'json' or 'csv'")
+    format: str = Query(default="json", description="Output format: 'json' or 'csv'"),
+    max_terms: Optional[int] = Query(default=None, description="If set, limits how many keyword terms are returned per topic (e.g. max_terms=2)")
 ):
     run_identifier, keywords_data = load_latest_keywords_dictionary(specific_run_identifier=run_id)
 
@@ -1418,12 +1419,20 @@ def get_keywords_endpoint(
     topics_list = keywords_data.get("topics", [])
     topic_counter = 1
     for topic_item in topics_list:
+        all_terms_for_topic = topic_item.get("terms", [])
+
+        # Slice the terms list if the caller only wants a few keywords per topic
+        if max_terms is not None and max_terms > 0:
+            terms_to_return = all_terms_for_topic[:max_terms]
+        else:
+            terms_to_return = all_terms_for_topic
+
         formatted_topics.append({
             "topic_id": topic_counter,
             "label": topic_item.get("label", ""),
             "category": topic_item.get("category", ""),
             "boolean_query": topic_item.get("boolean_query", ""),
-            "terms": topic_item.get("terms", []),
+            "terms": terms_to_return,
             "sample_tweets": topic_item.get("sample_tweets", []),
             "source_headline": topic_item.get("source_headline", ""),
             "source_name": topic_item.get("source_name", ""),

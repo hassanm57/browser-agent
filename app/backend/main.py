@@ -1395,8 +1395,15 @@ def get_keywords_endpoint(
         for topic_item in topics_list:
             topic_label = topic_item.get("label", "").replace('"', '""')
             category_name = topic_item.get("category", "").replace('"', '""')
-            terms_list = topic_item.get("terms", [])
-            for term_string in terms_list:
+            all_terms_for_topic = topic_item.get("terms", [])
+
+            # Respect max_terms cap in CSV output too
+            if max_terms is not None and max_terms > 0:
+                terms_to_write = all_terms_for_topic[:max_terms]
+            else:
+                terms_to_write = all_terms_for_topic
+
+            for term_string in terms_to_write:
                 escaped_term = term_string.replace('"', '""')
                 csv_rows.append(f'"{topic_label}","{category_name}","{escaped_term}"')
         csv_content = "\n".join(csv_rows)

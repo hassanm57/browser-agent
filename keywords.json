@@ -60,7 +60,7 @@
     "Times of India Defence",
     "Indian Defence News RSS"
   ],
-  "total_topics": 423,
+  "total_topics": 424,
   "topics": [
     {
       "label": "Weekly Defence Dispatch: India nears biggest military overhaul, a cornered Pakistan weighs its options",
@@ -170,6 +170,80 @@
         "[South Asia Compass | @SouthAsiaComp | Sep 21] Sep 21 Authorities report that a 15,000-strong contingent of Punjab Police has been dispatched to Islamabad to help manage anticipated protests and demonstrations in the coming days.",
         "[ManhasAnupama | @manhas_anupama | 6m] While Pakistan ’s army lectures the world on “Kashmir,” its own people in #PoJK are reportedly taking up arms against it. Sudhnoti gathering under armed guard. The “Azad” dream is turning into an armed nightmare for Islamabad. #FailedstatePakistan"
       ]
+    },
+    {
+      "label": "Iran submits conditions for Hormuz reopening to US on UNGA sidelines, says state media",
+      "category": "diplomacy",
+      "boolean_query": "us iran state media strait of hormuz",
+      "terms": [
+        "us iran unga sidelines state strait of hormuz",
+        "us iran state media strait of hormuz",
+        "irgc interior minister naqvi",
+        "irgc naqvi chief discuss",
+        "irgc east situation",
+        "iran policy chief kallas strait of hormuz",
+        "iran irans araghchi strait of hormuz"
+      ],
+      "sources": [
+        {
+          "title": "Iran submits conditions for Hormuz reopening to US on UNGA sidelines, says state media",
+          "source_name": "Geo TV Front Page",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates"
+        },
+        {
+          "title": "Interior Minister Naqvi, IRGC chief discuss Middle East situation",
+          "source_name": "Geo TV Liveblog",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34682"
+        },
+        {
+          "title": "EU foreign policy chief Kallas raises Hormuz security with Iran’s Araghchi",
+          "source_name": "Geo TV Liveblog",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34681"
+        },
+        {
+          "title": "US envoy Witkoff confirms lengthy talks with Iran at UN",
+          "source_name": "Geo TV Liveblog",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34680"
+        },
+        {
+          "title": "Iranian official says Pezeshkian rejected calls to skip UNGA trip",
+          "source_name": "Geo TV Liveblog",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34679"
+        },
+        {
+          "title": "Pezeshkian arrives in New York for UN General Assembly",
+          "source_name": "Geo TV Liveblog",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34678"
+        },
+        {
+          "title": "Explosion heard near Iran’s Qeshm Island in Strait of Hormuz",
+          "source_name": "Geo TV Liveblog",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34677"
+        },
+        {
+          "title": "Araqchi conveys Iran’s Hormuz demands to Witkoff during UN meeting",
+          "source_name": "Geo TV Liveblog",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34676"
+        },
+        {
+          "title": "Trump says Witkoff, Kushner discuss possible deal to end Iran conflict",
+          "source_name": "Geo TV Liveblog",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34675"
+        },
+        {
+          "title": "Iran suspends Tehran flights to Baghdad and Muscat, reports Tasnim",
+          "source_name": "Geo TV Liveblog",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34673"
+        },
+        {
+          "title": "Trump says US and Iranian officials held three-hour meeting at UN",
+          "source_name": "Geo TV Liveblog",
+          "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates#story34672"
+        }
+      ],
+      "is_geo_frontpage_topic": true,
+      "is_live_breaking_banner": true,
+      "tier": 1
     },
     {
       "label": "INSS Discusses U.S.-India Defense Relations and Indo-Pacific Security in New Delhi",

@@ -2273,6 +2273,143 @@ async def extract_geo_live_breaking_banner_and_liveblog(
     }
 
 
+def create_geo_frontpage_topic_record(geo_live_banner_info=None):
+    # Procedurally constructs the dedicated Topic 2 record from the Geo TV Front Page main headline
+    # and populates its sources list with the liveblog URL and all live update sub-articles.
+    if geo_live_banner_info is None or not geo_live_banner_info.get("headline"):
+        try:
+            request_headers = {
+                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+            }
+            geo_response = requests.get("https://www.geo.tv", headers=request_headers, timeout=10)
+            geo_response.encoding = "utf-8"
+            geo_soup = BeautifulSoup(geo_response.text, "html.parser")
+            live_headline = ""
+            live_url = ""
+
+            for wrap in geo_soup.find_all("div", class_="text-hed-wrap"):
+                link = wrap.find("a")
+                if link is not None:
+                    raw_text = link.get_text(separator=" ", strip=True)
+                    if len(raw_text) > 20:
+                        live_headline = clean_headline_for_search_term(raw_text)
+                        live_url = urllib.parse.urljoin("https://www.geo.tv", link.get("href", ""))
+                        break
+
+            if not live_headline:
+                for b_el in geo_soup.find_all(class_=lambda c: c and "breaking_heading" in c.lower()):
+                    link = b_el.find("a")
+                    raw_text = link.get_text(separator=" ", strip=True) if link is not None else b_el.get_text(separator=" ", strip=True)
+                    if len(raw_text) > 20:
+                        live_headline = clean_headline_for_search_term(raw_text)
+                        live_url = urllib.parse.urljoin("https://www.geo.tv", link.get("href", "")) if link is not None else "https://www.geo.tv"
+                        break
+
+            if live_headline:
+                sub_articles = []
+                if live_url and live_url != "https://www.geo.tv":
+                    try:
+                        blog_resp = requests.get(live_url, headers=request_headers, timeout=10)
+                        blog_resp.encoding = "utf-8"
+                        blog_soup = BeautifulSoup(blog_resp.text, "html.parser")
+                        timeline = blog_soup.find("div", class_="timeline_right") or blog_soup.find("div", class_="timeline_list")
+                        if timeline is not None:
+                            for post in timeline.find_all("li"):
+                                post_id = post.get("id", "")
+                                anchor_name = post_id
+                                if not anchor_name:
+                                    for a in post.find_all("a", href=True):
+                                        m = re.search(r"#(story\d+)", a["href"]) or re.search(r"%23(story\d+)", a["href"])
+                                        if m is not None:
+                                            anchor_name = m.group(1)
+                                            break
+                                h_el = post.find(["h2", "h3", "h4", "strong"])
+                                h_text = h_el.get_text(strip=True) if h_el is not None else ""
+                                if h_text and len(h_text) > 15:
+                                    sub_link = f"{live_url}#{anchor_name}" if anchor_name else live_url
+                                    sub_articles.append({
+                                        "headline": h_text,
+                                        "url": sub_link,
+                                        "source_name": "Geo TV Liveblog"
+                                    })
+                    except Exception:
+                        pass
+                geo_live_banner_info = {
+                    "headline": live_headline,
+                    "url": live_url if live_url else "https://www.geo.tv",
+                    "sub_articles": sub_articles
+                }
+        except Exception:
+            pass
+
+    if not geo_live_banner_info or not geo_live_banner_info.get("headline"):
+        return None
+
+    main_headline_text = str(geo_live_banner_info.get("headline", "")).strip()
+    destination_live_url = str(geo_live_banner_info.get("url", "https://www.geo.tv")).strip()
+    sub_articles_list = geo_live_banner_info.get("sub_articles", [])
+
+    sources_for_topic = []
+    seen_urls_set = set()
+
+    sources_for_topic.append({
+        "title": main_headline_text,
+        "source_name": "Geo TV Front Page",
+        "url": destination_live_url
+    })
+    seen_urls_set.add(destination_live_url)
+
+    for sub_item in sub_articles_list:
+        sub_headline = str(sub_item.get("headline", "")).strip()
+        sub_url = str(sub_item.get("url", destination_live_url)).strip()
+        if sub_headline and sub_url not in seen_urls_set:
+            seen_urls_set.add(sub_url)
+            sources_for_topic.append({
+                "title": sub_headline,
+                "source_name": "Geo TV Liveblog",
+                "url": sub_url
+            })
+
+    clean_terms = []
+    headline_phrases = extract_key_phrases_from_headline(main_headline_text)
+    for phrase in headline_phrases:
+        clean_phrase = clean_and_sanitize_keyword_phrase(phrase)
+        if len(clean_phrase) >= 2 and not is_generic_fluff_term(clean_phrase) and not is_incomplete_stub_keyword(clean_phrase):
+            if clean_phrase not in clean_terms:
+                clean_terms.append(clean_phrase)
+
+    for sub_item in sub_articles_list:
+        if len(clean_terms) >= 7:
+            break
+        sub_headline = str(sub_item.get("headline", "")).strip()
+        if len(sub_headline) > 15:
+            for phrase in extract_key_phrases_from_headline(sub_headline):
+                clean_phrase = clean_and_sanitize_keyword_phrase(phrase)
+                if len(clean_phrase) >= 2 and not is_generic_fluff_term(clean_phrase) and not is_incomplete_stub_keyword(clean_phrase):
+                    if clean_phrase not in clean_terms:
+                        clean_terms.append(clean_phrase)
+                        if len(clean_terms) >= 7:
+                            break
+
+    boolean_query = create_boolean_query_from_terms(clean_terms, main_headline_text)
+
+    headline_lower = main_headline_text.lower()
+    topic_category = "diplomacy"
+    if "strike" in headline_lower or "war" in headline_lower or "missile" in headline_lower or "drone" in headline_lower or "attack" in headline_lower or "military" in headline_lower:
+        topic_category = "defense"
+    elif "election" in headline_lower or "parliament" in headline_lower or "court" in headline_lower or "minister" in headline_lower:
+        topic_category = "politics"
+
+    return {
+        "label": main_headline_text,
+        "category": topic_category,
+        "boolean_query": boolean_query,
+        "terms": clean_terms[:7],
+        "sources": sources_for_topic,
+        "is_geo_frontpage_topic": True,
+        "is_live_breaking_banner": True,
+        "tier": 1
+    }
 
 
 async def check_is_x_logged_in(browser_instance: Browser) -> bool:
@@ -4658,6 +4795,22 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
             if similarity_score >= active_dedup_threshold:
                 primary_topic = topics_list[outer_idx]
                 duplicate_topic = topics_list[inner_idx]
+
+                # Special protection: if duplicate_topic is the dedicated Geo TV Front Page topic,
+                # merge primary into duplicate and mark outer_idx as duplicate instead
+                if duplicate_topic.get("is_geo_frontpage_topic") and not primary_topic.get("is_geo_frontpage_topic"):
+                    print(f"    Detected duplicate of Geo TV Front Page topic (cosine similarity: {similarity_score:.2f}):")
+                    print(f"      [Topic {outer_idx + 1}]: {primary_topic.get('label')} -> MERGING into Geo TV Front Page Topic")
+                    geo_terms = duplicate_topic.get("terms", [])
+                    geo_terms_lower = [t.lower() for t in geo_terms]
+                    for term_item in primary_topic.get("terms", []):
+                        clean_cand = clean_and_sanitize_keyword_phrase(str(term_item))
+                        if len(clean_cand) >= 2 and clean_cand.lower() not in geo_terms_lower and len(geo_terms) < 12:
+                            geo_terms.append(clean_cand)
+                            geo_terms_lower.append(clean_cand.lower())
+                    duplicate_indices_set.add(outer_idx)
+                    break
+
                 print(f"    Detected duplicate topic (cosine similarity: {similarity_score:.2f}):")
                 print(f"      [Topic {outer_idx + 1}]: {primary_topic.get('label')}")
                 print(f"      [Topic {inner_idx + 1}]: {duplicate_topic.get('label')} -> MERGING into Topic {outer_idx + 1}")
@@ -4685,6 +4838,24 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
     for idx in range(total_topics):
         if idx not in duplicate_indices_set:
             deduplicated_topics_list.append(topics_list[idx])
+
+    # Strict Placement Constraint: Ensure Geo TV Front Page news is strictly at Topic Number 2 (index 1)
+    geo_topic_idx = -1
+    for check_idx in range(len(deduplicated_topics_list)):
+        topic_entry = deduplicated_topics_list[check_idx]
+        if topic_entry.get("is_geo_frontpage_topic"):
+            geo_topic_idx = check_idx
+            break
+        for src in topic_entry.get("sources", []):
+            if isinstance(src, dict) and "geo.tv/liveblog" in str(src.get("url", "")).lower():
+                geo_topic_idx = check_idx
+                break
+        if geo_topic_idx != -1:
+            break
+
+    if geo_topic_idx != -1 and len(deduplicated_topics_list) >= 2:
+        geo_item = deduplicated_topics_list.pop(geo_topic_idx)
+        deduplicated_topics_list.insert(1, geo_item)
 
     print(f"    Topic deduplication completed: {len(topics_list)} -> {len(deduplicated_topics_list)} unique topics.")
     return deduplicated_topics_list
@@ -5527,6 +5698,23 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             if len(merged_sources_list) > 0:
                 final_matched_sources_list = merged_sources_list
 
+        # For the dedicated Geo TV Front Page topic, preserve all its liveblog and sub-article sources
+        if topic_item.get("is_geo_frontpage_topic"):
+            existing_geo_sources = topic_item.get("sources", [])
+            seen_geo_source_urls = set()
+            for s_entry in existing_geo_sources:
+                if isinstance(s_entry, dict) and s_entry.get("url"):
+                    seen_geo_source_urls.add(s_entry.get("url"))
+
+            for matched_src in final_matched_sources_list:
+                m_url = matched_src.get("url")
+                if m_url and m_url not in seen_geo_source_urls and len(existing_geo_sources) < 15:
+                    existing_geo_sources.append(matched_src)
+                    seen_geo_source_urls.add(m_url)
+
+            if len(existing_geo_sources) > 0:
+                final_matched_sources_list = existing_geo_sources
+
         topic_item["sources"] = final_matched_sources_list
         primary_source_headline = str(final_matched_sources_list[0]["title"]).strip()
         topic_item["source_headline"] = primary_source_headline
@@ -5838,24 +6026,28 @@ def sort_topics_by_editorial_importance(topics_list):
         sorted_topics_list.append(record_item["topic"])
 
     # Strict Placement Constraint:
-    # Geo TV Live Breaking Banner story (e.g. FM Araghchi, Field Marshal Munir discuss regional developments amid stalled US-Iran talks)
-    # must be placed strictly at Rank 2 (index 1 in 0-indexed list), moving previous Rank 2 topic to Rank 3.
-    live_breaking_topic_index = -1
+    # Geo TV Front Page news (Topic Number 2) must ALWAYS be displayed strictly at Position 2 (index 1),
+    # irrespective of ranking scores. All other topics follow after that.
+    geo_topic_placement_index = -1
     for topic_search_index in range(len(sorted_topics_list)):
         current_candidate_topic = sorted_topics_list[topic_search_index]
-        candidate_label_lower = str(current_candidate_topic.get("label", "")).lower()
-        if (
-            current_candidate_topic.get("is_live_breaking_banner")
-            or "endgame" in candidate_label_lower
-            or ("araghchi" in candidate_label_lower and "iran" in candidate_label_lower)
-            or ("araghchi" in candidate_label_lower and "munir" in candidate_label_lower)
-        ):
-            live_breaking_topic_index = topic_search_index
+        if current_candidate_topic.get("is_geo_frontpage_topic"):
+            geo_topic_placement_index = topic_search_index
+            break
+        # Also check sources for geo.tv liveblog or front page
+        for src in current_candidate_topic.get("sources", []):
+            if isinstance(src, dict):
+                src_url_str = str(src.get("url", "")).lower()
+                src_name_str = str(src.get("source_name", "")).lower()
+                if "geo.tv/liveblog" in src_url_str or "geo tv front page" in src_name_str:
+                    geo_topic_placement_index = topic_search_index
+                    break
+        if geo_topic_placement_index != -1:
             break
 
-    if live_breaking_topic_index != -1 and len(sorted_topics_list) >= 2:
-        live_breaking_topic_item = sorted_topics_list.pop(live_breaking_topic_index)
-        sorted_topics_list.insert(1, live_breaking_topic_item)
+    if geo_topic_placement_index != -1 and len(sorted_topics_list) >= 2:
+        geo_topic_item = sorted_topics_list.pop(geo_topic_placement_index)
+        sorted_topics_list.insert(1, geo_topic_item)
 
     # Sort Tier 2 topics strictly by relevance priority score
     scored_tier_2_records = []
@@ -6557,52 +6749,26 @@ Remember: Respond ONLY with a valid, clean JSON array of 13 objects starting dir
             if not is_duplicate:
                 final_validated_topics.append(candidate_topic)
 
-    # Verify whether the Geo TV live breaking banner story has a dedicated topic
-    if geo_live_banner_info is not None and geo_live_banner_info.get("headline"):
-        live_headline_text = geo_live_banner_info.get("headline", "")
-        has_matching_live_topic = False
-        for topic_candidate in final_validated_topics:
-            candidate_label_lower = str(topic_candidate.get("label", "")).lower()
-            similarity_to_live = compute_similarity_score_for_correlation(candidate_label_lower, live_headline_text.lower())
-            if similarity_to_live >= 0.20 or candidate_label_lower == live_headline_text.lower():
-                has_matching_live_topic = True
-                topic_candidate["is_live_breaking_banner"] = True
-                break
+    # Procedurally construct and strictly insert the dedicated Geo TV Front Page Topic 2 record
+    geo_frontpage_topic_record = create_geo_frontpage_topic_record(geo_live_banner_info)
+    if geo_frontpage_topic_record is not None:
+        geo_label_str = geo_frontpage_topic_record.get("label", "").lower()
+        cleaned_final_topics = []
+        for cand_topic in final_validated_topics:
+            cand_label_str = str(cand_topic.get("label", "")).lower()
+            if cand_label_str == geo_label_str:
+                continue
+            sim_score = compute_similarity_score_for_correlation(cand_label_str, geo_label_str)
+            if sim_score >= 0.60:
+                continue
+            cleaned_final_topics.append(cand_topic)
+        final_validated_topics = cleaned_final_topics
 
-        if not has_matching_live_topic and len(live_headline_text) > 0:
-            buzzwords_query_string = create_boolean_query_from_terms([], live_headline_text)
-            # Dynamically extract 5 to 7 clean key phrases from the live headline
-            dynamic_live_terms = extract_key_phrases_from_headline(live_headline_text)
-            clean_live_terms = []
-            for raw_term in dynamic_live_terms:
-                sanitized_term = clean_and_sanitize_keyword_phrase(raw_term)
-                if len(sanitized_term) >= 2 and not is_generic_fluff_term(sanitized_term) and not is_incomplete_stub_keyword(sanitized_term):
-                    clean_live_terms.append(sanitized_term)
-
-            # If fewer than 5 terms from headline alone, check sub-articles from liveblog
-            liveblog_sub_articles = geo_live_banner_info.get("sub_articles", [])
-            for sub_art in liveblog_sub_articles:
-                if len(clean_live_terms) >= 7:
-                    break
-                sub_title = sub_art.get("title", "")
-                if len(sub_title) > 15:
-                    sub_phrases = extract_key_phrases_from_headline(sub_title)
-                    for sub_p in sub_phrases:
-                        clean_sub = clean_and_sanitize_keyword_phrase(sub_p)
-                        if len(clean_sub) >= 2 and clean_sub not in clean_live_terms:
-                            clean_live_terms.append(clean_sub)
-                            if len(clean_live_terms) >= 7:
-                                break
-
-            dedicated_live_topic_record = {
-                "label": live_headline_text,
-                "category": "diplomacy",
-                "boolean_query": buzzwords_query_string,
-                "terms": clean_live_terms[:7],
-                "sources": [],
-                "is_live_breaking_banner": True
-            }
-            final_validated_topics.insert(1, dedicated_live_topic_record)
+        # Place strictly at index 1 (Position 2)
+        if len(final_validated_topics) >= 1:
+            final_validated_topics.insert(1, geo_frontpage_topic_record)
+        else:
+            final_validated_topics.append(geo_frontpage_topic_record)
 
     # Tag all synthesized Tier 1 topics
     for topic_item in final_validated_topics:

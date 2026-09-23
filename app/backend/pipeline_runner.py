@@ -962,17 +962,24 @@ async def run_single_country_pipeline(
     if trends.SKLEARN_AVAILABLE and len(news_sources_intel_dictionary) > 0:
         raw_story_clusters = trends.group_headlines_into_story_clusters(
             news_sources_intel_dictionary,
-            similarity_threshold=0.25,
+            similarity_threshold=0.45,
             headline_sources_metadata_map=headline_sources_metadata_map
         )
         for cluster_entry in raw_story_clusters:
             cluster_articles_list = []
             for single_headline in cluster_entry.get("headlines", []):
                 meta_item = headline_sources_metadata_map.get(single_headline, {})
+                raw_article_url = str(meta_item.get("url", "")).strip()
+                canonical_article_url = trends.resolve_canonical_article_url(raw_article_url)
+                canonical_publisher_name = trends.get_canonical_publisher_display_name(
+                    meta_item.get("source_name", "Unknown"),
+                    single_headline,
+                    canonical_article_url
+                )
                 cluster_articles_list.append({
                     "headline": single_headline,
-                    "source_name": meta_item.get("source_name", "Unknown"),
-                    "url": meta_item.get("url", ""),
+                    "source_name": canonical_publisher_name,
+                    "url": canonical_article_url,
                     "summary": meta_item.get("summary", "")
                 })
             enriched_story_clusters_list.append({
@@ -981,6 +988,7 @@ async def run_single_country_pipeline(
                 "headline_count": cluster_entry.get("headline_count"),
                 "multi_source": cluster_entry.get("multi_source"),
                 "source_names": cluster_entry.get("source_names", []),
+                "headlines": cluster_entry.get("headlines", []),
                 "articles": cluster_articles_list
             })
 

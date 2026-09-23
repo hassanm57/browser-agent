@@ -13,5 +13,10 @@ pydantic>=2.7.0
 requests>=2.31.0
 beautifulsoup4>=4.12.0
 
-# Headline similarity grouping (TF-IDF + cosine similarity)
+# Headline similarity grouping and semantic story clustering
 scikit-learn>=1.4.0
+sentence-transformers>=3.0.0
+hdbscan>=0.8.38
+
+# Google News RSS redirect link decoding to canonical publisher URLs
+googlenewsdecoder>=0.2.1

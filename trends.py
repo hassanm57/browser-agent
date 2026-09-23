@@ -52,12 +52,23 @@ except ImportError:
     SKLEARN_AVAILABLE = False
     print("Warning: scikit-learn not installed. Headline grouping will fall back to source-based ordering.")
 
+# Google News RSS redirect link decoding
+try:
+    import googlenewsdecoder
+    GOOGLE_NEWS_DECODER_AVAILABLE = True
+except ImportError:
+    GOOGLE_NEWS_DECODER_AVAILABLE = False
+
+# Global in-memory cache for resolved canonical article URLs
+global_resolved_canonical_urls_cache = {}
+
 # Global in-memory cache for the SentenceTransformer model instance
 global_sentence_transformer_model_instance = None
 
 # Global in-memory cache for computed story clusters and fast headline lookups
 global_last_computed_story_clusters = []
 global_headline_to_cluster_map = {}
+global_text_embedding_vectors_cache = {}
 
 def get_sentence_transformer_model():
     # This helper function loads the lightweight all-MiniLM-L6-v2 model once and keeps it in memory
@@ -1911,9 +1922,9 @@ async def create_resilient_browser_instance(
 
 GOOGLE_NEWS_SEARCH_FEEDS_CONFIG = [
     {
-        "category_key": "Google News - Latest",
-        "display_name": "Latest News",
-        "rss_url": "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en"
+        "category_key": "Google News - Global Defense",
+        "display_name": "Global Defense News",
+        "rss_url": "https://news.google.com/rss/search?q=defense+military+geopolitics+security&hl=en-US&gl=US&ceid=US:en"
     },
     {
         "category_key": "Google News - Pakistan",
@@ -1972,6 +1983,100 @@ def resolve_google_destination_url(raw_href_string):
         return cleaned_href_string
 
     return urllib.parse.urljoin("https://www.google.com", cleaned_href_string)
+
+
+def resolve_canonical_article_url(raw_article_url_string, timeout_seconds=6.0):
+    # Resolves Google News RSS redirect links (news.google.com/rss/articles/...)
+    # into the direct canonical publisher article URL (e.g. https://www.firstpost.com/...)
+    if raw_article_url_string is None or len(raw_article_url_string.strip()) == 0:
+        return ""
+
+    cleaned_url_string = raw_article_url_string.strip()
+
+    # If not a Google News redirect URL, return cleaned URL directly
+    if "news.google.com" not in cleaned_url_string:
+        if cleaned_url_string.startswith("/url?") or "google.com/url?" in cleaned_url_string or "google.com/goto?" in cleaned_url_string:
+            return resolve_google_destination_url(cleaned_url_string)
+        return cleaned_url_string
+
+    # Check in-memory cache to avoid repeated HTTP calls
+    global global_resolved_canonical_urls_cache
+    if cleaned_url_string in global_resolved_canonical_urls_cache:
+        return global_resolved_canonical_urls_cache[cleaned_url_string]
+
+    # Attempt decoding via googlenewsdecoder package
+    if GOOGLE_NEWS_DECODER_AVAILABLE:
+        try:
+            decoder_result = googlenewsdecoder.gnewsdecoder(cleaned_url_string, timeout=timeout_seconds)
+            if isinstance(decoder_result, dict) and decoder_result.get("success"):
+                decoded_canonical_url = str(decoder_result.get("decoded_url", "")).strip()
+                if len(decoded_canonical_url) > 0 and "news.google.com" not in decoded_canonical_url:
+                    global_resolved_canonical_urls_cache[cleaned_url_string] = decoded_canonical_url
+                    return decoded_canonical_url
+        except Exception:
+            pass
+
+    # If googlenewsdecoder fails, attempt stream GET redirect detection
+    try:
+        browser_headers = {
+            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+        }
+        stream_response = requests.get(
+            cleaned_url_string,
+            headers=browser_headers,
+            stream=True,
+            allow_redirects=False,
+            timeout=timeout_seconds
+        )
+        location_header_value = stream_response.headers.get("Location")
+        if location_header_value is not None and len(location_header_value.strip()) > 0:
+            redirected_url = location_header_value.strip()
+            if "news.google.com" not in redirected_url:
+                global_resolved_canonical_urls_cache[cleaned_url_string] = redirected_url
+                return redirected_url
+    except Exception:
+        pass
+
+    # Cache original URL if unable to decode to prevent repeated timeouts
+    global_resolved_canonical_urls_cache[cleaned_url_string] = cleaned_url_string
+    return cleaned_url_string
+
+
+def batch_resolve_canonical_article_urls(urls_list, max_workers=16, timeout_seconds=3.0):
+    # Decodes a collection of Google News redirect links in parallel using worker threads.
+    # Populates global_resolved_canonical_urls_cache so subsequent lookups are instant in-memory operations.
+    if urls_list is None or len(urls_list) == 0:
+        return
+
+    import concurrent.futures
+
+    unique_urls_to_resolve_list = []
+    for raw_url_item in urls_list:
+        if raw_url_item is not None:
+            cleaned_target_url = str(raw_url_item).strip()
+            if len(cleaned_target_url) > 0 and "news.google.com" in cleaned_target_url:
+                if cleaned_target_url not in global_resolved_canonical_urls_cache:
+                    if cleaned_target_url not in unique_urls_to_resolve_list:
+                        unique_urls_to_resolve_list.append(cleaned_target_url)
+
+    if len(unique_urls_to_resolve_list) == 0:
+        return
+
+    def resolve_worker_task(target_article_url):
+        return resolve_canonical_article_url(target_article_url, timeout_seconds=timeout_seconds)
+
+    # Use ThreadPoolExecutor with explicit worker pool
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as thread_pool_executor:
+        future_tasks_list = []
+        for single_url in unique_urls_to_resolve_list:
+            future_task = thread_pool_executor.submit(resolve_worker_task, single_url)
+            future_tasks_list.append(future_task)
+
+        for completed_future in concurrent.futures.as_completed(future_tasks_list):
+            try:
+                completed_future.result()
+            except Exception:
+                pass
 
 
 async def extract_google_news_sources(
@@ -2034,6 +2139,10 @@ async def extract_google_news_sources(
                         continue
 
                     if is_entertainment_or_lifestyle_noise(clean_headline):
+                        continue
+
+                    # Exclude non-strategic and non-defense news to eliminate noise
+                    if not is_strategic_or_defense_trend(clean_headline):
                         continue
 
                     article_url = link_element.text.strip() if (link_element is not None and link_element.text) else rss_url
@@ -4363,6 +4472,146 @@ def compute_headline_similarity_matrix(headlines_list):
     return similarity_matrix
 
 
+def get_canonical_publisher_display_name(raw_source_name, headline_text="", article_url=""):
+    """
+    Returns the real news publication name (e.g. 'Firstpost', 'The Wire', 'Times of India', 'Dawn', 'Reuters')
+    instead of aggregator names like 'Google News - India' or feed names like 'IDRW RSS Feed'.
+    """
+    # First, check article URL domain for true news outlet
+    clean_url = str(article_url).lower().strip()
+    if "firstpost.com" in clean_url:
+        return "Firstpost"
+    if "thewire.in" in clean_url:
+        return "TheWire"
+    if "dw.com" in clean_url:
+        return "Deutsche Welle"
+    if "timesofindia" in clean_url:
+        return "Times of India"
+    if "thehindu.com" in clean_url:
+        return "The Hindu"
+    if "newindianexpress.com" in clean_url:
+        return "The New Indian Express"
+    if "orfonline.org" in clean_url:
+        return "Observer Research Foundation"
+    if "inss.ndu.edu" in clean_url:
+        return "Institute for National Strategic Studies"
+    if "ipdefenseforum.com" in clean_url:
+        return "Indo-Pacific Defense FORUM"
+    if "defencesecurityasia.com" in clean_url:
+        return "Defence Security Asia"
+    if "eurasiareview.com" in clean_url:
+        return "Eurasia Review"
+    if "geo.tv" in clean_url:
+        return "Geo TV"
+    if "tribune.com.pk" in clean_url:
+        return "Express Tribune"
+    if "dawn.com" in clean_url:
+        return "Dawn"
+    if "thenews.com.pk" in clean_url:
+        return "The News"
+    if "reuters.com" in clean_url:
+        return "Reuters"
+    if "aljazeera.com" in clean_url:
+        return "Al Jazeera"
+    if "bbc.com" in clean_url or "bbc.co.uk" in clean_url:
+        return "BBC"
+    if "theweek.in" in clean_url:
+        return "The Week"
+    if "idrw.org" in clean_url:
+        return "IDRW"
+    if "janes.com" in clean_url:
+        return "Janes"
+    if "defensenews.com" in clean_url:
+        return "Defense News"
+    if "warontherocks.com" in clean_url:
+        return "War on the Rocks"
+    if "defence.in" in clean_url:
+        return "Defence.in"
+    if "defencexp.com" in clean_url:
+        return "DefenceXP"
+    if "indiandefensenews.in" in clean_url:
+        return "Indian Defence News"
+    if "defencecapital.in" in clean_url:
+        return "Defence Capital"
+    if "breakingdefense.com" in clean_url:
+        return "Breaking Defense"
+    if "defenseone.com" in clean_url:
+        return "Defense One"
+    if "scmp.com" in clean_url:
+        return "South China Morning Post"
+
+    # Second, check if headline has ' - Publisher Name'
+    if " - " in headline_text:
+        title_parts = headline_text.rsplit(" - ", 1)
+        potential_publisher = title_parts[1].strip()
+        if 2 <= len(potential_publisher) <= 35:
+            pub_lower = potential_publisher.lower()
+            if "firstpost" in pub_lower:
+                return "Firstpost"
+            if "thewire" in pub_lower:
+                return "TheWire"
+            if "hindu" in pub_lower:
+                return "The Hindu"
+            if "times of india" in pub_lower:
+                return "Times of India"
+            if "new indian express" in pub_lower:
+                return "The New Indian Express"
+            if "aljazeera" in pub_lower or "al jazeera" in pub_lower:
+                return "Al Jazeera"
+            if "theweek" in pub_lower:
+                return "The Week"
+            if "orfonline" in pub_lower or "orf" in pub_lower:
+                return "Observer Research Foundation"
+            if not pub_lower.startswith("http") and "." not in potential_publisher:
+                return potential_publisher
+
+    # Third, normalize raw source name string
+    source_lower = str(raw_source_name).lower().strip()
+    if "idrw" in source_lower:
+        return "IDRW"
+    if "geo tv" in source_lower:
+        return "Geo TV"
+    if "dawn" in source_lower:
+        return "Dawn"
+    if "tribune" in source_lower:
+        return "Express Tribune"
+    if "the news" in source_lower:
+        return "The News"
+    if "janes" in source_lower:
+        return "Janes"
+    if "reuters" in source_lower:
+        return "Reuters"
+    if "defense news" in source_lower:
+        return "Defense News"
+    if "thewire" in source_lower:
+        return "TheWire"
+    if "the hindu" in source_lower or "thehindu" in source_lower:
+        return "The Hindu"
+    if "times of india" in source_lower:
+        return "Times of India"
+    if "al jazeera" in source_lower or "aljazeera" in source_lower:
+        return "Al Jazeera"
+    if "firstpost" in source_lower:
+        return "Firstpost"
+    if "iiss" in source_lower:
+        return "IISS"
+    if "sipri" in source_lower:
+        return "SIPRI"
+    if "bbc" in source_lower:
+        return "BBC"
+    if "defence.in" in source_lower:
+        return "Defence.in"
+    if "defencexp" in source_lower:
+        return "DefenceXP"
+    if "indian defence news" in source_lower:
+        return "Indian Defence News"
+
+    # Fallback
+    if raw_source_name and "google news" not in source_lower:
+        return raw_source_name.strip()
+    return "News Wire"
+
+
 def group_headlines_into_story_clusters(
     news_sources_intel_dictionary,
     similarity_threshold=0.65,
@@ -4380,10 +4629,12 @@ def group_headlines_into_story_clusters(
     """
     print("    Grouping headlines using Hybrid Semantic (Dense 85%) + Keyword (Sparse 15%) Clustering...")
 
-    # Step 1: Flatten all headlines into a single list, cleaning noise and tracking sources
+    # Step 1: Flatten all headlines into a single list, pre-deduplicating per canonical publisher
     all_headlines_flat_list = []
     all_source_names_flat_list = []
+    all_canonical_publishers_list = []
     all_clustering_texts_list = []
+    seen_publisher_headline_pairs = set()
 
     for source_name in news_sources_intel_dictionary:
         headlines_for_this_source = news_sources_intel_dictionary[source_name]
@@ -4398,17 +4649,28 @@ def group_headlines_into_story_clusters(
             if is_navigation_or_tagline_noise(clean_headline_text):
                 continue
 
+            meta_entry = {}
+            if headline_sources_metadata_map is not None and raw_headline_item in headline_sources_metadata_map:
+                meta_entry = headline_sources_metadata_map[raw_headline_item]
+
+            article_url = meta_entry.get("url", "")
+            canonical_publisher = get_canonical_publisher_display_name(source_name, clean_headline_text, article_url)
+            headline_normalized = clean_headline_text.lower().strip()
+            dedup_pair = (canonical_publisher, headline_normalized)
+            if dedup_pair in seen_publisher_headline_pairs:
+                continue
+            seen_publisher_headline_pairs.add(dedup_pair)
+
             all_headlines_flat_list.append(clean_headline_text)
-            all_source_names_flat_list.append(source_name)
+            all_source_names_flat_list.append(canonical_publisher)
+            all_canonical_publishers_list.append(canonical_publisher)
 
             # Enrich clustering representation with sub-headline summary if available
             clustering_text = clean_headline_text
-            if headline_sources_metadata_map is not None and raw_headline_item in headline_sources_metadata_map:
-                metadata_entry = headline_sources_metadata_map[raw_headline_item]
-                summary_text = metadata_entry.get("summary", "")
-                if summary_text and len(summary_text.strip()) > 15:
-                    clean_summary = clean_dom_tags_and_markdown(summary_text).strip()[:200]
-                    clustering_text = clean_headline_text + ". " + clean_summary
+            summary_text = meta_entry.get("summary", "")
+            if summary_text and len(summary_text.strip()) > 15:
+                clean_summary = clean_dom_tags_and_markdown(summary_text).strip()[:200]
+                clustering_text = clean_headline_text + ". " + clean_summary
             all_clustering_texts_list.append(clustering_text)
 
     total_headline_count = len(all_headlines_flat_list)
@@ -4417,11 +4679,21 @@ def group_headlines_into_story_clusters(
     if total_headline_count < 2:
         single_cluster_list = []
         for index in range(total_headline_count):
+            clean_hl = all_headlines_flat_list[index]
+            meta_item = {}
+            if headline_sources_metadata_map is not None and clean_hl in headline_sources_metadata_map:
+                meta_item = headline_sources_metadata_map[clean_hl]
             single_cluster_list.append({
                 "cluster_id": index,
-                "representative_headline": all_headlines_flat_list[index],
-                "headlines": [all_headlines_flat_list[index]],
+                "representative_headline": clean_hl,
+                "headlines": [clean_hl],
                 "source_names": [all_source_names_flat_list[index]],
+                "articles": [{
+                    "headline": clean_hl,
+                    "source_name": all_canonical_publishers_list[index],
+                    "url": meta_item.get("url", ""),
+                    "summary": meta_item.get("summary", "")
+                }],
                 "headline_count": 1,
                 "multi_source": False
             })
@@ -4442,17 +4714,17 @@ def group_headlines_into_story_clusters(
         )
         dense_similarity_matrix = cosine_similarity(dense_embeddings)
 
-        print("    Computing sparse unigram TF-IDF keyword similarity matrix...")
+        print("    Computing sparse unigram and bigram TF-IDF keyword similarity matrix...")
         sparse_vectorizer = TfidfVectorizer(
-            ngram_range=(1, 1),
+            ngram_range=(1, 2),
             stop_words='english',
             sublinear_tf=True
         )
         sparse_matrix = sparse_vectorizer.fit_transform(all_clustering_texts_list)
         sparse_similarity_matrix = cosine_similarity(sparse_matrix)
 
-        print("    Blending dense semantic (85%) and sparse keyword (15%) distance matrices...")
-        hybrid_similarity_matrix = (0.85 * dense_similarity_matrix) + (0.15 * sparse_similarity_matrix)
+        print("    Blending dense semantic (70%) and sparse keyword (30%) distance matrices...")
+        hybrid_similarity_matrix = (0.70 * dense_similarity_matrix) + (0.30 * sparse_similarity_matrix)
         hybrid_distance_matrix = np.clip(1.0 - hybrid_similarity_matrix, 0.0, 1.0).astype(np.float64)
 
         # Extract country actors for each headline to prevent cross-country single-linkage chaining
@@ -4481,8 +4753,33 @@ def group_headlines_into_story_clusters(
                     hybrid_distance_matrix[first_index, second_index] = 1.0
                     hybrid_distance_matrix[second_index, first_index] = 1.0
 
-        if HDBSCAN_AVAILABLE:
-            print("    Running HDBSCAN clustering (85% dense / 15% sparse, epsilon=0.28, metric='precomputed')...")
+        # Procedurally penalize distance between headlines from the same publisher (+0.45 penalty)
+        # This prevents articles from the same publisher from clustering together without multi-publisher corroboration
+        for first_index in range(total_headline_count):
+            first_publisher = all_canonical_publishers_list[first_index]
+            for second_index in range(first_index + 1, total_headline_count):
+                second_publisher = all_canonical_publishers_list[second_index]
+                if first_publisher == second_publisher:
+                    penalized_distance = hybrid_distance_matrix[first_index, second_index] + 0.45
+                    if penalized_distance > 1.0:
+                        penalized_distance = 1.0
+                    hybrid_distance_matrix[first_index, second_index] = penalized_distance
+                    hybrid_distance_matrix[second_index, first_index] = penalized_distance
+
+        if AGGLOMERATIVE_AVAILABLE:
+            print("    Running Agglomerative Clustering (average linkage, distance_threshold=0.45)...")
+            agglomerative_clusterer = AgglomerativeClustering(
+                n_clusters=None,
+                metric="precomputed",
+                linkage="average",
+                distance_threshold=0.45
+            )
+            raw_cluster_labels = agglomerative_clusterer.fit_predict(hybrid_distance_matrix)
+            for headline_index in range(len(raw_cluster_labels)):
+                final_cluster_assignment_map[headline_index] = int(raw_cluster_labels[headline_index])
+
+        elif HDBSCAN_AVAILABLE:
+            print("    Running HDBSCAN fallback clustering (70% dense / 30% sparse, epsilon=0.28)...")
             hdbscan_clusterer = hdbscan.HDBSCAN(
                 min_cluster_size=2,
                 min_samples=1,
@@ -4501,18 +4798,6 @@ def group_headlines_into_story_clusters(
                     final_cluster_assignment_map[headline_index] = next_single_cluster_id
                     next_single_cluster_id = next_single_cluster_id + 1
 
-        elif AGGLOMERATIVE_AVAILABLE:
-            print("    Running Agglomerative Clustering fallback (linkage='average', distance_threshold=0.35)...")
-            agglomerative_clusterer = AgglomerativeClustering(
-                n_clusters=None,
-                metric="precomputed",
-                linkage="average",
-                distance_threshold=0.35
-            )
-            raw_cluster_labels = agglomerative_clusterer.fit_predict(hybrid_distance_matrix)
-            for headline_index in range(len(raw_cluster_labels)):
-                final_cluster_assignment_map[headline_index] = int(raw_cluster_labels[headline_index])
-
     else:
         # Fallback to TF-IDF cosine similarity if sentence transformers or agglomerative clustering are unavailable
         print("    Notice: Falling back to pure TF-IDF cosine similarity clustering...")
@@ -4520,11 +4805,21 @@ def group_headlines_into_story_clusters(
         if similarity_matrix is None:
             fallback_clusters_list = []
             for index in range(total_headline_count):
+                clean_hl = all_headlines_flat_list[index]
+                meta_item = {}
+                if headline_sources_metadata_map is not None and clean_hl in headline_sources_metadata_map:
+                    meta_item = headline_sources_metadata_map[clean_hl]
                 fallback_clusters_list.append({
                     "cluster_id": index,
-                    "representative_headline": all_headlines_flat_list[index],
-                    "headlines": [all_headlines_flat_list[index]],
+                    "representative_headline": clean_hl,
+                    "headlines": [clean_hl],
                     "source_names": [all_source_names_flat_list[index]],
+                    "articles": [{
+                        "headline": clean_hl,
+                        "source_name": all_canonical_publishers_list[index],
+                        "url": meta_item.get("url", ""),
+                        "summary": meta_item.get("summary", "")
+                    }],
                     "headline_count": 1,
                     "multi_source": False
                 })
@@ -4583,10 +4878,14 @@ def group_headlines_into_story_clusters(
 
         cluster_headlines_list = []
         cluster_source_names_list = []
+        cluster_publishers_set = set()
 
         for member_index in member_indices:
-            cluster_headlines_list.append(all_headlines_flat_list[member_index])
+            clean_member_headline = all_headlines_flat_list[member_index]
+            cluster_headlines_list.append(clean_member_headline)
             source_name = all_source_names_flat_list[member_index]
+            canonical_pub = all_canonical_publishers_list[member_index]
+            cluster_publishers_set.add(canonical_pub)
             if source_name not in cluster_source_names_list:
                 cluster_source_names_list.append(source_name)
 
@@ -4612,13 +4911,28 @@ def group_headlines_into_story_clusters(
                 if len(headline_item) > len(representative_headline):
                     representative_headline = headline_item
 
-        is_multi_source = len(cluster_source_names_list) >= 2
+        # Multi-source requirement: Must have at least 2 DISTINCT news publications
+        is_multi_source = len(cluster_publishers_set) >= 2
+
+        cluster_articles_list = []
+        for member_index in member_indices:
+            clean_hl = all_headlines_flat_list[member_index]
+            meta_item = {}
+            if headline_sources_metadata_map is not None and clean_hl in headline_sources_metadata_map:
+                meta_item = headline_sources_metadata_map[clean_hl]
+            cluster_articles_list.append({
+                "headline": clean_hl,
+                "source_name": all_canonical_publishers_list[member_index],
+                "url": meta_item.get("url", ""),
+                "summary": meta_item.get("summary", "")
+            })
 
         output_clusters_list.append({
             "cluster_id": cluster_id_counter,
             "representative_headline": representative_headline,
             "headlines": cluster_headlines_list,
-            "source_names": cluster_source_names_list,
+            "source_names": list(cluster_publishers_set),
+            "articles": cluster_articles_list,
             "headline_count": len(cluster_headlines_list),
             "multi_source": is_multi_source
         })
@@ -4854,17 +5168,25 @@ def compute_similarity_score_for_correlation(topic_text, headline_text, summary_
     if len(cleaned_topic) < 3 or len(cleaned_headline) < 3:
         return 0.0
 
-    # Attempt dense embedding similarity first
+    # Attempt dense embedding similarity first with fast vector caching
     sentence_model = get_sentence_transformer_model()
     if sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE:
         try:
-            pair_embeddings = sentence_model.encode(
-                [cleaned_topic, cleaned_headline],
-                normalize_embeddings=True,
-                show_progress_bar=False
-            )
-            dense_similarity_score = float(cosine_similarity(pair_embeddings[0:1], pair_embeddings[1:2])[0][0])
-            return dense_similarity_score
+            global global_text_embedding_vectors_cache
+            if cleaned_topic in global_text_embedding_vectors_cache:
+                topic_vector = global_text_embedding_vectors_cache[cleaned_topic]
+            else:
+                topic_vector = sentence_model.encode([cleaned_topic], normalize_embeddings=True, show_progress_bar=False)[0]
+                global_text_embedding_vectors_cache[cleaned_topic] = topic_vector
+
+            if cleaned_headline in global_text_embedding_vectors_cache:
+                headline_vector = global_text_embedding_vectors_cache[cleaned_headline]
+            else:
+                headline_vector = sentence_model.encode([cleaned_headline], normalize_embeddings=True, show_progress_bar=False)[0]
+                global_text_embedding_vectors_cache[cleaned_headline] = headline_vector
+
+            dense_similarity_score = float(np.dot(topic_vector, headline_vector))
+            return max(0.0, min(1.0, dense_similarity_score))
         except Exception:
             pass
 
@@ -5477,18 +5799,38 @@ def generate_extended_topics_from_remaining_clusters(
             else:
                 assigned_category = "politics"
 
-        # Build sources list from cluster metadata
+        # Build sources list from cluster metadata with canonical URLs and unique publisher enforcement
         matched_cluster_sources_list = []
-        seen_cluster_source_urls = []
-        for headline_in_cluster in cluster_data.get("headlines", []):
+        seen_cluster_source_urls = set()
+        seen_cluster_titles = set()
+        seen_cluster_publishers = set()
+
+        cluster_headlines_to_use = cluster_data.get("headlines", [])
+        if len(cluster_headlines_to_use) == 0:
+            for article_dict in cluster_data.get("articles", []):
+                if isinstance(article_dict, dict) and "headline" in article_dict:
+                    cluster_headlines_to_use.append(article_dict["headline"])
+
+        for headline_in_cluster in cluster_headlines_to_use:
             if headline_sources_metadata_map is not None and headline_in_cluster in headline_sources_metadata_map:
                 meta_item = headline_sources_metadata_map[headline_in_cluster]
-                article_url_item = str(meta_item.get("url", "")).strip()
-                if len(article_url_item) > 0 and article_url_item not in seen_cluster_source_urls:
-                    seen_cluster_source_urls.append(article_url_item)
+                article_url_item = resolve_canonical_article_url(str(meta_item.get("url", "")).strip())
+                headline_clean = str(headline_in_cluster).strip()
+                headline_lower = headline_clean.lower()
+                pub_display_name = get_canonical_publisher_display_name(
+                    meta_item.get("source_name", "News Wire"),
+                    headline_clean,
+                    article_url_item
+                )
+                if pub_display_name.lower() in seen_cluster_publishers:
+                    continue
+                if len(article_url_item) > 0 and article_url_item not in seen_cluster_source_urls and headline_lower not in seen_cluster_titles:
+                    seen_cluster_source_urls.add(article_url_item)
+                    seen_cluster_titles.add(headline_lower)
+                    seen_cluster_publishers.add(pub_display_name.lower())
                     matched_cluster_sources_list.append({
-                        "title": headline_in_cluster,
-                        "source_name": meta_item.get("source_name", "News Wire"),
+                        "title": headline_clean,
+                        "source_name": pub_display_name,
                         "url": article_url_item
                     })
 
@@ -5536,8 +5878,24 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
     headline_to_story_cluster_map = {}
     if story_clusters_list is not None:
         for cluster_record in story_clusters_list:
-            for member_headline in cluster_record.get("headlines", []):
+            cluster_headlines_to_index = cluster_record.get("headlines", [])
+            if len(cluster_headlines_to_index) == 0:
+                for article_entry in cluster_record.get("articles", []):
+                    if isinstance(article_entry, dict) and "headline" in article_entry:
+                        cluster_headlines_to_index.append(article_entry["headline"])
+            for member_headline in cluster_headlines_to_index:
                 headline_to_story_cluster_map[member_headline] = cluster_record
+
+    # Pre-resolve Google News URLs in parallel so all subsequent lookups are instantaneous cache hits
+    if headline_sources_metadata_map is not None:
+        urls_to_pre_resolve_list = []
+        for single_meta_item in headline_sources_metadata_map.values():
+            if isinstance(single_meta_item, dict):
+                article_url_to_check = single_meta_item.get("url")
+                if article_url_to_check and "news.google.com" in article_url_to_check:
+                    urls_to_pre_resolve_list.append(article_url_to_check)
+        if len(urls_to_pre_resolve_list) > 0:
+            batch_resolve_canonical_article_urls(urls_to_pre_resolve_list, max_workers=16, timeout_seconds=3.0)
 
     # Define common stop words to exclude when calculating word overlap
     stop_words_list = [
@@ -5557,6 +5915,49 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
         # their sources (headlines, URLs, source names), primary source, and clean terms populated.
         # Running the full 750-headline TF-IDF loop for hundreds of Tier 2 topics causes a massive bottleneck.
         if topic_item.get("tier") == 2 and len(topic_item.get("sources", [])) > 0:
+            cleaned_tier_2_sources_list = []
+            seen_tier_2_publishers_set = set()
+            seen_tier_2_urls_set = set()
+            seen_tier_2_titles_set = set()
+
+            for source_entry in topic_item.get("sources", []):
+                if isinstance(source_entry, dict):
+                    raw_src_url = str(source_entry.get("url", "")).strip()
+                    canonical_src_url = resolve_canonical_article_url(raw_src_url)
+                    source_title = str(source_entry.get("title", "")).strip()
+                    source_title_lower = source_title.lower()
+                    canonical_publisher = get_canonical_publisher_display_name(
+                        source_entry.get("source_name", "News Wire"),
+                        source_title,
+                        canonical_src_url
+                    )
+                    publisher_key = canonical_publisher.lower().strip()
+
+                    # UNIQUE PUBLISHER RULE: strictly prevent multiple articles from the same publisher
+                    if publisher_key in seen_tier_2_publishers_set:
+                        continue
+                    if canonical_src_url in seen_tier_2_urls_set:
+                        continue
+                    if source_title_lower in seen_tier_2_titles_set:
+                        continue
+
+                    seen_tier_2_publishers_set.add(publisher_key)
+                    if canonical_src_url:
+                        seen_tier_2_urls_set.add(canonical_src_url)
+                    if source_title_lower:
+                        seen_tier_2_titles_set.add(source_title_lower)
+
+                    cleaned_tier_2_sources_list.append({
+                        "title": source_title,
+                        "source_name": canonical_publisher,
+                        "url": canonical_src_url
+                    })
+
+            if len(cleaned_tier_2_sources_list) > 0:
+                topic_item["sources"] = cleaned_tier_2_sources_list
+                topic_item["source_url"] = cleaned_tier_2_sources_list[0]["url"]
+                topic_item["source_name"] = cleaned_tier_2_sources_list[0]["source_name"]
+                topic_item["source_headline"] = cleaned_tier_2_sources_list[0]["title"]
             continue
 
         topic_label_string = str(topic_item.get("label", "")).lower()
@@ -5808,33 +6209,64 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     scored_candidates_list[outer_index] = scored_candidates_list[inner_index]
                     scored_candidates_list[inner_index] = temporary_candidate
 
-        # Step 3: Populate sources using HDBSCAN story cluster first, then verified secondary sources
+        # Step 3: Populate sources strictly from the topic's matched story cluster
         final_matched_sources_list = []
+        seen_source_urls_set = set()
+        seen_source_titles_set = set()
+        seen_source_publishers_set = set()
+
         if len(scored_candidates_list) > 0:
             primary_candidate = scored_candidates_list[0]
-            primary_title = primary_candidate["title"]
-            primary_url = primary_candidate["url"]
+            primary_title = str(primary_candidate["title"]).strip()
+            raw_primary_url = str(primary_candidate["url"]).strip()
+            primary_url = resolve_canonical_article_url(raw_primary_url)
+            primary_publisher = get_canonical_publisher_display_name(
+                primary_candidate["source_name"],
+                primary_title,
+                primary_url
+            )
 
             # Always add the highest-scoring candidate as the primary source
             final_matched_sources_list.append({
                 "title": primary_title,
-                "source_name": primary_candidate["source_name"],
+                "source_name": primary_publisher,
                 "url": primary_url
             })
-            seen_source_urls_set = {primary_url}
+            seen_source_urls_set.add(primary_url)
+            seen_source_titles_set.add(primary_title.lower())
+            seen_source_publishers_set.add(primary_publisher.lower())
 
-            # If the primary headline belongs to an authentic multi-source HDBSCAN cluster,
-            # pull in its verified member headlines as authentic sources
+            # If the primary headline belongs to an authentic multi-publisher story cluster,
+            # pull in its verified member headlines from DIFFERENT news publishers
             primary_cluster = headline_to_story_cluster_map.get(primary_title, None)
             if primary_cluster is not None and primary_cluster.get("multi_source", False):
-                for cluster_headline in primary_cluster.get("headlines", []):
-                    if cluster_headline == primary_title:
+                cluster_headlines_to_check = primary_cluster.get("headlines", [])
+                if len(cluster_headlines_to_check) == 0:
+                    for article_dict in primary_cluster.get("articles", []):
+                        if isinstance(article_dict, dict) and "headline" in article_dict:
+                            cluster_headlines_to_check.append(article_dict["headline"])
+
+                for cluster_headline in cluster_headlines_to_check:
+                    clean_cluster_headline = str(cluster_headline).strip()
+                    if clean_cluster_headline.lower() in seen_source_titles_set:
                         continue
                     if len(final_matched_sources_list) >= 5:
                         break
+
                     cluster_meta = headline_sources_metadata_map.get(cluster_headline, {})
-                    cluster_url = str(cluster_meta.get("url", "")).strip()
+                    cluster_raw_url = str(cluster_meta.get("url", "")).strip()
+                    cluster_url = resolve_canonical_article_url(cluster_raw_url)
                     if not cluster_url or cluster_url in seen_source_urls_set:
+                        continue
+
+                    cluster_pub_name = get_canonical_publisher_display_name(
+                        cluster_meta.get("source_name", "News Wire"),
+                        clean_cluster_headline,
+                        cluster_url
+                    )
+
+                    # UNIQUE PUBLISHER RULE: no two sources from the same news publisher!
+                    if cluster_pub_name.lower() in seen_source_publishers_set:
                         continue
 
                     # Verify cluster member has country actor compatibility with topic
@@ -5864,54 +6296,34 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                                 break
 
                     cluster_member_passes = (
-                        (matched_cluster_specific_tokens >= 1 and cluster_embedding_similarity >= 0.45)
-                        or cluster_embedding_similarity >= 0.58
+                        (matched_cluster_specific_tokens >= 1 and cluster_embedding_similarity >= 0.35)
+                        or cluster_embedding_similarity >= 0.45
                     )
                     if cluster_member_passes:
                         seen_source_urls_set.add(cluster_url)
+                        seen_source_titles_set.add(clean_cluster_headline.lower())
+                        seen_source_publishers_set.add(cluster_pub_name.lower())
                         final_matched_sources_list.append({
-                            "title": cluster_headline,
-                            "source_name": cluster_meta.get("source_name", "News Wire"),
+                            "title": clean_cluster_headline,
+                            "source_name": cluster_pub_name,
                             "url": cluster_url
-                        })
-
-            # If still under 5 sources, allow genuine secondary reporting that matches specific event entities
-            if len(final_matched_sources_list) < 5:
-                for candidate_index in range(1, len(scored_candidates_list)):
-                    if len(final_matched_sources_list) >= 5:
-                        break
-                    candidate_item = scored_candidates_list[candidate_index]
-                    cand_url = candidate_item.get("url", "").strip()
-                    if not cand_url or cand_url in seen_source_urls_set:
-                        continue
-
-                    candidate_score = candidate_item.get("score", 0.0)
-                    candidate_embedding_similarity = candidate_item.get("embedding_similarity", 0.0)
-                    candidate_specific_tokens = candidate_item.get("matched_specific_tokens", 0)
-
-                    # Require high confidence:
-                    # Either matched 2+ specific event words and sim >= 0.52
-                    # Or matched 1+ specific event word and sim >= 0.65
-                    passes_relevance = (
-                        (candidate_specific_tokens >= 2 and candidate_embedding_similarity >= 0.52)
-                        or (candidate_specific_tokens >= 1 and candidate_embedding_similarity >= 0.65)
-                    ) and candidate_score >= 35.0
-
-                    if passes_relevance:
-                        seen_source_urls_set.add(cand_url)
-                        final_matched_sources_list.append({
-                            "title": candidate_item["title"],
-                            "source_name": candidate_item["source_name"],
-                            "url": cand_url
                         })
 
         # Fallback if no candidate passed the cutoff
         if len(final_matched_sources_list) == 0:
             if len(scored_candidates_list) > 0:
+                raw_cand_url = str(scored_candidates_list[0]["url"]).strip()
+                cand_url = resolve_canonical_article_url(raw_cand_url)
+                cand_title = str(scored_candidates_list[0]["title"]).strip()
+                cand_pub = get_canonical_publisher_display_name(
+                    scored_candidates_list[0]["source_name"],
+                    cand_title,
+                    cand_url
+                )
                 final_matched_sources_list.append({
-                    "title": scored_candidates_list[0]["title"],
-                    "source_name": scored_candidates_list[0]["source_name"],
-                    "url": scored_candidates_list[0]["url"]
+                    "title": cand_title,
+                    "source_name": cand_pub,
+                    "url": cand_url
                 })
             else:
                 final_matched_sources_list.append({
@@ -5920,46 +6332,72 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     "url": "https://www.defensenews.com/"
                 })
 
-        # For Tier 2 topics, merge original cluster sources with any newly correlated sources
-        if topic_item.get("tier") == 2:
-            existing_cluster_sources = topic_item.get("sources", [])
-            merged_sources_list = []
-            seen_source_urls_set = set()
-            for cluster_src in existing_cluster_sources:
-                c_url = cluster_src.get("url", "")
-                if c_url and c_url not in seen_source_urls_set:
-                    seen_source_urls_set.add(c_url)
-                    merged_sources_list.append(cluster_src)
-            for correlated_src in final_matched_sources_list:
-                c_url = correlated_src.get("url", "")
-                if c_url and c_url not in seen_source_urls_set:
-                    seen_source_urls_set.add(c_url)
-                    merged_sources_list.append(correlated_src)
-            if len(merged_sources_list) > 0:
-                final_matched_sources_list = merged_sources_list
-
         # For the dedicated Geo TV Front Page topic, preserve all its liveblog and sub-article sources
         if topic_item.get("is_geo_frontpage_topic"):
             existing_geo_sources = topic_item.get("sources", [])
+            cleaned_geo_sources = []
             seen_geo_source_urls = set()
+            seen_geo_titles = set()
             for s_entry in existing_geo_sources:
                 if isinstance(s_entry, dict) and s_entry.get("url"):
-                    seen_geo_source_urls.add(s_entry.get("url"))
+                    resolved_geo_url = resolve_canonical_article_url(str(s_entry.get("url", "")).strip())
+                    geo_title = str(s_entry.get("title", "")).strip()
+                    geo_title_lower = geo_title.lower()
+                    raw_sname = s_entry.get("source_name", "Geo TV Front Page")
+                    clean_sname = get_canonical_publisher_display_name(raw_sname, geo_title, resolved_geo_url)
+                    if resolved_geo_url and resolved_geo_url not in seen_geo_source_urls and geo_title_lower not in seen_geo_titles:
+                        seen_geo_source_urls.add(resolved_geo_url)
+                        seen_geo_titles.add(geo_title_lower)
+                        cleaned_geo_sources.append({
+                            "title": geo_title,
+                            "source_name": clean_sname,
+                            "url": resolved_geo_url
+                        })
 
-            for matched_src in final_matched_sources_list:
-                m_url = matched_src.get("url")
-                if m_url and m_url not in seen_geo_source_urls and len(existing_geo_sources) < 15:
-                    existing_geo_sources.append(matched_src)
-                    seen_geo_source_urls.add(m_url)
+            if len(cleaned_geo_sources) > 0:
+                final_matched_sources_list = cleaned_geo_sources
 
-            if len(existing_geo_sources) > 0:
-                final_matched_sources_list = existing_geo_sources
+        # Final pass: Ensure every source has a canonical URL and all sources are unique
+        deduplicated_final_sources = []
+        seen_final_urls = set()
+        seen_final_titles = set()
+        seen_final_publishers = set()
+        is_geo_frontpage_topic = topic_item.get("is_geo_frontpage_topic", False) or "geo.tv/liveblog" in str(topic_item.get("source_url", "")).lower()
 
-        topic_item["sources"] = final_matched_sources_list
-        primary_source_headline = str(final_matched_sources_list[0]["title"]).strip()
+        for source_entry in final_matched_sources_list:
+            source_raw_url = str(source_entry.get("url", "")).strip()
+            source_canonical_url = resolve_canonical_article_url(source_raw_url)
+            source_title = str(source_entry.get("title", "")).strip()
+            source_title_lower = source_title.lower()
+            source_clean_pub = get_canonical_publisher_display_name(
+                source_entry.get("source_name", "News Wire"),
+                source_title,
+                source_canonical_url
+            )
+            pub_key = source_clean_pub.lower().strip()
+
+            # UNIQUE PUBLISHER RULE: strictly prevent multiple articles from the same publisher (except Topic 2 liveblog)
+            if not is_geo_frontpage_topic and pub_key in seen_final_publishers:
+                continue
+
+            if source_canonical_url and source_canonical_url not in seen_final_urls and source_title_lower not in seen_final_titles:
+                seen_final_urls.add(source_canonical_url)
+                seen_final_titles.add(source_title_lower)
+                seen_final_publishers.add(pub_key)
+                deduplicated_final_sources.append({
+                    "title": source_title,
+                    "source_name": source_clean_pub,
+                    "url": source_canonical_url
+                })
+
+        if len(deduplicated_final_sources) == 0 and len(final_matched_sources_list) > 0:
+            deduplicated_final_sources.append(final_matched_sources_list[0])
+
+        topic_item["sources"] = deduplicated_final_sources
+        primary_source_headline = str(deduplicated_final_sources[0]["title"]).strip()
         topic_item["source_headline"] = primary_source_headline
-        topic_item["source_name"] = final_matched_sources_list[0]["source_name"]
-        topic_item["source_url"] = final_matched_sources_list[0]["url"]
+        topic_item["source_name"] = deduplicated_final_sources[0]["source_name"]
+        topic_item["source_url"] = deduplicated_final_sources[0]["url"]
 
         # Enforce crisp, context-dense search queries (4 to 10 words MAXIMUM),
         # strictly prevent copying headlines word-for-word, and guarantee at least 8 keywords
@@ -6085,6 +6523,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
     topics_list.clear()
     for sorted_topic_item in sorted_topics_list:
         topics_list.append(sorted_topic_item)
+
+    return topics_list
 
 
 def sort_topics_by_editorial_importance(topics_list):
@@ -6451,7 +6891,7 @@ def synthesize_topics_from_news_and_trends(
     if SKLEARN_AVAILABLE and len(news_sources_intel_dictionary) > 0:
         story_clusters_list = group_headlines_into_story_clusters(
             news_sources_intel_dictionary,
-            similarity_threshold=0.18,
+            similarity_threshold=0.45,
             headline_sources_metadata_map=headline_sources_metadata_map
         )
 

@@ -12,6 +12,7 @@ import urllib.parse
 import xml.etree.ElementTree as ElementTree
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
+import numpy as np
 import requests
 from browser_use import Browser
 from browser_use.browser.events import ScrollEvent
@@ -26,10 +27,12 @@ except ImportError:
     print("Warning: sentence-transformers not installed. Semantic clustering will fall back to TF-IDF.")
 
 try:
-    from sklearn.cluster import HDBSCAN
+    from sklearn.cluster import AgglomerativeClustering, HDBSCAN
     HDBSCAN_AVAILABLE = True
+    AGGLOMERATIVE_AVAILABLE = True
 except ImportError:
     HDBSCAN_AVAILABLE = False
+    AGGLOMERATIVE_AVAILABLE = False
 
 try:
     from sklearn.feature_extraction.text import TfidfVectorizer
@@ -861,7 +864,7 @@ def fetch_headlines_from_configured_sources(sources_list):
                 for record_index in range(len(reuters_records_list)):
                     single_record = reuters_records_list[record_index]
                     single_headline = single_record.get("headline", "")
-                    if single_headline and single_headline not in extracted_headlines_list and len(extracted_headlines_list) < 20:
+                    if single_headline and single_headline not in extracted_headlines_list and len(extracted_headlines_list) < 25:
                         extracted_headlines_list.append(single_headline)
             elif source_type == "rss":
                 # Parse RSS XML feed
@@ -869,21 +872,21 @@ def fetch_headlines_from_configured_sources(sources_list):
                 xml_root_element = ElementTree.fromstring(http_response_object.content)
                 channel_element = xml_root_element.find("channel")
                 if channel_element is not None:
-                    # Process only the first 15 items on the landing feed to avoid deep historical archives
-                    feed_items_list = channel_element.findall("item")[:15]
+                    # Process up to 25 items on the landing feed
+                    feed_items_list = channel_element.findall("item")[:25]
                     for item_index in range(len(feed_items_list)):
                         current_feed_item = feed_items_list[item_index]
                         title_element = current_feed_item.find("title")
                         if title_element is not None and title_element.text is not None:
-                            cleaned_headline = title_element.text.strip()
-                            if len(cleaned_headline) > 10 and not is_bot_challenge_text(cleaned_headline):
-                                # Immediately reject entertainment, sports, and celebrity gossip noise
+                            cleaned_headline = clean_and_sanitize_raw_headline(title_element.text)
+                            if len(cleaned_headline) >= 20 and not is_bot_challenge_text(cleaned_headline):
+                                if is_navigation_or_tagline_noise(cleaned_headline):
+                                    continue
                                 if is_entertainment_or_lifestyle_noise(cleaned_headline):
                                     continue
-                                # For general wire feeds, require strategic defense/geopolitical relevance
                                 if not is_specialized_defense_domain(source_url) and not is_strategic_or_defense_trend(cleaned_headline):
                                     continue
-                                if cleaned_headline not in extracted_headlines_list and len(extracted_headlines_list) < 20:
+                                if cleaned_headline not in extracted_headlines_list and len(extracted_headlines_list) < 25:
                                     extracted_headlines_list.append(cleaned_headline)
             else:
                 # Parse HTML web page
@@ -905,10 +908,10 @@ def fetch_headlines_from_configured_sources(sources_list):
                     for breaking_container in geo_breaking_elements:
                         for breaking_candidate in breaking_container.find_all(["a", "h1", "h2"]):
                             raw_breaking_headline = breaking_candidate.get_text(separator=" ", strip=True)
-                            clean_breaking_headline = clean_headline_for_search_term(raw_breaking_headline)
-                            if len(clean_breaking_headline) > 25 and len(clean_breaking_headline) < 160 and not is_bot_challenge_text(clean_breaking_headline):
+                            clean_breaking_headline = clean_and_sanitize_raw_headline(raw_breaking_headline)
+                            if len(clean_breaking_headline) >= 25 and len(clean_breaking_headline) < 180 and not is_bot_challenge_text(clean_breaking_headline):
                                 if not is_entertainment_or_lifestyle_noise(clean_breaking_headline):
-                                    if clean_breaking_headline not in extracted_headlines_list and len(extracted_headlines_list) < 20:
+                                    if clean_breaking_headline not in extracted_headlines_list and len(extracted_headlines_list) < 25:
                                         extracted_headlines_list.append(clean_breaking_headline)
 
                 # Look for headings and article links
@@ -916,26 +919,26 @@ def fetch_headlines_from_configured_sources(sources_list):
                 for heading_index in range(len(headings_collection)):
                     heading_item = headings_collection[heading_index]
                     raw_heading_text = heading_item.get_text(separator=" ", strip=True)
-                    heading_text = clean_headline_for_search_term(raw_heading_text)
+                    heading_text = clean_and_sanitize_raw_headline(raw_heading_text)
 
                     # Skip relative timestamps and forum date markers (e.g., 'Yesterday at 11:41 PM' on defence.in)
                     if re.match(r'^(yesterday|today|tomorrow)\s+at\s+', heading_text, flags=re.IGNORECASE):
                         continue
 
-                    if len(heading_text) > 25 and len(heading_text) < 160:
-                        # Skip Cloudflare or bot verification challenge text
+                    if len(heading_text) >= 25 and len(heading_text) < 180:
                         if is_bot_challenge_text(heading_text):
                             continue
 
-                        # Immediately reject entertainment, sports, and celebrity gossip noise
+                        if is_navigation_or_tagline_noise(heading_text):
+                            continue
+
                         if is_entertainment_or_lifestyle_noise(heading_text):
                             continue
 
-                        # For general web sources, require strategic defense/geopolitical relevance
                         if not is_specialized_defense_domain(source_url) and not is_strategic_or_defense_trend(heading_text):
                             continue
 
-                        if heading_text not in extracted_headlines_list and len(extracted_headlines_list) < 20:
+                        if heading_text not in extracted_headlines_list and len(extracted_headlines_list) < 25:
                             extracted_headlines_list.append(heading_text)
 
             print(f"        -> Extracted {len(extracted_headlines_list)} headlines.")
@@ -1180,6 +1183,87 @@ def is_specialized_defense_domain(url_or_source_string):
     for defense_domain in SPECIALIZED_DEFENSE_DOMAINS:
         if defense_domain in source_lower:
             return True
+    return False
+
+
+def clean_and_sanitize_raw_headline(raw_headline_text):
+    # Cleans crawler artifacts such as leading comment markers or trailing ellipses from raw headlines
+    if not raw_headline_text:
+        return ""
+
+    cleaned_headline_string = clean_dom_tags_and_markdown(raw_headline_text).strip()
+
+    # Browser DOM scroll element artifacts should be rejected immediately
+    if "scroll element" in cleaned_headline_string.lower():
+        return ""
+
+    # WordPress and blog themes often prefix comment links with 'on '
+    lower_case_headline = cleaned_headline_string.lower()
+    if lower_case_headline.startswith("on "):
+        cleaned_headline_string = cleaned_headline_string[3:].strip()
+    elif lower_case_headline.startswith("comment on "):
+        cleaned_headline_string = cleaned_headline_string[11:].strip()
+
+    # Remove trailing ellipsis and punctuation artifacts left over from excerpt cuts
+    cleaned_headline_string = re.sub(r'[\s\.\,\;…\-\–\—]+$', '', cleaned_headline_string).strip()
+
+    return cleaned_headline_string
+
+
+def is_navigation_or_tagline_noise(candidate_headline_text):
+    # Determines if a headline string is website navigation, an organization tagline, a byline, or a donation call
+    if not candidate_headline_text:
+        return True
+
+    cleaned_headline_lower = candidate_headline_text.strip().lower()
+
+    # Real news headlines contain multiple descriptive words
+    headline_words_list = cleaned_headline_lower.split()
+    if len(headline_words_list) < 4:
+        return True
+
+    # Real news headlines have sufficient character length
+    if len(cleaned_headline_lower) < 25:
+        return True
+
+    # Author bylines and review attribution headers are not news stories
+    if re.match(r'^(by\s+[a-z]+|reviewed\s+by\s+[a-z]+)', cleaned_headline_lower):
+        return True
+
+    # Journal volume and issue markers
+    if re.match(r'^(volume\s+\d+|issue\s+\d+|edition\s+\d+)', cleaned_headline_lower):
+        return True
+
+    # Known organization taglines, donation appeals, and website navigation text
+    boilerplate_noise_phrases_list = [
+        "information. ideas. influence",
+        "working to eliminate the threats",
+        "the independent resource on global",
+        "a new way to stay informed",
+        "your hub for latest",
+        "more past news and events",
+        "staff and fellows worldwide",
+        "explore sipri",
+        "small organization with a big impact",
+        "financial support of individuals",
+        "sustaining its vital work",
+        "board chair",
+        "be a part of the solution",
+        "join today",
+        "support the atlantic council",
+        "atlantic council in new york",
+        "global citizen awards",
+        "terms of service",
+        "privacy policy",
+        "cookie policy",
+        "all rights reserved",
+        "scroll element"
+    ]
+
+    for noise_phrase in boilerplate_noise_phrases_list:
+        if noise_phrase in cleaned_headline_lower:
+            return True
+
     return False
 
 
@@ -1807,17 +1891,17 @@ GOOGLE_NEWS_SEARCH_FEEDS_CONFIG = [
     {
         "category_key": "Google News - Latest",
         "display_name": "Latest News",
-        "search_url": "https://www.google.com/search?q=latest+news&sca_esv=a9d93d3da37a6f94&hl=en&biw=1470&bih=835&tbm=nws&sxsrf=APpeQnsFDhOZBdXEloxdBKqUriusiVsSIg%3A1789622382543&ei=bnirat3lILOuhbIPgtq0-Ak&ved=0ahUKEwjd1JLz7vSWAxUzV0EAHQItDZ8Q4dUDCA0&uact=5&oq=latest+news&gs_lp=Egxnd3Mtd2l6LW5ld3MiC2xhdGVzdCBuZXdzMgoQABiABBiKBRhDMgsQABiABBiKBRiRAjIQEAAYgAQYigUYQxixAxiDATIREAAYgAQYigUYkQIYsQMYgwEyChAAGIAEGIoFGEMyChAAGIAEGIoFGEMyChAAGIAEGIoFGEMyChAAGIAEGIoFGEMyChAAGIAEGIoFGEMyChAAGIAEGIoFGENIhQ5Q6gNYug1wAHgAkAEAmAHsAaAB-RKqAQQyLTExuAEDyAEA-AEBmAILoAKnE8ICBRAAGIAEwgIGEAAYFhgewgIIEAAYFhgeGArCAggQABiABBixA8ICCxAAGIAEGLEDGIMBmAMAiAYBkgcEMi0xMaAH5UCyBwQyLTExuAenE8IHBTAuNi41yAcfgAgB&sclient=gws-wiz-news"
+        "rss_url": "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en"
     },
     {
         "category_key": "Google News - Pakistan",
         "display_name": "Pakistan News",
-        "search_url": "https://www.google.com/search?q=pak+news&sca_esv=a9d93d3da37a6f94&hl=en&biw=1470&bih=835&tbm=nws&sxsrf=APpeQnuxE3e6z4aG7uUeL1z5r99H6WqIow%3A1789622616170&ei=WHorat_FNYuNhbIPy-2A6A8&ved=0ahUKEwjfypqN7_SWAxWLRoEAHcs2AP0Q4dUDCA0&uact=5&oq=pak+news&gs_lp=Egxnd3Mtd2l6LW5ld3MiCHBhayBuZXdzMgoQABiABBiKBRhDMgsQABiABBiKBRiRAjIKEAAYgAQYigUYQzIKEAAYgAQYigUYQzIKEAAYgAQYigUYQzIKEAAYgAQYigUYQzIKEAAYgAQYigUYQzIKEAAYgAQYigUYQzIKEAAYgAQYigUYQzIKEAAYgAQYigUYQ0iSElD1BVj-EHABeACQAQCYAeQBoAG0CaoBBTAuNy4xuAEDyAEA-AEBmAIIoAKYC8ICBRAAGIAEwgIGEAAYFhgewgIIEAAYFhgeGArCAgsQABiABBiSAxiKBcICCBAAGIAEGLEDmAMAiAYBkgcDMi42oAfVNg&sclient=gws-wiz-news"
+        "rss_url": "https://news.google.com/rss/search?q=pakistan+defense+military+security&hl=en-PK&gl=PK&ceid=PK:en"
     },
     {
         "category_key": "Google News - India",
         "display_name": "India News",
-        "search_url": "https://www.google.com/search?q=india+news&sca_esv=a9d93d3da37a6f94&hl=en&biw=1470&bih=835&tbm=nws&sxsrf=APpeQnuxE3e6z4aG7uUeL1z5r99H6WqIow%3A1789622616170&ei=WHorat_FNYuNhbIPy-2A6A8&ved=0ahUKEwjfypqN7_SWAxWLRoEAHcs2AP0Q4dUDCA0&uact=5&oq=india+news&gs_lp=Egxnd3Mtd2l6LW5ld3MiCmluZGlhIG5ld3MyChAAGIAEGIoFGEMyCxAAGIAEGIoFGJECMgUQABiABDIFEAAYgAQyBRAAGIAEMgUQABiABDIFEAAYgAQyBRAAGIAEMgUQABiABDIFEAAYgARIvAhQ6AVY3AZwAHgAkAEAmAGZAaABswaqAQMwLja4AQPIAQD4AQGYAgegApoGwgIIEAAYgAQYsQPCAgsQABiABBixAxiDAZgDAIgGAZIGAzEuNqAHrCA&sclient=gws-wiz-news"
+        "rss_url": "https://news.google.com/rss/search?q=india+defense+military+security&hl=en-IN&gl=IN&ceid=IN:en"
     }
 ]
 
@@ -1874,191 +1958,83 @@ async def extract_google_news_sources(
     is_headless=True,
     log_callback_function=None
 ):
-    # Extracts top 10 news headlines, direct article URLs, publisher sources,
-    # and sub-headline summaries from Google News search tabs using browser-agent.
+    # Extracts top news headlines, direct article URLs, publisher sources,
+    # and sub-headline summaries from official Google News search RSS XML feeds.
     # Returns a tuple of (google_news_intel_dictionary, google_headline_metadata_map).
     google_news_intel_dictionary = {}
     google_headline_metadata_map = {}
 
-    should_close_browser_at_end = False
-    active_browser = browser_instance
+    desktop_headers = {
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+        "Accept": "application/rss+xml, application/xml, text/xml, */*"
+    }
 
-    if active_browser is None:
+    for feed_config in GOOGLE_NEWS_SEARCH_FEEDS_CONFIG:
+        category_key = feed_config["category_key"]
+        display_name = feed_config["display_name"]
+        rss_url = feed_config["rss_url"]
+
         if log_callback_function is not None:
-            await log_callback_function("INFO", "Initializing dedicated browser instance for Google News tab scraping...")
-        active_browser = await create_resilient_browser_instance(
-            is_headless_mode=is_headless,
-            should_use_real_system_profile=should_use_real_chrome,
-            profile_directory_name="agent_profile",
-            log_callback_function=log_callback_function
-        )
-        should_close_browser_at_end = True
-        await active_browser.start()
+            await log_callback_function("INFO", f"Fetching Google News feed for {display_name}...")
 
-    try:
-        for feed_config in GOOGLE_NEWS_SEARCH_FEEDS_CONFIG:
-            category_key = feed_config["category_key"]
-            display_name = feed_config["display_name"]
-            search_url = feed_config["search_url"]
+        category_headlines_list = []
+        try:
+            http_response = requests.get(rss_url, headers=desktop_headers, timeout=12)
+            if http_response.status_code == 200:
+                xml_root = ElementTree.fromstring(http_response.content)
+                item_elements_list = xml_root.findall(".//item")
+                for item_element in item_elements_list[:25]:
+                    title_element = item_element.find("title")
+                    link_element = item_element.find("link")
+                    description_element = item_element.find("description")
+                    source_element = item_element.find("source")
 
-            if log_callback_function is not None:
-                await log_callback_function("INFO", f"Navigating to Google News tab for {display_name}...")
+                    if title_element is None or not title_element.text:
+                        continue
 
-            await active_browser.navigate_to(search_url)
-            # Wait for client-side JavaScript rendering of Google News cards
-            await asyncio.sleep(3.5)
+                    raw_title_text = title_element.text.strip()
+                    headline_text = raw_title_text
+                    publisher_name = ""
+                    if source_element is not None and source_element.text:
+                        publisher_name = source_element.text.strip()
 
-            current_browser_page = await active_browser.get_current_page()
-            if current_browser_page is None:
-                continue
+                    if " - " in raw_title_text and not publisher_name:
+                        title_parts = raw_title_text.rsplit(" - ", 1)
+                        headline_text = title_parts[0].strip()
+                        publisher_name = title_parts[1].strip()
+                    elif " - " in raw_title_text and publisher_name:
+                        title_parts = raw_title_text.rsplit(" - ", 1)
+                        if title_parts[1].strip().lower() == publisher_name.lower():
+                            headline_text = title_parts[0].strip()
 
-            raw_cards_json_string = await current_browser_page.evaluate("""
-                () => {
-                    const heading_elements = Array.from(document.querySelectorAll('div[role="heading"], h3'));
-                    const results_list = [];
-                    const seen_headings = new Set();
+                    clean_headline = clean_and_sanitize_raw_headline(headline_text)
+                    if len(clean_headline) < 20 or is_navigation_or_tagline_noise(clean_headline):
+                        continue
 
-                    for (const heading_element of heading_elements) {
-                        const raw_title = (heading_element.innerText || '').trim();
-                        if (raw_title.length < 15 || raw_title.length > 250) {
-                            continue;
+                    if is_entertainment_or_lifestyle_noise(clean_headline):
+                        continue
+
+                    article_url = link_element.text.strip() if (link_element is not None and link_element.text) else rss_url
+                    summary_text = ""
+                    if description_element is not None and description_element.text:
+                        summary_text = clean_dom_tags_and_markdown(description_element.text).strip()
+
+                    if clean_headline not in category_headlines_list and len(category_headlines_list) < 20:
+                        category_headlines_list.append(clean_headline)
+                        google_headline_metadata_map[clean_headline] = {
+                            "source_name": publisher_name if publisher_name else category_key,
+                            "headline": clean_headline,
+                            "url": article_url,
+                            "summary": summary_text
                         }
-                        const lower_title = raw_title.toLowerCase();
-                        if (lower_title.includes('giving feedback') || lower_title.includes('date range') || lower_title.includes('verbatim')) {
-                            continue;
-                        }
-                        if (seen_headings.has(lower_title)) {
-                            continue;
-                        }
-
-                        // Locate parent news card container
-                        let card_container = heading_element;
-                        for (let step = 0; step < 6; step++) {
-                            if (card_container.parentElement) {
-                                card_container = card_container.parentElement;
-                                if (card_container.classList && (
-                                    card_container.classList.contains('WCv1we') ||
-                                    card_container.classList.contains('SoHrBc') ||
-                                    card_container.classList.contains('MjjYud') ||
-                                    card_container.classList.contains('Wlydvd')
-                                )) {
-                                    break;
-                                }
-                            }
-                        }
-
-                        // Locate link element
-                        const link_element = heading_element.closest('a') || (card_container ? card_container.querySelector('a') : null);
-                        const raw_href = link_element ? (link_element.getAttribute('href') || '') : '';
-
-                        // Extract publisher source name and sub-headline summary
-                        let publisher_name = "";
-                        let summary_snippet = "";
-
-                        if (card_container) {
-                            const raw_lines = (card_container.innerText || '').split('\\n');
-                            const text_lines = [];
-                            for (let line_idx = 0; line_idx < raw_lines.length; line_idx++) {
-                                const stripped = raw_lines[line_idx].trim();
-                                if (stripped.length > 0) {
-                                    text_lines.push(stripped);
-                                }
-                            }
-
-                            for (let line_idx = 0; line_idx < text_lines.length; line_idx++) {
-                                const current_line = text_lines[line_idx];
-
-                                // Determine publisher name from lines before or around the title
-                                if (line_idx === 0 && current_line !== raw_title && current_line.length < 40) {
-                                    let clean_source = current_line.replace(/^[·•\\s]+/, '').trim();
-                                    if (clean_source.toLowerCase() === 'youtube' && text_lines[line_idx + 1] && text_lines[line_idx + 1].includes('·')) {
-                                        clean_source = text_lines[line_idx + 1].replace(/^[·•\\s]+/, '').trim();
-                                    }
-                                    publisher_name = clean_source;
-                                    continue;
-                                }
-
-                                // Determine sub-headline summary snippet
-                                if (current_line !== raw_title && current_line !== publisher_name) {
-                                    if (current_line === '.' || current_line.match(/^\\d+\\s+(minute|hour|day|week|month)s?\\s+ago$/i)) {
-                                        continue;
-                                    }
-                                    if (current_line.length >= 20 && summary_snippet.length === 0) {
-                                        summary_snippet = current_line;
-                                    }
-                                }
-                            }
-                        }
-
-                        seen_headings.add(lower_title);
-                        results_list.push({
-                            "headline": raw_title,
-                            "raw_href": raw_href,
-                            "source_name": publisher_name,
-                            "summary": summary_snippet
-                        });
-
-                        if (results_list.length >= 12) {
-                            break;
-                        }
-                    }
-
-                    return JSON.stringify(results_list);
-                }
-            """)
-
-            extracted_items_list = []
-            if raw_cards_json_string:
-                try:
-                    if isinstance(raw_cards_json_string, str):
-                        extracted_items_list = json.loads(raw_cards_json_string)
-                    else:
-                        extracted_items_list = raw_cards_json_string
-                except Exception:
-                    extracted_items_list = []
-
-            category_headlines_list = []
-            for item_dictionary in extracted_items_list[:12]:
-                headline_text = clean_dom_tags_and_markdown(item_dictionary.get("headline", ""))
-                if len(headline_text) < 15:
-                    continue
-
-                # Filter out celebrity, entertainment, and sports gossip from Google News tabs
-                if is_entertainment_or_lifestyle_noise(headline_text):
-                    continue
-
-                if len(category_headlines_list) >= 10:
-                    break
-
-                raw_href_value = item_dictionary.get("raw_href", "")
-                resolved_article_url = resolve_google_destination_url(raw_href_value)
-                if len(resolved_article_url) == 0:
-                    resolved_article_url = search_url
-
-                publisher_source_name = item_dictionary.get("source_name", "").strip()
-                if len(publisher_source_name) == 0:
-                    publisher_source_name = category_key
-
-                summary_text = clean_dom_tags_and_markdown(item_dictionary.get("summary", ""))
-
-                category_headlines_list.append(headline_text)
-                google_headline_metadata_map[headline_text] = {
-                    "source_name": publisher_source_name,
-                    "headline": headline_text,
-                    "url": resolved_article_url,
-                    "summary": summary_text
-                }
 
             google_news_intel_dictionary[category_key] = category_headlines_list
             if log_callback_function is not None:
                 await log_callback_function("SUCCESS", f"Extracted top {len(category_headlines_list)} articles from Google News ({display_name}).")
-
-    finally:
-        if should_close_browser_at_end and active_browser is not None:
-            try:
-                await active_browser.close()
-            except Exception:
-                pass
+        except Exception as feed_error:
+            if log_callback_function is not None:
+                await log_callback_function("WARN", f"Google News RSS fetch error for {display_name}: {feed_error}")
+            google_news_intel_dictionary[category_key] = []
 
     return google_news_intel_dictionary, google_headline_metadata_map
 
@@ -4142,15 +4118,15 @@ def group_headlines_into_story_clusters(
 ):
     """
     Groups similar headlines from different sources into 'story clusters' using
-    dense semantic embeddings (Sentence-Transformers all-MiniLM-L6-v2) and HDBSCAN
-    density clustering with semantic medoid verification.
+    a hybrid of dense semantic embeddings (Sentence-Transformers all-MiniLM-L6-v2)
+    and sparse unigram TF-IDF keyword matching with average-linkage Agglomerative Clustering.
 
     Each cluster represents a single real-world news story that multiple sources
     may have reported on with paraphrased wording.
     """
-    print("    Grouping headlines using Dense Semantic Embeddings + HDBSCAN...")
+    print("    Grouping headlines using Hybrid Semantic (Dense 70%) + Keyword (Sparse 30%) Clustering...")
 
-    # Step 1: Flatten all headlines into a single list, tracking which source each came from
+    # Step 1: Flatten all headlines into a single list, cleaning noise and tracking sources
     all_headlines_flat_list = []
     all_source_names_flat_list = []
     all_clustering_texts_list = []
@@ -4158,26 +4134,31 @@ def group_headlines_into_story_clusters(
     for source_name in news_sources_intel_dictionary:
         headlines_for_this_source = news_sources_intel_dictionary[source_name]
         for headline_index in range(len(headlines_for_this_source)):
-            headline_text = headlines_for_this_source[headline_index]
-            if "scroll element" in headline_text.lower():
-                continue
-            if not headline_text.strip():
+            raw_headline_item = headlines_for_this_source[headline_index]
+            clean_headline_text = clean_and_sanitize_raw_headline(raw_headline_item)
+
+            if not clean_headline_text:
                 continue
 
-            all_headlines_flat_list.append(headline_text.strip())
+            # Skip navigation, organization taglines, bylines, and donation noise
+            if is_navigation_or_tagline_noise(clean_headline_text):
+                continue
+
+            all_headlines_flat_list.append(clean_headline_text)
             all_source_names_flat_list.append(source_name)
 
             # Enrich clustering representation with sub-headline summary if available
-            clustering_text = headline_text.strip()
-            if headline_sources_metadata_map is not None and headline_text in headline_sources_metadata_map:
-                metadata_entry = headline_sources_metadata_map[headline_text]
+            clustering_text = clean_headline_text
+            if headline_sources_metadata_map is not None and raw_headline_item in headline_sources_metadata_map:
+                metadata_entry = headline_sources_metadata_map[raw_headline_item]
                 summary_text = metadata_entry.get("summary", "")
                 if summary_text and len(summary_text.strip()) > 15:
-                    clustering_text = headline_text.strip() + ". " + summary_text.strip()[:200]
+                    clean_summary = clean_dom_tags_and_markdown(summary_text).strip()[:200]
+                    clustering_text = clean_headline_text + ". " + clean_summary
             all_clustering_texts_list.append(clustering_text)
 
     total_headline_count = len(all_headlines_flat_list)
-    print(f"    Total headlines to cluster: {total_headline_count}")
+    print(f"    Total clean headlines to cluster: {total_headline_count}")
 
     if total_headline_count < 2:
         single_cluster_list = []
@@ -4192,85 +4173,49 @@ def group_headlines_into_story_clusters(
             })
         return single_cluster_list
 
-    # Step 2: Attempt dense embedding clustering via Sentence-Transformers and HDBSCAN
+    # Step 2: Attempt hybrid dense + sparse clustering
     sentence_model = get_sentence_transformer_model()
-    use_dense_clustering = sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE and HDBSCAN_AVAILABLE
+    use_hybrid_clustering = sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE and SKLEARN_AVAILABLE and AGGLOMERATIVE_AVAILABLE
 
     final_cluster_assignment_map = {}
-    singleton_id_counter = 100000
 
-    if use_dense_clustering:
+    if use_hybrid_clustering:
         print("    Computing 384-dimensional dense semantic embeddings via all-MiniLM-L6-v2...")
         dense_embeddings = sentence_model.encode(
             all_clustering_texts_list,
             normalize_embeddings=True,
             show_progress_bar=False
         )
+        dense_similarity_matrix = cosine_similarity(dense_embeddings)
 
-        print("    Running HDBSCAN density clustering with semantic medoid verification...")
-        hdbscan_clusterer = HDBSCAN(
-            min_cluster_size=2,
-            min_samples=1,
-            metric="euclidean",
-            copy=True
+        print("    Computing sparse unigram TF-IDF keyword similarity matrix...")
+        sparse_vectorizer = TfidfVectorizer(
+            ngram_range=(1, 1),
+            stop_words='english',
+            sublinear_tf=True
         )
-        raw_cluster_labels = hdbscan_clusterer.fit_predict(dense_embeddings)
+        sparse_matrix = sparse_vectorizer.fit_transform(all_clustering_texts_list)
+        sparse_similarity_matrix = cosine_similarity(sparse_matrix)
 
-        # Collect unique raw cluster labels
-        unique_raw_labels_set = set()
-        for label_index in range(len(raw_cluster_labels)):
-            unique_raw_labels_set.add(int(raw_cluster_labels[label_index]))
+        print("    Blending dense semantic (70%) and sparse keyword (30%) distance matrices...")
+        hybrid_similarity_matrix = (0.70 * dense_similarity_matrix) + (0.30 * sparse_similarity_matrix)
+        hybrid_distance_matrix = np.clip(1.0 - hybrid_similarity_matrix, 0.0, 1.0)
 
-        for current_raw_label in unique_raw_labels_set:
-            member_headline_indices = []
-            for headline_index in range(len(raw_cluster_labels)):
-                if int(raw_cluster_labels[headline_index]) == current_raw_label:
-                    member_headline_indices.append(headline_index)
+        print("    Running Agglomerative Clustering (linkage='average', distance_threshold=0.38)...")
+        agglomerative_clusterer = AgglomerativeClustering(
+            n_clusters=None,
+            metric="precomputed",
+            linkage="average",
+            distance_threshold=0.38
+        )
+        raw_cluster_labels = agglomerative_clusterer.fit_predict(hybrid_distance_matrix)
 
-            # Isolated outliers or singletons (-1) are assigned unique individual IDs
-            if current_raw_label == -1 or len(member_headline_indices) < 2:
-                for member_index in member_headline_indices:
-                    final_cluster_assignment_map[member_index] = singleton_id_counter
-                    singleton_id_counter = singleton_id_counter + 1
-                continue
-
-            # Calculate pairwise cosine similarity among cluster members
-            member_embeddings_array = dense_embeddings[member_headline_indices]
-            pairwise_similarity_matrix = cosine_similarity(member_embeddings_array)
-
-            # Find the semantic medoid (member with highest total similarity to other members)
-            highest_similarity_sum = -1.0
-            medoid_local_index = 0
-            for row_index in range(len(member_headline_indices)):
-                current_row_sum = 0.0
-                for col_index in range(len(member_headline_indices)):
-                    current_row_sum = current_row_sum + float(pairwise_similarity_matrix[row_index][col_index])
-                if current_row_sum > highest_similarity_sum:
-                    highest_similarity_sum = current_row_sum
-                    medoid_local_index = row_index
-
-            # Filter out members that do not meet the minimum semantic threshold to the medoid
-            valid_cohesive_member_indices = []
-            for local_index in range(len(member_headline_indices)):
-                similarity_to_medoid = float(pairwise_similarity_matrix[local_index][medoid_local_index])
-                actual_headline_index = member_headline_indices[local_index]
-                if similarity_to_medoid >= similarity_threshold:
-                    valid_cohesive_member_indices.append(actual_headline_index)
-                else:
-                    final_cluster_assignment_map[actual_headline_index] = singleton_id_counter
-                    singleton_id_counter = singleton_id_counter + 1
-
-            if len(valid_cohesive_member_indices) >= 2:
-                for valid_index in valid_cohesive_member_indices:
-                    final_cluster_assignment_map[valid_index] = current_raw_label
-            else:
-                for valid_index in valid_cohesive_member_indices:
-                    final_cluster_assignment_map[valid_index] = singleton_id_counter
-                    singleton_id_counter = singleton_id_counter + 1
+        for headline_index in range(len(raw_cluster_labels)):
+            final_cluster_assignment_map[headline_index] = int(raw_cluster_labels[headline_index])
 
     else:
-        # Fallback to TF-IDF cosine similarity if sentence transformers or HDBSCAN are unavailable
-        print("    Notice: Falling back to TF-IDF cosine similarity clustering...")
+        # Fallback to TF-IDF cosine similarity if sentence transformers or agglomerative clustering are unavailable
+        print("    Notice: Falling back to pure TF-IDF cosine similarity clustering...")
         similarity_matrix = compute_headline_similarity_matrix(all_clustering_texts_list)
         if similarity_matrix is None:
             fallback_clusters_list = []
@@ -4346,8 +4291,8 @@ def group_headlines_into_story_clusters(
                 cluster_source_names_list.append(source_name)
 
         # Select representative headline:
-        # If dense embeddings are available and cluster has 2+ headlines, use semantic medoid
-        if use_dense_clustering and len(member_indices) >= 2:
+        # If hybrid clustering is active and cluster has 2+ headlines, use semantic medoid
+        if use_hybrid_clustering and len(member_indices) >= 2:
             member_embeddings_array = dense_embeddings[member_indices]
             pairwise_similarity_matrix = cosine_similarity(member_embeddings_array)
             highest_similarity_sum = -1.0
@@ -5066,9 +5011,14 @@ def generate_extended_topics_from_remaining_clusters(
             for word in topic_words_set:
                 if len(word) >= 4 and word in set(accepted_label_norm.split()):
                     shared_words_count = shared_words_count + 1
-            if shared_words_count >= 4:
+            if shared_words_count >= 3:
                 is_tier_2_duplicate = True
                 break
+            elif shared_words_count >= 2:
+                sim_between_labels = compute_similarity_score_for_correlation(cleaned_topic_label, accepted_label_norm)
+                if sim_between_labels >= 0.60:
+                    is_tier_2_duplicate = True
+                    break
 
         if is_tier_2_duplicate:
             continue
@@ -6670,6 +6620,13 @@ Remember: Respond ONLY with a valid, clean JSON array of 13 objects starting dir
         all_synthesized_topics_list.append(tier_1_topic)
     for tier_2_topic in extended_tier_2_topics_list:
         all_synthesized_topics_list.append(tier_2_topic)
+
+    # Perform comprehensive end-to-end semantic deduplication over all topics (Tier 1 + Tier 2 combined)
+    print("    Running complete end-to-end topic deduplication across Tier 1 and Tier 2 topics...")
+    all_synthesized_topics_list = deduplicate_synthesized_topics_using_cosine_similarity(
+        all_synthesized_topics_list,
+        similarity_threshold=0.20
+    )
 
     print(f"    Total synthesized topics: {len(all_synthesized_topics_list)} (Tier 1: {len(tier_1_topics_list)}, Tier 2: {len(extended_tier_2_topics_list)})")
 

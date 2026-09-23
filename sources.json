@@ -191,8 +191,8 @@
   {
     "name": "Stimson Center Strategic Analysis",
     "category": "geopolitics_strategy",
-    "type": "web",
-    "url": "https://www.stimson.org/",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:stimson.org&hl=en-US&gl=US&ceid=US:en",
     "enabled": true
   },
   {
@@ -346,7 +346,7 @@
     "name": "Al Jazeera English RSS",
     "category": "wire_services",
     "type": "rss",
-    "url": "https://www.aljazeera.com/xml/rss/all.xml",
+    "url": "https://news.google.com/rss/search?q=site:aljazeera.com+defense+OR+military+OR+conflict+OR+security&hl=en-US&gl=US&ceid=US:en",
     "enabled": true
   },
   {
@@ -380,15 +380,15 @@
   {
     "name": "The Week India Defence",
     "category": "defense_military",
-    "type": "web",
-    "url": "https://www.theweek.in/news/defence",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:theweek.in+defence+OR+military&hl=en-IN&gl=IN&ceid=IN:en",
     "enabled": true
   },
   {
     "name": "Times of India Defence",
     "category": "defense_military",
-    "type": "web",
-    "url": "https://timesofindia.indiatimes.com/defence/news",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:timesofindia.indiatimes.com+defence+OR+military&hl=en-IN&gl=IN&ceid=IN:en",
     "enabled": true
   },
   {

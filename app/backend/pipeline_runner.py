@@ -194,8 +194,8 @@ async def run_single_country_pipeline(
     headline_sources_metadata_map: Dict[str, Dict[str, str]] = {}
     geo_live_banner_data: Optional[Dict[str, Any]] = None
 
-    # Step 1A: Extract top 10 articles and summaries from Google News search tabs (Latest, Pakistan, India) via browser-agent
-    await log_and_record("STEP", "Extracting top 10 headlines and summaries from Google News tabs via browser-agent...")
+    # Step 1A: Extract top 10 articles and summaries from Google News search tabs (Latest, Pakistan, India) via direct RSS
+    await log_and_record("STEP", "Extracting top headlines and summaries from Google News tabs (Latest, Pakistan, India)...")
     is_headless_setting = settings_dictionary.get("headless_mode", "true") == "true"
     use_real_chrome_setting = settings_dictionary.get("use_real_chrome", "true") == "true"
     try:
@@ -210,7 +210,7 @@ async def run_single_country_pipeline(
             headline_sources_metadata_map[headline_key] = metadata_value
         await log_and_record("SUCCESS", f"Extracted {len(google_metadata_map)} articles across Google News tabs (Latest, Pakistan, India).")
     except Exception as google_news_extraction_error:
-        await log_and_record("WARN", f"Google News browser extraction warning: {str(google_news_extraction_error)}")
+        await log_and_record("WARN", f"Google News extraction warning: {str(google_news_extraction_error)}")
 
     # Step 1B: Extract Geo TV live breaking banner and destination liveblog via browser-agent
     await log_and_record("STEP", "Extracting Geo TV live breaking banner and live updates via browser-agent...")
@@ -292,20 +292,22 @@ async def run_single_country_pipeline(
                     xml_root = trends.ElementTree.fromstring(response.content)
                     channel_element = xml_root.find("channel")
                     if channel_element is not None:
-                        # Process only the first 15 items on the landing feed to avoid deep historical archives
-                        feed_items_slice = channel_element.findall("item")[:15]
+                        # Process up to 25 items on the landing feed
+                        feed_items_slice = channel_element.findall("item")[:25]
                         for feed_item in feed_items_slice:
                             title_element = feed_item.find("title")
                             link_element = feed_item.find("link")
                             desc_element = feed_item.find("description")
                             if title_element is not None and title_element.text:
-                                clean_title = trends.clean_dom_tags_and_markdown(title_element.text)
-                                if len(clean_title) > 10 and not trends.is_bot_challenge_text(clean_title):
+                                clean_title = trends.clean_and_sanitize_raw_headline(title_element.text)
+                                if len(clean_title) >= 20 and not trends.is_bot_challenge_text(clean_title):
+                                    if trends.is_navigation_or_tagline_noise(clean_title):
+                                        continue
                                     if trends.is_entertainment_or_lifestyle_noise(clean_title):
                                         continue
                                     if not trends.is_specialized_defense_domain(source_url) and not trends.is_strategic_or_defense_trend(clean_title):
                                         continue
-                                    if clean_title not in headlines_for_source and len(headlines_for_source) < 20:
+                                    if clean_title not in headlines_for_source and len(headlines_for_source) < 25:
                                         headlines_for_source.append(clean_title)
                                         article_link = source_url
                                         if link_element is not None and link_element.text and len(link_element.text.strip()) > 0:
@@ -355,13 +357,17 @@ async def run_single_country_pipeline(
 
                     for header_tag in html_soup.find_all(["h1", "h2", "h3", "h4", "a"]):
                         raw_text = header_tag.get_text(separator=" ", strip=True)
-                        clean_title = trends.clean_headline_for_search_term(raw_text)
+                        clean_title = trends.clean_and_sanitize_raw_headline(raw_text)
 
                         # Skip relative timestamps and forum date markers
                         if re.match(r'^(yesterday|today|tomorrow)\s+at\s+', clean_title, flags=re.IGNORECASE):
                             continue
 
-                        if len(clean_title) > 25 and len(clean_title) < 160 and not trends.is_bot_challenge_text(clean_title) and clean_title not in headlines_for_source:
+                        if len(clean_title) >= 25 and len(clean_title) < 180 and not trends.is_bot_challenge_text(clean_title) and clean_title not in headlines_for_source:
+                            # Immediately reject navigation, tagline, and boilerplate noise
+                            if trends.is_navigation_or_tagline_noise(clean_title):
+                                continue
+
                             # Immediately reject entertainment, sports, and celebrity gossip noise
                             if trends.is_entertainment_or_lifestyle_noise(clean_title):
                                 continue
@@ -370,7 +376,7 @@ async def run_single_country_pipeline(
                             if not trends.is_specialized_defense_domain(source_url) and not trends.is_strategic_or_defense_trend(clean_title):
                                 continue
 
-                            if len(headlines_for_source) < 20:
+                            if len(headlines_for_source) < 25:
                                 headlines_for_source.append(clean_title)
                                 link_href = header_tag.get("href")
                                 if not link_href and header_tag.parent and header_tag.parent.name == "a":
@@ -445,12 +451,12 @@ async def run_single_country_pipeline(
                         if not trends.is_bot_challenge_text(h_item) and len(h_item) > 20:
                             filtered_fallback_headlines.append(h_item)
                     if len(filtered_fallback_headlines) > 0:
-                        headlines_for_source = filtered_fallback_headlines[:20]
+                        headlines_for_source = filtered_fallback_headlines[:25]
                         await log_and_record("SUCCESS", f"Browser fallback harvested {len(headlines_for_source)} headlines for {source_name}!")
                 except Exception as fallback_error:
                     await log_and_record("WARN", f"Browser fallback error for {source_name}: {str(fallback_error)}")
 
-            trimmed_headlines = headlines_for_source[:20]
+            trimmed_headlines = headlines_for_source[:25]
             news_sources_intel_dictionary[source_name] = trimmed_headlines
             await log_and_record("SUCCESS", f"Extracted {len(trimmed_headlines)} headlines from {source_name}.")
         except Exception as source_fetch_error:

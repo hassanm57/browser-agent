@@ -1234,6 +1234,15 @@ def clean_and_sanitize_raw_headline(raw_headline_text):
     # Remove trailing ellipsis and punctuation artifacts left over from excerpt cuts
     cleaned_headline_string = re.sub(r'[\s\.\,\;…\-\–\—]+$', '', cleaned_headline_string).strip()
 
+    # Strip trailing publisher branding artifacts such as ' - The International Institute for Strategic Studies', ' - aljazeera.com', etc.
+    # Leaving publisher names inside headline texts artificially clusters articles from the same publisher regardless of topic.
+    cleaned_headline_string = re.sub(
+        r'\s+[\-\–\|]\s+(The International Institute for Strategic Studies|Stimson Center|Defence\.in|aljazeera\.com|timesofindia\.indiatimes\.com|thehindu\.com|theweek\.in|EurAsian Times|Daily Times|Dawn|The Express Tribune|The News International|Reuters|AP News|CNN|BBC News|Firstpost|Deutsche Welle|Arab News|Middle East Monitor|DefenceXP|Alpha Defense|IDRW|Livefist|USNI News|War on the Rocks|Atlantic Council)$',
+        '',
+        cleaned_headline_string,
+        flags=re.IGNORECASE
+    ).strip()
+
     return cleaned_headline_string
 
 
@@ -1290,7 +1299,13 @@ def is_navigation_or_tagline_noise(candidate_headline_text):
         "privacy policy",
         "cookie policy",
         "all rights reserved",
-        "scroll element"
+        "scroll element",
+        "iiss events",
+        "about us",
+        "register here",
+        "topics - the international",
+        "view all events",
+        "subscribe now"
     ]
 
     for noise_phrase in boilerplate_noise_phrases_list:
@@ -3367,8 +3382,8 @@ BUZZWORD_COUNTRY_NORMALIZATION_MAP = {
 }
 
 COUNTRY_ALIASES_MAP = {
-    "india": ["india", "indian", "indias", "indians", "new delhi", "modi", "rajnath", "jaishankar"],
-    "pakistan": ["pakistan", "pakistani", "pakistans", "islamabad", "munir"],
+    "india": ["india", "indian", "indias", "indians", "new delhi", "modi", "rajnath", "jaishankar", "bsf", "iaf", "drdo", "punjab"],
+    "pakistan": ["pakistan", "pakistani", "pakistans", "islamabad", "munir", "ispr", "shehbaz", "paf", "balochistan", "kohat", "kurram", "kpk"],
     "us": ["us", "u.s.", "usa", "america", "american", "washington", "biden", "trump", "united states", "witkoff", "kushner", "hegseth"],
     "china": ["china", "chinese", "beijing"],
     "russia": ["russia", "russian", "moscow", "putin"],
@@ -4614,7 +4629,7 @@ def get_canonical_publisher_display_name(raw_source_name, headline_text="", arti
 
 def group_headlines_into_story_clusters(
     news_sources_intel_dictionary,
-    similarity_threshold=0.35,
+    similarity_threshold=0.25,
     minimum_cluster_size=2,
     maximum_cluster_size=15,
     headline_sources_metadata_map=None
@@ -4743,14 +4758,14 @@ def group_headlines_into_story_clusters(
                     dense_distance_matrix[first_index, second_index] = 1.0
                     dense_distance_matrix[second_index, first_index] = 1.0
 
-        # Determine distance threshold from parameter (defaults to 0.30 for HDBSCAN)
+        # Determine distance threshold from parameter (defaults to 0.25 for HDBSCAN)
         if similarity_threshold is not None:
             if float(similarity_threshold) > 0.65:
                 clustering_distance_threshold = 1.0 - float(similarity_threshold)
             else:
                 clustering_distance_threshold = float(similarity_threshold)
         else:
-            clustering_distance_threshold = 0.30
+            clustering_distance_threshold = 0.25
 
         if HDBSCAN_AVAILABLE:
             print(f"    Running HDBSCAN clustering (pure dense semantic embeddings, epsilon={clustering_distance_threshold}, leaf method)...")
@@ -5978,6 +5993,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     })
 
             # If still fewer than 5 sources, inspect other ingested headlines sharing specific event tokens
+            # We strictly enforce authentic relevance: require at least 2 specific tokens AND similarity >= 0.42, OR similarity >= 0.55
             if len(cleaned_tier_2_sources_list) < 5:
                 tier_2_topic_label = str(topic_item.get("label", "")).lower()
                 clean_tier_2_label_string = clean_headline_text_for_similarity(tier_2_topic_label)
@@ -5991,7 +6007,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                 if len(specific_label_tokens) >= 1:
                     for candidate_headline_text, candidate_metadata_dict in headline_sources_metadata_map.items():
-                        if len(cleaned_tier_2_sources_list) >= 15:
+                        if len(cleaned_tier_2_sources_list) >= 8:
                             break
                         clean_candidate_headline_string = str(candidate_headline_text).strip()
                         clean_candidate_headline_lower = clean_candidate_headline_string.lower()
@@ -6003,6 +6019,10 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         unshared_in_label = tier_2_country_actors - candidate_country_actors
                         unshared_in_candidate = candidate_country_actors - tier_2_country_actors
                         if len(unshared_in_label) > 0 and len(unshared_in_candidate) > 0:
+                            continue
+                        if len(tier_2_country_actors) >= 2 and len(candidate_country_actors) < 2 and len(unshared_in_label) > 0:
+                            continue
+                        if len(candidate_country_actors) >= 2 and len(tier_2_country_actors) < 2 and len(unshared_in_candidate) > 0:
                             continue
 
                         candidate_headline_normalized = clean_headline_text_for_similarity(clean_candidate_headline_string)
@@ -6018,32 +6038,36 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                                     matched_specific_count = matched_specific_count + 1
                                     break
 
-                        if matched_specific_count >= 1:
-                            candidate_similarity_value = compute_similarity_score_for_correlation(
-                                tier_2_topic_label,
+                        candidate_similarity_value = compute_similarity_score_for_correlation(
+                            tier_2_topic_label,
+                            clean_candidate_headline_string,
+                            summary_text=candidate_metadata_dict.get("summary", "")
+                        )
+                        # Stricter criteria: must share at least 2 specific tokens AND have sim >= 0.42, OR sim >= 0.55
+                        candidate_is_valid = (
+                            (matched_specific_count >= 2 and candidate_similarity_value >= 0.42)
+                            or candidate_similarity_value >= 0.55
+                        )
+                        if candidate_is_valid:
+                            raw_candidate_url_string = str(candidate_metadata_dict.get("url", "")).strip()
+                            canonical_candidate_url_string = resolve_canonical_article_url(raw_candidate_url_string)
+                            if canonical_candidate_url_string and canonical_candidate_url_string in seen_tier_2_urls_set:
+                                continue
+
+                            candidate_display_publisher = get_canonical_publisher_display_name(
+                                candidate_metadata_dict.get("source_name", "News Wire"),
                                 clean_candidate_headline_string,
-                                summary_text=candidate_metadata_dict.get("summary", "")
+                                canonical_candidate_url_string
                             )
-                            if candidate_similarity_value >= 0.28:
-                                raw_candidate_url_string = str(candidate_metadata_dict.get("url", "")).strip()
-                                canonical_candidate_url_string = resolve_canonical_article_url(raw_candidate_url_string)
-                                if canonical_candidate_url_string and canonical_candidate_url_string in seen_tier_2_urls_set:
-                                    continue
 
-                                candidate_display_publisher = get_canonical_publisher_display_name(
-                                    candidate_metadata_dict.get("source_name", "News Wire"),
-                                    clean_candidate_headline_string,
-                                    canonical_candidate_url_string
-                                )
-
-                                if canonical_candidate_url_string:
-                                    seen_tier_2_urls_set.add(canonical_candidate_url_string)
-                                seen_tier_2_titles_set.add(clean_candidate_headline_lower)
-                                cleaned_tier_2_sources_list.append({
-                                    "title": clean_candidate_headline_string,
-                                    "source_name": candidate_display_publisher,
-                                    "url": canonical_candidate_url_string
-                                })
+                            if canonical_candidate_url_string:
+                                seen_tier_2_urls_set.add(canonical_candidate_url_string)
+                            seen_tier_2_titles_set.add(clean_candidate_headline_lower)
+                            cleaned_tier_2_sources_list.append({
+                                "title": clean_candidate_headline_string,
+                                "source_name": candidate_display_publisher,
+                                "url": canonical_candidate_url_string
+                            })
 
             if len(cleaned_tier_2_sources_list) > 0:
                 topic_item["sources"] = cleaned_tier_2_sources_list
@@ -6383,7 +6407,10 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                                 break
 
                     # Since headline is an authentic member of the pre-verified cluster, confirm baseline topic relevance
-                    cluster_member_passes = (cluster_embedding_similarity >= 0.25 or matched_cluster_specific_tokens >= 1)
+                    cluster_member_passes = (
+                        cluster_embedding_similarity >= 0.38
+                        or (matched_cluster_specific_tokens >= 2 and cluster_embedding_similarity >= 0.30)
+                    )
                     if cluster_member_passes:
                         seen_source_urls_set.add(cluster_url)
                         seen_source_titles_set.add(clean_cluster_headline.lower())
@@ -6394,9 +6421,10 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         })
 
             # If after cluster expansion there is room for more sources, inspect other top matching candidates
-            if len(final_matched_sources_list) < 15:
+            # Limit candidate expansion to 8 sources maximum to avoid vacuuming unrelated articles
+            if len(final_matched_sources_list) < 8:
                 for additional_candidate in scored_candidates_list[1:]:
-                    if len(final_matched_sources_list) >= 15:
+                    if len(final_matched_sources_list) >= 8:
                         break
 
                     candidate_title_string = str(additional_candidate["title"]).strip()
@@ -6426,9 +6454,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                     # Strict relevance requirement to guarantee 100% authentic relevance
                     candidate_is_relevant = (
-                        (candidate_specific_tokens >= 1 and candidate_similarity >= 0.28)
-                        or candidate_similarity >= 0.42
-                        or (candidate_action_bigram and candidate_similarity >= 0.25)
+                        (candidate_specific_tokens >= 2 and candidate_similarity >= 0.42)
+                        or candidate_similarity >= 0.52
+                        or (candidate_action_bigram and candidate_similarity >= 0.38 and candidate_specific_tokens >= 1)
                     )
 
                     if candidate_is_relevant:
@@ -7023,7 +7051,7 @@ def synthesize_topics_from_news_and_trends(
     if SKLEARN_AVAILABLE and len(news_sources_intel_dictionary) > 0:
         story_clusters_list = group_headlines_into_story_clusters(
             news_sources_intel_dictionary,
-            similarity_threshold=0.30,
+            similarity_threshold=0.25,
             headline_sources_metadata_map=headline_sources_metadata_map
         )
 

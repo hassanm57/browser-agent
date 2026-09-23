@@ -4614,20 +4614,20 @@ def get_canonical_publisher_display_name(raw_source_name, headline_text="", arti
 
 def group_headlines_into_story_clusters(
     news_sources_intel_dictionary,
-    similarity_threshold=0.65,
+    similarity_threshold=0.35,
     minimum_cluster_size=2,
     maximum_cluster_size=15,
     headline_sources_metadata_map=None
 ):
     """
     Groups similar headlines from different sources into 'story clusters' using
-    a hybrid of dense semantic embeddings (Sentence-Transformers all-MiniLM-L6-v2)
-    and sparse unigram TF-IDF keyword matching with average-linkage Agglomerative Clustering.
+    pure dense semantic embeddings (Sentence-Transformers all-MiniLM-L6-v2)
+    with average-linkage Agglomerative Clustering.
 
     Each cluster represents a single real-world news story that multiple sources
     may have reported on with paraphrased wording.
     """
-    print("    Grouping headlines using Hybrid Semantic (Dense 85%) + Keyword (Sparse 15%) Clustering...")
+    print("    Grouping headlines using Pure Dense Semantic Embeddings (Sentence-Transformers)...")
 
     # Step 1: Flatten all headlines into a single list, pre-deduplicating per canonical publisher
     all_headlines_flat_list = []
@@ -4699,14 +4699,14 @@ def group_headlines_into_story_clusters(
             })
         return single_cluster_list
 
-    # Step 2: Attempt hybrid dense + sparse clustering
+    # Step 2: Pure dense semantic clustering via Sentence-Transformers
     sentence_model = get_sentence_transformer_model()
-    use_hybrid_clustering = sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE and SKLEARN_AVAILABLE and (HDBSCAN_AVAILABLE or AGGLOMERATIVE_AVAILABLE)
+    use_semantic_clustering = sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE and SKLEARN_AVAILABLE and (HDBSCAN_AVAILABLE or AGGLOMERATIVE_AVAILABLE)
 
     final_cluster_assignment_map = {}
 
-    if use_hybrid_clustering:
-        print("    Computing 384-dimensional dense semantic embeddings via all-MiniLM-L6-v2...")
+    if use_semantic_clustering:
+        print("    Computing 384-dimensional pure dense semantic embeddings via all-MiniLM-L6-v2...")
         dense_embeddings = sentence_model.encode(
             all_clustering_texts_list,
             normalize_embeddings=True,
@@ -4714,18 +4714,8 @@ def group_headlines_into_story_clusters(
         )
         dense_similarity_matrix = cosine_similarity(dense_embeddings)
 
-        print("    Computing sparse unigram and bigram TF-IDF keyword similarity matrix...")
-        sparse_vectorizer = TfidfVectorizer(
-            ngram_range=(1, 2),
-            stop_words='english',
-            sublinear_tf=True
-        )
-        sparse_matrix = sparse_vectorizer.fit_transform(all_clustering_texts_list)
-        sparse_similarity_matrix = cosine_similarity(sparse_matrix)
-
-        print("    Blending dense semantic (70%) and sparse keyword (30%) distance matrices...")
-        hybrid_similarity_matrix = (0.70 * dense_similarity_matrix) + (0.30 * sparse_similarity_matrix)
-        hybrid_distance_matrix = np.clip(1.0 - hybrid_similarity_matrix, 0.0, 1.0).astype(np.float64)
+        # Pure semantic distance matrix
+        dense_distance_matrix = np.clip(1.0 - dense_similarity_matrix, 0.0, 1.0).astype(np.float64)
 
         # Extract country actors for each headline to prevent cross-country single-linkage chaining
         headline_country_sets_list = []
@@ -4744,14 +4734,14 @@ def group_headlines_into_story_clusters(
                 unshared_in_first = first_countries - second_countries
                 unshared_in_second = second_countries - first_countries
                 if len(unshared_in_first) > 0 and len(unshared_in_second) > 0:
-                    hybrid_distance_matrix[first_index, second_index] = 1.0
-                    hybrid_distance_matrix[second_index, first_index] = 1.0
+                    dense_distance_matrix[first_index, second_index] = 1.0
+                    dense_distance_matrix[second_index, first_index] = 1.0
                 elif len(first_countries) >= 2 and len(second_countries) < 2 and len(unshared_in_first) > 0:
-                    hybrid_distance_matrix[first_index, second_index] = 1.0
-                    hybrid_distance_matrix[second_index, first_index] = 1.0
+                    dense_distance_matrix[first_index, second_index] = 1.0
+                    dense_distance_matrix[second_index, first_index] = 1.0
                 elif len(second_countries) >= 2 and len(first_countries) < 2 and len(unshared_in_second) > 0:
-                    hybrid_distance_matrix[first_index, second_index] = 1.0
-                    hybrid_distance_matrix[second_index, first_index] = 1.0
+                    dense_distance_matrix[first_index, second_index] = 1.0
+                    dense_distance_matrix[second_index, first_index] = 1.0
 
         # Procedurally penalize distance between headlines from the same publisher (+0.45 penalty)
         # This prevents articles from the same publisher from clustering together without multi-publisher corroboration
@@ -4760,21 +4750,30 @@ def group_headlines_into_story_clusters(
             for second_index in range(first_index + 1, total_headline_count):
                 second_publisher = all_canonical_publishers_list[second_index]
                 if first_publisher == second_publisher:
-                    penalized_distance = hybrid_distance_matrix[first_index, second_index] + 0.45
+                    penalized_distance = dense_distance_matrix[first_index, second_index] + 0.45
                     if penalized_distance > 1.0:
                         penalized_distance = 1.0
-                    hybrid_distance_matrix[first_index, second_index] = penalized_distance
-                    hybrid_distance_matrix[second_index, first_index] = penalized_distance
+                    dense_distance_matrix[first_index, second_index] = penalized_distance
+                    dense_distance_matrix[second_index, first_index] = penalized_distance
+
+        # Determine distance threshold from parameter (defaults to 0.35)
+        if similarity_threshold is not None:
+            if float(similarity_threshold) > 0.65:
+                clustering_distance_threshold = 1.0 - float(similarity_threshold)
+            else:
+                clustering_distance_threshold = float(similarity_threshold)
+        else:
+            clustering_distance_threshold = 0.35
 
         if AGGLOMERATIVE_AVAILABLE:
-            print("    Running Agglomerative Clustering (average linkage, distance_threshold=0.45)...")
+            print(f"    Running Agglomerative Clustering (average linkage, distance_threshold={clustering_distance_threshold})...")
             agglomerative_clusterer = AgglomerativeClustering(
                 n_clusters=None,
                 metric="precomputed",
                 linkage="average",
-                distance_threshold=0.45
+                distance_threshold=clustering_distance_threshold
             )
-            raw_cluster_labels = agglomerative_clusterer.fit_predict(hybrid_distance_matrix)
+            raw_cluster_labels = agglomerative_clusterer.fit_predict(dense_distance_matrix)
             for headline_index in range(len(raw_cluster_labels)):
                 final_cluster_assignment_map[headline_index] = int(raw_cluster_labels[headline_index])
 
@@ -4890,8 +4889,8 @@ def group_headlines_into_story_clusters(
                 cluster_source_names_list.append(source_name)
 
         # Select representative headline:
-        # If hybrid clustering is active and cluster has 2+ headlines, use semantic medoid
-        if use_hybrid_clustering and len(member_indices) >= 2:
+        # If semantic clustering is active and cluster has 2+ headlines, use semantic medoid
+        if use_semantic_clustering and len(member_indices) >= 2:
             member_embeddings_array = dense_embeddings[member_indices]
             pairwise_similarity_matrix = cosine_similarity(member_embeddings_array)
             highest_similarity_sum = -1.0
@@ -6250,7 +6249,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     clean_cluster_headline = str(cluster_headline).strip()
                     if clean_cluster_headline.lower() in seen_source_titles_set:
                         continue
-                    if len(final_matched_sources_list) >= 5:
+                    if len(final_matched_sources_list) >= 15:
                         break
 
                     cluster_meta = headline_sources_metadata_map.get(cluster_headline, {})
@@ -6295,10 +6294,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                                 matched_cluster_specific_tokens = matched_cluster_specific_tokens + 1
                                 break
 
-                    cluster_member_passes = (
-                        (matched_cluster_specific_tokens >= 1 and cluster_embedding_similarity >= 0.35)
-                        or cluster_embedding_similarity >= 0.45
-                    )
+                    # Since headline is an authentic member of the pre-verified cluster, confirm baseline topic relevance
+                    cluster_member_passes = (cluster_embedding_similarity >= 0.25 or matched_cluster_specific_tokens >= 1)
                     if cluster_member_passes:
                         seen_source_urls_set.add(cluster_url)
                         seen_source_titles_set.add(clean_cluster_headline.lower())
@@ -6891,7 +6888,7 @@ def synthesize_topics_from_news_and_trends(
     if SKLEARN_AVAILABLE and len(news_sources_intel_dictionary) > 0:
         story_clusters_list = group_headlines_into_story_clusters(
             news_sources_intel_dictionary,
-            similarity_threshold=0.45,
+            similarity_threshold=0.35,
             headline_sources_metadata_map=headline_sources_metadata_map
         )
 

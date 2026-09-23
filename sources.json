@@ -93,22 +93,22 @@
   {
     "name": "IISS Defence & Military Analysis",
     "category": "defense_military",
-    "type": "web",
-    "url": "https://www.iiss.org/research/defence-and-military-analysis/",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:iiss.org+defence+OR+military&hl=en-US&gl=US&ceid=US:en",
     "enabled": true
   },
   {
     "name": "IISS Nuclear Arms Control",
     "category": "geopolitics_strategy",
-    "type": "web",
-    "url": "https://www.iiss.org/research/nuclear-arms-control-non-proliferation-and-disarmament/",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:iiss.org+nuclear+OR+disarmament+OR+arms+control&hl=en-US&gl=US&ceid=US:en",
     "enabled": true
   },
   {
     "name": "IISS Strategic Intelligence",
     "category": "geopolitics_strategy",
-    "type": "web",
-    "url": "https://www.iiss.org/",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:iiss.org&hl=en-US&gl=US&ceid=US:en",
     "enabled": true
   },
   {
@@ -233,8 +233,8 @@
   {
     "name": "Defence.in Forum & News",
     "category": "defense_military",
-    "type": "web",
-    "url": "https://defence.in/",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:defence.in&hl=en-US&gl=US&ceid=US:en",
     "enabled": true
   },
   {

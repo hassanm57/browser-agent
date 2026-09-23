@@ -1197,7 +1197,11 @@ def clean_and_sanitize_raw_headline(raw_headline_text):
     if "scroll element" in cleaned_headline_string.lower():
         return ""
 
-    # WordPress and blog themes often prefix comment links with 'on '
+    # WordPress and blog themes often prefix comment links with numbers and comments
+    cleaned_headline_string = re.sub(r'^\d+\s*comments?\s*(on\s*)?', '', cleaned_headline_string, flags=re.IGNORECASE).strip()
+    cleaned_headline_string = re.sub(r'^\d+\s*commenton\s*', '', cleaned_headline_string, flags=re.IGNORECASE).strip()
+
+    # WordPress and blog themes often prefix comment links with 'on ' or 'comment on '
     lower_case_headline = cleaned_headline_string.lower()
     if lower_case_headline.startswith("on "):
         cleaned_headline_string = cleaned_headline_string[3:].strip()
@@ -4203,16 +4207,16 @@ def group_headlines_into_story_clusters(
         sparse_matrix = sparse_vectorizer.fit_transform(all_clustering_texts_list)
         sparse_similarity_matrix = cosine_similarity(sparse_matrix)
 
-        print("    Blending dense semantic (70%) and sparse keyword (30%) distance matrices...")
-        hybrid_similarity_matrix = (0.70 * dense_similarity_matrix) + (0.30 * sparse_similarity_matrix)
+        print("    Blending dense semantic (80%) and sparse keyword (20%) distance matrices...")
+        hybrid_similarity_matrix = (0.80 * dense_similarity_matrix) + (0.20 * sparse_similarity_matrix)
         hybrid_distance_matrix = np.clip(1.0 - hybrid_similarity_matrix, 0.0, 1.0)
 
-        print("    Running Agglomerative Clustering (linkage='average', distance_threshold=0.38)...")
+        print("    Running Agglomerative Clustering (linkage='average', distance_threshold=0.42)...")
         agglomerative_clusterer = AgglomerativeClustering(
             n_clusters=None,
             metric="precomputed",
             linkage="average",
-            distance_threshold=0.38
+            distance_threshold=0.42
         )
         raw_cluster_labels = agglomerative_clusterer.fit_predict(hybrid_distance_matrix)
 
@@ -4616,8 +4620,8 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                 show_progress_bar=False
             )
             sim_matrix = cosine_similarity(dense_topic_embeddings)
-            # For dense embeddings, 0.78 indicates identical real-world event coverage
-            active_dedup_threshold = 0.78
+            # For dense embeddings, 0.68 accurately identifies paraphrased event coverage
+            active_dedup_threshold = 0.68
         except Exception as dense_error:
             print(f"    Notice: Dense topic deduplication error ({dense_error}), falling back to TF-IDF...")
             sim_matrix = None

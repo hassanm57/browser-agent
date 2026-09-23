@@ -1234,6 +1234,12 @@ def is_navigation_or_tagline_noise(candidate_headline_text):
     if re.match(r'^(volume\s+\d+|issue\s+\d+|edition\s+\d+)', cleaned_headline_lower):
         return True
 
+    # Section landing page titles (e.g. 'Latest Defence News | India Defence Updates | World Defence News')
+    if " | " in candidate_headline_text and ("latest" in cleaned_headline_lower or "updates" in cleaned_headline_lower or "news" in cleaned_headline_lower):
+        pipe_parts = candidate_headline_text.split(" | ")
+        if len(pipe_parts) >= 2:
+            return True
+
     # Known organization taglines, donation appeals, and website navigation text
     boilerplate_noise_phrases_list = [
         "information. ideas. influence",

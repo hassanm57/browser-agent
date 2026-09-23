@@ -27,11 +27,19 @@ except ImportError:
     print("Warning: sentence-transformers not installed. Semantic clustering will fall back to TF-IDF.")
 
 try:
-    from sklearn.cluster import AgglomerativeClustering, HDBSCAN
+    import hdbscan
     HDBSCAN_AVAILABLE = True
+except ImportError:
+    try:
+        from sklearn.cluster import HDBSCAN
+        HDBSCAN_AVAILABLE = True
+    except ImportError:
+        HDBSCAN_AVAILABLE = False
+
+try:
+    from sklearn.cluster import AgglomerativeClustering
     AGGLOMERATIVE_AVAILABLE = True
 except ImportError:
-    HDBSCAN_AVAILABLE = False
     AGGLOMERATIVE_AVAILABLE = False
 
 try:
@@ -46,6 +54,10 @@ except ImportError:
 
 # Global in-memory cache for the SentenceTransformer model instance
 global_sentence_transformer_model_instance = None
+
+# Global in-memory cache for computed story clusters and fast headline lookups
+global_last_computed_story_clusters = []
+global_headline_to_cluster_map = {}
 
 def get_sentence_transformer_model():
     # This helper function loads the lightweight all-MiniLM-L6-v2 model once and keeps it in memory
@@ -3135,11 +3147,20 @@ GENERIC_CATEGORY_SEARCH_WORDS = {
 }
 
 GENERIC_DOMAIN_WORDS_SET = {
-    "india", "indian", "pakistan", "pakistani", "china", "chinese", "russia", "russian",
-    "us", "usa", "american", "uk", "british", "defence", "defense", "military", "security",
-    "forces", "force", "air", "navy", "army", "minister", "government", "ministry",
-    "official", "officials", "state", "national", "international", "country", "countries",
-    "world", "foreign", "affairs", "global", "regional"
+    "india", "indian", "indias", "indians", "pakistan", "pakistani", "pakistans",
+    "china", "chinese", "chinas", "russia", "russian", "russias", "us", "usa",
+    "american", "americans", "uk", "british", "defence", "defense", "military",
+    "security", "forces", "force", "air", "navy", "army", "minister", "government",
+    "ministry", "official", "officials", "state", "national", "international",
+    "country", "countries", "world", "foreign", "affairs", "global", "regional",
+    "cooperation", "ties", "bilateral", "strategic", "partnership", "partnerships",
+    "discuss", "discusses", "discussed", "discussing", "talks", "talk", "meets",
+    "meeting", "meetings", "bolster", "bolstering", "deepen", "deepens", "deepening",
+    "strengthen", "strengthens", "strengthening", "boost", "boosts", "boosting",
+    "expand", "expands", "expanding", "expanded", "relations", "relationship",
+    "pivotal", "historic", "hold", "holds", "holding", "held", "summit", "forum",
+    "enhance", "enhances", "enhancing", "enhanced", "increasing", "increases",
+    "develop", "develops", "development", "collaborate", "collaboration", "focus"
 }
 
 BANNED_QUERY_FLUFF_WORDS = {
@@ -3188,7 +3209,8 @@ BANNED_QUERY_FLUFF_WORDS = {
     "brought", "bringing", "turns", "turned", "turning", "looks", "looked", "looking",
     "keeps", "kept", "keeping", "leaves", "left", "leaving", "finds", "found", "finding",
     "discusses", "discuss", "discussed", "discussing", "bolster", "bolsters", "bolstering",
-    "worry", "worries", "worrying", "hails", "hailed", "deeper", "part", "still", "like", "list"
+    "worry", "worries", "worrying", "hails", "hailed", "deeper", "part", "still", "like", "list",
+    "air", "army", "navy", "forces", "force", "systems", "system", "defence", "defense", "military", "security"
 }
 
 KNOWN_QUERY_ENTITIES_SET = {
@@ -3234,6 +3256,59 @@ BUZZWORD_COUNTRY_NORMALIZATION_MAP = {
     "saudi": "saudi", "yemeni": "yemen", "british": "uk", "uk": "uk",
     "israeli": "israel", "indonesia": "indonesia", "indonesian": "indonesia"
 }
+
+COUNTRY_ALIASES_MAP = {
+    "india": ["india", "indian", "indias", "indians", "new delhi", "modi", "rajnath", "jaishankar"],
+    "pakistan": ["pakistan", "pakistani", "pakistans", "islamabad", "munir"],
+    "us": ["us", "u.s.", "usa", "america", "american", "washington", "biden", "trump", "united states", "witkoff", "kushner", "hegseth"],
+    "china": ["china", "chinese", "beijing"],
+    "russia": ["russia", "russian", "moscow", "putin"],
+    "japan": ["japan", "japanese", "tokyo", "koizumi"],
+    "vietnam": ["vietnam", "vietnamese", "hanoi"],
+    "indonesia": ["indonesia", "indonesian", "jakarta"],
+    "turkey": ["turkey", "turkiye", "turkish", "ankara"],
+    "saudi": ["saudi", "saudi arabia", "riyadh"],
+    "kuwait": ["kuwait", "kuwaiti"],
+    "iran": ["iran", "iranian", "tehran", "araghchi", "khamenei", "pezeshkian"],
+    "israel": ["israel", "israeli", "netanyahu"],
+    "ukraine": ["ukraine", "ukrainian", "kyiv", "kiev", "zelensky"],
+    "greenland": ["greenland"],
+    "denmark": ["denmark", "danish"],
+    "germany": ["germany", "german", "berlin"],
+    "france": ["france", "french", "paris", "macron"],
+    "philippines": ["philippines", "manila"],
+    "lebanon": ["lebanon", "beirut"],
+    "south africa": ["south africa", "south african", "pretoria"],
+    "canada": ["canada", "canadian", "ottawa"],
+    "malaysia": ["malaysia", "malaysian", "kuala lumpur"],
+    "libya": ["libya", "libyan", "tripoli"],
+    "egypt": ["egypt", "egyptian", "cairo"],
+    "qatar": ["qatar", "qatari", "doha"],
+    "uae": ["uae", "emirates", "emirati", "abu dhabi", "dubai"],
+    "yemen": ["yemen", "yemeni", "houthi", "houthis", "sanaa"],
+    "uk": ["uk", "british", "britain", "london"]
+}
+
+
+def extract_country_actors_from_text(input_text_string):
+    # Procedurally extracts canonical country actor names mentioned in a headline or topic label.
+    # Normalizes hyphens to spaces so tokens like 'U.S.-India' match both 'U.S.' and 'India'.
+    clean_text = re.sub(r'[^a-zA-Z0-9\s\.]', ' ', str(input_text_string or "").lower())
+    detected_countries_set = set()
+
+    for canonical_country_name, alias_list in COUNTRY_ALIASES_MAP.items():
+        for alias_item in alias_list:
+            if alias_item == "u.s.":
+                if re.search(r'\bu\.s\.', clean_text):
+                    detected_countries_set.add(canonical_country_name)
+                    break
+            else:
+                escaped_alias = re.escape(alias_item)
+                if re.search(r'\b' + escaped_alias + r'\b', clean_text):
+                    detected_countries_set.add(canonical_country_name)
+                    break
+
+    return detected_countries_set
 
 
 def extract_high_action_words_for_query(label_text_string, candidate_query_string="", terms_list=None, primary_headline_string=""):
@@ -4303,7 +4378,7 @@ def group_headlines_into_story_clusters(
     Each cluster represents a single real-world news story that multiple sources
     may have reported on with paraphrased wording.
     """
-    print("    Grouping headlines using Hybrid Semantic (Dense 70%) + Keyword (Sparse 30%) Clustering...")
+    print("    Grouping headlines using Hybrid Semantic (Dense 85%) + Keyword (Sparse 15%) Clustering...")
 
     # Step 1: Flatten all headlines into a single list, cleaning noise and tracking sources
     all_headlines_flat_list = []
@@ -4354,7 +4429,7 @@ def group_headlines_into_story_clusters(
 
     # Step 2: Attempt hybrid dense + sparse clustering
     sentence_model = get_sentence_transformer_model()
-    use_hybrid_clustering = sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE and SKLEARN_AVAILABLE and AGGLOMERATIVE_AVAILABLE
+    use_hybrid_clustering = sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE and SKLEARN_AVAILABLE and (HDBSCAN_AVAILABLE or AGGLOMERATIVE_AVAILABLE)
 
     final_cluster_assignment_map = {}
 
@@ -4376,21 +4451,67 @@ def group_headlines_into_story_clusters(
         sparse_matrix = sparse_vectorizer.fit_transform(all_clustering_texts_list)
         sparse_similarity_matrix = cosine_similarity(sparse_matrix)
 
-        print("    Blending dense semantic (80%) and sparse keyword (20%) distance matrices...")
-        hybrid_similarity_matrix = (0.80 * dense_similarity_matrix) + (0.20 * sparse_similarity_matrix)
-        hybrid_distance_matrix = np.clip(1.0 - hybrid_similarity_matrix, 0.0, 1.0)
+        print("    Blending dense semantic (85%) and sparse keyword (15%) distance matrices...")
+        hybrid_similarity_matrix = (0.85 * dense_similarity_matrix) + (0.15 * sparse_similarity_matrix)
+        hybrid_distance_matrix = np.clip(1.0 - hybrid_similarity_matrix, 0.0, 1.0).astype(np.float64)
 
-        print("    Running Agglomerative Clustering (linkage='average', distance_threshold=0.42)...")
-        agglomerative_clusterer = AgglomerativeClustering(
-            n_clusters=None,
-            metric="precomputed",
-            linkage="average",
-            distance_threshold=0.42
-        )
-        raw_cluster_labels = agglomerative_clusterer.fit_predict(hybrid_distance_matrix)
+        # Extract country actors for each headline to prevent cross-country single-linkage chaining
+        headline_country_sets_list = []
+        for text_item in all_headlines_flat_list:
+            headline_country_sets_list.append(extract_country_actors_from_text(text_item))
 
-        for headline_index in range(len(raw_cluster_labels)):
-            final_cluster_assignment_map[headline_index] = int(raw_cluster_labels[headline_index])
+        # Procedurally penalize distance between headlines that have conflicting country actors
+        for first_index in range(total_headline_count):
+            first_countries = headline_country_sets_list[first_index]
+            if len(first_countries) == 0:
+                continue
+            for second_index in range(first_index + 1, total_headline_count):
+                second_countries = headline_country_sets_list[second_index]
+                if len(second_countries) == 0:
+                    continue
+                unshared_in_first = first_countries - second_countries
+                unshared_in_second = second_countries - first_countries
+                if len(unshared_in_first) > 0 and len(unshared_in_second) > 0:
+                    hybrid_distance_matrix[first_index, second_index] = 1.0
+                    hybrid_distance_matrix[second_index, first_index] = 1.0
+                elif len(first_countries) >= 2 and len(second_countries) < 2 and len(unshared_in_first) > 0:
+                    hybrid_distance_matrix[first_index, second_index] = 1.0
+                    hybrid_distance_matrix[second_index, first_index] = 1.0
+                elif len(second_countries) >= 2 and len(first_countries) < 2 and len(unshared_in_second) > 0:
+                    hybrid_distance_matrix[first_index, second_index] = 1.0
+                    hybrid_distance_matrix[second_index, first_index] = 1.0
+
+        if HDBSCAN_AVAILABLE:
+            print("    Running HDBSCAN clustering (85% dense / 15% sparse, epsilon=0.28, metric='precomputed')...")
+            hdbscan_clusterer = hdbscan.HDBSCAN(
+                min_cluster_size=2,
+                min_samples=1,
+                metric="precomputed",
+                cluster_selection_epsilon=0.28,
+                cluster_selection_method="leaf"
+            )
+            raw_cluster_labels = hdbscan_clusterer.fit_predict(hybrid_distance_matrix)
+
+            next_single_cluster_id = 100000
+            for headline_index in range(len(raw_cluster_labels)):
+                cluster_label_value = int(raw_cluster_labels[headline_index])
+                if cluster_label_value != -1:
+                    final_cluster_assignment_map[headline_index] = cluster_label_value
+                else:
+                    final_cluster_assignment_map[headline_index] = next_single_cluster_id
+                    next_single_cluster_id = next_single_cluster_id + 1
+
+        elif AGGLOMERATIVE_AVAILABLE:
+            print("    Running Agglomerative Clustering fallback (linkage='average', distance_threshold=0.35)...")
+            agglomerative_clusterer = AgglomerativeClustering(
+                n_clusters=None,
+                metric="precomputed",
+                linkage="average",
+                distance_threshold=0.35
+            )
+            raw_cluster_labels = agglomerative_clusterer.fit_predict(hybrid_distance_matrix)
+            for headline_index in range(len(raw_cluster_labels)):
+                final_cluster_assignment_map[headline_index] = int(raw_cluster_labels[headline_index])
 
     else:
         # Fallback to TF-IDF cosine similarity if sentence transformers or agglomerative clustering are unavailable
@@ -4547,6 +4668,16 @@ def group_headlines_into_story_clusters(
             print(f"      [Cluster {cluster['cluster_id']}] ({cluster['headline_count']} headlines, Sources: {sources_preview})")
             print(f"        Representative: {cluster['representative_headline'][:100]}")
             printed_multi_source_count = printed_multi_source_count + 1
+
+    # Save computed clusters to module-level cache for fast retrieval in topic correlation
+    global global_last_computed_story_clusters
+    global global_headline_to_cluster_map
+
+    global_last_computed_story_clusters = output_clusters_list
+    global_headline_to_cluster_map = {}
+    for cluster_item in output_clusters_list:
+        for member_headline in cluster_item.get("headlines", []):
+            global_headline_to_cluster_map[member_headline] = cluster_item
 
     return output_clusters_list
 
@@ -5391,11 +5522,23 @@ def generate_extended_topics_from_remaining_clusters(
     return generated_tier_2_topics_list
 
 
-def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, curated_x_sources_tweets=None):
+def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, curated_x_sources_tweets=None, story_clusters_list=None):
     """
     Finds and attaches ALL matching source headlines, source publication names,
     and direct article URLs to each topic in topics_list.
     """
+    # If not explicitly passed, retrieve from module-level cluster cache
+    if story_clusters_list is None:
+        global global_last_computed_story_clusters
+        story_clusters_list = global_last_computed_story_clusters
+
+    # Build fast lookup dictionary mapping each headline string to its story cluster object
+    headline_to_story_cluster_map = {}
+    if story_clusters_list is not None:
+        for cluster_record in story_clusters_list:
+            for member_headline in cluster_record.get("headlines", []):
+                headline_to_story_cluster_map[member_headline] = cluster_record
+
     # Define common stop words to exclude when calculating word overlap
     stop_words_list = [
         "the", "and", "for", "with", "from", "that", "this", "have", "has",
@@ -5466,6 +5609,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if term_word not in term_keywords_list:
                         term_keywords_list.append(term_word)
 
+        # Extract country actors from topic label for actor compatibility filtering
+        topic_country_actors_set = extract_country_actors_from_text(topic_label_string)
+
         scored_candidates_list = []
         seen_article_urls_set = set()
 
@@ -5496,6 +5642,14 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             # If the topic has specific event keywords, any candidate MUST match at least one specific event keyword.
             # Matching only generic domain words (like "India" + "Defence") is NOT sufficient to be considered the same news story!
             if len(specific_event_keywords_list) > 0 and matched_specific_tokens_count == 0:
+                continue
+
+            # Country actor compatibility check:
+            # If both topic and candidate headline identify countries, they cannot have conflicting unshared country actors
+            headline_country_actors_set = extract_country_actors_from_text(headline_text)
+            unshared_in_topic = topic_country_actors_set - headline_country_actors_set
+            unshared_in_headline = headline_country_actors_set - topic_country_actors_set
+            if len(unshared_in_topic) > 0 and len(unshared_in_headline) > 0:
                 continue
 
             # Match all label keywords against headline words using stem prefix check
@@ -5654,47 +5808,102 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     scored_candidates_list[outer_index] = scored_candidates_list[inner_index]
                     scored_candidates_list[inner_index] = temporary_candidate
 
-        # Step 3: Filter candidates by strict relevance threshold
+        # Step 3: Populate sources using HDBSCAN story cluster first, then verified secondary sources
         final_matched_sources_list = []
         if len(scored_candidates_list) > 0:
-            highest_score = scored_candidates_list[0]["score"]
+            primary_candidate = scored_candidates_list[0]
+            primary_title = primary_candidate["title"]
+            primary_url = primary_candidate["url"]
 
             # Always add the highest-scoring candidate as the primary source
             final_matched_sources_list.append({
-                "title": scored_candidates_list[0]["title"],
-                "source_name": scored_candidates_list[0]["source_name"],
-                "url": scored_candidates_list[0]["url"]
+                "title": primary_title,
+                "source_name": primary_candidate["source_name"],
+                "url": primary_url
             })
+            seen_source_urls_set = {primary_url}
 
-            # For secondary sources (candidates 1 to 4), enforce strict relevance:
-            # 1. Score must be at least 65% of highest score and >= 30.0 points
-            # 2. Must match at least 1 specific event entity or keyword
-            # 3. Dense semantic similarity must be >= 0.38 (or >= 0.28 if matching multiple specific event words)
-            score_cutoff = max(highest_score * 0.65, 30.0)
+            # If the primary headline belongs to an authentic multi-source HDBSCAN cluster,
+            # pull in its verified member headlines as authentic sources
+            primary_cluster = headline_to_story_cluster_map.get(primary_title, None)
+            if primary_cluster is not None and primary_cluster.get("multi_source", False):
+                for cluster_headline in primary_cluster.get("headlines", []):
+                    if cluster_headline == primary_title:
+                        continue
+                    if len(final_matched_sources_list) >= 5:
+                        break
+                    cluster_meta = headline_sources_metadata_map.get(cluster_headline, {})
+                    cluster_url = str(cluster_meta.get("url", "")).strip()
+                    if not cluster_url or cluster_url in seen_source_urls_set:
+                        continue
 
-            for candidate_index in range(1, len(scored_candidates_list)):
-                candidate_item = scored_candidates_list[candidate_index]
-                candidate_score = candidate_item.get("score", 0.0)
-                candidate_embedding_similarity = candidate_item.get("embedding_similarity", 0.0)
-                candidate_specific_tokens = candidate_item.get("matched_specific_tokens", 0)
+                    # Verify cluster member has country actor compatibility with topic
+                    cluster_countries = extract_country_actors_from_text(cluster_headline)
+                    unshared_in_topic = topic_country_actors_set - cluster_countries
+                    unshared_in_cluster = cluster_countries - topic_country_actors_set
+                    if len(unshared_in_topic) > 0 and len(unshared_in_cluster) > 0:
+                        continue
+                    if len(topic_country_actors_set) >= 2 and len(cluster_countries) < 2 and len(unshared_in_topic) > 0:
+                        continue
+                    if len(cluster_countries) >= 2 and len(topic_country_actors_set) < 2 and len(unshared_in_cluster) > 0:
+                        continue
 
-                passes_score = candidate_score >= score_cutoff
-                passes_semantic = (
-                    candidate_embedding_similarity >= 0.38
-                    or (candidate_embedding_similarity >= 0.28 and candidate_specific_tokens >= 2)
-                )
-                has_specific_match = candidate_specific_tokens >= 1
+                    # Check direct semantic similarity and specific event tokens to avoid chaining noise
+                    cluster_embedding_similarity = compute_similarity_score_for_correlation(
+                        topic_label_string,
+                        cluster_headline,
+                        summary_text=cluster_meta.get("summary", "")
+                    )
+                    clean_cluster_headline_string = clean_headline_text_for_similarity(cluster_headline)
+                    cluster_words_list = clean_cluster_headline_string.split()
+                    matched_cluster_specific_tokens = 0
+                    for specific_word in specific_event_keywords_list:
+                        for cluster_word in cluster_words_list:
+                            if specific_word == cluster_word:
+                                matched_cluster_specific_tokens = matched_cluster_specific_tokens + 1
+                                break
 
-                if passes_score and passes_semantic and has_specific_match:
-                    final_matched_sources_list.append({
-                        "title": candidate_item["title"],
-                        "source_name": candidate_item["source_name"],
-                        "url": candidate_item["url"]
-                    })
+                    cluster_member_passes = (
+                        (matched_cluster_specific_tokens >= 1 and cluster_embedding_similarity >= 0.45)
+                        or cluster_embedding_similarity >= 0.58
+                    )
+                    if cluster_member_passes:
+                        seen_source_urls_set.add(cluster_url)
+                        final_matched_sources_list.append({
+                            "title": cluster_headline,
+                            "source_name": cluster_meta.get("source_name", "News Wire"),
+                            "url": cluster_url
+                        })
 
-                # Cap at top 5 sources per topic to eliminate irrelevant noise padding
-                if len(final_matched_sources_list) >= 5:
-                    break
+            # If still under 5 sources, allow genuine secondary reporting that matches specific event entities
+            if len(final_matched_sources_list) < 5:
+                for candidate_index in range(1, len(scored_candidates_list)):
+                    if len(final_matched_sources_list) >= 5:
+                        break
+                    candidate_item = scored_candidates_list[candidate_index]
+                    cand_url = candidate_item.get("url", "").strip()
+                    if not cand_url or cand_url in seen_source_urls_set:
+                        continue
+
+                    candidate_score = candidate_item.get("score", 0.0)
+                    candidate_embedding_similarity = candidate_item.get("embedding_similarity", 0.0)
+                    candidate_specific_tokens = candidate_item.get("matched_specific_tokens", 0)
+
+                    # Require high confidence:
+                    # Either matched 2+ specific event words and sim >= 0.52
+                    # Or matched 1+ specific event word and sim >= 0.65
+                    passes_relevance = (
+                        (candidate_specific_tokens >= 2 and candidate_embedding_similarity >= 0.52)
+                        or (candidate_specific_tokens >= 1 and candidate_embedding_similarity >= 0.65)
+                    ) and candidate_score >= 35.0
+
+                    if passes_relevance:
+                        seen_source_urls_set.add(cand_url)
+                        final_matched_sources_list.append({
+                            "title": candidate_item["title"],
+                            "source_name": candidate_item["source_name"],
+                            "url": cand_url
+                        })
 
         # Fallback if no candidate passed the cutoff
         if len(final_matched_sources_list) == 0:

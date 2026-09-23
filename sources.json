@@ -339,7 +339,7 @@
     "name": "The Hindu International",
     "category": "national_regional",
     "type": "rss",
-    "url": "https://www.thehindu.com/news/international/feeder/default.rss",
+    "url": "https://news.google.com/rss/search?q=site:thehindu.com+defence+OR+military+OR+geopolitics&hl=en-IN&gl=IN&ceid=IN:en",
     "enabled": true
   },
   {

@@ -155,7 +155,7 @@ export function ClustersPage(props: ClustersPageProps) {
         <div className="space-y-1">
           <h3 className="text-sm font-semibold text-foreground">Generating 2D Cluster Graph...</h3>
           <p className="text-xs text-muted-foreground max-w-sm">
-            Calculating TF-IDF embeddings and projecting initial news story clusters via PCA and t-SNE.
+            Calculating SentenceTransformer dense semantic embeddings and projecting HDBSCAN story clusters via t-SNE and PCA.
           </p>
         </div>
       </div>

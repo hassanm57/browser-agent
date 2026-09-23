@@ -3134,22 +3134,95 @@ GENERIC_CATEGORY_SEARCH_WORDS = {
     "tensions", "tension"
 }
 
-BUZZWORD_STOP_WORDS = {
-    "a", "an", "the", "and", "or", "but", "if", "then", "of", "at", "by",
-    "for", "with", "about", "against", "between", "into", "through",
-    "during", "before", "after", "above", "below", "to", "from", "up",
-    "down", "in", "out", "on", "off", "over", "under", "again", "further",
-    "then", "once", "here", "there", "when", "where", "why", "how", "all",
-    "any", "both", "each", "few", "more", "most", "other", "some", "such",
-    "no", "nor", "not", "only", "own", "same", "so", "than", "too", "very",
-    "can", "will", "just", "should", "now", "says", "said", "tells", "urges",
-    "amid", "amidst", "claims", "faces", "calls", "warns", "remains", "takes",
-    "makes", "made", "seen", "reportedly", "allegedly", "updated", "hours", "ago",
-    "begins", "began", "starts", "started", "part", "near", "across", "ahead",
-    "first", "second", "third", "its", "their", "our", "could", "would", "marks",
-    "shows", "as", "is", "are", "was", "were", "be", "being", "been", "holy", "sites",
-    "threatens", "threaten", "threatened", "vows", "vow", "vowing"
+GENERIC_DOMAIN_WORDS_SET = {
+    "india", "indian", "pakistan", "pakistani", "china", "chinese", "russia", "russian",
+    "us", "usa", "american", "uk", "british", "defence", "defense", "military", "security",
+    "forces", "force", "air", "navy", "army", "minister", "government", "ministry",
+    "official", "officials", "state", "national", "international", "country", "countries",
+    "world", "foreign", "affairs", "global", "regional"
 }
+
+BANNED_QUERY_FLUFF_WORDS = {
+    "a", "an", "the", "and", "or", "but", "for", "with", "about", "against", "between",
+    "into", "through", "during", "before", "after", "above", "below", "to", "from", "up",
+    "down", "in", "out", "on", "off", "over", "under", "again", "further", "then", "once",
+    "here", "there", "when", "where", "why", "how", "all", "any", "both", "each", "few",
+    "more", "most", "other", "some", "such", "no", "nor", "not", "only", "own", "same",
+    "so", "than", "too", "very", "can", "will", "just", "should", "now", "could", "would",
+    "may", "might", "must", "shall", "its", "their", "our", "your", "his", "her", "my",
+    "this", "that", "these", "those", "as", "is", "are", "was", "were", "be", "been",
+    "being", "have", "has", "had", "having", "do", "does", "did", "doing", "of", "at",
+    "by", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "first", "second", "third", "says", "said", "say", "telling", "tells", "told",
+    "claims", "claimed", "claiming", "claim", "warns", "warned", "warning", "urges",
+    "urged", "urging", "reports", "reported", "reporting", "report", "statement", "state",
+    "states", "media", "news", "wire", "exclusive", "scoop", "according", "sources",
+    "official", "officials", "confirmed", "confirms", "confirming", "announced", "announces",
+    "announcing", "announcement", "spokesperson", "spokesman", "spokeswoman", "representative",
+    "ministry", "department", "correspondent", "analyst", "analysts", "experts", "observers",
+    "watch", "updated", "update", "updates", "breaking", "live", "video", "photos",
+    "audio", "alert", "oped", "op-ed", "opinion", "today", "yesterday", "tomorrow",
+    "tonight", "overnight", "morning", "evening", "afternoon", "week", "weekly", "weeks",
+    "month", "monthly", "months", "year", "yearly", "years", "daily", "hour", "hours",
+    "minutes", "ago", "recently", "recent", "latest", "newest", "ahead", "amid", "amidst",
+    "following", "prior", "soon", "past", "sidelines", "dispatch", "paradox", "implications",
+    "overview", "review", "dynamics", "trajectory", "perspective", "perspectives", "analysis",
+    "assessment", "dimension", "dimensions", "facet", "facets", "pillar", "pillars", "realm",
+    "realms", "framework", "landscape", "paradigm", "posture", "doctrine", "discourse",
+    "strategy", "strategic", "policy", "policies", "bilateral", "multilateral", "ties",
+    "relations", "relationship", "relationships", "partnership", "cooperation", "stability",
+    "dialogue", "engagement", "engagements", "details", "answers", "questions", "issue",
+    "issues", "matter", "matters", "development", "developments", "efforts", "initiative",
+    "initiatives", "measures", "steps", "plan", "plans", "drive", "drives", "driving",
+    "roadmap", "agenda", "highlights", "highlight", "examines", "explores", "focuses",
+    "notes", "noted", "options", "weighs", "weighing", "weighed", "nears", "nearing",
+    "biggest", "big", "largest", "large", "small", "major", "minor", "key", "critical",
+    "crucial", "cornered", "corner", "edge", "focus", "signals", "growing", "alignment",
+    "reasons", "explained", "explains", "look", "closer", "behind", "submits", "submitted",
+    "submitting", "meets", "met", "meeting", "holds", "held", "holding", "visits", "visited",
+    "visiting", "visit", "moves", "moved", "moving", "move", "pushes", "pushed", "pushing",
+    "seeks", "sought", "seeking", "faces", "faced", "facing", "takes", "took", "taken",
+    "taking", "makes", "made", "making", "gets", "got", "getting", "puts", "put", "putting",
+    "sets", "set", "setting", "calls", "called", "calling", "comes", "came", "coming",
+    "goes", "went", "gone", "going", "shows", "showed", "shown", "showing", "brings",
+    "brought", "bringing", "turns", "turned", "turning", "looks", "looked", "looking",
+    "keeps", "kept", "keeping", "leaves", "left", "leaving", "finds", "found", "finding",
+    "discusses", "discuss", "discussed", "discussing", "bolster", "bolsters", "bolstering",
+    "worry", "worries", "worrying", "hails", "hailed", "deeper", "part", "still", "like", "list"
+}
+
+KNOWN_QUERY_ENTITIES_SET = {
+    "india", "pakistan", "china", "russia", "us", "usa", "iran", "saudi", "israel",
+    "ukraine", "turkey", "japan", "vietnam", "indonesia", "greenland", "denmark",
+    "germany", "france", "uk", "britain", "korea", "taiwan", "yemen", "syria", "iraq",
+    "lebanon", "kuwait", "egypt", "qatar", "uae", "oman", "libya", "somalia", "sudan",
+    "moscow", "kyiv", "kiev", "delhi", "beijing", "tehran", "riyadh", "washington",
+    "islamabad", "tokyo", "makkah", "mecca", "hormuz", "crimea", "gaza",
+    "modi", "putin", "trump", "biden", "zelensky", "netanyahu", "khamenei", "pezeshkian",
+    "araghchi", "witkoff", "kushner", "kallas", "rajnath", "koizumi", "hegseth",
+    "jaishankar", "munir", "dhiraj", "seth", "hunain", "tejas", "brahmos", "amca",
+    "brics", "nato", "unga", "iaea", "inss", "iaf", "irgc", "pns", "ins", "opec",
+    "houthi", "houthis", "hezbollah", "hamas", "taliban", "isis"
+}
+
+CORE_EVENT_ACTION_WORDS_SET = {
+    "conditions", "reopening", "reopen", "collision", "collide", "collides", "crash",
+    "crashed", "crashes", "crashing", "drones", "drone", "missiles", "missile", "strike",
+    "strikes", "attack", "attacks", "drills", "induction", "inducts", "inducting",
+    "intercepted", "intercepts", "interception", "downed", "downs", "explosion",
+    "explosions", "convoy", "hostage", "hostages", "sanctions", "embargo", "boycott",
+    "seizes", "seized", "incursion", "airspace", "border", "borders", "subsea",
+    "sabotage", "artillery", "warhead", "warheads", "carrier", "warship", "warships",
+    "corvette", "corvettes", "submarine", "submarines", "destroyer", "destroyers",
+    "overhaul", "aatmanirbharta", "exercise", "exercises", "pact", "pacts", "treaty",
+    "accord", "summit", "deal", "deals", "procurement", "purchase", "sale",
+    "sales", "indigenous", "fighter", "jet", "jets", "aircraft", "bomber", "tank",
+    "tanks", "fleet", "naval", "maritime", "torpedo", "radar", "airbase", "base",
+    "bases", "deployed", "deployment", "retaliation", "retaliates", "offensive",
+    "encounter", "incursions", "troops", "airmen", "soldiers", "targets", "targeting"
+}
+
+BUZZWORD_STOP_WORDS = BANNED_QUERY_FLUFF_WORDS
 
 BUZZWORD_COUNTRY_NORMALIZATION_MAP = {
     "indian": "india", "india": "india",
@@ -3163,103 +3236,152 @@ BUZZWORD_COUNTRY_NORMALIZATION_MAP = {
 }
 
 
+def extract_high_action_words_for_query(label_text_string, candidate_query_string="", terms_list=None, primary_headline_string=""):
+    # Procedurally extracts only high-action, high-salience words from the news topic,
+    # stripping away all fluff, filler, attribution verbs, prepositions, and generic clichés.
+    # Searching this concise 3 to 5 word query on X.com directly surfaces the breaking story.
+    clean_label_text = str(label_text_string or "").strip()
+    if len(clean_label_text) == 0:
+        clean_label_text = str(primary_headline_string or "").strip()
+    if len(clean_label_text) == 0:
+        clean_label_text = str(candidate_query_string or "").strip()
+    if len(clean_label_text) == 0:
+        return "defense intelligence update"
+
+    # Tokenize words while preserving alphanumeric models, currencies, and numbers
+    raw_tokens_list = re.findall(r'[a-zA-Z0-9\-\$\€\£\%\,\.]+', clean_label_text)
+    if len(raw_tokens_list) == 0:
+        return clean_label_text[:40].strip()
+
+    # Detect if the headline is largely Title Cased so regular capitalized words are not mistaken for proper nouns
+    title_case_capital_count = 0
+    for raw_token in raw_tokens_list:
+        stripped_token = raw_token.strip('.,;:\'\"()[]{}').strip()
+        if len(stripped_token) > 0 and stripped_token[0].isupper():
+            title_case_capital_count = title_case_capital_count + 1
+
+    is_headline_title_cased = False
+    if title_case_capital_count > (len(raw_tokens_list) * 0.5):
+        is_headline_title_cased = True
+
+    candidate_words_list = []
+    seen_lower_words_set = set()
+
+    for token_index in range(len(raw_tokens_list)):
+        current_token = raw_tokens_list[token_index]
+        cleaned_word = current_token.strip('.,;:\'\"()[]{}').strip()
+        if len(cleaned_word) == 0:
+            continue
+
+        lower_word = cleaned_word.lower()
+
+        # Discard banned query fluff, prepositions, media attribution, and temporal filler
+        if lower_word in BANNED_QUERY_FLUFF_WORDS:
+            continue
+
+        # Discard single characters unless numeric
+        if len(cleaned_word) < 2 and not cleaned_word.isdigit():
+            continue
+
+        # Calculate informativeness score to prioritize unique actors, entities, and actions
+        salience_score = 5
+
+        # Priority 1: Alphanumeric models, weapon codes, percentages, or numbers (e.g. S-400, F-35, Mk1A, 1000)
+        has_digit = False
+        for char in cleaned_word:
+            if char.isdigit():
+                has_digit = True
+                break
+        if has_digit:
+            salience_score = 15
+
+        # Priority 2: All-uppercase acronyms of 2 or more characters (e.g. UNGA, US, IAF, INSS, NATO, IRGC, PNS)
+        elif cleaned_word.isupper() and len(cleaned_word) >= 2:
+            salience_score = 14
+
+        # Priority 3: Known proper nouns, national actors, leaders, and strategic locations
+        elif lower_word in KNOWN_QUERY_ENTITIES_SET:
+            salience_score = 12
+
+        # Priority 4: Core event action words and substantive military/event nouns
+        elif lower_word in CORE_EVENT_ACTION_WORDS_SET:
+            salience_score = 10
+
+        # Priority 5: Capitalized proper nouns when headline is NOT title-cased
+        elif cleaned_word[0].isupper() and not is_headline_title_cased:
+            salience_score = 9
+
+        # Priority 6: Broad domain words have low priority so they do not crowd out specific event words
+        elif lower_word in GENERIC_DOMAIN_WORDS_SET:
+            salience_score = 2
+
+        if lower_word not in seen_lower_words_set:
+            seen_lower_words_set.add(lower_word)
+            candidate_words_list.append({
+                "original_index": token_index,
+                "word": cleaned_word,
+                "lower": lower_word,
+                "score": salience_score
+            })
+
+    if len(candidate_words_list) == 0:
+        return clean_label_text[:40].strip()
+
+    # Sort candidate words descending by salience score using procedural bubble sort
+    for outer_index in range(len(candidate_words_list)):
+        for inner_index in range(outer_index + 1, len(candidate_words_list)):
+            if candidate_words_list[inner_index]["score"] > candidate_words_list[outer_index]["score"]:
+                temporary_swap = candidate_words_list[outer_index]
+                candidate_words_list[outer_index] = candidate_words_list[inner_index]
+                candidate_words_list[inner_index] = temporary_swap
+
+    # Select the top 4 to 5 highest scoring candidates
+    selected_candidates_list = []
+    maximum_query_words = 5
+    for candidate_record in candidate_words_list:
+        selected_candidates_list.append(candidate_record)
+        if len(selected_candidates_list) >= maximum_query_words:
+            break
+
+    # Restore natural word sequence from the original headline for syntactic clarity
+    for outer_index in range(len(selected_candidates_list)):
+        for inner_index in range(outer_index + 1, len(selected_candidates_list)):
+            if selected_candidates_list[inner_index]["original_index"] < selected_candidates_list[outer_index]["original_index"]:
+                temporary_swap = selected_candidates_list[outer_index]
+                selected_candidates_list[outer_index] = selected_candidates_list[inner_index]
+                selected_candidates_list[inner_index] = temporary_swap
+
+    final_query_words_list = []
+    for candidate_record in selected_candidates_list:
+        final_query_words_list.append(candidate_record["word"])
+
+    return " ".join(final_query_words_list)
+
+
 def get_word_buzzword_weight(clean_word_string):
-    # Penalize generic category buzzwords that dilute search precision on Google and X
-    if clean_word_string in GENERIC_CATEGORY_SEARCH_WORDS:
-        return -5
-
-    # Stop words and very short tokens provide zero search discrimination
-    if clean_word_string in BUZZWORD_STOP_WORDS or len(clean_word_string) < 2:
+    # Compatibility wrapper for keyword scoring
+    lower_word = str(clean_word_string or "").lower()
+    if lower_word in BANNED_QUERY_FLUFF_WORDS:
         return 0
-
-    # Primary national actors provide baseline geographic grounding
-    primary_countries_list = ["india", "pakistan", "china", "russia", "us", "iran", "saudi", "indonesia", "uk", "israel", "yemen"]
-    if clean_word_string in primary_countries_list:
-        return 2
-
-    # Military branches, command ranks, and operational roles provide context
-    military_roles_list = ["army", "navy", "chief", "air", "space", "general", "admiral", "corvette", "warship", "minister", "envoy", "diplomat", "ispr"]
-    if clean_word_string in military_roles_list:
-        return 4
-
-    # High-impact event actions, weapon categories, locations, and triggers
-    event_action_words_list = [
-        "visit", "collision", "collide", "intercepted", "red", "line",
-        "incursion", "eez", "strike", "attack", "export", "stealth",
-        "drone", "weapons", "missile", "expo", "squadrons", "sidelined",
-        "shortlisted", "hal", "terror", "moscow", "makkah", "mecca",
-        "taiwan", "exclusion", "pipeline", "ban", "arms", "race"
-    ]
-    if clean_word_string in event_action_words_list:
-        return 5
-
-    # Percentages, dollar/money figures, and numeric codes (e.g., 10.1%, $24.3b, $200m, 50%, DF-15A)
-    # These carry exceptionally high information density and should be heavily weighted
-    if "%" in clean_word_string or any(curr in clean_word_string for curr in ["$", "€", "£", "₹"]):
+    if lower_word in KNOWN_QUERY_ENTITIES_SET:
+        return 10
+    if lower_word in CORE_EVENT_ACTION_WORDS_SET:
         return 8
-
-    # Numeric codes or alphanumeric model designations (e.g., DF-15A, P-75I, MQ-25A)
-    if len(clean_word_string) >= 4 and not clean_word_string.isalpha():
-        return 6
-
-    # Distinctive proper nouns and breaking story entities (e.g., Dhiraj, Seth, Araghchi, Hunain, Kolkata, BrahMos, Ghatak, AMCA, Dong, Jun, Xiangshan)
-    return 6
+    return 4
 
 
 def extract_headline_buzzwords_list(headline_text_string):
-    # Extracts all high-weight buzzwords from a headline for query scoring,
-    # preserving decimals in numbers, percentages, and currencies
-    protected_text = re.sub(r'(?<=\d)\.(?=\d)', '___NUMDEC___', str(headline_text_string or ""))
-    clean_text = re.sub(r"[^a-zA-Z0-9\s\-%$€£₹_]", " ", protected_text)
-    clean_text = clean_text.replace('___NUMDEC___', '.')
-    words_list = clean_text.split()
-    buzzwords_list = []
-    seen_words_set = set()
-
-    for raw_word in words_list:
-        cleaned_word = raw_word.lower()
-        normalized_word = BUZZWORD_COUNTRY_NORMALIZATION_MAP.get(cleaned_word, cleaned_word)
-        if normalized_word in seen_words_set:
-            continue
-        word_weight = get_word_buzzword_weight(normalized_word)
-        if word_weight >= 4:
-            seen_words_set.add(normalized_word)
-            buzzwords_list.append(normalized_word)
-
-    return buzzwords_list
+    # Compatibility wrapper returning salient query buzzwords
+    query_string = extract_high_action_words_for_query(headline_text_string)
+    return query_string.split()
 
 
 def is_boolean_query_generic_or_missing_buzzwords(query_string, label_text_string, primary_headline_string=""):
-    # Determines whether a boolean query is too generic (e.g. contains 'defence ties' or misses named entities)
-    cleaned_query = str(query_string).lower().replace('"', '').replace("'", "").strip()
-    if len(cleaned_query) == 0:
-        return True
-
-    # Check for known generic clichés
-    for generic_cliche in GENERIC_CATEGORY_SEARCH_CLICHES:
-        if generic_cliche in cleaned_query:
+    # Checks if candidate query has any banned fluff words
+    clean_words = str(query_string or "").lower().split()
+    for word in clean_words:
+        if word in BANNED_QUERY_FLUFF_WORDS:
             return True
-
-    # Check if the combined headline has key proper entities or action buzzwords
-    combined_headline_text = label_text_string + " " + (primary_headline_string or "")
-    headline_buzzwords = extract_headline_buzzwords_list(combined_headline_text)
-
-    # Check how many key headline buzzwords appear in the query
-    query_words_list = cleaned_query.split()
-    matched_buzzwords_count = 0
-    for buzzword in headline_buzzwords:
-        matched_this_buzzword = False
-        for query_word in query_words_list:
-            if buzzword == query_word or (len(buzzword) >= 4 and buzzword in query_word):
-                matched_this_buzzword = True
-                break
-        if matched_this_buzzword:
-            matched_buzzwords_count = matched_buzzwords_count + 1
-
-    # A good query must contain at least 2 strong buzzwords from the headline
-    if matched_buzzwords_count < 2:
-        return True
-
     return False
 
 
@@ -3280,103 +3402,13 @@ def get_primary_country_actor_from_label(label_text_string):
 
 
 def refine_boolean_query_with_buzzwords(candidate_query_string, label_text_string, terms_list=None, primary_headline_string=""):
-    # Refines a boolean query so it contains the news headline's key buzzwords,
-    # ensuring that searching it on Google or X.com returns the exact news story.
-    cleaned_candidate = str(candidate_query_string or "").replace('"', '').replace("'", "").strip().lower()
-    candidate_words_list = cleaned_candidate.split()
-
-    # If the candidate query already has 3 to 7 words, has no generic clichés, and covers key buzzwords, keep it
-    if len(cleaned_candidate) > 0 and 3 <= len(candidate_words_list) <= 7:
-        if not is_boolean_query_generic_or_missing_buzzwords(cleaned_candidate, label_text_string, primary_headline_string):
-            return cleaned_candidate
-
-    # The candidate query is generic or missing buzzwords. Look through the terms list for the best buzzword-dense query
-    combined_headline_text = label_text_string + " " + (primary_headline_string or "")
-    headline_buzzwords = extract_headline_buzzwords_list(combined_headline_text)
-
-    best_candidate_term = ""
-    best_candidate_score = -999
-
-    if terms_list and len(terms_list) > 0:
-        for term_item in terms_list:
-            cleaned_term = str(term_item).replace('"', '').replace("'", "").strip().lower()
-            term_words_list = cleaned_term.split()
-
-            # Skip terms that are too short, too long, or contain banned clichés
-            if len(term_words_list) < 3 or len(term_words_list) > 7:
-                continue
-
-            has_cliche = False
-            for generic_cliche in GENERIC_CATEGORY_SEARCH_CLICHES:
-                if generic_cliche in cleaned_term:
-                    has_cliche = True
-                    break
-            if has_cliche:
-                continue
-
-            term_score = 0
-            for term_word in term_words_list:
-                term_score = term_score + get_word_buzzword_weight(term_word)
-
-            # Bonus for matching critical headline buzzwords (extra weight for proper names and assets)
-            for buzzword in headline_buzzwords:
-                if buzzword in term_words_list:
-                    buzzword_weight = get_word_buzzword_weight(buzzword)
-                    if buzzword_weight >= 6:
-                        term_score = term_score + 8
-                    else:
-                        term_score = term_score + 4
-
-            if term_score > best_candidate_score:
-                best_candidate_score = term_score
-                best_candidate_term = cleaned_term
-
-    # If an excellent candidate was found in the terms list, ensure the primary country is included
-    if len(best_candidate_term) > 0 and best_candidate_score >= 12:
-        primary_country = get_primary_country_actor_from_label(label_text_string)
-        if len(primary_country) > 0:
-            term_words = best_candidate_term.split()
-            if primary_country not in term_words and len(term_words) <= 5:
-                return f"{primary_country} {best_candidate_term}"
-        return best_candidate_term
-
-    # Fallback: construct directly from the topic label's most impactful buzzwords
-    # Protect decimal numbers, percentages, and currencies so they are preserved in queries
-    protected_label = re.sub(r'(?<=\d)\.(?=\d)', '___NUMDEC___', str(label_text_string or ""))
-    clean_label_text = re.sub(r"[^a-zA-Z0-9\s\-%$€£₹_]", " ", protected_label)
-    clean_label_text = clean_label_text.replace('___NUMDEC___', '.')
-    selected_query_words = []
-    seen_query_words_set = set()
-
-    primary_country = get_primary_country_actor_from_label(label_text_string)
-    if len(primary_country) > 0:
-        selected_query_words.append(primary_country)
-        seen_query_words_set.add(primary_country)
-
-    for raw_label_word in clean_label_text.split():
-        cleaned_label_word = raw_label_word.lower()
-        normalized_label_word = BUZZWORD_COUNTRY_NORMALIZATION_MAP.get(cleaned_label_word, cleaned_label_word)
-        if normalized_label_word in seen_query_words_set:
-            continue
-        if normalized_label_word in BUZZWORD_STOP_WORDS:
-            continue
-        word_weight = get_word_buzzword_weight(normalized_label_word)
-        if word_weight >= 4:
-            seen_query_words_set.add(normalized_label_word)
-            selected_query_words.append(normalized_label_word)
-            if len(selected_query_words) >= 6:
-                break
-
-    if len(selected_query_words) >= 3:
-        fallback_query = " ".join(selected_query_words)
-        fallback_query = strip_dangling_trailing_words(fallback_query)
-        fallback_query = strip_dangling_leading_words(fallback_query)
-        return fallback_query
-
-    # Last resort fallback to first 5 words of label
-    last_resort = " ".join(clean_label_text.lower().split()[:5])
-    last_resort = strip_dangling_trailing_words(last_resort)
-    return last_resort
+    # Directly constructs a 3 to 5 word query containing only high-action words and named entities
+    return extract_high_action_words_for_query(
+        label_text_string=label_text_string,
+        candidate_query_string=candidate_query_string,
+        terms_list=terms_list,
+        primary_headline_string=primary_headline_string
+    )
 
 
 def validate_and_sanitize_synthesized_topics(raw_topics_data, default_country_name="Worldwide"):
@@ -5398,6 +5430,12 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             if (len(word) >= 3 or word.isdigit()) and word not in stop_words_list:
                 label_keywords_list.append(word)
 
+        # Extract specific event words from the label that are NOT generic domain words
+        specific_event_keywords_list = []
+        for word in label_keywords_list:
+            if word not in GENERIC_DOMAIN_WORDS_SET and len(word) >= 3:
+                specific_event_keywords_list.append(word)
+
         # Define country and region names that are purely geographic entities
         # Matching only a geographic bigram does not mean an article is about the same event
         generic_geographic_bigrams_set = {
@@ -5441,7 +5479,26 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             clean_headline_string = clean_headline_text_for_similarity(headline_text)
             headline_words_list = clean_headline_string.split()
 
-            # Match label keywords against headline words using stem prefix check
+            # Match specific event keywords against headline words
+            matched_specific_tokens_count = 0
+            for specific_word in specific_event_keywords_list:
+                for headline_word in headline_words_list:
+                    if specific_word == headline_word:
+                        matched_specific_tokens_count = matched_specific_tokens_count + 1
+                        break
+                    elif len(specific_word) >= 4 and len(headline_word) >= 4:
+                        prefix_length = min(min(len(specific_word), len(headline_word)), 4)
+                        if specific_word[:prefix_length] == headline_word[:prefix_length]:
+                            if specific_word.startswith(headline_word) or headline_word.startswith(specific_word):
+                                matched_specific_tokens_count = matched_specific_tokens_count + 1
+                                break
+
+            # If the topic has specific event keywords, any candidate MUST match at least one specific event keyword.
+            # Matching only generic domain words (like "India" + "Defence") is NOT sufficient to be considered the same news story!
+            if len(specific_event_keywords_list) > 0 and matched_specific_tokens_count == 0:
+                continue
+
+            # Match all label keywords against headline words using stem prefix check
             matched_label_tokens_count = 0
             for label_word in label_keywords_list:
                 matched_this_word = False
@@ -5457,15 +5514,6 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                                 break
                 if matched_this_word:
                     matched_label_tokens_count = matched_label_tokens_count + 1
-
-            # Determine minimum tokens required based on label length
-            # For substantive topic labels (>= 5 keywords), matching only 1 or 2 tokens
-            # represents broad or unrelated op-eds (e.g. just mentioning "iran war" in passing)
-            minimum_required_tokens = 2
-            if len(label_keywords_list) >= 5:
-                minimum_required_tokens = 3
-            elif len(label_keywords_list) < 3:
-                minimum_required_tokens = 1
 
             # Check for action bigram matches and generic bigram matches
             has_action_bigram_match = False
@@ -5511,47 +5559,15 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         matched_term_tokens_count = matched_term_tokens_count + 1
                         break
 
-            # Compute TF-IDF cosine similarity between the full topic description
-            # and the headline + summary snippet only if there is potential overlap.
-            # Headlines with 0 shared tokens, 0 bigrams, and 0 summary words will have ~0.0 similarity.
-            embedding_similarity = 0.0
-            has_potential_overlap = (
-                matched_label_tokens_count >= 1
-                or has_any_bigram_match
-                or matched_summary_tokens_count >= 1
-                or matched_term_tokens_count >= 1
+            # Compute semantic similarity directly between topic label and candidate headline (+ summary)
+            embedding_similarity = compute_similarity_score_for_correlation(
+                topic_label_string,
+                headline_text,
+                summary_text=article_summary_text
             )
-            if has_potential_overlap:
-                topic_full_text = topic_label_string + " " + " ".join(topic_terms_list)
-                embedding_similarity = compute_similarity_score_for_correlation(
-                    topic_full_text,
-                    headline_text,
-                    summary_text=article_summary_text
-                )
 
-            # Check if summary matches or term matches provide additional token confidence
-            effective_tokens_count = matched_label_tokens_count
-            if matched_label_tokens_count < minimum_required_tokens:
-                if matched_summary_tokens_count >= 2:
-                    effective_tokens_count = effective_tokens_count + 1
-                if matched_term_tokens_count >= 2:
-                    effective_tokens_count = effective_tokens_count + 1
-
-            # Decide whether to skip this headline based on BOTH word overlap AND embedding similarity
-            # Only action bigrams (not pure geographic country bigrams) bypass the minimum required tokens
-            word_overlap_is_insufficient = (effective_tokens_count < minimum_required_tokens and not has_action_bigram_match)
-            embedding_says_related = (embedding_similarity >= 0.20)
-
-            # For substantive topic labels (>= 5 keywords), matching only 1 or 2 tokens
-            # with low semantic similarity represents broad or unrelated op-eds
-            if effective_tokens_count < minimum_required_tokens and not has_action_bigram_match and not embedding_says_related:
-                continue
-
-            if word_overlap_is_insufficient and not embedding_says_related:
-                # Neither word overlap nor embedding similarity indicates a match
-                continue
-
-            relevance_score = matched_label_tokens_count * 5
+            # Score heavily based on matching specific event entities
+            relevance_score = (matched_specific_tokens_count * 20) + (matched_label_tokens_count * 4)
 
             # Action bigrams give a strong 15-point signal, while geographic bigrams give a modest 5 points
             if has_action_bigram_match:
@@ -5577,8 +5593,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     relevance_score = relevance_score + 10
                     break
 
-            # Scale the 0.0-1.0 embedding similarity to a 0-30 point bonus
-            embedding_bonus_points = int(embedding_similarity * 30)
+            # Scale the 0.0-1.0 embedding similarity to a 0-35 point bonus
+            embedding_bonus_points = int(embedding_similarity * 35)
             relevance_score = relevance_score + embedding_bonus_points
 
             article_url = str(metadata_dictionary.get("url", "")).strip()
@@ -5593,6 +5609,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     "url": article_url,
                     "embedding_similarity": embedding_similarity,
                     "matched_tokens": matched_label_tokens_count,
+                    "matched_specific_tokens": matched_specific_tokens_count,
                     "has_action_bigram": has_action_bigram_match,
                     "has_any_bigram": has_any_bigram_match,
                     "matched_summary_tokens": matched_summary_tokens_count
@@ -5623,6 +5640,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                                 "url": tweet_url,
                                 "embedding_similarity": 0.0,
                                 "matched_tokens": tweet_matched_tokens,
+                                "matched_specific_tokens": 1,
                                 "has_action_bigram": False,
                                 "has_any_bigram": False,
                                 "matched_summary_tokens": 0
@@ -5636,33 +5654,46 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     scored_candidates_list[outer_index] = scored_candidates_list[inner_index]
                     scored_candidates_list[inner_index] = temporary_candidate
 
-        # Step 3: Filter candidates by dynamic relevance threshold
+        # Step 3: Filter candidates by strict relevance threshold
         final_matched_sources_list = []
         if len(scored_candidates_list) > 0:
             highest_score = scored_candidates_list[0]["score"]
-            # Dynamic relative cutoff: 45% of top score with a minimum floor of 18.0
-            # Removed the 26.0 ceiling so high-scoring labels don't artificially let noise in
-            score_cutoff = max(highest_score * 0.45, 18.0)
 
-            for candidate_item in scored_candidates_list:
-                passes_score_threshold = candidate_item["score"] >= score_cutoff
-                # Semantic safety net: if an article has strong semantic similarity
-                # and matches key event tokens, keep it even if slightly below cutoff
+            # Always add the highest-scoring candidate as the primary source
+            final_matched_sources_list.append({
+                "title": scored_candidates_list[0]["title"],
+                "source_name": scored_candidates_list[0]["source_name"],
+                "url": scored_candidates_list[0]["url"]
+            })
+
+            # For secondary sources (candidates 1 to 4), enforce strict relevance:
+            # 1. Score must be at least 65% of highest score and >= 30.0 points
+            # 2. Must match at least 1 specific event entity or keyword
+            # 3. Dense semantic similarity must be >= 0.38 (or >= 0.28 if matching multiple specific event words)
+            score_cutoff = max(highest_score * 0.65, 30.0)
+
+            for candidate_index in range(1, len(scored_candidates_list)):
+                candidate_item = scored_candidates_list[candidate_index]
+                candidate_score = candidate_item.get("score", 0.0)
                 candidate_embedding_similarity = candidate_item.get("embedding_similarity", 0.0)
-                candidate_matched_tokens = candidate_item.get("matched_tokens", 0)
-                passes_semantic_safety = (
-                    (candidate_embedding_similarity >= 0.14 and candidate_matched_tokens >= 3)
-                    or (candidate_embedding_similarity >= 0.28 and candidate_matched_tokens >= 2)
-                )
+                candidate_specific_tokens = candidate_item.get("matched_specific_tokens", 0)
 
-                if passes_score_threshold or passes_semantic_safety:
+                passes_score = candidate_score >= score_cutoff
+                passes_semantic = (
+                    candidate_embedding_similarity >= 0.38
+                    or (candidate_embedding_similarity >= 0.28 and candidate_specific_tokens >= 2)
+                )
+                has_specific_match = candidate_specific_tokens >= 1
+
+                if passes_score and passes_semantic and has_specific_match:
                     final_matched_sources_list.append({
                         "title": candidate_item["title"],
                         "source_name": candidate_item["source_name"],
                         "url": candidate_item["url"]
                     })
-                # Cap at top 15 sources per topic
-                if len(final_matched_sources_list) >= 15:
+
+                # Cap at top 5 sources per topic to eliminate irrelevant noise padding
+                if len(final_matched_sources_list) >= 5:
                     break
 
         # Fallback if no candidate passed the cutoff

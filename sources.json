@@ -411,5 +411,54 @@
     "type": "rss",
     "url": "https://www.indiandefensenews.in/feeds/posts/default?alt=rss",
     "enabled": true
+  },
+  {
+    "name": "Business Recorder",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://www.brecorder.com/feeds/latest-news",
+    "enabled": true
+  },
+  {
+    "name": "The Nation",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:nation.com.pk&hl=en-PK&gl=PK&ceid=PK:en",
+    "enabled": true
+  },
+  {
+    "name": "Pakistan Today",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://www.pakistantoday.com.pk/",
+    "enabled": true
+  },
+  {
+    "name": "Daily Times",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://dailytimes.com.pk/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Pakistan Observer",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://pakobserver.net/feed/",
+    "enabled": true
+  },
+  {
+    "name": "The Friday Times",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://thefridaytimes.com/",
+    "enabled": true
+  },
+  {
+    "name": "Profit by Pakistan Today",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://profit.pakistantoday.com.pk/",
+    "enabled": true
   }
 ]

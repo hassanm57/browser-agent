@@ -4699,6 +4699,20 @@ def get_canonical_publisher_display_name(raw_source_name, headline_text="", arti
         return "Defense One"
     if "scmp.com" in clean_url:
         return "South China Morning Post"
+    if "brecorder.com" in clean_url:
+        return "Business Recorder"
+    if "nation.com.pk" in clean_url:
+        return "The Nation"
+    if "profit.pakistantoday.com.pk" in clean_url:
+        return "Profit by Pakistan Today"
+    if "pakistantoday.com.pk" in clean_url:
+        return "Pakistan Today"
+    if "dailytimes.com.pk" in clean_url:
+        return "Daily Times"
+    if "pakobserver.net" in clean_url:
+        return "Pakistan Observer"
+    if "thefridaytimes.com" in clean_url:
+        return "The Friday Times"
 
     # Second, check if headline has ' - Publisher Name'
     if " - " in headline_text:
@@ -4765,6 +4779,20 @@ def get_canonical_publisher_display_name(raw_source_name, headline_text="", arti
         return "DefenceXP"
     if "indian defence news" in source_lower:
         return "Indian Defence News"
+    if "business recorder" in source_lower:
+        return "Business Recorder"
+    if "the nation" in source_lower or "nation (pakistan" in source_lower:
+        return "The Nation"
+    if "profit by pakistan today" in source_lower or "profit" in source_lower:
+        return "Profit by Pakistan Today"
+    if "pakistan today" in source_lower:
+        return "Pakistan Today"
+    if "daily times" in source_lower:
+        return "Daily Times"
+    if "pakistan observer" in source_lower:
+        return "Pakistan Observer"
+    if "the friday times" in source_lower or "friday times" in source_lower:
+        return "The Friday Times"
 
     # Fallback
     if raw_source_name and "google news" not in source_lower:

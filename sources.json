@@ -46,21 +46,21 @@
     "category": "geopolitics_strategy",
     "type": "web",
     "url": "https://www.foreignaffairs.com/topics/defense-military",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "Foreign Affairs Nuclear Proliferation",
     "category": "geopolitics_strategy",
     "type": "web",
     "url": "https://www.foreignaffairs.com/topics/nuclear-weapons-proliferation",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "Foreign Affairs War & Strategy",
     "category": "geopolitics_strategy",
     "type": "web",
     "url": "https://www.foreignaffairs.com/topics/war-military-strategy",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "AP News Wire RSS",
@@ -109,35 +109,35 @@
     "category": "defense_military",
     "type": "rss",
     "url": "https://news.google.com/rss/search?q=site:iiss.org+defence+OR+military&hl=en-US&gl=US&ceid=US:en",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "IISS Nuclear Arms Control",
     "category": "geopolitics_strategy",
     "type": "rss",
     "url": "https://news.google.com/rss/search?q=site:iiss.org+nuclear+OR+disarmament+OR+arms+control&hl=en-US&gl=US&ceid=US:en",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "IISS Strategic Intelligence",
     "category": "geopolitics_strategy",
     "type": "rss",
     "url": "https://news.google.com/rss/search?q=site:iiss.org&hl=en-US&gl=US&ceid=US:en",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "CSIS Strategic & International Studies",
     "category": "geopolitics_strategy",
     "type": "web",
     "url": "https://www.csis.org/",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "Atlantic Council Geopolitics & Defense",
     "category": "geopolitics_strategy",
     "type": "web",
     "url": "https://www.atlanticcouncil.org/",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "Idrees Ali (Reuters Pentagon)",
@@ -186,56 +186,56 @@
     "category": "geopolitics_strategy",
     "type": "web",
     "url": "https://www.armscontrol.org/",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "SIPRI Recent Research & News",
     "category": "geopolitics_strategy",
     "type": "web",
     "url": "https://www.sipri.org/news",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "Carnegie Nuclear Policy Program",
     "category": "geopolitics_strategy",
     "type": "web",
     "url": "https://carnegieendowment.org/programs/nuclear-policy",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "Stimson Center Strategic Analysis",
     "category": "geopolitics_strategy",
     "type": "rss",
     "url": "https://news.google.com/rss/search?q=site:stimson.org&hl=en-US&gl=US&ceid=US:en",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "UNODA Disarmament Affairs",
     "category": "geopolitics_strategy",
     "type": "web",
     "url": "https://disarmament.un.org/",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "IDRW Indian Defence Research Wing",
     "category": "defense_military",
     "type": "web",
     "url": "https://idrw.org/",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "IDRW India Category",
     "category": "defense_military",
     "type": "web",
     "url": "https://idrw.org/category/india/",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "The New Indian Express",
     "category": "defense_military",
     "type": "web",
     "url": "https://www.newindianexpress.com/india",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "DefenceXP India",
@@ -340,14 +340,14 @@
     "category": "geopolitics_strategy",
     "type": "rss",
     "url": "https://warontherocks.com/feed/",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "The Diplomat Asia-Pacific Defense",
     "category": "geopolitics_strategy",
     "type": "rss",
     "url": "https://thediplomat.com/feed/",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "The Hindu International",
@@ -389,7 +389,7 @@
     "category": "geopolitics_strategy",
     "type": "rss",
     "url": "https://thediplomat.com/regions/south-asia/feed/",
-    "enabled": true
+    "enabled": false
   },
   {
     "name": "The Week India Defence",
@@ -413,4 +413,3 @@
     "enabled": true
   }
 ]
-

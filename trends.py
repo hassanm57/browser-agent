@@ -1266,9 +1266,80 @@ def clean_and_sanitize_raw_headline(raw_headline_text):
     return cleaned_headline_string
 
 
-def is_navigation_or_tagline_noise(candidate_headline_text):
-    # Determines if a headline string is website navigation, an organization tagline, a byline, or a donation call
+def is_academic_essay_or_opinion_noise(candidate_headline_text):
+    # Determines if text is an academic essay, opinion piece, webinar/event notice, or book review rather than a current news headline
     if not candidate_headline_text:
+        return True
+
+    text_lower = candidate_headline_text.strip().lower()
+
+    # Academic essay and opinion article title patterns
+    academic_essay_prefixes = [
+        "the case for ",
+        "the case against ",
+        "why america must ",
+        "why india must ",
+        "why pakistan must ",
+        "why we must ",
+        "why we should ",
+        "why we need ",
+        "rethinking ",
+        "towards a new ",
+        "toward a new ",
+        "the future of ",
+        "the dilemma of ",
+        "what to expect from ",
+        "the tragedy of ",
+        "understanding the ",
+        "reflections on ",
+        "perspectives on ",
+        "lessons from the ",
+        "lessons of the "
+    ]
+    for prefix in academic_essay_prefixes:
+        if text_lower.startswith(prefix):
+            return True
+
+    # Event, webinar, panel, podcast, report markers
+    event_markers = [
+        "plenary session",
+        "first plenary",
+        "second plenary",
+        "third plenary",
+        "fourth plenary",
+        "book review:",
+        "book review -",
+        "webinar:",
+        "roundtable:",
+        "panel discussion:",
+        "keynote address:",
+        "call for papers",
+        "call for applications",
+        "podcast:",
+        "working paper:",
+        "occasional paper:",
+        "policy brief:",
+        "special report:",
+        "in memoriam:",
+        "annual report 20"
+    ]
+    for marker in event_markers:
+        if marker in text_lower:
+            return True
+
+    # Op-ed and column attribution markers
+    if re.match(r'^(opinion|editorial|op-ed|column|perspective)\s*[:\|–-]', text_lower):
+        return True
+
+    return False
+
+def is_navigation_or_tagline_noise(candidate_headline_text):
+    # Determines if a headline string is website navigation, an organization tagline, a byline, an essay, or a donation call
+    if not candidate_headline_text:
+        return True
+
+    # Reject academic essays, webinars, and opinion papers
+    if is_academic_essay_or_opinion_noise(candidate_headline_text):
         return True
 
     cleaned_headline_lower = candidate_headline_text.strip().lower()
@@ -8371,6 +8442,8 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
             article_headline_string = raw_article_dictionary.get("headline", "").strip()
             if not article_headline_string:
                 continue
+            if is_academic_essay_or_opinion_noise(article_headline_string):
+                continue
 
             article_source_name = raw_article_dictionary.get("source_name", "Unknown")
             article_url_string = raw_article_dictionary.get("url", "")
@@ -8617,6 +8690,29 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
             "y": centroid_tsne_y,
             "articles": articles_belonging_to_cluster
         })
+
+    # Step: Sort output clusters so multi-source news clusters appear first, then by article count descending
+    for outer_cluster_idx in range(len(output_clusters_list)):
+        for inner_cluster_idx in range(outer_cluster_idx + 1, len(output_clusters_list)):
+            cluster_first = output_clusters_list[outer_cluster_idx]
+            cluster_second = output_clusters_list[inner_cluster_idx]
+
+            first_priority_score = 0
+            if cluster_first["multi_source"]:
+                first_priority_score = 10000 + (cluster_first["headline_count"] * 10) + len(cluster_first["source_names"])
+            else:
+                first_priority_score = cluster_first["headline_count"]
+
+            second_priority_score = 0
+            if cluster_second["multi_source"]:
+                second_priority_score = 10000 + (cluster_second["headline_count"] * 10) + len(cluster_second["source_names"])
+            else:
+                second_priority_score = cluster_second["headline_count"]
+
+            if second_priority_score > first_priority_score:
+                temporary_cluster = output_clusters_list[outer_cluster_idx]
+                output_clusters_list[outer_cluster_idx] = output_clusters_list[inner_cluster_idx]
+                output_clusters_list[inner_cluster_idx] = temporary_cluster
 
     # Sort sources summary by article count descending
     sources_summary_list = []

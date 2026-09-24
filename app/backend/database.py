@@ -944,4 +944,28 @@ def save_cached_synthesized_topic(cluster_fingerprint, label, category, boolean_
     connection.close()
 
 
+def get_latest_completed_run_topics():
+    # Retrieves the topic array from the most recent completed pipeline run
+    connection = get_database_connection()
+    cursor = connection.cursor()
+    cursor.execute("""
+        SELECT keywords_json FROM pipeline_runs
+        WHERE status = 'completed' AND keywords_json IS NOT NULL
+        ORDER BY id DESC LIMIT 1
+    """)
+    row = cursor.fetchone()
+    connection.close()
+    if row is not None and row["keywords_json"]:
+        try:
+            parsed_data = json.loads(row["keywords_json"])
+            if isinstance(parsed_data, dict) and "topics" in parsed_data:
+                return parsed_data["topics"]
+            elif isinstance(parsed_data, list):
+                return parsed_data
+        except Exception:
+            return []
+    return []
+
+
+
 

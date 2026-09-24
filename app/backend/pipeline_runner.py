@@ -22,6 +22,7 @@ PROJECT_ROOT_DIRECTORY = os.path.dirname(os.path.dirname(CURRENT_FILE_DIRECTORY)
 if PROJECT_ROOT_DIRECTORY not in sys.path:
     sys.path.insert(0, PROJECT_ROOT_DIRECTORY)
 
+import concurrent.futures
 from browser_use import Browser
 from browser_use.browser.events import ScrollEvent
 from browser_use.llm import ChatOpenAI, UserMessage
@@ -32,7 +33,8 @@ from app.backend.database import (
     create_new_pipeline_run,
     update_pipeline_run_status,
     complete_pipeline_run_with_data,
-    record_and_check_articles_history
+    record_and_check_articles_history,
+    get_latest_completed_run_topics
 )
 
 # File paths where output artifacts are persisted on disk
@@ -146,6 +148,180 @@ async def extract_tweets_from_browser_dom_fallback(browser_instance: Browser, ma
         return []
 
 
+def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_headers: Dict[str, str]) -> Dict[str, Any]:
+    # Scrapes headlines and metadata for a single news or RSS source inside a worker thread
+    source_name = source_entry.get("name", "Unknown Source")
+    source_url = source_entry.get("url", "")
+    source_type = source_entry.get("type", "web")
+
+    headlines_for_source = []
+    headline_metadata_map = {}
+    log_messages = []
+
+    try:
+        if "reuters.com" in source_url.lower() or "reuters" in source_name.lower():
+            reuters_records_list = trends.extract_reuters_headlines_and_articles(source_url)
+            for r_record_index in range(len(reuters_records_list)):
+                single_record = reuters_records_list[r_record_index]
+                r_headline = single_record.get("headline", "")
+                r_url = single_record.get("url", source_url)
+                if r_headline and r_headline not in headlines_for_source and len(headlines_for_source) < 20:
+                    headlines_for_source.append(r_headline)
+                    headline_metadata_map[r_headline] = {
+                        "source_name": "Reuters World News",
+                        "headline": r_headline,
+                        "url": r_url
+                    }
+        elif source_type == "rss":
+            response = trends.requests.get(source_url, timeout=12, headers=desktop_browser_headers)
+            if response.status_code == 200:
+                xml_root = trends.ElementTree.fromstring(response.content)
+                channel_element = xml_root.find("channel")
+                if channel_element is not None:
+                    feed_items_slice = channel_element.findall("item")[:25]
+                    for feed_item in feed_items_slice:
+                        title_element = feed_item.find("title")
+                        link_element = feed_item.find("link")
+                        desc_element = feed_item.find("description")
+                        if title_element is not None and title_element.text:
+                            clean_title = trends.clean_and_sanitize_raw_headline(title_element.text)
+                            if len(clean_title) >= 20 and not trends.is_bot_challenge_text(clean_title):
+                                if trends.is_navigation_or_tagline_noise(clean_title):
+                                    continue
+                                if trends.is_entertainment_or_lifestyle_noise(clean_title):
+                                    continue
+                                if not trends.is_specialized_defense_domain(source_url) and not trends.is_strategic_or_defense_trend(clean_title):
+                                    continue
+                                if clean_title not in headlines_for_source and len(headlines_for_source) < 25:
+                                    headlines_for_source.append(clean_title)
+                                    article_link = source_url
+                                    if link_element is not None and link_element.text and len(link_element.text.strip()) > 0:
+                                        article_link = link_element.text.strip()
+                                    summary_snippet_text = ""
+                                    if desc_element is not None and desc_element.text:
+                                        summary_snippet_text = trends.clean_dom_tags_and_markdown(desc_element.text)
+                                    headline_metadata_map[clean_title] = {
+                                        "source_name": source_name,
+                                        "headline": clean_title,
+                                        "url": article_link,
+                                        "summary": summary_snippet_text
+                                    }
+        else:
+            response = trends.requests.get(source_url, timeout=12, headers=desktop_browser_headers)
+            if response.status_code == 200:
+                html_soup = trends.BeautifulSoup(response.text, "html.parser")
+                for unwanted_tag in html_soup.find_all(["footer", "nav", "aside", "header", "script", "style"]):
+                    unwanted_tag.decompose()
+                for unwanted_container in html_soup.find_all(attrs={"class": re.compile(r'footer|archive|pagination|sidebar|related|recommended|most-popular|most-read', re.IGNORECASE)}):
+                    unwanted_container.decompose()
+                for unwanted_container in html_soup.find_all(attrs={"id": re.compile(r'footer|archive|pagination|sidebar|related|recommended|most-popular|most-read', re.IGNORECASE)}):
+                    unwanted_container.decompose()
+
+                if "geo.tv" in source_url.lower():
+                    geo_breaking_elements = html_soup.find_all(class_=re.compile(r'breaking|top-story', re.IGNORECASE))
+                    for breaking_container in geo_breaking_elements:
+                        for breaking_candidate in breaking_container.find_all(["a", "h1", "h2"]):
+                            raw_breaking = breaking_candidate.get_text(separator=" ", strip=True)
+                            clean_breaking = trends.clean_headline_for_search_term(raw_breaking)
+                            if len(clean_breaking) > 25 and len(clean_breaking) < 160 and not trends.is_bot_challenge_text(clean_breaking):
+                                if not trends.is_entertainment_or_lifestyle_noise(clean_breaking):
+                                    if clean_breaking not in headlines_for_source and len(headlines_for_source) < 20:
+                                        headlines_for_source.append(clean_breaking)
+                                        b_link_href = breaking_candidate.get("href")
+                                        if not b_link_href and breaking_candidate.parent and breaking_candidate.parent.name == "a":
+                                            b_link_href = breaking_candidate.parent.get("href")
+                                        b_article_link = urllib.parse.urljoin(source_url, b_link_href) if b_link_href else source_url
+                                        headline_metadata_map[clean_breaking] = {
+                                            "source_name": source_name,
+                                            "headline": clean_breaking,
+                                            "url": b_article_link
+                                        }
+
+                for header_tag in html_soup.find_all(["h1", "h2", "h3", "h4", "a"]):
+                    raw_text = header_tag.get_text(separator=" ", strip=True)
+                    clean_title = trends.clean_and_sanitize_raw_headline(raw_text)
+
+                    if re.match(r'^(yesterday|today|tomorrow)\s+at\s+', clean_title, flags=re.IGNORECASE):
+                        continue
+
+                    if len(clean_title) >= 25 and len(clean_title) < 180 and not trends.is_bot_challenge_text(clean_title) and clean_title not in headlines_for_source:
+                        if trends.is_navigation_or_tagline_noise(clean_title):
+                            continue
+                        if trends.is_entertainment_or_lifestyle_noise(clean_title):
+                            continue
+                        if not trends.is_specialized_defense_domain(source_url) and not trends.is_strategic_or_defense_trend(clean_title):
+                            continue
+
+                        if len(headlines_for_source) < 25:
+                            headlines_for_source.append(clean_title)
+                            link_href = header_tag.get("href")
+                            if not link_href and header_tag.parent and header_tag.parent.name == "a":
+                                link_href = header_tag.parent.get("href")
+                            article_link = urllib.parse.urljoin(source_url, link_href) if link_href else source_url
+                            headline_metadata_map[clean_title] = {
+                                "source_name": source_name,
+                                "headline": clean_title,
+                                "url": article_link
+                            }
+
+        # Fallback 1: Reuters fallback if zero extracted
+        if len(headlines_for_source) == 0 and ("reuters.com" in source_url.lower() or "reuters" in source_name.lower()):
+            try:
+                reuters_records_list = trends.extract_reuters_headlines_and_articles(source_url)
+                for r_record_index in range(len(reuters_records_list)):
+                    single_record = reuters_records_list[r_record_index]
+                    r_headline = single_record.get("headline", "")
+                    r_url = single_record.get("url", source_url)
+                    if r_headline and r_headline not in headlines_for_source and len(headlines_for_source) < 20:
+                        headlines_for_source.append(r_headline)
+                        headline_metadata_map[r_headline] = {
+                            "source_name": "Reuters World News",
+                            "headline": r_headline,
+                            "url": r_url
+                        }
+            except Exception:
+                pass
+
+        # Fallback 2: Dawn fallback if zero extracted
+        if len(headlines_for_source) == 0 and "dawn.com" in source_url:
+            try:
+                dawn_rss_response = trends.requests.get("https://www.dawn.com/feed", timeout=12, headers=desktop_browser_headers)
+                if dawn_rss_response.status_code == 200:
+                    dawn_xml_root = trends.ElementTree.fromstring(dawn_rss_response.content)
+                    for dawn_item in dawn_xml_root.findall(".//item"):
+                        dawn_title = dawn_item.find("title")
+                        dawn_link = dawn_item.find("link")
+                        dawn_desc = dawn_item.find("description")
+                        if dawn_title is not None and dawn_title.text:
+                            dawn_clean_title = trends.clean_dom_tags_and_markdown(dawn_title.text)
+                            if len(dawn_clean_title) > 15 and not trends.is_bot_challenge_text(dawn_clean_title):
+                                if dawn_clean_title not in headlines_for_source:
+                                    headlines_for_source.append(dawn_clean_title)
+                                    d_url = dawn_link.text.strip() if (dawn_link is not None and dawn_link.text) else source_url
+                                    dawn_summary_text = ""
+                                    if dawn_desc is not None and dawn_desc.text:
+                                        dawn_summary_text = trends.clean_dom_tags_and_markdown(dawn_desc.text)
+                                    headline_metadata_map[dawn_clean_title] = {
+                                        "source_name": "Dawn News",
+                                        "headline": dawn_clean_title,
+                                        "url": d_url,
+                                        "summary": dawn_summary_text
+                                    }
+            except Exception:
+                pass
+
+    except Exception as fetch_error:
+        log_messages.append(f"Timeout or error fetching {source_name}: {str(fetch_error)}")
+
+    return {
+        "source_name": source_name,
+        "source_url": source_url,
+        "headlines": headlines_for_source[:25],
+        "metadata_map": headline_metadata_map,
+        "log_messages": log_messages
+    }
+
+
 async def run_single_country_pipeline(
     target_country_name: str,
     country_index: int,
@@ -245,228 +421,65 @@ async def run_single_country_pipeline(
         await log_and_record("WARN", f"Geo TV live banner extraction warning: {str(geo_live_error)}")
 
 
+    desktop_browser_headers = {
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9"
+    }
+
+    # Filter enabled news/RSS sources (excluding X accounts which are processed via browser in Phase 2)
+    active_sources_list = []
     for source_entry in configured_sources_list:
-        if cancellation_event.is_set():
-            break
-
         is_source_enabled = source_entry.get("enabled", True)
-        source_name = source_entry.get("name", "Unknown Source")
-        source_url = source_entry.get("url", "")
         source_type = source_entry.get("type", "web")
-
+        source_url = source_entry.get("url", "")
         if not is_source_enabled:
             continue
-
-        # Skip X/Twitter accounts in Phase 1 (they are scraped via the real Chrome browser in the browser phase)
         if source_type in ["x_account", "twitter", "x"] or "x.com/" in source_url or "twitter.com/" in source_url:
             continue
+        active_sources_list.append(source_entry)
 
-        desktop_browser_headers = {
-            "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-            "Accept-Language": "en-US,en;q=0.9"
-        }
+    await log_and_record("INFO", f"Ingesting {len(active_sources_list)} news and RSS sources in parallel (12 workers)...")
 
-        await log_and_record("INFO", f"Fetching {source_name} ({source_type.upper()})...")
-        try:
-            headlines_for_source = []
-            if "reuters.com" in source_url.lower() or "reuters" in source_name.lower():
-                await log_and_record("INFO", f"Harvesting breaking and world headlines directly from Reuters ({source_url})...")
-                reuters_records_list = trends.extract_reuters_headlines_and_articles(source_url)
-                for r_record_index in range(len(reuters_records_list)):
-                    single_record = reuters_records_list[r_record_index]
-                    r_headline = single_record.get("headline", "")
-                    r_url = single_record.get("url", source_url)
-                    if r_headline and r_headline not in headlines_for_source and len(headlines_for_source) < 20:
-                        headlines_for_source.append(r_headline)
-                        headline_sources_metadata_map[r_headline] = {
-                            "source_name": "Reuters World News",
-                            "headline": r_headline,
-                            "url": r_url
-                        }
-                if len(headlines_for_source) > 0:
-                    await log_and_record("SUCCESS", f"Reuters harvested {len(headlines_for_source)} breaking headlines with direct articles!")
-            elif source_type == "rss":
-                # Parse RSS XML feed
-                response = trends.requests.get(source_url, timeout=12, headers=desktop_browser_headers)
-                if response.status_code == 200:
-                    xml_root = trends.ElementTree.fromstring(response.content)
-                    channel_element = xml_root.find("channel")
-                    if channel_element is not None:
-                        # Process up to 25 items on the landing feed
-                        feed_items_slice = channel_element.findall("item")[:25]
-                        for feed_item in feed_items_slice:
-                            title_element = feed_item.find("title")
-                            link_element = feed_item.find("link")
-                            desc_element = feed_item.find("description")
-                            if title_element is not None and title_element.text:
-                                clean_title = trends.clean_and_sanitize_raw_headline(title_element.text)
-                                if len(clean_title) >= 20 and not trends.is_bot_challenge_text(clean_title):
-                                    if trends.is_navigation_or_tagline_noise(clean_title):
-                                        continue
-                                    if trends.is_entertainment_or_lifestyle_noise(clean_title):
-                                        continue
-                                    if not trends.is_specialized_defense_domain(source_url) and not trends.is_strategic_or_defense_trend(clean_title):
-                                        continue
-                                    if clean_title not in headlines_for_source and len(headlines_for_source) < 25:
-                                        headlines_for_source.append(clean_title)
-                                        article_link = source_url
-                                        if link_element is not None and link_element.text and len(link_element.text.strip()) > 0:
-                                            article_link = link_element.text.strip()
-                                        summary_snippet_text = ""
-                                        if desc_element is not None and desc_element.text:
-                                            summary_snippet_text = trends.clean_dom_tags_and_markdown(desc_element.text)
-                                        headline_sources_metadata_map[clean_title] = {
-                                            "source_name": source_name,
-                                            "headline": clean_title,
-                                            "url": article_link,
-                                            "summary": summary_snippet_text
-                                        }
-            else:
-                response = trends.requests.get(source_url, timeout=12, headers=desktop_browser_headers)
-                if response.status_code == 200:
-                    html_soup = trends.BeautifulSoup(response.text, "html.parser")
+    loop = asyncio.get_event_loop()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as thread_pool_executor:
+        fetch_tasks = []
+        for source_item in active_sources_list:
+            fetch_task = loop.run_in_executor(
+                thread_pool_executor,
+                fetch_single_source_intel,
+                source_item,
+                desktop_browser_headers
+            )
+            fetch_tasks.append(fetch_task)
 
-                    # Remove non-content elements before extracting headlines to prevent grabbing old archives or sidebar links
-                    for unwanted_tag in html_soup.find_all(["footer", "nav", "aside", "header", "script", "style"]):
-                        unwanted_tag.decompose()
-                    for unwanted_container in html_soup.find_all(attrs={"class": re.compile(r'footer|archive|pagination|sidebar|related|recommended|most-popular|most-read', re.IGNORECASE)}):
-                        unwanted_container.decompose()
-                    for unwanted_container in html_soup.find_all(attrs={"id": re.compile(r'footer|archive|pagination|sidebar|related|recommended|most-popular|most-read', re.IGNORECASE)}):
-                        unwanted_container.decompose()
+        parallel_results_list = await asyncio.gather(*fetch_tasks, return_exceptions=True)
 
-                    # Priority extraction for Geo TV: capture breaking LIVE banner headlines and top stories first
-                    if "geo.tv" in source_url.lower():
-                        geo_breaking_elements = html_soup.find_all(class_=re.compile(r'breaking|top-story', re.IGNORECASE))
-                        for breaking_container in geo_breaking_elements:
-                            for breaking_candidate in breaking_container.find_all(["a", "h1", "h2"]):
-                                raw_breaking = breaking_candidate.get_text(separator=" ", strip=True)
-                                clean_breaking = trends.clean_headline_for_search_term(raw_breaking)
-                                if len(clean_breaking) > 25 and len(clean_breaking) < 160 and not trends.is_bot_challenge_text(clean_breaking):
-                                    if not trends.is_entertainment_or_lifestyle_noise(clean_breaking):
-                                        if clean_breaking not in headlines_for_source and len(headlines_for_source) < 20:
-                                            headlines_for_source.append(clean_breaking)
-                                            b_link_href = breaking_candidate.get("href")
-                                            if not b_link_href and breaking_candidate.parent and breaking_candidate.parent.name == "a":
-                                                b_link_href = breaking_candidate.parent.get("href")
-                                            b_article_link = urllib.parse.urljoin(source_url, b_link_href) if b_link_href else source_url
-                                            headline_sources_metadata_map[clean_breaking] = {
-                                                "source_name": source_name,
-                                                "headline": clean_breaking,
-                                                "url": b_article_link
-                                            }
+    for result_item in parallel_results_list:
+        if isinstance(result_item, dict):
+            s_name = result_item.get("source_name", "Unknown")
+            s_headlines = result_item.get("headlines", [])
+            s_meta = result_item.get("metadata_map", {})
+            s_logs = result_item.get("log_messages", [])
 
-                    for header_tag in html_soup.find_all(["h1", "h2", "h3", "h4", "a"]):
-                        raw_text = header_tag.get_text(separator=" ", strip=True)
-                        clean_title = trends.clean_and_sanitize_raw_headline(raw_text)
+            for single_log in s_logs:
+                await log_and_record("WARN", single_log)
 
-                        # Skip relative timestamps and forum date markers
-                        if re.match(r'^(yesterday|today|tomorrow)\s+at\s+', clean_title, flags=re.IGNORECASE):
-                            continue
-
-                        if len(clean_title) >= 25 and len(clean_title) < 180 and not trends.is_bot_challenge_text(clean_title) and clean_title not in headlines_for_source:
-                            # Immediately reject navigation, tagline, and boilerplate noise
-                            if trends.is_navigation_or_tagline_noise(clean_title):
-                                continue
-
-                            # Immediately reject entertainment, sports, and celebrity gossip noise
-                            if trends.is_entertainment_or_lifestyle_noise(clean_title):
-                                continue
-
-                            # For general web sources, require strategic defense/geopolitical relevance
-                            if not trends.is_specialized_defense_domain(source_url) and not trends.is_strategic_or_defense_trend(clean_title):
-                                continue
-
-                            if len(headlines_for_source) < 25:
-                                headlines_for_source.append(clean_title)
-                                link_href = header_tag.get("href")
-                                if not link_href and header_tag.parent and header_tag.parent.name == "a":
-                                    link_href = header_tag.parent.get("href")
-                                article_link = urllib.parse.urljoin(source_url, link_href) if link_href else source_url
-                                headline_sources_metadata_map[clean_title] = {
-                                    "source_name": source_name,
-                                    "headline": clean_title,
-                                    "url": article_link
-                                }
-
-            # Fallback 1: If zero headlines extracted and source is Reuters, attempt verified Reuters extractor
-            if len(headlines_for_source) == 0 and ("reuters.com" in source_url.lower() or "reuters" in source_name.lower()):
-                await log_and_record("INFO", "Reuters headlines empty. Attempting Reuters verified Arc news sitemap and breaking feeds...")
-                try:
-                    reuters_records_list = trends.extract_reuters_headlines_and_articles(source_url)
-                    for r_record_index in range(len(reuters_records_list)):
-                        single_record = reuters_records_list[r_record_index]
-                        r_headline = single_record.get("headline", "")
-                        r_url = single_record.get("url", source_url)
-                        if r_headline and r_headline not in headlines_for_source and len(headlines_for_source) < 20:
-                            headlines_for_source.append(r_headline)
-                            headline_sources_metadata_map[r_headline] = {
-                                "source_name": "Reuters World News",
-                                "headline": r_headline,
-                                "url": r_url
-                            }
-                    if len(headlines_for_source) > 0:
-                        await log_and_record("SUCCESS", f"Reuters harvested {len(headlines_for_source)} clean headlines with direct articles!")
-                except Exception as reuters_err:
-                    await log_and_record("WARN", f"Reuters extractor error: {str(reuters_err)}")
-
-            # Fallback 2: If zero headlines extracted and source is Dawn News, attempt official RSS feed fallback
-            if len(headlines_for_source) == 0 and "dawn.com" in source_url:
-                await log_and_record("INFO", "Dawn News web blocked or empty. Attempting Dawn official RSS feed fallback (https://www.dawn.com/feed)...")
-                try:
-                    dawn_rss_response = trends.requests.get("https://www.dawn.com/feed", timeout=12, headers=desktop_browser_headers)
-                    if dawn_rss_response.status_code == 200:
-                        dawn_xml_root = trends.ElementTree.fromstring(dawn_rss_response.content)
-                        for dawn_item in dawn_xml_root.findall(".//item"):
-                            dawn_title = dawn_item.find("title")
-                            dawn_link = dawn_item.find("link")
-                            dawn_desc = dawn_item.find("description")
-                            if dawn_title is not None and dawn_title.text:
-                                dawn_clean_title = trends.clean_dom_tags_and_markdown(dawn_title.text)
-                                if len(dawn_clean_title) > 15 and not trends.is_bot_challenge_text(dawn_clean_title):
-                                    if dawn_clean_title not in headlines_for_source:
-                                        headlines_for_source.append(dawn_clean_title)
-                                        d_url = dawn_link.text.strip() if (dawn_link is not None and dawn_link.text) else source_url
-                                        dawn_summary_text = ""
-                                        if dawn_desc is not None and dawn_desc.text:
-                                            dawn_summary_text = trends.clean_dom_tags_and_markdown(dawn_desc.text)
-                                        headline_sources_metadata_map[dawn_clean_title] = {
-                                            "source_name": "Dawn News",
-                                            "headline": dawn_clean_title,
-                                            "url": d_url,
-                                            "summary": dawn_summary_text
-                                        }
-                        if len(headlines_for_source) > 0:
-                            await log_and_record("SUCCESS", f"Dawn RSS fallback harvested {len(headlines_for_source)} clean headlines!")
-                except Exception as dawn_rss_error:
-                    await log_and_record("WARN", f"Dawn RSS fallback error: {str(dawn_rss_error)}")
-
-            # If 0 headlines extracted via HTTP/RSS, activate browser-agent fallback
-            if len(headlines_for_source) == 0:
-                await log_and_record("WARN", f"{source_name} returned 0 headlines via HTTP/RSS. Activating browser-agent fallback...")
-                fallback_web_url = trends.derive_web_homepage_url(source_url)
-                try:
-                    browser_fallback_headlines = await trends.scrape_source_via_browser_fallback(fallback_web_url, source_name)
-                    filtered_fallback_headlines = []
-                    for h_item in browser_fallback_headlines:
-                        if not trends.is_bot_challenge_text(h_item) and len(h_item) > 20:
-                            filtered_fallback_headlines.append(h_item)
-                    if len(filtered_fallback_headlines) > 0:
-                        headlines_for_source = filtered_fallback_headlines[:25]
-                        await log_and_record("SUCCESS", f"Browser fallback harvested {len(headlines_for_source)} headlines for {source_name}!")
-                except Exception as fallback_error:
-                    await log_and_record("WARN", f"Browser fallback error for {source_name}: {str(fallback_error)}")
-
-            trimmed_headlines = headlines_for_source[:25]
-            if source_name == "Geo TV Front Page" and geo_live_banner_data and geo_live_banner_data.get("headline"):
+            if s_name == "Geo TV Front Page" and geo_live_banner_data and geo_live_banner_data.get("headline"):
                 live_h = geo_live_banner_data["headline"]
-                if live_h not in trimmed_headlines:
-                    trimmed_headlines.insert(0, live_h)
-            news_sources_intel_dictionary[source_name] = trimmed_headlines
-            await log_and_record("SUCCESS", f"Extracted {len(trimmed_headlines)} headlines from {source_name}.")
-        except Exception as source_fetch_error:
-            await log_and_record("WARN", f"Timeout or error fetching {source_name}: {str(source_fetch_error)}")
-            news_sources_intel_dictionary[source_name] = []
+                if live_h not in s_headlines:
+                    s_headlines.insert(0, live_h)
+
+            news_sources_intel_dictionary[s_name] = s_headlines
+            for hl_key, meta_val in s_meta.items():
+                headline_sources_metadata_map[hl_key] = meta_val
+
+            if len(s_headlines) > 0:
+                await log_and_record("SUCCESS", f"Extracted {len(s_headlines)} headlines from {s_name}.")
+            else:
+                news_sources_intel_dictionary[s_name] = []
+        else:
+            await log_and_record("WARN", f"Parallel source fetch exception: {str(result_item)}")
 
     if cancellation_event.is_set():
         await log_and_record("WARN", "Pipeline execution cancelled by user.")
@@ -749,10 +762,14 @@ async def run_single_country_pipeline(
         # Track article history across runs to identify fresh vs repeating news
         await log_and_record("CACHE", "Checking article history and recording news headlines into database...")
         history_summary = record_and_check_articles_history(headline_sources_metadata_map, run_identifier)
+        new_articles_count = history_summary.get("new_articles_count", 0)
+        seen_articles_count = history_summary.get("seen_articles_count", 0)
         await log_and_record(
             "CACHE",
-            f"Article history evaluated: {history_summary.get('new_articles_count', 0)} fresh headlines, {history_summary.get('seen_articles_count', 0)} repeating headlines."
+            f"Article history evaluated: {new_articles_count} fresh headlines, {seen_articles_count} repeating headlines."
         )
+
+        cached_previous_topics = get_latest_completed_run_topics()
 
         # PHASE 3: Synthesize news-derived topics & Boolean X queries with Strategic AI Model
         # Passing curated_x_sources_tweets and X explore topics so ground truth and correspondent scoops are fully accounted for!
@@ -763,34 +780,95 @@ async def run_single_country_pipeline(
         model_name = settings_dictionary.get("llm_model_name", "qwen3-14b")
         timeout_seconds = int(settings_dictionary.get("llm_timeout_seconds", "300"))
 
-        await log_and_record("LLM", f"Synthesizing topics via {endpoint_url} (Model: {model_name}, Timeout: {timeout_seconds}s)...")
-        await log_and_record("INFO", "Headlines will be grouped by TF-IDF similarity before LLM synthesis for better topic deduplication...")
-
         synthesized_topics_list = []
         try:
             loop = asyncio.get_event_loop()
-            synthesized_topics_list = await loop.run_in_executor(
-                None,
-                trends.synthesize_topics_from_news_and_trends,
-                target_country_name,
-                news_sources_intel_dictionary,
-                x_native_intel_dictionary.get("trends_observed", []),
-                curated_x_sources_tweets,
-                endpoint_url,
-                model_name,
-                settings_dictionary.get("vllm_api_key", "EMPTY"),
-                timeout_seconds,
-                headline_sources_metadata_map,
-                geo_live_banner_data
-            )
-            await log_and_record("SUCCESS", f"LLM synthesis generated {len(synthesized_topics_list)} hot trending story rows with context-rich keywords and Boolean queries.")
-            # Correlate synthesized topics with their exact news source headlines and direct URLs
-            trends.correlate_topics_with_sources(synthesized_topics_list, headline_sources_metadata_map, curated_x_sources_tweets)
-            # Re-sort to enforce editorial podium placement with freshly populated sources
-            resorted_topics = trends.sort_topics_by_editorial_importance(synthesized_topics_list)
-            synthesized_topics_list.clear()
-            for topic_resorted in resorted_topics:
-                synthesized_topics_list.append(topic_resorted)
+
+            # CACHING BRANCH 1: No new articles arrived (0 new headlines) and we have cached topics from previous run
+            if len(cached_previous_topics) > 0 and new_articles_count == 0:
+                await log_and_record(
+                    "CACHE",
+                    f"Phase 3 Cache HIT: 0 new headlines detected. Reusing {len(cached_previous_topics)} validated topics from previous run. Saved 100% LLM compute!"
+                )
+                synthesized_topics_list = [dict(t) for t in cached_previous_topics]
+                for topic_cached in synthesized_topics_list:
+                    topic_cached["is_fresh"] = False
+                    for src_entry in topic_cached.get("sources", []):
+                        if isinstance(src_entry, dict):
+                            src_entry["is_fresh"] = False
+
+                # Ensure mutual source exclusivity and update current URLs
+                trends.correlate_topics_with_sources(synthesized_topics_list, headline_sources_metadata_map, curated_x_sources_tweets)
+                resorted_topics = trends.sort_topics_by_editorial_importance(synthesized_topics_list)
+                synthesized_topics_list = resorted_topics
+
+            # CACHING BRANCH 2: Incremental synthesis for newly arrived headlines
+            elif len(cached_previous_topics) > 0 and new_articles_count > 0:
+                await log_and_record(
+                    "CACHE",
+                    f"Phase 3 Incremental Caching: Detected {new_articles_count} new headlines. Processing ONLY fresh news through LLM to minimize compute..."
+                )
+                fresh_news_sources_intel_dictionary = {}
+                for src_name_key, hl_list in news_sources_intel_dictionary.items():
+                    fresh_headlines_for_source = []
+                    for h_item in hl_list:
+                        meta_item = headline_sources_metadata_map.get(h_item, {})
+                        if meta_item.get("is_new", False):
+                            fresh_headlines_for_source.append(h_item)
+                    if len(fresh_headlines_for_source) > 0:
+                        fresh_news_sources_intel_dictionary[src_name_key] = fresh_headlines_for_source
+
+                fresh_synthesized_topics = await loop.run_in_executor(
+                    None,
+                    trends.synthesize_incremental_topics_for_fresh_news,
+                    target_country_name,
+                    fresh_news_sources_intel_dictionary,
+                    x_native_intel_dictionary.get("trends_observed", []),
+                    curated_x_sources_tweets,
+                    endpoint_url,
+                    model_name,
+                    settings_dictionary.get("vllm_api_key", "EMPTY"),
+                    min(timeout_seconds, 120),
+                    headline_sources_metadata_map
+                )
+                await log_and_record(
+                    "SUCCESS",
+                    f"Incremental synthesis generated {len(fresh_synthesized_topics)} fresh topic rows for {new_articles_count} new headlines."
+                )
+
+                # Merge fresh topics with cached topics
+                merged_topics_list = trends.merge_fresh_topics_with_cached_topics(
+                    fresh_synthesized_topics,
+                    cached_previous_topics
+                )
+
+                # Attach sources mutually exclusively
+                trends.correlate_topics_with_sources(merged_topics_list, headline_sources_metadata_map, curated_x_sources_tweets)
+                resorted_topics = trends.sort_topics_by_editorial_importance(merged_topics_list)
+                synthesized_topics_list = resorted_topics
+
+            # CACHING BRANCH 3: Cold start (Run 1, or after database was cleared)
+            else:
+                await log_and_record("LLM", f"Cold start: Synthesizing topics via {endpoint_url} (Model: {model_name}, Timeout: {timeout_seconds}s)...")
+                await log_and_record("INFO", "Headlines will be grouped by TF-IDF similarity before LLM synthesis for better topic deduplication...")
+                synthesized_topics_list = await loop.run_in_executor(
+                    None,
+                    trends.synthesize_topics_from_news_and_trends,
+                    target_country_name,
+                    news_sources_intel_dictionary,
+                    x_native_intel_dictionary.get("trends_observed", []),
+                    curated_x_sources_tweets,
+                    endpoint_url,
+                    model_name,
+                    settings_dictionary.get("vllm_api_key", "EMPTY"),
+                    timeout_seconds,
+                    headline_sources_metadata_map,
+                    geo_live_banner_data
+                )
+                await log_and_record("SUCCESS", f"LLM synthesis generated {len(synthesized_topics_list)} hot trending story rows with context-rich keywords and Boolean queries.")
+                trends.correlate_topics_with_sources(synthesized_topics_list, headline_sources_metadata_map, curated_x_sources_tweets)
+                resorted_topics = trends.sort_topics_by_editorial_importance(synthesized_topics_list)
+                synthesized_topics_list = resorted_topics
 
             # Strictly ensure Geo TV Front Page news is at Topic Number 2 (index 1)
             geo_topic_idx = -1

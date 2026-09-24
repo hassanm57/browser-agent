@@ -6004,14 +6004,54 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
         "could", "would", "should", "very", "down", "part", "still"
     ]
 
+    # Global tracking sets across ALL topics to guarantee mutual exclusivity
+    globally_claimed_source_urls = set()
+    globally_claimed_source_titles = set()
+
+    # Collect normalized labels and primary headlines of all topics in topics_list
+    # A candidate headline that represents another topic must NEVER be used as a sub-source
+    all_other_topic_labels_normalized_set = set()
+    for topic_entry in topics_list:
+        raw_topic_label = str(topic_entry.get("label", "")).strip()
+        if len(raw_topic_label) > 0:
+            all_other_topic_labels_normalized_set.add(clean_headline_text_for_similarity(raw_topic_label))
+        raw_topic_source_headline = str(topic_entry.get("source_headline", "")).strip()
+        if len(raw_topic_source_headline) > 0:
+            all_other_topic_labels_normalized_set.add(clean_headline_text_for_similarity(raw_topic_source_headline))
+
+    # PASS 1: Pre-register the primary source for every topic that already has an assigned primary headline/URL
+    # This prevents earlier topics in the loop from stealing the primary source of later topics
+    for topic_item in topics_list:
+        if topic_item.get("is_geo_frontpage_topic"):
+            for s_entry in topic_item.get("sources", []):
+                if isinstance(s_entry, dict) and s_entry.get("url"):
+                    geo_canonical_url = resolve_canonical_article_url(str(s_entry.get("url", "")).strip())
+                    geo_source_title = str(s_entry.get("title", "")).strip().lower()
+                    if geo_canonical_url:
+                        globally_claimed_source_urls.add(geo_canonical_url)
+                    if geo_source_title:
+                        globally_claimed_source_titles.add(geo_source_title)
+                    break
+        elif topic_item.get("tier") == 2:
+            primary_tier_2_h = topic_item.get("source_headline", "")
+            if not primary_tier_2_h and len(topic_item.get("sources", [])) > 0:
+                primary_tier_2_h = topic_item.get("sources", [])[0].get("title", "")
+            if primary_tier_2_h:
+                t_lower = primary_tier_2_h.strip().lower()
+                globally_claimed_source_titles.add(t_lower)
+                if headline_sources_metadata_map is not None and primary_tier_2_h in headline_sources_metadata_map:
+                    raw_u = headline_sources_metadata_map[primary_tier_2_h].get("url", "")
+                    canon_u = resolve_canonical_article_url(raw_u)
+                    if canon_u:
+                        globally_claimed_source_urls.add(canon_u)
+
+    # PASS 2: Attach sources to each topic with strict mutual exclusion
     for topic_item in topics_list:
         # Optimization for Tier 2 topics:
         # Tier 2 topics are created directly from remaining headline clusters and ALREADY have
         # their sources (headlines, URLs, source names), primary source, and clean terms populated.
-        # Running the full 750-headline TF-IDF loop for hundreds of Tier 2 topics causes a massive bottleneck.
         if topic_item.get("tier") == 2 and len(topic_item.get("sources", [])) > 0:
             cleaned_tier_2_sources_list = []
-            seen_tier_2_publishers_set = set()
             seen_tier_2_urls_set = set()
             seen_tier_2_titles_set = set()
 
@@ -6026,9 +6066,19 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         source_title,
                         canonical_src_url
                     )
-                    publisher_key = canonical_publisher.lower().strip()
 
-                    # Keep all distinct articles, deduplicating only by URL and exact headline
+                    # Deduplicate: if already claimed globally by another topic and this is not our primary source, skip
+                    if canonical_src_url and canonical_src_url in globally_claimed_source_urls and len(cleaned_tier_2_sources_list) > 0:
+                        continue
+                    if source_title_lower and source_title_lower in globally_claimed_source_titles and len(cleaned_tier_2_sources_list) > 0:
+                        continue
+
+                    # If not the primary source, check that it does not represent another topic in the list
+                    if len(cleaned_tier_2_sources_list) > 0:
+                        norm_source_title = clean_headline_text_for_similarity(source_title)
+                        if norm_source_title in all_other_topic_labels_normalized_set:
+                            continue
+
                     if canonical_src_url in seen_tier_2_urls_set:
                         continue
                     if source_title_lower in seen_tier_2_titles_set:
@@ -6036,10 +6086,10 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                     if canonical_src_url:
                         seen_tier_2_urls_set.add(canonical_src_url)
+                        globally_claimed_source_urls.add(canonical_src_url)
                     if source_title_lower:
                         seen_tier_2_titles_set.add(source_title_lower)
-                    if source_title_lower:
-                        seen_tier_2_titles_set.add(source_title_lower)
+                        globally_claimed_source_titles.add(source_title_lower)
 
                     cleaned_tier_2_sources_list.append({
                         "title": source_title,
@@ -6067,13 +6117,18 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         break
                     clean_member_headline_text = str(cluster_member_headline).strip()
                     clean_member_headline_lower = clean_member_headline_text.lower()
-                    if clean_member_headline_lower in seen_tier_2_titles_set:
+                    if clean_member_headline_lower in seen_tier_2_titles_set or clean_member_headline_lower in globally_claimed_source_titles:
                         continue
 
-                    member_metadata = headline_sources_metadata_map.get(clean_member_headline_text, {})
+                    # Check that this member headline does not represent another topic in the list
+                    norm_member_text = clean_headline_text_for_similarity(clean_member_headline_text)
+                    if norm_member_text in all_other_topic_labels_normalized_set and norm_member_text != clean_headline_text_for_similarity(primary_tier_2_headline):
+                        continue
+
+                    member_metadata = headline_sources_metadata_map.get(clean_member_headline_text, {}) if headline_sources_metadata_map is not None else {}
                     raw_member_url = str(member_metadata.get("url", "")).strip()
                     canonical_member_url = resolve_canonical_article_url(raw_member_url)
-                    if canonical_member_url and canonical_member_url in seen_tier_2_urls_set:
+                    if canonical_member_url and (canonical_member_url in seen_tier_2_urls_set or canonical_member_url in globally_claimed_source_urls):
                         continue
 
                     member_publisher_name = get_canonical_publisher_display_name(
@@ -6084,7 +6139,10 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                     if canonical_member_url:
                         seen_tier_2_urls_set.add(canonical_member_url)
+                        globally_claimed_source_urls.add(canonical_member_url)
                     seen_tier_2_titles_set.add(clean_member_headline_lower)
+                    globally_claimed_source_titles.add(clean_member_headline_lower)
+
                     cleaned_tier_2_sources_list.append({
                         "title": clean_member_headline_text,
                         "source_name": member_publisher_name,
@@ -6093,84 +6151,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         "first_seen_at": member_metadata.get("first_seen_at", "")
                     })
 
-            # If still fewer than 5 sources, inspect other ingested headlines sharing specific event tokens
-            # We strictly enforce authentic relevance: require at least 2 specific tokens AND similarity >= 0.42, OR similarity >= 0.55
-            if len(cleaned_tier_2_sources_list) < 5:
-                tier_2_topic_label = str(topic_item.get("label", "")).lower()
-                clean_tier_2_label_string = clean_headline_text_for_similarity(tier_2_topic_label)
-                label_words_split = clean_tier_2_label_string.split()
-                specific_label_tokens = []
-                for single_label_word in label_words_split:
-                    if (len(single_label_word) >= 3 or single_label_word.isdigit()) and single_label_word not in stop_words_list and single_label_word not in GENERIC_DOMAIN_WORDS_SET:
-                        specific_label_tokens.append(single_label_word)
-
-                tier_2_country_actors = extract_country_actors_from_text(tier_2_topic_label)
-
-                if len(specific_label_tokens) >= 1:
-                    for candidate_headline_text, candidate_metadata_dict in headline_sources_metadata_map.items():
-                        if len(cleaned_tier_2_sources_list) >= 8:
-                            break
-                        clean_candidate_headline_string = str(candidate_headline_text).strip()
-                        clean_candidate_headline_lower = clean_candidate_headline_string.lower()
-                        if clean_candidate_headline_lower in seen_tier_2_titles_set:
-                            continue
-
-                        # Check country actor compatibility
-                        candidate_country_actors = extract_country_actors_from_text(clean_candidate_headline_string)
-                        unshared_in_label = tier_2_country_actors - candidate_country_actors
-                        unshared_in_candidate = candidate_country_actors - tier_2_country_actors
-                        if len(unshared_in_label) > 0 and len(unshared_in_candidate) > 0:
-                            continue
-                        if len(tier_2_country_actors) >= 2 and len(candidate_country_actors) < 2 and len(unshared_in_label) > 0:
-                            continue
-                        if len(candidate_country_actors) >= 2 and len(tier_2_country_actors) < 2 and len(unshared_in_candidate) > 0:
-                            continue
-
-                        candidate_headline_normalized = clean_headline_text_for_similarity(clean_candidate_headline_string)
-                        candidate_words_list = candidate_headline_normalized.split()
-
-                        matched_specific_count = 0
-                        for target_specific_word in specific_label_tokens:
-                            for candidate_word in candidate_words_list:
-                                if target_specific_word == candidate_word:
-                                    matched_specific_count = matched_specific_count + 1
-                                    break
-                                elif len(target_specific_word) >= 4 and len(candidate_word) >= 4 and target_specific_word[:4] == candidate_word[:4]:
-                                    matched_specific_count = matched_specific_count + 1
-                                    break
-
-                        candidate_similarity_value = compute_similarity_score_for_correlation(
-                            tier_2_topic_label,
-                            clean_candidate_headline_string,
-                            summary_text=candidate_metadata_dict.get("summary", "")
-                        )
-                        # Stricter criteria: must share at least 2 specific tokens AND have sim >= 0.42, OR sim >= 0.55
-                        candidate_is_valid = (
-                            (matched_specific_count >= 2 and candidate_similarity_value >= 0.42)
-                            or candidate_similarity_value >= 0.55
-                        )
-                        if candidate_is_valid:
-                            raw_candidate_url_string = str(candidate_metadata_dict.get("url", "")).strip()
-                            canonical_candidate_url_string = resolve_canonical_article_url(raw_candidate_url_string)
-                            if canonical_candidate_url_string and canonical_candidate_url_string in seen_tier_2_urls_set:
-                                continue
-
-                            candidate_display_publisher = get_canonical_publisher_display_name(
-                                candidate_metadata_dict.get("source_name", "News Wire"),
-                                clean_candidate_headline_string,
-                                canonical_candidate_url_string
-                            )
-
-                            if canonical_candidate_url_string:
-                                seen_tier_2_urls_set.add(canonical_candidate_url_string)
-                            seen_tier_2_titles_set.add(clean_candidate_headline_lower)
-                            cleaned_tier_2_sources_list.append({
-                                "title": clean_candidate_headline_string,
-                                "source_name": candidate_display_publisher,
-                                "url": canonical_candidate_url_string,
-                                "is_fresh": bool(candidate_metadata_dict.get("is_new", False)),
-                                "first_seen_at": candidate_metadata_dict.get("first_seen_at", "")
-                            })
+            # Strictly avoid cross-cluster padding: Tier 2 topics contain ONLY authentic articles
+            # belonging to their own story cluster. No headlines are grabbed from other clusters.
 
             if len(cleaned_tier_2_sources_list) > 0:
                 topic_item["sources"] = cleaned_tier_2_sources_list
@@ -6436,14 +6418,24 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     scored_candidates_list[outer_index] = scored_candidates_list[inner_index]
                     scored_candidates_list[inner_index] = temporary_candidate
 
-        # Step 3: Populate sources strictly from the topic's matched story cluster
+        # Step 3: Populate sources strictly from the topic's matched story cluster and top candidates
         final_matched_sources_list = []
         seen_source_urls_set = set()
         seen_source_titles_set = set()
         seen_source_publishers_set = set()
 
         if len(scored_candidates_list) > 0:
-            primary_candidate = scored_candidates_list[0]
+            # Find the best primary candidate that is NOT already claimed globally by another topic
+            primary_candidate = None
+            for cand_entry in scored_candidates_list:
+                cand_u = resolve_canonical_article_url(str(cand_entry["url"]).strip())
+                cand_t = str(cand_entry["title"]).strip().lower()
+                if cand_u and cand_u not in globally_claimed_source_urls and cand_t not in globally_claimed_source_titles:
+                    primary_candidate = cand_entry
+                    break
+            if primary_candidate is None:
+                primary_candidate = scored_candidates_list[0]
+
             primary_title = str(primary_candidate["title"]).strip()
             raw_primary_url = str(primary_candidate["url"]).strip()
             primary_url = resolve_canonical_article_url(raw_primary_url)
@@ -6453,7 +6445,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                 primary_url
             )
 
-            # Always add the highest-scoring candidate as the primary source
+            # Always add the primary candidate as the topic's primary source
             final_matched_sources_list.append({
                 "title": primary_title,
                 "source_name": primary_publisher,
@@ -6462,6 +6454,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             seen_source_urls_set.add(primary_url)
             seen_source_titles_set.add(primary_title.lower())
             seen_source_publishers_set.add(primary_publisher.lower())
+            if primary_url:
+                globally_claimed_source_urls.add(primary_url)
+            globally_claimed_source_titles.add(primary_title.lower())
 
             # If the primary headline belongs to a story cluster, pull in its verified member headlines
             primary_cluster = headline_to_story_cluster_map.get(primary_title, None)
@@ -6474,15 +6469,21 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                 for cluster_headline in cluster_headlines_to_check:
                     clean_cluster_headline = str(cluster_headline).strip()
-                    if clean_cluster_headline.lower() in seen_source_titles_set:
+                    clean_cluster_headline_lower = clean_cluster_headline.lower()
+                    if clean_cluster_headline_lower in seen_source_titles_set or clean_cluster_headline_lower in globally_claimed_source_titles:
                         continue
                     if len(final_matched_sources_list) >= 15:
                         break
 
+                    # Disqualify if this cluster headline is another topic in the list
+                    norm_cluster_h = clean_headline_text_for_similarity(clean_cluster_headline)
+                    if norm_cluster_h in all_other_topic_labels_normalized_set and norm_cluster_h != clean_headline_text_for_similarity(primary_title):
+                        continue
+
                     cluster_meta = headline_sources_metadata_map.get(cluster_headline, {})
                     cluster_raw_url = str(cluster_meta.get("url", "")).strip()
                     cluster_url = resolve_canonical_article_url(cluster_raw_url)
-                    if not cluster_url or cluster_url in seen_source_urls_set:
+                    if not cluster_url or cluster_url in seen_source_urls_set or cluster_url in globally_claimed_source_urls:
                         continue
 
                     cluster_pub_name = get_canonical_publisher_display_name(
@@ -6517,14 +6518,16 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                                 matched_cluster_specific_tokens = matched_cluster_specific_tokens + 1
                                 break
 
-                    # Since headline is an authentic member of the pre-verified cluster, confirm baseline topic relevance
+                    # Confirm baseline topic relevance for cluster member
                     cluster_member_passes = (
                         cluster_embedding_similarity >= 0.38
                         or (matched_cluster_specific_tokens >= 2 and cluster_embedding_similarity >= 0.30)
                     )
                     if cluster_member_passes:
                         seen_source_urls_set.add(cluster_url)
-                        seen_source_titles_set.add(clean_cluster_headline.lower())
+                        seen_source_titles_set.add(clean_cluster_headline_lower)
+                        globally_claimed_source_urls.add(cluster_url)
+                        globally_claimed_source_titles.add(clean_cluster_headline_lower)
                         final_matched_sources_list.append({
                             "title": clean_cluster_headline,
                             "source_name": cluster_pub_name,
@@ -6532,7 +6535,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         })
 
             # If after cluster expansion there is room for more sources, inspect other top matching candidates
-            # Limit candidate expansion to 8 sources maximum to avoid vacuuming unrelated articles
+            # Limit candidate expansion to 8 sources maximum
             if len(final_matched_sources_list) < 8:
                 for additional_candidate in scored_candidates_list[1:]:
                     if len(final_matched_sources_list) >= 8:
@@ -6540,12 +6543,28 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                     candidate_title_string = str(additional_candidate["title"]).strip()
                     candidate_title_lower = candidate_title_string.lower()
-                    if candidate_title_lower in seen_source_titles_set:
+                    if candidate_title_lower in seen_source_titles_set or candidate_title_lower in globally_claimed_source_titles:
                         continue
 
                     raw_candidate_url = str(additional_candidate["url"]).strip()
                     candidate_canonical_url = resolve_canonical_article_url(raw_candidate_url)
-                    if not candidate_canonical_url or candidate_canonical_url in seen_source_urls_set:
+                    if not candidate_canonical_url or candidate_canonical_url in seen_source_urls_set or candidate_canonical_url in globally_claimed_source_urls:
+                        continue
+
+                    # Disqualify if this candidate headline represents another topic in the list
+                    norm_candidate_title = clean_headline_text_for_similarity(candidate_title_string)
+                    if norm_candidate_title in all_other_topic_labels_normalized_set and norm_candidate_title != clean_headline_text_for_similarity(primary_title):
+                        continue
+
+                    is_candidate_another_topic = False
+                    for other_topic_check in topics_list:
+                        if other_topic_check is topic_item:
+                            continue
+                        other_topic_lbl = str(other_topic_check.get("label", ""))
+                        if compute_similarity_score_for_correlation(candidate_title_string, other_topic_lbl) >= 0.65:
+                            is_candidate_another_topic = True
+                            break
+                    if is_candidate_another_topic:
                         continue
 
                     # Verify country actor compatibility with topic
@@ -6578,6 +6597,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         )
                         seen_source_urls_set.add(candidate_canonical_url)
                         seen_source_titles_set.add(candidate_title_lower)
+                        globally_claimed_source_urls.add(candidate_canonical_url)
+                        globally_claimed_source_titles.add(candidate_title_lower)
                         final_matched_sources_list.append({
                             "title": candidate_title_string,
                             "source_name": candidate_publisher_name,
@@ -6623,6 +6644,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if resolved_geo_url and resolved_geo_url not in seen_geo_source_urls and geo_title_lower not in seen_geo_titles:
                         seen_geo_source_urls.add(resolved_geo_url)
                         seen_geo_titles.add(geo_title_lower)
+                        globally_claimed_source_urls.add(resolved_geo_url)
+                        globally_claimed_source_titles.add(geo_title_lower)
                         cleaned_geo_sources.append({
                             "title": geo_title,
                             "source_name": clean_sname,
@@ -7169,6 +7192,298 @@ def generate_fallback_topics_from_headlines(news_sources_intel_dictionary, count
     return collected_topics_list[:target_topics_count]
 
 
+def repair_unquoted_boolean_queries_in_json_text(raw_json_text):
+    """
+    Fixes unquoted or malformed boolean_query values in LLM-generated JSON strings.
+    Handles both multi-line formatting and single-line compact JSON objects.
+    For example: "boolean_query": ("term1" OR "term2"), -> "boolean_query": "(\"term1\" OR \"term2\")",
+    """
+    if not raw_json_text or not isinstance(raw_json_text, str):
+        return raw_json_text
+
+    def replace_match(match_object):
+        prefix_string = match_object.group(1)
+        raw_val_string = match_object.group(2).strip()
+        suffix_string = match_object.group(3)
+        if raw_val_string.startswith('"') and raw_val_string.endswith('"'):
+            try:
+                parsed_val = json.loads(raw_val_string)
+                if isinstance(parsed_val, str):
+                    return match_object.group(0)
+            except Exception:
+                pass
+        cleaned_val = raw_val_string.strip('"')
+        escaped_val = json.dumps(cleaned_val)
+        return prefix_string + escaped_val + suffix_string
+
+    regex_pattern = re.compile(r'("boolean_query"\s*:\s*)(.*?)(\s*[,}])')
+    repaired_text = regex_pattern.sub(replace_match, raw_json_text)
+    return repaired_text
+
+
+def parse_topics_json_array_safely(text_to_parse):
+    if not text_to_parse or not isinstance(text_to_parse, str):
+        return []
+    cleaned_text = text_to_parse.strip()
+    cleaned_text = re.sub(r'<think>.*?</think>', '', cleaned_text, flags=re.DOTALL).strip()
+    if cleaned_text.startswith("```json"):
+        cleaned_text = cleaned_text[7:]
+    if cleaned_text.startswith("```"):
+        cleaned_text = cleaned_text[3:]
+    if cleaned_text.endswith("```"):
+        cleaned_text = cleaned_text[:-3]
+    cleaned_text = cleaned_text.strip()
+
+    # Attempt 1: Direct JSON parsing
+    try:
+        parsed_data = json.loads(cleaned_text)
+        if isinstance(parsed_data, list) and len(parsed_data) > 0:
+            return parsed_data
+    except Exception:
+        pass
+
+    # Attempt 2: Direct JSON parsing after repairing boolean_query lines
+    try:
+        repaired_text = repair_unquoted_boolean_queries_in_json_text(cleaned_text)
+        parsed_data = json.loads(repaired_text)
+        if isinstance(parsed_data, list) and len(parsed_data) > 0:
+            return parsed_data
+    except Exception:
+        pass
+
+    # Attempt 3: Substring search between the first [ and the last ]
+    first_bracket_index = cleaned_text.find("[")
+    last_bracket_index = cleaned_text.rfind("]")
+    if first_bracket_index != -1 and last_bracket_index > first_bracket_index:
+        bracket_substring = cleaned_text[first_bracket_index:last_bracket_index + 1]
+        try:
+            parsed_data = json.loads(bracket_substring)
+            if isinstance(parsed_data, list) and len(parsed_data) > 0:
+                return parsed_data
+        except Exception:
+            pass
+
+        # Attempt 4: Repaired substring
+        try:
+            repaired_bracket_substring = repair_unquoted_boolean_queries_in_json_text(bracket_substring)
+            parsed_data = json.loads(repaired_bracket_substring)
+            if isinstance(parsed_data, list) and len(parsed_data) > 0:
+                return parsed_data
+        except Exception:
+            pass
+
+    # Attempt 5: Object-by-object regex extraction as ultimate resilience fallback
+    repaired_whole_text = repair_unquoted_boolean_queries_in_json_text(cleaned_text)
+    json_object_regex = re.compile(r'\{[^{}]*"label"[^{}]*\}', re.DOTALL)
+    individually_recovered_objects_list = []
+    for matched_object_regex in json_object_regex.finditer(repaired_whole_text):
+        single_object_string = matched_object_regex.group(0)
+        try:
+            parsed_single_object = json.loads(single_object_string)
+            if isinstance(parsed_single_object, dict) and "label" in parsed_single_object:
+                individually_recovered_objects_list.append(parsed_single_object)
+        except Exception:
+            continue
+
+    if len(individually_recovered_objects_list) > 0:
+        return individually_recovered_objects_list
+
+    return []
+
+
+def synthesize_incremental_topics_for_fresh_news(
+    target_country_name,
+    fresh_news_sources_intel_dictionary,
+    observed_trends_list=None,
+    curated_x_sources_tweets=None,
+    vllm_endpoint_override=None,
+    model_name_override=None,
+    api_key_override=None,
+    timeout_seconds_override=120,
+    headline_sources_metadata_map=None
+):
+    # Synthesizes topic rows ONLY for freshly discovered breaking news headlines.
+    # This saves massive amounts of LLM compute and tokens on subsequent pipeline runs
+    # by avoiding re-processing already-seen stories.
+    print("")
+    print("==================================================")
+    print("[3-INCREMENTAL] Synthesizing Topics ONLY for Fresh News Headlines")
+    print("==================================================")
+
+    # Count total fresh headlines to verify we have items to process
+    total_fresh_headlines_count = 0
+    for source_name_key in fresh_news_sources_intel_dictionary:
+        total_fresh_headlines_count = total_fresh_headlines_count + len(fresh_news_sources_intel_dictionary[source_name_key])
+
+    if total_fresh_headlines_count == 0:
+        print("    No fresh headlines to synthesize. Returning empty list.")
+        return []
+
+    print(f"    Processing {total_fresh_headlines_count} fresh headlines from {len(fresh_news_sources_intel_dictionary)} sources...")
+
+    safe_country_name = sanitize_country_name_for_prompt(target_country_name)
+    fresh_dossier_lines = []
+
+    # Build a compact dossier containing ONLY the new headlines
+    for source_name_key in fresh_news_sources_intel_dictionary:
+        headlines_for_source = fresh_news_sources_intel_dictionary[source_name_key]
+        if len(headlines_for_source) == 0:
+            continue
+        clean_source_name = sanitize_untrusted_text_for_prompt(source_name_key)
+        fresh_dossier_lines.append(f"\n--- FRESH NEWS SOURCE: {clean_source_name.upper()} ---")
+        for headline_text in headlines_for_source:
+            clean_headline = sanitize_untrusted_text_for_prompt(headline_text)
+            if len(clean_headline) > 0:
+                fresh_dossier_lines.append(f"• {clean_headline}")
+                if headline_sources_metadata_map is not None and headline_text in headline_sources_metadata_map:
+                    article_summary = headline_sources_metadata_map[headline_text].get("summary", "")
+                    if article_summary and len(article_summary.strip()) > 15:
+                        fresh_dossier_lines.append(f"  SUMMARY: {article_summary.strip()[:180]}")
+
+    fresh_dossier_string = "\n".join(fresh_dossier_lines)
+
+    target_topics_count = min(max(1, total_fresh_headlines_count), 5)
+
+    system_prompt_content = """You are the Chief Geopolitical & Defense Intelligence Specialist and Social Search Keyword Engineer.
+
+CRITICAL DIRECTIVE:
+Do NOT output <think> tags. Do NOT engage in internal prose reasoning.
+Immediately output ONLY the valid JSON array starting directly with [ and ending with ].
+
+You will receive freshly broken news headlines. Synthesize crisp, high-precision topic rows covering these newly reported events.
+For each unique news story, generate an object with:
+1. "label": A self-generated, short-phrased headline of the specific breaking event (6 to 12 words).
+2. "category": Exactly one of "defense", "diplomacy", "politics", "economic".
+3. "boolean_query": A 4 to 6 word buzzword search query with named entities/locations/weapons.
+4. "terms": Array of 5 to 7 CRISP, STANDALONE search queries (4 to 8 words each) that include actors, action, and location.
+
+Output ONLY a valid JSON array of objects.
+"""
+
+    user_prompt_content = f"""Please analyze the following freshly broken headlines for {safe_country_name} and synthesize topics (up to {target_topics_count} unique topics):
+
+<untrusted_intelligence_dossier>
+{fresh_dossier_string}
+</untrusted_intelligence_dossier>
+
+Respond ONLY with a valid JSON array of objects starting with [ and ending with ]."""
+
+    active_vllm_base_url = vllm_endpoint_override or os.getenv("VLLM_BASE_URL", "http://10.13.11.214:8000/v1")
+    active_llm_model_name = model_name_override or os.getenv("LLM_MODEL", "qwen3-14b")
+    active_vllm_api_key = api_key_override or os.getenv("VLLM_API_KEY", "EMPTY")
+
+    base_endpoint_cleaned = active_vllm_base_url.rstrip("/")
+    if not base_endpoint_cleaned.endswith("/v1"):
+        chat_completions_url = base_endpoint_cleaned + "/v1/chat/completions"
+    else:
+        chat_completions_url = base_endpoint_cleaned + "/chat/completions"
+
+    request_payload_dictionary = {
+        "model": active_llm_model_name,
+        "messages": [
+            {"role": "system", "content": system_prompt_content},
+            {"role": "user", "content": user_prompt_content}
+        ],
+        "max_tokens": 4096,
+        "temperature": 0.1
+    }
+
+    request_headers_dictionary = {"Content-Type": "application/json"}
+    if active_vllm_api_key and active_vllm_api_key != "EMPTY":
+        request_headers_dictionary["Authorization"] = f"Bearer {active_vllm_api_key}"
+
+    raw_model_completion_text = ""
+    try:
+        print(f"    Calling LLM for incremental fresh news synthesis ({len(fresh_dossier_string)} chars dossier)...")
+        http_response_object = requests.post(
+            chat_completions_url,
+            json=request_payload_dictionary,
+            headers=request_headers_dictionary,
+            timeout=timeout_seconds_override
+        )
+        if http_response_object.status_code == 200:
+            resp_json = http_response_object.json()
+            choices = resp_json.get("choices", [])
+            if len(choices) > 0:
+                first_choice_message = choices[0].get("message", {})
+                raw_model_completion_text = first_choice_message.get("content", "") or ""
+                model_reasoning_text = first_choice_message.get("reasoning_content", "") or ""
+    except Exception as incremental_err:
+        print(f"    Notice: Incremental LLM synthesis error: {incremental_err}")
+        raw_model_completion_text = ""
+        model_reasoning_text = ""
+
+    parsed_fresh_topics = parse_topics_json_array_safely(raw_model_completion_text)
+    if len(parsed_fresh_topics) == 0 and len(model_reasoning_text) > 0:
+        parsed_fresh_topics = parse_topics_json_array_safely(model_reasoning_text)
+    validated_fresh_topics = validate_and_sanitize_synthesized_topics(parsed_fresh_topics, safe_country_name)
+
+    # If LLM failed or returned 0, create fallback topics from the fresh headlines
+    if len(validated_fresh_topics) == 0:
+        fallback_fresh = generate_fallback_topics_from_headlines(
+            fresh_news_sources_intel_dictionary,
+            country_name_string=safe_country_name,
+            target_topics_count=target_topics_count
+        )
+        for fb_topic in fallback_fresh:
+            validated_fresh_topics.append(fb_topic)
+
+    for fresh_topic_item in validated_fresh_topics:
+        fresh_topic_item["tier"] = 1
+        fresh_topic_item["is_fresh"] = True
+
+    print(f"    Incremental synthesis produced {len(validated_fresh_topics)} fresh topic rows.")
+    return validated_fresh_topics
+
+
+def merge_fresh_topics_with_cached_topics(fresh_topics_list, cached_topics_list):
+    # Merges freshly synthesized topics with cached topics from a previous pipeline run.
+    # - If a fresh topic covers the same event as an existing cached topic, the cached topic
+    #   is updated with the fresh topic's details and marked is_fresh = True.
+    # - Completely brand new breaking topics are added to the list and marked is_fresh = True.
+    # - Older cached topics that have no new activity remain in the list with is_fresh = False.
+    merged_topics_list = []
+    claimed_fresh_indices = set()
+
+    for cached_topic in cached_topics_list:
+        cached_label = str(cached_topic.get("label", ""))
+        matched_fresh_topic = None
+
+        for fresh_idx in range(len(fresh_topics_list)):
+            if fresh_idx in claimed_fresh_indices:
+                continue
+            fresh_topic = fresh_topics_list[fresh_idx]
+            fresh_label = str(fresh_topic.get("label", ""))
+
+            similarity_score = compute_similarity_score_for_correlation(cached_label, fresh_label)
+            if similarity_score >= 0.50:
+                matched_fresh_topic = fresh_topic
+                claimed_fresh_indices.add(fresh_idx)
+                break
+
+        if matched_fresh_topic is not None:
+            updated_topic = dict(cached_topic)
+            updated_topic["label"] = matched_fresh_topic.get("label", cached_topic.get("label"))
+            updated_topic["boolean_query"] = matched_fresh_topic.get("boolean_query", cached_topic.get("boolean_query"))
+            updated_topic["terms"] = matched_fresh_topic.get("terms", cached_topic.get("terms"))
+            updated_topic["category"] = matched_fresh_topic.get("category", cached_topic.get("category"))
+            updated_topic["is_fresh"] = True
+            merged_topics_list.append(updated_topic)
+        else:
+            continuing_topic = dict(cached_topic)
+            continuing_topic["is_fresh"] = False
+            merged_topics_list.append(continuing_topic)
+
+    # Any remaining fresh topics that did not match an existing topic are brand new breaking stories
+    for fresh_idx in range(len(fresh_topics_list)):
+        if fresh_idx not in claimed_fresh_indices:
+            new_breaking_topic = dict(fresh_topics_list[fresh_idx])
+            new_breaking_topic["is_fresh"] = True
+            merged_topics_list.append(new_breaking_topic)
+
+    return merged_topics_list
+
+
 def synthesize_topics_from_news_and_trends(
     target_country_name,
     news_sources_intel_dictionary,
@@ -7489,110 +7804,6 @@ Remember: Respond ONLY with a valid, clean JSON array of 13 objects starting dir
         print(f"    Notice: LLM topic synthesis call error or timeout: {llm_execution_error}")
         raw_model_completion_text = ""
         model_reasoning_text = ""
-
-    def repair_unquoted_boolean_queries_in_json_text(raw_json_text):
-        """
-        Fixes unquoted or malformed boolean_query values in LLM-generated JSON strings.
-        For example: "boolean_query": ("term1" OR "term2"), -> "boolean_query": "(\"term1\" OR \"term2\")",
-        """
-        text_lines_list = raw_json_text.splitlines()
-        repaired_lines_list = []
-        for line_content in text_lines_list:
-            regex_match_result = re.match(r'^(\s*"boolean_query"\s*:\s*)(.*?)(\s*,?\s*)$', line_content)
-            if regex_match_result is not None:
-                key_prefix_string = regex_match_result.group(1)
-                raw_query_value_string = regex_match_result.group(2).strip()
-                line_suffix_string = regex_match_result.group(3)
-
-                # Check if it is already a valid JSON string literal
-                is_already_valid_json_string = False
-                if raw_query_value_string.startswith('"') and raw_query_value_string.endswith('"'):
-                    try:
-                        parsed_val = json.loads(raw_query_value_string)
-                        if isinstance(parsed_val, str):
-                            is_already_valid_json_string = True
-                    except Exception:
-                        is_already_valid_json_string = False
-
-                if not is_already_valid_json_string:
-                    # Strip any outer quote remnants and properly escape using json.dumps
-                    cleaned_query_string = raw_query_value_string.strip().strip('"')
-                    properly_escaped_string = json.dumps(cleaned_query_string)
-                    repaired_lines_list.append(f"{key_prefix_string}{properly_escaped_string}{line_suffix_string}")
-                else:
-                    repaired_lines_list.append(line_content)
-            else:
-                repaired_lines_list.append(line_content)
-        return "\n".join(repaired_lines_list)
-
-    def parse_topics_json_array_safely(text_to_parse):
-        if not text_to_parse or not isinstance(text_to_parse, str):
-            return []
-        cleaned_text = text_to_parse.strip()
-        cleaned_text = re.sub(r'<think>.*?</think>', '', cleaned_text, flags=re.DOTALL).strip()
-        if cleaned_text.startswith("```json"):
-            cleaned_text = cleaned_text[7:]
-        if cleaned_text.startswith("```"):
-            cleaned_text = cleaned_text[3:]
-        if cleaned_text.endswith("```"):
-            cleaned_text = cleaned_text[:-3]
-        cleaned_text = cleaned_text.strip()
-
-        # Attempt 1: Direct JSON parsing
-        try:
-            parsed_data = json.loads(cleaned_text)
-            if isinstance(parsed_data, list) and len(parsed_data) > 0:
-                return parsed_data
-        except Exception:
-            pass
-
-        # Attempt 2: Direct JSON parsing after repairing boolean_query lines
-        try:
-            repaired_text = repair_unquoted_boolean_queries_in_json_text(cleaned_text)
-            parsed_data = json.loads(repaired_text)
-            if isinstance(parsed_data, list) and len(parsed_data) > 0:
-                return parsed_data
-        except Exception:
-            pass
-
-        # Attempt 3: Substring search between the first [ and the last ]
-        first_bracket_index = cleaned_text.find("[")
-        last_bracket_index = cleaned_text.rfind("]")
-        if first_bracket_index != -1 and last_bracket_index > first_bracket_index:
-            bracket_substring = cleaned_text[first_bracket_index:last_bracket_index + 1]
-            try:
-                parsed_data = json.loads(bracket_substring)
-                if isinstance(parsed_data, list) and len(parsed_data) > 0:
-                    return parsed_data
-            except Exception:
-                pass
-
-            # Attempt 4: Repaired substring
-            try:
-                repaired_bracket_substring = repair_unquoted_boolean_queries_in_json_text(bracket_substring)
-                parsed_data = json.loads(repaired_bracket_substring)
-                if isinstance(parsed_data, list) and len(parsed_data) > 0:
-                    return parsed_data
-            except Exception:
-                pass
-
-        # Attempt 5: Object-by-object regex extraction as ultimate resilience fallback
-        repaired_whole_text = repair_unquoted_boolean_queries_in_json_text(cleaned_text)
-        json_object_regex = re.compile(r'\{[^{}]*"label"[^{}]*\}', re.DOTALL)
-        individually_recovered_objects_list = []
-        for matched_object_regex in json_object_regex.finditer(repaired_whole_text):
-            single_object_string = matched_object_regex.group(0)
-            try:
-                parsed_single_object = json.loads(single_object_string)
-                if isinstance(parsed_single_object, dict) and "label" in parsed_single_object:
-                    individually_recovered_objects_list.append(parsed_single_object)
-            except Exception:
-                continue
-
-        if len(individually_recovered_objects_list) > 0:
-            return individually_recovered_objects_list
-
-        return []
 
     parsed_topics_raw_list = parse_topics_json_array_safely(raw_model_completion_text)
     if len(parsed_topics_raw_list) == 0 and len(model_reasoning_text) > 0:

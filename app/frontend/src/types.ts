@@ -29,6 +29,8 @@ export interface ClusterVisualizationArticle {
   tsne_y: number;
   x: number;
   y: number;
+  is_fresh?: boolean;
+  first_seen_at?: string;
 }
 
 export interface ClusterVisualizationItem {
@@ -45,6 +47,8 @@ export interface ClusterVisualizationItem {
   x: number;
   y: number;
   articles: ClusterVisualizationArticle[];
+  is_fresh?: boolean;
+  fresh_headlines_count?: number;
 }
 
 export interface ClusterVisualizationSourceSummary {
@@ -138,6 +142,8 @@ export interface TopicSourceReference {
   url: string;
   specific_topic?: string;
   cluster_id?: number;
+  is_fresh?: boolean;
+  first_seen_at?: string;
 }
 
 export interface SpecificTopicGroup {
@@ -157,6 +163,9 @@ export interface KeywordTopicItem {
   source_url?: string;
   sources?: TopicSourceReference[];
   specific_topics?: SpecificTopicGroup[];
+  is_fresh?: boolean;
+  fresh_sources_count?: number;
+  first_seen_at?: string;
 }
 
 export interface KeywordsData {
@@ -175,11 +184,20 @@ export interface RawSourcesData {
   relevant_trends24_topics?: string[];
   x_trends24_topics: string[];
   news_sources_intel: Record<string, string[]>;
+  headline_sources_metadata?: Record<string, {
+    url?: string;
+    source_name?: string;
+    summary?: string;
+    is_new?: boolean;
+    first_seen_at?: string;
+  }>;
+  curated_x_sources_intel?: Record<string, string[]>;
   x_native_explore: {
     country: string;
     trends_observed: string[];
     sample_tweets_by_trend: Record<string, string[]>;
   };
+  story_clusters?: any[];
 }
 
 export interface PipelineRunRecord {

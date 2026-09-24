@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { RawSourcesData } from "../types";
-import { Flame, Newspaper, ExternalLink, RefreshCw, Hash, Search, Filter, Globe } from "lucide-react";
+import { Flame, Newspaper, ExternalLink, RefreshCw, Hash, Search, Filter, Globe, Sparkles } from "lucide-react";
 
 interface TrendsPageProps {
   rawSourcesData: RawSourcesData | null;
@@ -11,6 +11,8 @@ interface NewsHeadlineEntry {
   headline_text: string;
   source_name: string;
   global_index: number;
+  is_fresh?: boolean;
+  first_seen_at?: string;
 }
 
 function getExactNewsSourceWebsiteUrl(sourceNameString: string): string {
@@ -136,16 +138,24 @@ export function TrendsPage(props: TrendsPageProps) {
   const allFlattenedHeadlinesList: NewsHeadlineEntry[] = [];
   let currentHeadlineCounter = 1;
 
+  const metadataLookupMap = props.rawSourcesData.headline_sources_metadata || {};
+
   for (let sourceIndex = 0; sourceIndex < newsSourceNamesList.length; sourceIndex++) {
     const currentSourceName = newsSourceNamesList[sourceIndex];
     const headlinesForCurrentSource = newsIntelMap[currentSourceName] || [];
 
     for (let headlineIndex = 0; headlineIndex < headlinesForCurrentSource.length; headlineIndex++) {
       const singleHeadlineText = headlinesForCurrentSource[headlineIndex];
+      const metaItem = metadataLookupMap[singleHeadlineText];
+      const isArticleFresh = metaItem ? Boolean(metaItem.is_new) : false;
+      const firstSeenTime = metaItem ? metaItem.first_seen_at : undefined;
+
       allFlattenedHeadlinesList.push({
         headline_text: singleHeadlineText,
         source_name: currentSourceName,
-        global_index: currentHeadlineCounter
+        global_index: currentHeadlineCounter,
+        is_fresh: isArticleFresh,
+        first_seen_at: firstSeenTime
       });
       currentHeadlineCounter = currentHeadlineCounter + 1;
     }
@@ -212,6 +222,12 @@ export function TrendsPage(props: TrendsPageProps) {
               {headlineEntry.headline_text}
             </p>
             <div className="flex items-center gap-2.5 pt-0.5 flex-wrap">
+              {headlineEntry.is_fresh ? (
+                <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/20 border border-emerald-500/30 px-1.5 py-0.5 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.2)]">
+                  <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
+                  NEW
+                </span>
+              ) : null}
               {isTopThree && (
                 <span className="flex items-center gap-1 text-[10px] text-amber-600 dark:text-amber-400 font-bold uppercase tracking-wider bg-amber-500/10 px-2 py-0.5 rounded-full">
                   <Flame className="w-3 h-3 fill-amber-500 text-amber-500" />

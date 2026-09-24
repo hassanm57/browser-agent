@@ -5,6 +5,7 @@ import math
 import os
 import re
 import sys
+import hashlib
 import shutil
 import sqlite3
 import subprocess
@@ -58,6 +59,19 @@ try:
     GOOGLE_NEWS_DECODER_AVAILABLE = True
 except ImportError:
     GOOGLE_NEWS_DECODER_AVAILABLE = False
+
+# Backend database integration for incremental caching and history tracking
+try:
+    import app.backend.database as backend_database
+except ImportError:
+    try:
+        current_script_dir = os.path.dirname(os.path.abspath(__file__))
+        backend_dir_path = os.path.join(current_script_dir, "app", "backend")
+        if backend_dir_path not in sys.path:
+            sys.path.append(backend_dir_path)
+        import database as backend_database
+    except Exception:
+        backend_database = None
 
 # Global in-memory cache for resolved canonical article URLs
 global_resolved_canonical_urls_cache = {}
@@ -1207,6 +1221,12 @@ def is_specialized_defense_domain(url_or_source_string):
         if defense_domain in source_lower:
             return True
     return False
+
+
+def compute_headline_text_hash(headline_text):
+    # Generates a deterministic SHA256 hex digest for normalized headline text to track history and cache embeddings
+    clean_text = clean_headline_text_for_similarity(str(headline_text or ""))
+    return hashlib.sha256(clean_text.encode("utf-8")).hexdigest()
 
 
 def clean_and_sanitize_raw_headline(raw_headline_text):
@@ -4721,12 +4741,62 @@ def group_headlines_into_story_clusters(
     final_cluster_assignment_map = {}
 
     if use_semantic_clustering:
-        print("    Computing 384-dimensional pure dense semantic embeddings via all-MiniLM-L6-v2...")
-        dense_embeddings = sentence_model.encode(
-            all_clustering_texts_list,
-            normalize_embeddings=True,
-            show_progress_bar=False
-        )
+        print("    Computing 384-dimensional pure dense semantic embeddings via all-MiniLM-L6-v2 (with SQLite caching)...")
+
+        # Step 2a: Generate deterministic hashes for each headline/summary text to query cache
+        all_text_hashes_list = []
+        for text_to_encode in all_clustering_texts_list:
+            text_hash_value = compute_headline_text_hash(text_to_encode)
+            all_text_hashes_list.append(text_hash_value)
+
+        # Step 2b: Batch lookup in SQLite headline_embeddings_cache table
+        cached_embeddings_by_hash = {}
+        if backend_database is not None:
+            try:
+                cached_embeddings_by_hash = backend_database.get_cached_embeddings_batch(all_text_hashes_list)
+            except Exception as cache_lookup_error:
+                print("    Warning: Failed to fetch cached embeddings from database:", cache_lookup_error)
+                cached_embeddings_by_hash = {}
+
+        # Step 2c: Identify texts that need fresh Sentence-Transformer encoding
+        missing_texts_to_encode = []
+        missing_indices_list = []
+        for text_index in range(len(all_clustering_texts_list)):
+            text_hash_value = all_text_hashes_list[text_index]
+            if text_hash_value not in cached_embeddings_by_hash:
+                missing_texts_to_encode.append(all_clustering_texts_list[text_index])
+                missing_indices_list.append(text_index)
+
+        cache_hits_count = len(all_clustering_texts_list) - len(missing_texts_to_encode)
+        print(f"    Dense embeddings cache lookup: {cache_hits_count} cached hits, {len(missing_texts_to_encode)} new texts to encode.")
+
+        # Step 2d: Encode only the missing texts using sentence_model
+        if len(missing_texts_to_encode) > 0:
+            newly_encoded_array = sentence_model.encode(
+                missing_texts_to_encode,
+                normalize_embeddings=True,
+                show_progress_bar=False
+            )
+            new_embeddings_to_save = []
+            for save_index in range(len(missing_texts_to_encode)):
+                original_text_index = missing_indices_list[save_index]
+                text_hash_val = all_text_hashes_list[original_text_index]
+                emb_vector = newly_encoded_array[save_index].astype(np.float32)
+                new_embeddings_to_save.append((text_hash_val, emb_vector))
+                cached_embeddings_by_hash[text_hash_val] = emb_vector
+
+            if backend_database is not None and len(new_embeddings_to_save) > 0:
+                try:
+                    backend_database.save_cached_embeddings_batch(new_embeddings_to_save)
+                except Exception as cache_save_error:
+                    print("    Warning: Failed to save cached embeddings to database:", cache_save_error)
+
+        # Step 2e: Assemble full dense_embeddings matrix in exact original order
+        dense_embeddings_list = []
+        for text_hash_value in all_text_hashes_list:
+            dense_embeddings_list.append(cached_embeddings_by_hash[text_hash_value])
+        dense_embeddings = np.array(dense_embeddings_list, dtype=np.float32)
+
         dense_similarity_matrix = cosine_similarity(dense_embeddings)
 
         # Pure semantic distance matrix
@@ -4915,18 +4985,28 @@ def group_headlines_into_story_clusters(
         # Multi-source requirement: Must have at least 2 articles or 2 distinct publications
         is_multi_source = (len(cluster_publishers_set) >= 2 or len(cluster_headlines_list) >= 2)
 
+        fresh_member_count = 0
         cluster_articles_list = []
         for member_index in member_indices:
             clean_hl = all_headlines_flat_list[member_index]
             meta_item = {}
             if headline_sources_metadata_map is not None and clean_hl in headline_sources_metadata_map:
                 meta_item = headline_sources_metadata_map[clean_hl]
+
+            article_is_fresh = bool(meta_item.get("is_new", False))
+            if article_is_fresh:
+                fresh_member_count = fresh_member_count + 1
+
             cluster_articles_list.append({
                 "headline": clean_hl,
                 "source_name": all_canonical_publishers_list[member_index],
                 "url": meta_item.get("url", ""),
-                "summary": meta_item.get("summary", "")
+                "summary": meta_item.get("summary", ""),
+                "is_fresh": article_is_fresh,
+                "first_seen_at": meta_item.get("first_seen_at", "")
             })
+
+        has_new_activity = (fresh_member_count > 0)
 
         output_clusters_list.append({
             "cluster_id": cluster_id_counter,
@@ -4935,7 +5015,10 @@ def group_headlines_into_story_clusters(
             "source_names": list(cluster_publishers_set),
             "articles": cluster_articles_list,
             "headline_count": len(cluster_headlines_list),
-            "multi_source": is_multi_source
+            "multi_source": is_multi_source,
+            "fresh_headlines_count": fresh_member_count,
+            "has_new_activity": has_new_activity,
+            "is_fresh": has_new_activity
         })
 
         cluster_id_counter = cluster_id_counter + 1
@@ -5812,6 +5895,7 @@ def generate_extended_topics_from_remaining_clusters(
                 if isinstance(article_dict, dict) and "headline" in article_dict:
                     cluster_headlines_to_use.append(article_dict["headline"])
 
+        cluster_fresh_sources_count = 0
         for headline_in_cluster in cluster_headlines_to_use:
             if headline_sources_metadata_map is not None and headline_in_cluster in headline_sources_metadata_map:
                 meta_item = headline_sources_metadata_map[headline_in_cluster]
@@ -5823,13 +5907,20 @@ def generate_extended_topics_from_remaining_clusters(
                     headline_clean,
                     article_url_item
                 )
+                article_is_fresh = bool(meta_item.get("is_new", False))
+                article_first_seen = meta_item.get("first_seen_at", "")
+                if article_is_fresh:
+                    cluster_fresh_sources_count = cluster_fresh_sources_count + 1
+
                 if len(article_url_item) > 0 and article_url_item not in seen_cluster_source_urls and headline_lower not in seen_cluster_titles:
                     seen_cluster_source_urls.add(article_url_item)
                     seen_cluster_titles.add(headline_lower)
                     matched_cluster_sources_list.append({
                         "title": headline_clean,
                         "source_name": pub_display_name,
-                        "url": article_url_item
+                        "url": article_url_item,
+                        "is_fresh": article_is_fresh,
+                        "first_seen_at": article_first_seen
                     })
 
         if len(matched_cluster_sources_list) == 0:
@@ -5839,8 +5930,12 @@ def generate_extended_topics_from_remaining_clusters(
             matched_cluster_sources_list.append({
                 "title": representative_headline,
                 "source_name": first_source_name,
-                "url": ""
+                "url": "",
+                "is_fresh": False,
+                "first_seen_at": ""
             })
+
+        tier_2_is_fresh = (cluster_fresh_sources_count > 0) or bool(cluster_data.get("has_new_activity", False))
 
         tier_2_topic_record = {
             "label": cleaned_topic_label,
@@ -5851,7 +5946,9 @@ def generate_extended_topics_from_remaining_clusters(
             "sources": matched_cluster_sources_list,
             "source_headline": representative_headline,
             "source_name": matched_cluster_sources_list[0]["source_name"],
-            "source_url": matched_cluster_sources_list[0]["url"]
+            "source_url": matched_cluster_sources_list[0]["url"],
+            "is_fresh": tier_2_is_fresh,
+            "fresh_sources_count": cluster_fresh_sources_count
         }
 
         generated_tier_2_topics_list.append(tier_2_topic_record)
@@ -5947,7 +6044,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     cleaned_tier_2_sources_list.append({
                         "title": source_title,
                         "source_name": canonical_publisher,
-                        "url": canonical_src_url
+                        "url": canonical_src_url,
+                        "is_fresh": bool(source_entry.get("is_fresh", False)),
+                        "first_seen_at": source_entry.get("first_seen_at", "")
                     })
 
             # Pull in all fellow cluster member articles from headline_to_story_cluster_map
@@ -5989,7 +6088,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     cleaned_tier_2_sources_list.append({
                         "title": clean_member_headline_text,
                         "source_name": member_publisher_name,
-                        "url": canonical_member_url
+                        "url": canonical_member_url,
+                        "is_fresh": bool(member_metadata.get("is_new", False)),
+                        "first_seen_at": member_metadata.get("first_seen_at", "")
                     })
 
             # If still fewer than 5 sources, inspect other ingested headlines sharing specific event tokens
@@ -6066,7 +6167,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                             cleaned_tier_2_sources_list.append({
                                 "title": clean_candidate_headline_string,
                                 "source_name": candidate_display_publisher,
-                                "url": canonical_candidate_url_string
+                                "url": canonical_candidate_url_string,
+                                "is_fresh": bool(candidate_metadata_dict.get("is_new", False)),
+                                "first_seen_at": candidate_metadata_dict.get("first_seen_at", "")
                             })
 
             if len(cleaned_tier_2_sources_list) > 0:
@@ -6074,6 +6177,14 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                 topic_item["source_url"] = cleaned_tier_2_sources_list[0]["url"]
                 topic_item["source_name"] = cleaned_tier_2_sources_list[0]["source_name"]
                 topic_item["source_headline"] = cleaned_tier_2_sources_list[0]["title"]
+
+            tier_2_fresh_count = 0
+            for single_tier_2_source in cleaned_tier_2_sources_list:
+                if single_tier_2_source.get("is_fresh", False):
+                    tier_2_fresh_count = tier_2_fresh_count + 1
+
+            topic_item["is_fresh"] = (tier_2_fresh_count > 0)
+            topic_item["fresh_sources_count"] = tier_2_fresh_count
             continue
 
         topic_label_string = str(topic_item.get("label", "")).lower()
@@ -6540,6 +6651,18 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             )
             pub_key = source_clean_pub.lower().strip()
 
+            source_meta = {}
+            if headline_sources_metadata_map is not None:
+                source_meta = headline_sources_metadata_map.get(source_title, {})
+                if not source_meta and source_entry.get("is_fresh") is not None:
+                    source_meta = {
+                        "is_new": source_entry.get("is_fresh", False),
+                        "first_seen_at": source_entry.get("first_seen_at", "")
+                    }
+
+            source_is_fresh = bool(source_meta.get("is_new", False) or source_entry.get("is_fresh", False))
+            source_first_seen = source_meta.get("first_seen_at", "") or source_entry.get("first_seen_at", "")
+
             if source_canonical_url and source_canonical_url not in seen_final_urls and source_title_lower not in seen_final_titles:
                 seen_final_urls.add(source_canonical_url)
                 seen_final_titles.add(source_title_lower)
@@ -6547,17 +6670,31 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                 deduplicated_final_sources.append({
                     "title": source_title,
                     "source_name": source_clean_pub,
-                    "url": source_canonical_url
+                    "url": source_canonical_url,
+                    "is_fresh": source_is_fresh,
+                    "first_seen_at": source_first_seen
                 })
 
         if len(deduplicated_final_sources) == 0 and len(final_matched_sources_list) > 0:
-            deduplicated_final_sources.append(final_matched_sources_list[0])
+            fallback_source = final_matched_sources_list[0]
+            if "is_fresh" not in fallback_source:
+                fallback_source["is_fresh"] = False
+                fallback_source["first_seen_at"] = ""
+            deduplicated_final_sources.append(fallback_source)
 
         topic_item["sources"] = deduplicated_final_sources
         primary_source_headline = str(deduplicated_final_sources[0]["title"]).strip()
         topic_item["source_headline"] = primary_source_headline
         topic_item["source_name"] = deduplicated_final_sources[0]["source_name"]
         topic_item["source_url"] = deduplicated_final_sources[0]["url"]
+
+        fresh_sources_count = 0
+        for final_src in deduplicated_final_sources:
+            if final_src.get("is_fresh", False):
+                fresh_sources_count = fresh_sources_count + 1
+
+        topic_item["is_fresh"] = (fresh_sources_count > 0)
+        topic_item["fresh_sources_count"] = fresh_sources_count
 
         # Enforce crisp, context-dense search queries (4 to 10 words MAXIMUM),
         # strictly prevent copying headlines word-for-word, and guarantee at least 8 keywords
@@ -6865,30 +7002,6 @@ def sort_topics_by_editorial_importance(topics_list):
     for record_item in scored_topic_records_list:
         sorted_topics_list.append(record_item["topic"])
 
-    # Strict Placement Constraint:
-    # Geo TV Front Page news (Topic Number 2) must ALWAYS be displayed strictly at Position 2 (index 1),
-    # irrespective of ranking scores. All other topics follow after that.
-    geo_topic_placement_index = -1
-    for topic_search_index in range(len(sorted_topics_list)):
-        current_candidate_topic = sorted_topics_list[topic_search_index]
-        if current_candidate_topic.get("is_geo_frontpage_topic"):
-            geo_topic_placement_index = topic_search_index
-            break
-        # Also check sources for geo.tv liveblog or front page
-        for src in current_candidate_topic.get("sources", []):
-            if isinstance(src, dict):
-                src_url_str = str(src.get("url", "")).lower()
-                src_name_str = str(src.get("source_name", "")).lower()
-                if "geo.tv/liveblog" in src_url_str or "geo tv front page" in src_name_str:
-                    geo_topic_placement_index = topic_search_index
-                    break
-        if geo_topic_placement_index != -1:
-            break
-
-    if geo_topic_placement_index != -1 and len(sorted_topics_list) >= 2:
-        geo_topic_item = sorted_topics_list.pop(geo_topic_placement_index)
-        sorted_topics_list.insert(1, geo_topic_item)
-
     # Sort Tier 2 topics strictly by relevance priority score
     scored_tier_2_records = []
     for topic_item in tier_2_topics_input:
@@ -6933,7 +7046,70 @@ def sort_topics_by_editorial_importance(topics_list):
     for record_entry in scored_tier_2_records:
         sorted_tier_2_topics.append(record_entry["topic"])
 
-    return sorted_topics_list + sorted_tier_2_topics
+    # Strict Placement Constraints:
+    # 1. Rank #1 (index 0): The top breaking lead story.
+    # 2. Rank #2 (index 1): Geo TV Front Page (STRICTLY LOCKED at Position 2).
+    # 3. Rank #3 onwards: Fresh news discovered in the latest run is displayed at the top,
+    #    followed by older / continuing news stories.
+
+    # Locate and extract Geo TV Front Page topic
+    geo_topic_placement_index = -1
+    for topic_search_index in range(len(sorted_topics_list)):
+        current_candidate_topic = sorted_topics_list[topic_search_index]
+        if current_candidate_topic.get("is_geo_frontpage_topic"):
+            geo_topic_placement_index = topic_search_index
+            break
+        # Also check sources for geo.tv liveblog or front page
+        for src in current_candidate_topic.get("sources", []):
+            if isinstance(src, dict):
+                src_url_str = str(src.get("url", "")).lower()
+                src_name_str = str(src.get("source_name", "")).lower()
+                if "geo.tv/liveblog" in src_url_str or "geo tv front page" in src_name_str:
+                    geo_topic_placement_index = topic_search_index
+                    break
+        if geo_topic_placement_index != -1:
+            break
+
+    geo_topic_item = None
+    if geo_topic_placement_index != -1:
+        geo_topic_item = sorted_topics_list.pop(geo_topic_placement_index)
+
+    # Rank 1: Top Breaking Lead story
+    top_breaking_topic = None
+    if len(sorted_topics_list) > 0:
+        top_breaking_topic = sorted_topics_list.pop(0)
+
+    # Collect all remaining topics from Tier 1 (editorial scores) and Tier 2 (relevance scores)
+    all_remaining_candidate_topics = []
+    for topic_item in sorted_topics_list:
+        all_remaining_candidate_topics.append(topic_item)
+    for topic_item in sorted_tier_2_topics:
+        all_remaining_candidate_topics.append(topic_item)
+
+    # Partition remaining topics into fresh topics (new in latest run) and older topics
+    # Preserving editorial order within each subset
+    fresh_remaining_topics_list = []
+    older_remaining_topics_list = []
+
+    for remaining_topic in all_remaining_candidate_topics:
+        if remaining_topic.get("is_fresh", False):
+            fresh_remaining_topics_list.append(remaining_topic)
+        else:
+            older_remaining_topics_list.append(remaining_topic)
+
+    final_ordered_topics_list = []
+    if top_breaking_topic is not None:
+        final_ordered_topics_list.append(top_breaking_topic)
+    if geo_topic_item is not None:
+        final_ordered_topics_list.append(geo_topic_item)
+
+    for fresh_item in fresh_remaining_topics_list:
+        final_ordered_topics_list.append(fresh_item)
+
+    for older_item in older_remaining_topics_list:
+        final_ordered_topics_list.append(older_item)
+
+    return final_ordered_topics_list
 
 
 

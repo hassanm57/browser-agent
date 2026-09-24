@@ -1,7 +1,10 @@
 import sqlite3
 import os
+import re
 import json
+import hashlib
 from datetime import datetime
+import numpy as np
 
 # We store the SQLite database file in the backend directory so it persists locally
 BACKEND_DIRECTORY = os.path.dirname(os.path.abspath(__file__))
@@ -125,6 +128,45 @@ def initialize_database():
             bookmarks_count INTEGER DEFAULT 0,
             tweet_url TEXT,
             scraped_at TEXT NOT NULL
+        )
+    """)
+
+    # Create table for tracking persistent article history across recurring pipeline runs
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS articles_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            headline_hash TEXT UNIQUE NOT NULL,
+            canonical_url TEXT,
+            headline_text TEXT NOT NULL,
+            source_name TEXT NOT NULL,
+            first_seen_at TEXT NOT NULL,
+            last_seen_at TEXT NOT NULL,
+            first_run_id INTEGER,
+            last_run_id INTEGER
+        )
+    """)
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_articles_headline_hash ON articles_history(headline_hash)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS idx_articles_last_seen ON articles_history(last_seen_at)")
+
+    # Create table for caching 384-dimensional dense semantic embedding vectors
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS headline_embeddings_cache (
+            headline_hash TEXT PRIMARY KEY,
+            embedding_blob BLOB NOT NULL,
+            created_at TEXT NOT NULL
+        )
+    """)
+
+    # Create table for caching synthesized topic records by cluster fingerprint
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS synthesized_topics_cache (
+            cluster_fingerprint TEXT PRIMARY KEY,
+            label TEXT NOT NULL,
+            category TEXT NOT NULL,
+            boolean_query TEXT NOT NULL,
+            terms_json TEXT NOT NULL,
+            synthesized_at TEXT NOT NULL,
+            run_id INTEGER
         )
     """)
 
@@ -675,5 +717,231 @@ def clear_all_scraped_tweets():
     cursor.execute("UPDATE twitter_handles SET last_tweet_count = 0")
     connection.commit()
     connection.close()
+
+
+def record_and_check_articles_history(articles_input, current_run_identifier=None, current_iso_timestamp=None, run_id=None):
+    # Tracks every ingested news headline across pipeline runs to identify brand new vs repeating stories.
+    # Accepts either a dictionary mapping headline -> metadata, or a list of article items.
+    # Updates metadata in-place and returns a summary dictionary with counts.
+    if current_run_identifier is None and run_id is not None:
+        current_run_identifier = run_id
+
+    if current_iso_timestamp is None:
+        current_iso_timestamp = datetime.now().isoformat()
+
+    connection = get_database_connection()
+    cursor = connection.cursor()
+
+    status_results_dictionary = {}
+    new_articles_count = 0
+    seen_articles_count = 0
+
+    items_to_process = []
+    if isinstance(articles_input, dict):
+        for headline_string, meta_dictionary in articles_input.items():
+            if not isinstance(meta_dictionary, dict):
+                meta_dictionary = {}
+            items_to_process.append({
+                "headline_text": headline_string,
+                "canonical_url": meta_dictionary.get("url", ""),
+                "source_name": meta_dictionary.get("source_name", "News Wire"),
+                "meta_ref": meta_dictionary
+            })
+    elif isinstance(articles_input, list):
+        for article_item in articles_input:
+            if isinstance(article_item, dict):
+                items_to_process.append(article_item)
+
+    for item in items_to_process:
+        headline_text = str(item.get("headline_text", "")).strip()
+        headline_hash = str(item.get("headline_hash", "")).strip()
+        if len(headline_hash) == 0 and len(headline_text) > 0:
+            clean_norm = " ".join(re.sub(r'[^a-zA-Z0-9\s]', ' ', headline_text.lower()).split())
+            headline_hash = hashlib.sha256(clean_norm.encode("utf-8")).hexdigest()
+
+        if len(headline_hash) == 0:
+            continue
+
+        canonical_url = str(item.get("canonical_url", "")).strip()
+        source_name = str(item.get("source_name", "News Wire")).strip()
+
+        cursor.execute("SELECT id, first_seen_at FROM articles_history WHERE headline_hash = ?", (headline_hash,))
+        existing_row = cursor.fetchone()
+
+        if existing_row is not None:
+            first_seen_at = str(existing_row["first_seen_at"])
+            cursor.execute(
+                "UPDATE articles_history SET last_seen_at = ?, last_run_id = ? WHERE id = ?",
+                (current_iso_timestamp, current_run_identifier, existing_row["id"])
+            )
+            is_new = False
+            seen_articles_count = seen_articles_count + 1
+        else:
+            first_seen_at = current_iso_timestamp
+            cursor.execute(
+                """
+                INSERT INTO articles_history (
+                    headline_hash, canonical_url, headline_text, source_name,
+                    first_seen_at, last_seen_at, first_run_id, last_run_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    headline_hash, canonical_url, headline_text, source_name,
+                    current_iso_timestamp, current_iso_timestamp,
+                    current_run_identifier, current_run_identifier
+                )
+            )
+            is_new = True
+            new_articles_count = new_articles_count + 1
+
+        status_results_dictionary[headline_hash] = {
+            "is_new": is_new,
+            "first_seen_at": first_seen_at
+        }
+
+        # If a metadata reference was provided, update it in-place
+        if "meta_ref" in item and isinstance(item["meta_ref"], dict):
+            item["meta_ref"]["is_new"] = is_new
+            item["meta_ref"]["first_seen_at"] = first_seen_at
+
+    connection.commit()
+    connection.close()
+
+    return {
+        "new_articles_count": new_articles_count,
+        "seen_articles_count": seen_articles_count,
+        "total_articles_count": len(items_to_process),
+        "status_by_hash": status_results_dictionary
+    }
+
+
+def get_cached_embeddings_batch(headline_hashes_list):
+    # Retrieves cached 384-dimensional dense semantic embedding vectors from SQLite for headline hashes
+    if not headline_hashes_list or len(headline_hashes_list) == 0:
+        return {}
+
+    connection = get_database_connection()
+    cursor = connection.cursor()
+
+    cached_embeddings_map = {}
+    batch_size = 500
+
+    for start_index in range(0, len(headline_hashes_list), batch_size):
+        batch_hashes = headline_hashes_list[start_index:start_index + batch_size]
+        placeholders_string = ",".join(["?"] * len(batch_hashes))
+        cursor.execute(
+            f"SELECT headline_hash, embedding_blob FROM headline_embeddings_cache WHERE headline_hash IN ({placeholders_string})",
+            batch_hashes
+        )
+        rows = cursor.fetchall()
+        for row in rows:
+            hash_key = str(row["headline_hash"])
+            raw_blob = row["embedding_blob"]
+            if raw_blob is not None:
+                vector_array = np.frombuffer(raw_blob, dtype=np.float32)
+                cached_embeddings_map[hash_key] = vector_array
+
+    connection.close()
+    return cached_embeddings_map
+
+
+def save_cached_embeddings_batch(hash_to_embedding_map, current_iso_timestamp=None):
+    # Persists newly computed 384-dimensional dense embedding vectors to SQLite
+    if not hash_to_embedding_map or len(hash_to_embedding_map) == 0:
+        return
+
+    if current_iso_timestamp is None:
+        current_iso_timestamp = datetime.now().isoformat()
+
+    items_to_save = []
+    if isinstance(hash_to_embedding_map, dict):
+        for headline_hash, vector_array in hash_to_embedding_map.items():
+            items_to_save.append((headline_hash, vector_array))
+    elif isinstance(hash_to_embedding_map, list):
+        for tuple_item in hash_to_embedding_map:
+            if isinstance(tuple_item, (tuple, list)) and len(tuple_item) >= 2:
+                items_to_save.append((tuple_item[0], tuple_item[1]))
+
+    if len(items_to_save) == 0:
+        return
+
+    connection = get_database_connection()
+    cursor = connection.cursor()
+
+    for headline_hash, vector_array in items_to_save:
+        if vector_array is None:
+            continue
+        vector_bytes = vector_array.astype(np.float32).tobytes()
+        cursor.execute(
+            """
+            INSERT OR REPLACE INTO headline_embeddings_cache (headline_hash, embedding_blob, created_at)
+            VALUES (?, ?, ?)
+            """,
+            (headline_hash, vector_bytes, current_iso_timestamp)
+        )
+
+    connection.commit()
+    connection.close()
+
+
+def get_cached_synthesized_topic(cluster_fingerprint):
+    # Retrieves cached topic synthesis data for unchanged headline clusters
+    if not cluster_fingerprint:
+        return None
+
+    connection = get_database_connection()
+    cursor = connection.cursor()
+    cursor.execute(
+        "SELECT label, category, boolean_query, terms_json FROM synthesized_topics_cache WHERE cluster_fingerprint = ?",
+        (cluster_fingerprint,)
+    )
+    row = cursor.fetchone()
+    connection.close()
+
+    if row is None:
+        return None
+
+    try:
+        parsed_terms = json.loads(row["terms_json"])
+    except Exception:
+        parsed_terms = []
+
+    return {
+        "label": str(row["label"]),
+        "category": str(row["category"]),
+        "boolean_query": str(row["boolean_query"]),
+        "terms": parsed_terms
+    }
+
+
+def save_cached_synthesized_topic(cluster_fingerprint, label, category, boolean_query, terms_list, current_run_identifier, current_iso_timestamp):
+    # Persists synthesized topic metadata for a story cluster to avoid re-prompting the LLM for unchanged news
+    if not cluster_fingerprint or not label:
+        return
+
+    connection = get_database_connection()
+    cursor = connection.cursor()
+
+    terms_json_string = json.dumps(terms_list, ensure_ascii=False)
+    cursor.execute(
+        """
+        INSERT OR REPLACE INTO synthesized_topics_cache (
+            cluster_fingerprint, label, category, boolean_query, terms_json, synthesized_at, run_id
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            cluster_fingerprint,
+            str(label),
+            str(category),
+            str(boolean_query),
+            terms_json_string,
+            current_iso_timestamp,
+            current_run_identifier
+        )
+    )
+
+    connection.commit()
+    connection.close()
+
 
 

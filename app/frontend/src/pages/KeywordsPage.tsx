@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import type { KeywordsData, KeywordTopicItem, TopicSourceReference } from "../types";
-import { Tags, Plus, X, Trash2, Download, Check, Copy, ExternalLink, Globe, Newspaper, Flame, Search } from "lucide-react";
+import { Tags, Plus, X, Trash2, Download, Check, Copy, ExternalLink, Globe, Newspaper, Flame, Search, Sparkles } from "lucide-react";
 
 function XLogoIcon(props: { className?: string }) {
   return (
@@ -431,6 +431,12 @@ export function KeywordsPage(props: KeywordsPageProps) {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-xs font-bold text-foreground">{topicItem.label}</h3>
+                {topicItem.is_fresh ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.25)] shrink-0">
+                    <Sparkles className="w-3 h-3 text-emerald-400" />
+                    NEW
+                  </span>
+                ) : null}
                 {isTopTrendingTopic ? (
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full shadow-xs shrink-0">
                     <Flame className="w-3 h-3 fill-amber-500 text-amber-500 animate-pulse" />
@@ -619,9 +625,17 @@ export function KeywordsPage(props: KeywordsPageProps) {
         className="p-3.5 rounded-lg border border-border/80 bg-card hover:border-blue-500/40 transition-all space-y-2 group shadow-2xs"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-mono">
-            #{sIndex + 1} · {sourceItem.source_name}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-mono">
+              #{sIndex + 1} · {sourceItem.source_name}
+            </span>
+            {sourceItem.is_fresh ? (
+              <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/20 border border-emerald-500/30 px-1.5 py-0.5 rounded-full shrink-0 shadow-[0_0_8px_rgba(16,185,129,0.2)]">
+                <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
+                NEW
+              </span>
+            ) : null}
+          </div>
           {sourceItem.url ? (
             <button
               onClick={function () {

@@ -482,10 +482,18 @@ export function ClustersPage(props: ClustersPageProps) {
         >
           {/* Outlet source name badge */}
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-muted text-foreground">
-              <Globe className="w-3 h-3 text-primary shrink-0" />
-              {articleItem.source_name}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-muted text-foreground">
+                <Globe className="w-3 h-3 text-primary shrink-0" />
+                {articleItem.source_name}
+              </span>
+              {articleItem.is_fresh ? (
+                <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/20 border border-emerald-500/30 px-1.5 py-0.5 rounded-full shrink-0 shadow-[0_0_8px_rgba(16,185,129,0.2)]">
+                  <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
+                  NEW
+                </span>
+              ) : null}
+            </div>
 
             {/* Direct article external link */}
             {articleItem.url ? (
@@ -822,6 +830,12 @@ export function ClustersPage(props: ClustersPageProps) {
                   {selectedClusterItem.multi_source && (
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
                       Cross-Source
+                    </span>
+                  )}
+                  {selectedClusterItem.is_fresh && (
+                    <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/20 border border-emerald-500/30 px-1.5 py-0.5 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.2)]">
+                      <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
+                      NEW
                     </span>
                   )}
                 </div>

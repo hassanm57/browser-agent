@@ -11,7 +11,8 @@ import {
   Trash2,
   ExternalLink,
   Newspaper,
-  Zap
+  Zap,
+  Sparkles
 } from "lucide-react";
 import { Banner } from "@/components/ui/banner";
 
@@ -257,6 +258,8 @@ export function DashboardPage(props: DashboardPageProps) {
     source_name: string;
     category_label: string;
     source_url: string;
+    is_fresh?: boolean;
+    first_seen_at?: string;
   }
 
   const curatedHotTopicsList: CuratedHotTopicItem[] = [];
@@ -265,6 +268,11 @@ export function DashboardPage(props: DashboardPageProps) {
   const newsIntelMap =
     props.rawSourcesData && props.rawSourcesData.news_sources_intel
       ? props.rawSourcesData.news_sources_intel
+      : {};
+
+  const headlineMetadataMap =
+    props.rawSourcesData && props.rawSourcesData.headline_sources_metadata
+      ? props.rawSourcesData.headline_sources_metadata
       : {};
 
   // Filter out non-news site navigation lines
@@ -301,11 +309,18 @@ export function DashboardPage(props: DashboardPageProps) {
     }
     registeredHeadlinesSet.add(cleanText);
     const resolvedSourceWebsiteUrl = getExactNewsSourceWebsiteUrl(sourceName, props.sourcesList);
+
+    const metaItem = headlineMetadataMap[cleanText];
+    const isArticleFresh = metaItem ? Boolean(metaItem.is_new) : false;
+    const firstSeenTime = metaItem ? metaItem.first_seen_at : undefined;
+
     curatedHotTopicsList.push({
       headline_text: cleanText,
       source_name: sourceName,
       category_label: categoryLabel,
-      source_url: resolvedSourceWebsiteUrl
+      source_url: resolvedSourceWebsiteUrl,
+      is_fresh: isArticleFresh,
+      first_seen_at: firstSeenTime
     });
   }
 
@@ -492,6 +507,12 @@ export function DashboardPage(props: DashboardPageProps) {
                   <Flame className="w-3.5 h-3.5 fill-orange-500 text-orange-500" />
                   Hot
                 </span>
+                {item.is_fresh ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.25)]">
+                    <Sparkles className="w-3 h-3 text-emerald-400" />
+                    NEW
+                  </span>
+                ) : null}
               </div>
               <div
                 className="p-2 rounded-xl text-orange-600 dark:text-orange-400/80 group-hover:text-orange-800 dark:group-hover:text-orange-200 group-hover:bg-orange-500/20 transition-all shrink-0"
@@ -535,6 +556,12 @@ export function DashboardPage(props: DashboardPageProps) {
                   <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
                   Hot
                 </span>
+                {item.is_fresh ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.25)]">
+                    <Sparkles className="w-3 h-3 text-emerald-400" />
+                    NEW
+                  </span>
+                ) : null}
               </div>
               <div
                 className="p-2 rounded-xl text-amber-600 dark:text-amber-400/80 group-hover:text-amber-800 dark:group-hover:text-amber-200 group-hover:bg-amber-500/20 transition-all shrink-0"
@@ -578,6 +605,12 @@ export function DashboardPage(props: DashboardPageProps) {
                   <Flame className="w-3.5 h-3.5 fill-yellow-500 text-yellow-500 dark:fill-yellow-300 dark:text-yellow-300" />
                   Hot
                 </span>
+                {item.is_fresh ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.25)]">
+                    <Sparkles className="w-3 h-3 text-emerald-400" />
+                    NEW
+                  </span>
+                ) : null}
               </div>
               <div
                 className="p-2 rounded-xl text-yellow-600 dark:text-yellow-300/80 group-hover:text-yellow-800 dark:group-hover:text-yellow-100 group-hover:bg-yellow-300/20 transition-all shrink-0"
@@ -623,9 +656,17 @@ export function DashboardPage(props: DashboardPageProps) {
             {rankNumber}
           </span>
           <div className="space-y-1.5 flex-1 min-w-0">
-            <p className="text-xs font-medium text-foreground group-hover:text-primary dark:text-zinc-200 dark:group-hover:text-zinc-100 transition-colors leading-relaxed line-clamp-2">
-              {item.headline_text}
-            </p>
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-xs font-medium text-foreground group-hover:text-primary dark:text-zinc-200 dark:group-hover:text-zinc-100 transition-colors leading-relaxed line-clamp-2">
+                {item.headline_text}
+              </p>
+              {item.is_fresh ? (
+                <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/20 border border-emerald-500/30 px-1.5 py-0.5 rounded-full shrink-0 shadow-[0_0_8px_rgba(16,185,129,0.2)]">
+                  <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
+                  NEW
+                </span>
+              ) : null}
+            </div>
             <div>
               <div
                 className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-sky-600 dark:text-sky-400 dark:drop-shadow-[0_0_6px_rgba(56,189,248,0.6)] group-hover:text-sky-700 dark:group-hover:text-sky-200 group-hover:underline transition-all"

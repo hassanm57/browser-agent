@@ -35,6 +35,28 @@ export function formatPipelineDate(dateString?: string | null): string {
   return `${day}-${month}-${year}, ${hours}:${minutes}${ampm}`;
 }
 
+export function formatPipelineDuration(startedAt?: string | null, finishedAt?: string | null): string {
+  if (!startedAt || !finishedAt) return "";
+  const startTimestamp = new Date(startedAt).getTime();
+  const finishTimestamp = new Date(finishedAt).getTime();
+  if (isNaN(startTimestamp) || isNaN(finishTimestamp) || finishTimestamp < startTimestamp) {
+    return "";
+  }
+
+  const totalElapsedSeconds = Math.max(0, Math.round((finishTimestamp - startTimestamp) / 1000));
+  const elapsedHours = Math.floor(totalElapsedSeconds / 3600);
+  const elapsedMinutes = Math.floor((totalElapsedSeconds % 3600) / 60);
+  const remainingSeconds = totalElapsedSeconds % 60;
+
+  if (elapsedHours > 0) {
+    return `${elapsedHours}h ${elapsedMinutes}m ${remainingSeconds}s`;
+  }
+  if (elapsedMinutes === 0) {
+    return `${remainingSeconds}s`;
+  }
+  return `${elapsedMinutes}m ${remainingSeconds}s`;
+}
+
 interface PipelinePageProps {
   availableCountries?: CountryItem[];
   selectedCountries?: string[];
@@ -104,9 +126,15 @@ export function PipelinePage(props: PipelinePageProps) {
             </span>
           </div>
           {latestRun && (
-            <p className="text-[11px] text-muted-foreground mt-0.5 font-mono">
-              Last run: {formatPipelineDate(latestRun.finished_at || latestRun.started_at)}
-            </p>
+            <div className="text-[11px] text-muted-foreground mt-0.5 font-mono space-y-0.5">
+              <p>Last run: {formatPipelineDate(latestRun.finished_at || latestRun.started_at)}</p>
+              {formatPipelineDuration(latestRun.started_at, latestRun.finished_at) && (
+                <p className="text-foreground/80 font-medium flex items-center gap-1.5">
+                  <Clock className="w-3 h-3 text-muted-foreground shrink-0" />
+                  <span>Ran for: {formatPipelineDuration(latestRun.started_at, latestRun.finished_at)}</span>
+                </p>
+              )}
+            </div>
           )}
         </div>
 
@@ -249,11 +277,16 @@ export function PipelinePage(props: PipelinePageProps) {
                 <div className="flex items-center gap-3">
                   <span className="font-mono text-[11px] text-muted-foreground/70">#{run.id}</span>
                   <span className="font-semibold text-foreground">Intelligence Run</span>
-                  <span className="text-muted-foreground flex items-center gap-1">
+                  <span className="text-muted-foreground flex items-center gap-1.5 flex-wrap">
                     <span>Ran on</span>
                     <strong className="text-foreground/90 font-medium font-mono">
                       {formatPipelineDate(run.finished_at || run.started_at)}
                     </strong>
+                    {formatPipelineDuration(run.started_at, run.finished_at) && (
+                      <span className="text-muted-foreground/80 font-mono text-[10px] bg-muted/60 px-1.5 py-0.5 rounded border border-border/40">
+                        {formatPipelineDuration(run.started_at, run.finished_at)}
+                      </span>
+                    )}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">

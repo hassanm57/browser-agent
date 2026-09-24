@@ -14,6 +14,13 @@
     "enabled": true
   },
   {
+    "name": "The Express Tribune Breaking RSS",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://tribune.com.pk/feed/latest",
+    "enabled": true
+  },
+  {
     "name": "The News International World",
     "category": "national_regional",
     "type": "web",
@@ -53,6 +60,13 @@
     "category": "geopolitics_strategy",
     "type": "web",
     "url": "https://www.foreignaffairs.com/topics/war-military-strategy",
+    "enabled": true
+  },
+  {
+    "name": "AP News Wire RSS",
+    "category": "wire_services",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:apnews.com&hl=en-US&gl=US&ceid=US:en",
     "enabled": true
   },
   {

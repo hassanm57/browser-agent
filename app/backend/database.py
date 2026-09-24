@@ -10,6 +10,109 @@ import numpy as np
 BACKEND_DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 DATABASE_FILE_PATH = os.path.join(BACKEND_DIRECTORY, "intelligence_records.db")
 
+# We locate the project root directory where the .env configuration file lives
+PROJECT_ROOT_DIRECTORY = os.path.dirname(os.path.dirname(BACKEND_DIRECTORY))
+ENV_FILE_PATH = os.path.join(PROJECT_ROOT_DIRECTORY, ".env")
+
+def sanitize_vllm_base_url(raw_endpoint_url_string):
+    # We clean up the URL to ensure it points to the OpenAI-compatible /v1 endpoint
+    cleaned_url_string = str(raw_endpoint_url_string).strip()
+
+    # Remove trailing slashes first
+    while cleaned_url_string.endswith("/"):
+        cleaned_url_string = cleaned_url_string[:-1].strip()
+
+    # If the user pasted the models list endpoint, strip /models
+    if cleaned_url_string.endswith("/models"):
+        cleaned_url_string = cleaned_url_string[:-7].strip()
+        while cleaned_url_string.endswith("/"):
+            cleaned_url_string = cleaned_url_string[:-1].strip()
+
+    # Ensure the URL ends with /v1 as expected by OpenAI client
+    if not cleaned_url_string.endswith("/v1"):
+        cleaned_url_string = cleaned_url_string + "/v1"
+
+    return cleaned_url_string
+
+def sync_settings_to_env_file(settings_dictionary):
+    # We map application setting keys to the environment variable names used in .env
+    environment_variable_key_mapping = {
+        "vllm_base_url": "VLLM_BASE_URL",
+        "vllm_api_key": "VLLM_API_KEY",
+        "llm_model_name": "LLM_MODEL",
+        "headless_mode": "HEADLESS",
+        "use_real_chrome": "USE_REAL_CHROME"
+    }
+
+    environment_updates_dictionary = {}
+    for database_key_name, environment_variable_name in environment_variable_key_mapping.items():
+        if database_key_name in settings_dictionary and settings_dictionary[database_key_name] is not None:
+            cleaned_setting_value = str(settings_dictionary[database_key_name]).strip()
+            if database_key_name == "vllm_base_url":
+                cleaned_setting_value = sanitize_vllm_base_url(cleaned_setting_value)
+            environment_updates_dictionary[environment_variable_name] = cleaned_setting_value
+
+    if len(environment_updates_dictionary) == 0:
+        return
+
+    # Step 1: Update os.environ immediately so current process sees changes
+    for env_var_name, updated_value in environment_updates_dictionary.items():
+        os.environ[env_var_name] = updated_value
+
+    # Step 2: Read existing lines in .env file
+    existing_lines_in_env_file = []
+    if os.path.exists(ENV_FILE_PATH):
+        with open(ENV_FILE_PATH, "r", encoding="utf-8") as env_file_pointer:
+            existing_lines_in_env_file = env_file_pointer.readlines()
+
+    updated_lines_for_env_file = []
+    keys_already_updated_set = set()
+
+    for line_text in existing_lines_in_env_file:
+        stripped_line = line_text.strip()
+        matched_env_variable = None
+
+        for env_var_name in environment_updates_dictionary:
+            prefix_check = env_var_name + "="
+            if stripped_line.startswith(prefix_check) or stripped_line == env_var_name:
+                matched_env_variable = env_var_name
+                break
+
+        if matched_env_variable is not None:
+            new_line_content = matched_env_variable + "=" + environment_updates_dictionary[matched_env_variable] + "\n"
+            updated_lines_for_env_file.append(new_line_content)
+            keys_already_updated_set.add(matched_env_variable)
+        else:
+            updated_lines_for_env_file.append(line_text)
+
+    # Step 3: Append any variables that were not originally present in .env
+    for env_var_name, updated_value in environment_updates_dictionary.items():
+        if env_var_name not in keys_already_updated_set:
+            new_line_content = env_var_name + "=" + updated_value + "\n"
+            updated_lines_for_env_file.append(new_line_content)
+
+    # Step 4: Write back to .env file on disk
+    with open(ENV_FILE_PATH, "w", encoding="utf-8") as env_file_pointer:
+        env_file_pointer.writelines(updated_lines_for_env_file)
+
+    # Step 5: Update trends.py module variables if it has been imported
+    try:
+        import sys
+        if "trends" in sys.modules:
+            trends_module = sys.modules["trends"]
+            if "VLLM_BASE_URL" in environment_updates_dictionary:
+                trends_module.vllm_base_url_string = environment_updates_dictionary["VLLM_BASE_URL"]
+            if "VLLM_API_KEY" in environment_updates_dictionary:
+                trends_module.vllm_api_key_string = environment_updates_dictionary["VLLM_API_KEY"]
+            if "LLM_MODEL" in environment_updates_dictionary:
+                trends_module.llm_model_name_string = environment_updates_dictionary["LLM_MODEL"]
+            if "HEADLESS" in environment_updates_dictionary:
+                trends_module.is_headless_mode_enabled = (environment_updates_dictionary["HEADLESS"] == "true")
+            if "USE_REAL_CHROME" in environment_updates_dictionary:
+                trends_module.is_real_chrome_enabled = (environment_updates_dictionary["USE_REAL_CHROME"] != "false")
+    except Exception as module_error:
+        print("Notice: Could not update trends module variables:", module_error)
+
 def get_database_connection():
     # We set detect_types and autocommit handling cleanly
     connection = sqlite3.connect(DATABASE_FILE_PATH)
@@ -17,6 +120,14 @@ def get_database_connection():
     return connection
 
 def initialize_database():
+    # Load .env into os.environ if .env file exists so database picks up current settings
+    if os.path.exists(ENV_FILE_PATH):
+        try:
+            from dotenv import load_dotenv
+            load_dotenv(ENV_FILE_PATH, override=True)
+        except Exception:
+            pass
+
     connection = get_database_connection()
     cursor = connection.cursor()
 
@@ -45,13 +156,13 @@ def initialize_database():
 
     # Default settings to seed if the table is empty
     default_settings_list = [
-        ("vllm_base_url", "http://10.13.11.214:8000/v1"),
-        ("vllm_api_key", "EMPTY"),
-        ("llm_model_name", "qwen3-14b"),
+        ("vllm_base_url", os.getenv("VLLM_BASE_URL", "http://10.13.11.75:8000/v1")),
+        ("vllm_api_key", os.getenv("VLLM_API_KEY", "EMPTY")),
+        ("llm_model_name", os.getenv("LLM_MODEL", "qwen3-14b")),
         ("llm_maximum_tokens", "8192"),
-        ("llm_timeout_seconds", "300"),
-        ("headless_mode", "true"),
-        ("use_real_chrome", "true"),
+        ("llm_timeout_seconds", "180"),
+        ("headless_mode", os.getenv("HEADLESS", "true")),
+        ("use_real_chrome", os.getenv("USE_REAL_CHROME", "true")),
         ("maximum_tweets_per_trend", "20"),
         ("maximum_scroll_rounds", "12"),
         ("number_of_trends_to_mine", "6")
@@ -60,7 +171,7 @@ def initialize_database():
     for setting_tuple in default_settings_list:
         key_name = setting_tuple[0]
         default_value = setting_tuple[1]
-        
+
         # Check if the key already exists before inserting
         cursor.execute(
             "SELECT setting_value FROM application_settings WHERE setting_key = ?",

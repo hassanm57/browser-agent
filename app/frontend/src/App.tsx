@@ -498,9 +498,18 @@ export default function App() {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ settings: updatedSettings })
-    }).catch(function (err) {
-      console.error("Failed to update settings", err);
-    });
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        if (data && data.settings) {
+          setCurrentSettings(data.settings);
+        }
+      })
+      .catch(function (err) {
+        console.error("Failed to update settings", err);
+      });
   }
 
   // Save Keywords Handler

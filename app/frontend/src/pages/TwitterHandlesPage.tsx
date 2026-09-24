@@ -93,6 +93,9 @@ export function TwitterHandlesPage(props: TwitterHandlesPageProps) {
   const [newHandleInput, setNewHandleInput] = useState<string>("");
   const [newCategoryInput, setNewCategoryInput] = useState<string>("Pakistan");
   const [selectedHandleCategoryFilter, setSelectedHandleCategoryFilter] = useState<string>("All");
+  const [handleFormError, setHandleFormError] = useState<string | null>(null);
+  const [handleFormSuccess, setHandleFormSuccess] = useState<string | null>(null);
+  const [isAddingHandle, setIsAddingHandle] = useState<boolean>(false);
 
   // Fetch handles list from backend
   const fetchHandlesList = async () => {
@@ -594,38 +597,85 @@ export function TwitterHandlesPage(props: TwitterHandlesPageProps) {
     }
   };
 
-  // Add new handle
+  // Add new handle with validation and sanitized input
   const handleAddHandleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanHandle = newHandleInput.trim().replace("@", "");
-    if (cleanHandle.length === 0) {
+    setHandleFormError(null);
+    setHandleFormSuccess(null);
+
+    let rawHandleString = newHandleInput.trim();
+
+    // Strip https://x.com/ or https://twitter.com/ prefixes if user pasted a URL
+    rawHandleString = rawHandleString.replace(/^https?:\/\/(www\.)?(twitter|x)\.com\//i, "");
+
+    // Strip any trailing query parameters like ?s=20 or trailing path segments
+    rawHandleString = rawHandleString.split("?")[0];
+    rawHandleString = rawHandleString.split("/")[0];
+
+    // Strip any leading '@' characters
+    while (rawHandleString.startsWith("@")) {
+      rawHandleString = rawHandleString.substring(1).trim();
+    }
+
+    if (rawHandleString.length === 0) {
+      setHandleFormError("Please enter a valid Twitter username or profile URL.");
       return;
     }
 
+    setIsAddingHandle(true);
     try {
       const response = await fetch(backendUrl + "/api/twitter/handles", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          handle: cleanHandle,
-          display_name: cleanHandle,
+          handle: rawHandleString,
+          display_name: rawHandleString,
           category: newCategoryInput
         })
       });
 
       if (response.ok) {
         setNewHandleInput("");
-        fetchHandlesList();
+        setHandleFormSuccess("@" + rawHandleString + " added successfully!");
+        // Reset category filter to All so the newly added handle is immediately visible
+        setSelectedHandleCategoryFilter("All");
+        await fetchHandlesList();
+
+        setTimeout(() => {
+          setHandleFormSuccess(null);
+        }, 3500);
+      } else {
+        const errorData = await response.json();
+        const errorMessage = errorData.detail || "Failed to add Twitter handle.";
+        setHandleFormError(errorMessage);
       }
     } catch (addError) {
       console.error("Error adding handle:", addError);
+      setHandleFormError("Network error occurred while saving the handle.");
+    } finally {
+      setIsAddingHandle(false);
     }
   };
 
-  // Toggle handle active/inactive
+  // Toggle handle active/inactive with instant optimistic update
   const handleToggleHandleActive = async (handleItem: TwitterHandleItem) => {
+    // Optimistic UI update: flip active status immediately
+    const updatedHandlesList: TwitterHandleItem[] = [];
+    for (let index = 0; index < handlesList.length; index++) {
+      const currentItem = handlesList[index];
+      if (currentItem.id === handleItem.id) {
+        updatedHandlesList.push({
+          ...currentItem,
+          is_active: !currentItem.is_active
+        });
+      } else {
+        updatedHandlesList.push(currentItem);
+      }
+    }
+    setHandlesList(updatedHandlesList);
+
     try {
-      await fetch(backendUrl + "/api/twitter/handles/" + handleItem.id, {
+      const response = await fetch(backendUrl + "/api/twitter/handles/" + handleItem.id, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -634,19 +684,38 @@ export function TwitterHandlesPage(props: TwitterHandlesPageProps) {
           is_active: !handleItem.is_active
         })
       });
-      fetchHandlesList();
+      if (!response.ok) {
+        fetchHandlesList();
+      }
     } catch (toggleError) {
       console.error("Error toggling handle:", toggleError);
+      fetchHandlesList();
     }
   };
 
-  // Delete handle
+  // Delete handle with instant optimistic update
   const handleDeleteHandle = async (handleId: number) => {
+    // Optimistic UI update: remove row immediately from table
+    const remainingHandlesList: TwitterHandleItem[] = [];
+    for (let index = 0; index < handlesList.length; index++) {
+      const currentItem = handlesList[index];
+      if (currentItem.id !== handleId) {
+        remainingHandlesList.push(currentItem);
+      }
+    }
+    setHandlesList(remainingHandlesList);
+    if (props.onHandlesCountChange) {
+      props.onHandlesCountChange(remainingHandlesList.length);
+    }
+
     try {
-      await fetch(backendUrl + "/api/twitter/handles/" + handleId, { method: "DELETE" });
-      fetchHandlesList();
+      const response = await fetch(backendUrl + "/api/twitter/handles/" + handleId, { method: "DELETE" });
+      if (!response.ok) {
+        fetchHandlesList();
+      }
     } catch (deleteError) {
       console.error("Error deleting handle:", deleteError);
+      fetchHandlesList();
     }
   };
 
@@ -816,7 +885,27 @@ export function TwitterHandlesPage(props: TwitterHandlesPageProps) {
   }
 
   // Category filter buttons rendered using a traditional loop
-  const availableCategoriesList = ["All", "Pakistan", "Global Think Tanks", "India Think Tanks"];
+  const baseCategoriesList = ["All", "Pakistan", "Global Think Tanks", "India Think Tanks", "General"];
+  const availableCategoriesList: string[] = [];
+  for (let bIndex = 0; bIndex < baseCategoriesList.length; bIndex++) {
+    availableCategoriesList.push(baseCategoriesList[bIndex]);
+  }
+  for (let hIndex = 0; hIndex < handlesList.length; hIndex++) {
+    const handleCategoryName = handlesList[hIndex].category;
+    if (handleCategoryName && handleCategoryName.trim().length > 0) {
+      let isAlreadyIncluded = false;
+      for (let cIndex = 0; cIndex < availableCategoriesList.length; cIndex++) {
+        if (availableCategoriesList[cIndex] === handleCategoryName) {
+          isAlreadyIncluded = true;
+          break;
+        }
+      }
+      if (!isAlreadyIncluded) {
+        availableCategoriesList.push(handleCategoryName);
+      }
+    }
+  }
+
   const categoryFilterButtons = [];
   for (let cIndex = 0; cIndex < availableCategoriesList.length; cIndex++) {
     const categoryName = availableCategoriesList[cIndex];
@@ -1248,12 +1337,15 @@ export function TwitterHandlesPage(props: TwitterHandlesPageProps) {
             onSubmit={handleAddHandleSubmit}
             className="flex flex-wrap items-center gap-2 p-3 rounded-lg border border-border/40 bg-card/40 text-xs"
           >
-            <div className="flex-1 min-w-[180px]">
+            <div className="flex-1 min-w-[200px]">
               <input
                 type="text"
                 value={newHandleInput}
-                onChange={(e) => setNewHandleInput(e.target.value)}
-                placeholder="Enter handle e.g. ISSIslamabad"
+                onChange={(e) => {
+                  setNewHandleInput(e.target.value);
+                  if (handleFormError) setHandleFormError(null);
+                }}
+                placeholder="Enter handle or URL e.g. ISSIslamabad or https://x.com/ISSIslamabad"
                 className="w-full px-3 py-1.5 rounded bg-background border border-border/50 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-zinc-500 text-xs"
               />
             </div>
@@ -1269,12 +1361,28 @@ export function TwitterHandlesPage(props: TwitterHandlesPageProps) {
             </select>
             <button
               type="submit"
-              className="flex items-center gap-1 px-3 py-1.5 rounded bg-foreground text-background font-medium hover:bg-foreground/90 transition-colors text-xs"
+              disabled={isAddingHandle}
+              className="flex items-center gap-1 px-3 py-1.5 rounded bg-foreground text-background font-medium hover:bg-foreground/90 transition-colors text-xs disabled:opacity-50 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              Add Handle
+              <span>{isAddingHandle ? "Adding..." : "Add Handle"}</span>
             </button>
           </form>
+
+          {/* Feedback banners for handle operations */}
+          {handleFormError && (
+            <div className="flex items-center gap-2 px-3 py-2 rounded bg-rose-500/10 border border-rose-500/25 text-rose-500 dark:text-rose-400 text-xs animate-in fade-in-50">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{handleFormError}</span>
+            </div>
+          )}
+
+          {handleFormSuccess && (
+            <div className="flex items-center gap-2 px-3 py-2 rounded bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs animate-in fade-in-50">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{handleFormSuccess}</span>
+            </div>
+          )}
 
           {/* Category Filter for Handles */}
           <div className="flex items-center gap-2 text-xs">

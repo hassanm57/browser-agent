@@ -35,7 +35,9 @@ from app.backend.database import (
     delete_twitter_handle,
     get_latest_twitter_scrape_run,
     get_all_scraped_tweets,
-    clear_all_scraped_tweets
+    clear_all_scraped_tweets,
+    sync_settings_to_env_file,
+    sanitize_vllm_base_url
 )
 from app.backend.twitter_handles_runner import run_parallel_twitter_handles_pipeline
 import trends
@@ -207,8 +209,21 @@ def get_current_settings():
 
 @app.put("/api/settings")
 def update_multiple_settings(update_payload: SettingsUpdateModel):
+    # We sanitize settings values and persist them to both SQLite and the .env file
+    sanitized_settings_dictionary = {}
+
     for key_name, value_string in update_payload.settings.items():
-        update_setting_value(key_name, value_string)
+        cleaned_setting_value = str(value_string).strip()
+        # If the user changed the model server endpoint, ensure it conforms to /v1
+        if key_name == "vllm_base_url":
+            cleaned_setting_value = sanitize_vllm_base_url(cleaned_setting_value)
+
+        sanitized_settings_dictionary[key_name] = cleaned_setting_value
+        update_setting_value(key_name, cleaned_setting_value)
+
+    # Synchronize the updated settings into the .env file on disk and os.environ
+    sync_settings_to_env_file(sanitized_settings_dictionary)
+
     return {"message": "Settings updated successfully", "settings": get_all_settings()}
 
 # ----------------- RUNS & HISTORY API -----------------
@@ -509,14 +524,35 @@ def get_twitter_handles_endpoint():
     handles = get_all_twitter_handles()
     return handles
 
+def sanitize_twitter_handle_string(raw_handle_input_string):
+    # We strip URLs, query strings, path segments, and @ symbols from the handle input
+    cleaned_string = str(raw_handle_input_string).strip()
+
+    # Remove https://x.com/ or https://twitter.com/ prefixes
+    cleaned_string = re.sub(r"^https?://(www\.)?(twitter|x)\.com/", "", cleaned_string, flags=re.IGNORECASE)
+
+    # Remove any query parameters like ?s=20
+    cleaned_string = cleaned_string.split("?")[0]
+
+    # Remove any additional path segments or slashes
+    cleaned_string = cleaned_string.split("/")[0]
+
+    # Strip any leading @ symbols and whitespace
+    cleaned_string = cleaned_string.strip().lstrip("@").strip()
+
+    return cleaned_string
+
 @app.post("/api/twitter/handles")
 def create_twitter_handle_endpoint(payload: TwitterHandleCreateModel):
     # Adds a new handle to the database with validation
-    cleaned_handle = payload.handle.strip().lstrip("@")
+    cleaned_handle = sanitize_twitter_handle_string(payload.handle)
     if not re.match(r'^[A-Za-z0-9_]{1,50}$', cleaned_handle):
         raise HTTPException(status_code=400, detail="Invalid Twitter handle format. Use letters, numbers, and underscores only (max 50 chars).")
 
     clean_display_name = re.sub(r'<[^>]*>', '', payload.display_name or "").strip()[:100]
+    if len(clean_display_name) == 0 or clean_display_name == payload.handle:
+        clean_display_name = cleaned_handle
+
     clean_category = re.sub(r'[^a-zA-Z0-9\s\-]', '', payload.category or "General").strip()[:50]
     if len(clean_category) == 0:
         clean_category = "General"
@@ -526,7 +562,12 @@ def create_twitter_handle_endpoint(payload: TwitterHandleCreateModel):
         display_name_string=clean_display_name,
         category_string=clean_category
     )
-    return {"message": "Handle saved successfully", "id": new_id}
+    return {
+        "message": "Handle saved successfully",
+        "id": new_id,
+        "handle": cleaned_handle,
+        "category": clean_category
+    }
 
 @app.put("/api/twitter/handles/{handle_identifier}")
 def update_twitter_handle_endpoint(handle_identifier: int, payload: TwitterHandleUpdateModel):
@@ -542,13 +583,13 @@ def update_twitter_handle_endpoint(handle_identifier: int, payload: TwitterHandl
         category_string=clean_category,
         is_active_boolean=payload.is_active
     )
-    return {"message": "Handle updated successfully"}
+    return {"message": "Handle updated successfully", "id": handle_identifier}
 
 @app.delete("/api/twitter/handles/{handle_identifier}")
 def delete_twitter_handle_endpoint(handle_identifier: int):
     # Deletes a handle from the database
     delete_twitter_handle(handle_identifier)
-    return {"message": "Handle deleted successfully"}
+    return {"message": "Handle deleted successfully", "id": handle_identifier}
 
 @app.get("/api/twitter/tweets")
 def get_twitter_tweets_endpoint(

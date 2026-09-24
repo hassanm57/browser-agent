@@ -3852,6 +3852,50 @@ def prioritize_indian_defence_topics_first(topics_list):
     return reordered_topics[:15]
 
 
+BIG_NEWS_OUTLETS_INDICATORS = [
+    "express tribune", "tribune.com.pk", "tribune",
+    "bbc", "bbc world", "bbc.co.uk", "bbc.com",
+    "ap news", "apnews", "associated press",
+    "the news international", "thenews.com.pk", "thenews",
+    "reuters", "reuters.com",
+    "geo tv", "geo news", "geo.tv",
+    "dawn news", "dawn.com", "dawn"
+]
+
+
+def is_big_news_source_name_or_url(source_name_string, source_url_string=""):
+    # Checks if a source belongs to major international or national news outlets:
+    # Express Tribune, BBC, AP News, The News International, Reuters, Geo TV, Dawn News
+    combined_string = (str(source_name_string) + " " + str(source_url_string)).lower()
+    for indicator in BIG_NEWS_OUTLETS_INDICATORS:
+        if indicator in combined_string:
+            return True
+    return False
+
+
+def topic_has_big_news_source(topic_item):
+    # Returns True if any source of this topic belongs to one of the major big news organizations
+    topic_sources_list = topic_item.get("sources", [])
+    for source_record in topic_sources_list:
+        if isinstance(source_record, dict):
+            source_name = source_record.get("source_name", "")
+            source_url = source_record.get("url", "")
+            if is_big_news_source_name_or_url(source_name, source_url):
+                return True
+
+    # Check top-level source fields if present
+    top_source_name = topic_item.get("source_name", "")
+    top_source_url = topic_item.get("source_url", "")
+    if is_big_news_source_name_or_url(top_source_name, top_source_url):
+        return True
+
+    # Check primary headline or label if Geo front page
+    if topic_item.get("is_geo_frontpage_topic"):
+        return True
+
+    return False
+
+
 def clean_headline_for_topic_label(raw_headline_text):
     # Strip attribution prefixes and leading fluff from headlines to keep labels concise and crisp
     cleaned_label = raw_headline_text.strip()
@@ -6866,7 +6910,10 @@ def sort_topics_by_editorial_importance(topics_list):
     tier_1_keywords_list = [
         "geo tv", "geo news", "geo.tv", "dawn news", "dawn.com",
         "express tribune", "tribune.com.pk", "tribune",
-        "bbc", "bbc world", "bbc.co.uk", "reuters", "the news international", "thenews.com.pk"
+        "bbc", "bbc world", "bbc.co.uk", "bbc.com",
+        "ap news", "apnews", "associated press",
+        "reuters", "reuters.com",
+        "the news international", "thenews.com.pk", "thenews"
     ]
 
     tier_2_keywords_list = [
@@ -6927,6 +6974,8 @@ def sort_topics_by_editorial_importance(topics_list):
                     normalized_tier_1_identifier = "tribune"
                 elif "bbc" in combined_source_text:
                     normalized_tier_1_identifier = "bbc"
+                elif "ap news" in combined_source_text or "apnews" in combined_source_text or "associated press" in combined_source_text:
+                    normalized_tier_1_identifier = "apnews"
                 elif "reuters" in combined_source_text:
                     normalized_tier_1_identifier = "reuters"
                 elif "the news" in combined_source_text or "thenews" in combined_source_text:
@@ -7070,10 +7119,12 @@ def sort_topics_by_editorial_importance(topics_list):
         sorted_tier_2_topics.append(record_entry["topic"])
 
     # Strict Placement Constraints:
-    # 1. Rank #1 (index 0): The top breaking lead story.
+    # 1. Rank #1 (index 0): The top breaking lead story (from major news organizations).
     # 2. Rank #2 (index 1): Geo TV Front Page (STRICTLY LOCKED at Position 2).
-    # 3. Rank #3 onwards: Fresh news discovered in the latest run is displayed at the top,
-    #    followed by older / continuing news stories.
+    # 3. Ranks #3, #4, #5, #6, #7: STRICTLY from Big News Sites (Express Tribune, BBC, AP News, The News International, Reuters, Geo TV, Dawn News)
+    #    - Top trend topic / breaking news only.
+    #    - Fresh news from big news sites is prioritized at the top, followed by older continuing big news stories.
+    # 4. Rank #8 onwards: Remaining topics (regional defense blogs, think tanks, specialist analyses).
 
     # Locate and extract Geo TV Front Page topic
     geo_topic_placement_index = -1
@@ -7097,28 +7148,46 @@ def sort_topics_by_editorial_importance(topics_list):
     if geo_topic_placement_index != -1:
         geo_topic_item = sorted_topics_list.pop(geo_topic_placement_index)
 
-    # Rank 1: Top Breaking Lead story
-    top_breaking_topic = None
-    if len(sorted_topics_list) > 0:
-        top_breaking_topic = sorted_topics_list.pop(0)
-
-    # Collect all remaining topics from Tier 1 (editorial scores) and Tier 2 (relevance scores)
+    # Collect all remaining candidate topics from Tier 1 (editorial scores) and Tier 2 (relevance scores)
     all_remaining_candidate_topics = []
     for topic_item in sorted_topics_list:
         all_remaining_candidate_topics.append(topic_item)
     for topic_item in sorted_tier_2_topics:
         all_remaining_candidate_topics.append(topic_item)
 
-    # Partition remaining topics into fresh topics (new in latest run) and older topics
-    # Preserving editorial order within each subset
-    fresh_remaining_topics_list = []
-    older_remaining_topics_list = []
+    # Separate candidates into Big News topics and Other (defense/regional) topics.
+    # The user requires that topics 1 through 7 MUST be strictly from major news organizations:
+    # Express Tribune, BBC, AP News, The News International, Reuters, Geo TV, Dawn News.
+    big_news_topics_pool = []
+    other_topics_pool = []
 
-    for remaining_topic in all_remaining_candidate_topics:
-        if remaining_topic.get("is_fresh", False):
-            fresh_remaining_topics_list.append(remaining_topic)
+    for candidate_topic in all_remaining_candidate_topics:
+        if topic_has_big_news_source(candidate_topic):
+            big_news_topics_pool.append(candidate_topic)
         else:
-            older_remaining_topics_list.append(remaining_topic)
+            other_topics_pool.append(candidate_topic)
+
+    # Order big news topics: fresh breaking stories first, then older continuing stories
+    fresh_big_news_list = []
+    older_big_news_list = []
+    for bn_topic in big_news_topics_pool:
+        if bn_topic.get("is_fresh", False):
+            fresh_big_news_list.append(bn_topic)
+        else:
+            older_big_news_list.append(bn_topic)
+
+    ordered_big_news_list = []
+    for f_bn in fresh_big_news_list:
+        ordered_big_news_list.append(f_bn)
+    for o_bn in older_big_news_list:
+        ordered_big_news_list.append(o_bn)
+
+    # Rank 1: Top Breaking Lead story (drawn from big news pool)
+    top_breaking_topic = None
+    if len(ordered_big_news_list) > 0:
+        top_breaking_topic = ordered_big_news_list.pop(0)
+    elif len(all_remaining_candidate_topics) > 0:
+        top_breaking_topic = all_remaining_candidate_topics.pop(0)
 
     final_ordered_topics_list = []
     if top_breaking_topic is not None:
@@ -7126,11 +7195,33 @@ def sort_topics_by_editorial_importance(topics_list):
     if geo_topic_item is not None:
         final_ordered_topics_list.append(geo_topic_item)
 
-    for fresh_item in fresh_remaining_topics_list:
-        final_ordered_topics_list.append(fresh_item)
+    # Strict Requirement: Topics 3, 4, 5, 6, 7 MUST be from Big News Sites:
+    # Express Tribune, BBC, AP News, The News International, Reuters (and Geo TV / Dawn).
+    # Top trend topic / breaking news only.
+    # Pull big news topics until positions up to 7 are filled (or pool is exhausted).
+    while len(final_ordered_topics_list) < 7 and len(ordered_big_news_list) > 0:
+        next_bn_topic = ordered_big_news_list.pop(0)
+        final_ordered_topics_list.append(next_bn_topic)
 
-    for older_item in older_remaining_topics_list:
-        final_ordered_topics_list.append(older_item)
+    # Rank 8 onwards:
+    # 1. Any remaining big news topics (if more than 7)
+    for remaining_bn in ordered_big_news_list:
+        final_ordered_topics_list.append(remaining_bn)
+
+    # 2. Regional defense, think tanks, and specialist developments (Indian Defence News, IDRW, IISS, etc.)
+    # Prioritizing fresh defense developments first, then continuing defense stories
+    fresh_other_list = []
+    older_other_list = []
+    for other_t in other_topics_pool:
+        if other_t.get("is_fresh", False):
+            fresh_other_list.append(other_t)
+        else:
+            older_other_list.append(other_t)
+
+    for f_oth in fresh_other_list:
+        final_ordered_topics_list.append(f_oth)
+    for o_oth in older_other_list:
+        final_ordered_topics_list.append(o_oth)
 
     return final_ordered_topics_list
 
@@ -7141,17 +7232,41 @@ def generate_fallback_topics_from_headlines(news_sources_intel_dictionary, count
     collected_topics_list = []
     registered_labels_list = []
 
-    # Priority 1: Indian defence sources
+    # Priority 1: Big news sources (The Express Tribune, BBC, AP News, The News International, Reuters, Dawn, Geo TV)
+    # Priority 2: Indian defence sources
+    # Priority 3: Other sources
+    big_news_source_keys = []
     indian_source_keys = []
     other_source_keys = []
 
     for source_name in news_sources_intel_dictionary:
-        if is_indian_defence_source_name_or_url(source_name):
+        if is_big_news_source_name_or_url(source_name):
+            big_news_source_keys.append(source_name)
+        elif is_indian_defence_source_name_or_url(source_name):
             indian_source_keys.append(source_name)
         else:
             other_source_keys.append(source_name)
 
-    # Process Indian defence headlines first
+    # Process Big News headlines first
+    for source_name in big_news_source_keys:
+        headlines = news_sources_intel_dictionary.get(source_name, [])
+        for headline in headlines:
+            if len(collected_topics_list) >= target_topics_count:
+                break
+            cleaned_topic_label = clean_headline_for_topic_label(headline)
+            if cleaned_topic_label in registered_labels_list:
+                continue
+            registered_labels_list.append(cleaned_topic_label)
+            terms = extract_key_phrases_from_headline(headline)
+            boolean_query = create_boolean_query_from_terms(terms, cleaned_topic_label)
+            collected_topics_list.append({
+                "label": cleaned_topic_label,
+                "category": "general",
+                "boolean_query": boolean_query,
+                "terms": terms
+            })
+
+    # Process Indian defence headlines second
     for source_name in indian_source_keys:
         headlines = news_sources_intel_dictionary.get(source_name, [])
         for headline in headlines:

@@ -1331,6 +1331,18 @@ def is_academic_essay_or_opinion_noise(candidate_headline_text):
     if re.match(r'^(opinion|editorial|op-ed|column|perspective)\s*[:\|–-]', text_lower):
         return True
 
+    # Historical retrospective war markers and static listicles (not current breaking news)
+    if re.search(r'\b(commemorat\w+|anniversary of)\s+(the\s+)?19\d\d\b', text_lower):
+        return True
+    if re.search(r'\b19\d{2}\s*[-–]\s*(present|\d{4})\b', text_lower):
+        return True
+    if text_lower.startswith("full list of ") or "major military exercises of india, list" in text_lower:
+        return True
+    if re.search(r'\bhow india took the war inside pakistan in just \d+ days\b', text_lower):
+        return True
+    if re.search(r'\b(\d+-million-year-old fossil|ancient fossil found)\b', text_lower):
+        return True
+
     return False
 
 def is_navigation_or_tagline_noise(candidate_headline_text):
@@ -4973,11 +4985,11 @@ def group_headlines_into_story_clusters(
                     next_single_cluster_id = next_single_cluster_id + 1
 
         elif AGGLOMERATIVE_AVAILABLE:
-            print(f"    Running Agglomerative Clustering fallback (average linkage, distance_threshold={clustering_distance_threshold})...")
+            print(f"    Running Agglomerative Clustering fallback (complete linkage, distance_threshold={clustering_distance_threshold})...")
             agglomerative_clusterer = AgglomerativeClustering(
                 n_clusters=None,
                 metric="precomputed",
-                linkage="average",
+                linkage="complete",
                 distance_threshold=clustering_distance_threshold
             )
             raw_cluster_labels = agglomerative_clusterer.fit_predict(dense_distance_matrix)
@@ -5090,6 +5102,64 @@ def group_headlines_into_story_clusters(
                     highest_similarity_sum = current_row_sum
                     medoid_local_index = row_index
             representative_headline = cluster_headlines_list[medoid_local_index]
+
+            # Medoid similarity sanity check to prevent chaining spillover:
+            # Any member whose similarity to the medoid is below 0.48 is ejected
+            # to become its own standalone single-story cluster so no article is lost.
+            tight_member_indices = []
+            ejected_member_indices = []
+            for local_member_index in range(len(member_indices)):
+                similarity_to_medoid = float(pairwise_similarity_matrix[medoid_local_index][local_member_index])
+                if similarity_to_medoid >= 0.48:
+                    tight_member_indices.append(member_indices[local_member_index])
+                else:
+                    ejected_member_indices.append(member_indices[local_member_index])
+
+            # If any outliers were ejected, update member_indices to the tight subset
+            if len(ejected_member_indices) > 0 and len(tight_member_indices) > 0:
+                member_indices = tight_member_indices
+                # Rebuild the cluster headlines and publishers for the tight subset
+                cluster_headlines_list = []
+                cluster_source_names_list = []
+                cluster_publishers_set = set()
+                for member_index in member_indices:
+                    clean_member_headline = all_headlines_flat_list[member_index]
+                    cluster_headlines_list.append(clean_member_headline)
+                    source_name = all_source_names_flat_list[member_index]
+                    canonical_pub = all_canonical_publishers_list[member_index]
+                    cluster_publishers_set.add(canonical_pub)
+                    if source_name not in cluster_source_names_list:
+                        cluster_source_names_list.append(source_name)
+
+                # Each ejected article is preserved by creating a standalone cluster for it
+                for ejected_index in ejected_member_indices:
+                    ejected_hl = all_headlines_flat_list[ejected_index]
+                    ejected_source = all_source_names_flat_list[ejected_index]
+                    ejected_pub = all_canonical_publishers_list[ejected_index]
+                    ejected_meta = {}
+                    if headline_sources_metadata_map is not None and ejected_hl in headline_sources_metadata_map:
+                        ejected_meta = headline_sources_metadata_map[ejected_hl]
+                    ejected_fresh = bool(ejected_meta.get("is_new", False))
+                    output_clusters_list.append({
+                        "cluster_id": cluster_id_counter,
+                        "representative_headline": ejected_hl,
+                        "headlines": [ejected_hl],
+                        "source_names": [ejected_pub],
+                        "articles": [{
+                            "headline": ejected_hl,
+                            "source_name": ejected_pub,
+                            "url": ejected_meta.get("url", ""),
+                            "summary": ejected_meta.get("summary", ""),
+                            "is_fresh": ejected_fresh,
+                            "first_seen_at": ejected_meta.get("first_seen_at", "")
+                        }],
+                        "headline_count": 1,
+                        "multi_source": False,
+                        "fresh_headlines_count": 1 if ejected_fresh else 0,
+                        "has_new_activity": ejected_fresh,
+                        "is_fresh": ejected_fresh
+                    })
+                    cluster_id_counter = cluster_id_counter + 1
         else:
             # Fallback: pick longest headline
             representative_headline = cluster_headlines_list[0]

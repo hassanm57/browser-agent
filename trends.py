@@ -1286,7 +1286,6 @@ def is_academic_essay_or_opinion_noise(candidate_headline_text):
         "rethinking ",
         "towards a new ",
         "toward a new ",
-        "the future of ",
         "the dilemma of ",
         "what to expect from ",
         "the tragedy of ",
@@ -1319,7 +1318,6 @@ def is_academic_essay_or_opinion_noise(candidate_headline_text):
         "working paper:",
         "occasional paper:",
         "policy brief:",
-        "special report:",
         "in memoriam:",
         "annual report 20"
     ]

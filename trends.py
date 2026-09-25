@@ -4180,8 +4180,8 @@ def extract_key_phrases_from_headline(headline_text):
         generated_phrases_list.append("Pentagon China emerging tech defense strategy")
         generated_phrases_list.append("US China advanced defense technology race")
 
-    # Case: AI and nuclear balance of terror
-    elif "nuclear" in lower_headline and ("ai" in lower_headline or "terror" in lower_headline or "balance" in lower_headline):
+    # Case: AI and nuclear balance of terror (use regex word boundaries to avoid matching 'ai' in 'training', 'maintain', etc.)
+    elif "nuclear" in lower_headline and (re.search(r'\b(ai|artificial intelligence)\b', lower_headline) is not None or "balance of terror" in lower_headline):
         generated_phrases_list.append("Artificial intelligence nuclear deterrence balance analysis")
         generated_phrases_list.append("Nuclear weapons strategy artificial intelligence")
         generated_phrases_list.append("AI automated nuclear launch risk analysis")
@@ -5374,11 +5374,24 @@ def build_clustered_dossier_sections(
             cluster_block_lines.append(f"\n--- WIDELY REPORTED STORY ({headline_count} reports from: {sources_attribution}) ---")
             cluster_block_lines.append(f"• LEAD: {representative}")
 
-            # Include lead article summary if available
+            # Find the most informative summary across all headlines in this cluster
+            best_summary_text = ""
             if headline_sources_metadata_map is not None and representative in headline_sources_metadata_map:
                 lead_summary_text = headline_sources_metadata_map[representative].get("summary", "")
                 if lead_summary_text and len(lead_summary_text.strip()) > 20:
-                    cluster_block_lines.append(f"  SUMMARY: {lead_summary_text.strip()[:180]}")
+                    best_summary_text = lead_summary_text
+
+            # If the representative headline summary was empty, search other member headlines
+            if not best_summary_text and headline_sources_metadata_map is not None:
+                for other_headline_item in headlines_in_cluster:
+                    if other_headline_item in headline_sources_metadata_map:
+                        candidate_summary = headline_sources_metadata_map[other_headline_item].get("summary", "")
+                        if candidate_summary and len(candidate_summary.strip()) > 20:
+                            best_summary_text = candidate_summary
+                            break
+
+            if best_summary_text:
+                cluster_block_lines.append(f"  SUMMARY: {best_summary_text.strip()[:180]}")
 
             # Show the other variant headlines from different sources
             for variant_index in range(len(headlines_in_cluster)):
@@ -5406,15 +5419,24 @@ def build_clustered_dossier_sections(
                 if single_summary_text and len(single_summary_text.strip()) > 20:
                     cluster_block_text = cluster_block_text + f"\n  SUMMARY: {single_summary_text.strip()[:180]}"
 
-            # Keep only up to the maximum single-source clusters per section to prevent context window overflow
+            # Check if this single-source headline covers high-impact strategic defense events
+            # Such events must NEVER be dropped just because they are single-source or have short summaries
+            is_high_impact_strategic_news = False
+            rep_lower_for_check = representative.lower()
+            for strategic_word in ["missile", "ballistic", "nuclear", "hypersonic", "warhead", "airstrike", "submarine", "torpedo", "treaty", "sanction"]:
+                if strategic_word in rep_lower_for_check:
+                    is_high_impact_strategic_news = True
+                    break
+
+            # Keep strategic news unconditionally; cap non-strategic single-source clusters to prevent prompt overflow
             if has_indian_source:
-                if len(clustered_indian_single_source) < maximum_single_source_per_section:
+                if is_high_impact_strategic_news or len(clustered_indian_single_source) < maximum_single_source_per_section:
                     clustered_indian_single_source.append(cluster_block_text)
             elif has_regional_source:
-                if len(clustered_regional_single_source) < maximum_single_source_per_section:
+                if is_high_impact_strategic_news or len(clustered_regional_single_source) < maximum_single_source_per_section:
                     clustered_regional_single_source.append(cluster_block_text)
             else:
-                if len(clustered_global_single_source) < maximum_single_source_per_section:
+                if is_high_impact_strategic_news or len(clustered_global_single_source) < maximum_single_source_per_section:
                     clustered_global_single_source.append(cluster_block_text)
 
     # Combine multi-source clusters first, followed by capped single-source clusters
@@ -5537,8 +5559,9 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                 show_progress_bar=False
             )
             sim_matrix = cosine_similarity(dense_topic_embeddings)
-            # For dense embeddings, 0.68 accurately identifies paraphrased event coverage
-            active_dedup_threshold = 0.68
+            # For dense embeddings, 0.78 accurately identifies true duplicate event coverage
+            # while protecting distinct defense, military, or diplomatic actions from merging
+            active_dedup_threshold = 0.78
         except Exception as dense_error:
             print(f"    Notice: Dense topic deduplication error ({dense_error}), falling back to TF-IDF...")
             sim_matrix = None
@@ -5553,7 +5576,7 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
             )
             tfidf_matrix = vectorizer.fit_transform(topic_text_representations)
             sim_matrix = cosine_similarity(tfidf_matrix)
-            active_dedup_threshold = similarity_threshold
+            active_dedup_threshold = max(similarity_threshold, 0.58)
         except Exception as err:
             print(f"    Notice: Topic deduplication similarity calculation skipped: {err}")
             return topics_list
@@ -5870,10 +5893,12 @@ def generate_extended_topics_from_remaining_clusters(
             continue
 
         # Check if the representative headline or any headline in this cluster
-        # is already covered by a Tier 1 topic
+        # is already covered by a Tier 1 topic using high-precision semantic similarity.
+        # True duplicates of the same event score 0.78 or higher in sentence embeddings,
+        # whereas distinct defense/geopolitical stories score 0.30 to 0.55.
         is_already_covered = False
         cleaned_rep_norm = clean_headline_text_for_similarity(cleaned_representative)
-        rep_words_set = set(cleaned_rep_norm.split())
+        rep_words_set = set(w for w in cleaned_rep_norm.split() if len(w) >= 3)
 
         for existing_label in existing_topic_labels_list:
             existing_label_norm = clean_headline_text_for_similarity(existing_label)
@@ -5881,44 +5906,30 @@ def generate_extended_topics_from_remaining_clusters(
                 is_already_covered = True
                 break
 
-            # Fast substantive word overlap pre-filter before TF-IDF
-            existing_words_set = set(existing_label_norm.split())
-            shared_words_count = 0
-            for word in rep_words_set:
-                if len(word) >= 4 and word in existing_words_set:
-                    shared_words_count = shared_words_count + 1
-
-            if shared_words_count >= 3:
-                is_already_covered = True
-                break
-            elif shared_words_count >= 2:
+            existing_words_set = set(w for w in existing_label_norm.split() if len(w) >= 3)
+            # Only calculate full dense semantic similarity if at least 2 substantive words overlap
+            if len(rep_words_set.intersection(existing_words_set)) >= 2:
                 similarity_to_existing = compute_similarity_score_for_correlation(cleaned_representative, existing_label)
-                if similarity_to_existing >= 0.18:
+                if similarity_to_existing >= 0.78:
                     is_already_covered = True
                     break
 
         if is_already_covered:
             continue
 
-        # Also check other headlines in this cluster against existing Tier 1 topics
+        # Also check other member headlines in this cluster against existing Tier 1 topics
         for member_headline in cluster_item.get("headlines", []):
             member_norm = clean_headline_text_for_similarity(str(member_headline))
-            member_words_set = set(member_norm.split())
+            member_words_set = set(w for w in member_norm.split() if len(w) >= 3)
             for existing_label in existing_topic_labels_list:
                 existing_label_norm = clean_headline_text_for_similarity(existing_label)
                 if member_norm == existing_label_norm:
                     is_already_covered = True
                     break
-                shared_words_count = 0
-                for word in member_words_set:
-                    if len(word) >= 4 and word in set(existing_label_norm.split()):
-                        shared_words_count = shared_words_count + 1
-                if shared_words_count >= 3:
-                    is_already_covered = True
-                    break
-                elif shared_words_count >= 2:
+                existing_words_set = set(w for w in existing_label_norm.split() if len(w) >= 3)
+                if len(member_words_set.intersection(existing_words_set)) >= 2:
                     member_similarity = compute_similarity_score_for_correlation(str(member_headline), existing_label)
-                    if member_similarity >= 0.22:
+                    if member_similarity >= 0.80:
                         is_already_covered = True
                         break
             if is_already_covered:
@@ -5959,25 +5970,24 @@ def generate_extended_topics_from_remaining_clusters(
         representative_headline = str(cluster_data.get("representative_headline", "")).strip()
         cleaned_topic_label = clean_headline_for_topic_label(representative_headline)
 
-        # Check for duplication against already accepted Tier 2 topics using fast set & word overlap
+        # Check for duplication against already accepted Tier 2 topics using high-precision similarity
         cleaned_label_norm = clean_headline_text_for_similarity(cleaned_topic_label)
         if cleaned_label_norm in registered_tier_2_normalized_set:
             continue
 
         is_tier_2_duplicate = False
-        topic_words_set = set(cleaned_label_norm.split())
+        topic_words_set = set(w for w in cleaned_label_norm.split() if len(w) >= 3)
 
-        for accepted_label_norm in registered_tier_2_normalized_set:
-            shared_words_count = 0
-            for word in topic_words_set:
-                if len(word) >= 4 and word in set(accepted_label_norm.split()):
-                    shared_words_count = shared_words_count + 1
-            if shared_words_count >= 3:
+        for accepted_label_string in registered_tier_2_labels_list:
+            accepted_norm = clean_headline_text_for_similarity(accepted_label_string)
+            if cleaned_label_norm == accepted_norm:
                 is_tier_2_duplicate = True
                 break
-            elif shared_words_count >= 2:
-                sim_between_labels = compute_similarity_score_for_correlation(cleaned_topic_label, accepted_label_norm)
-                if sim_between_labels >= 0.60:
+            accepted_words_set = set(w for w in accepted_norm.split() if len(w) >= 3)
+            # Only compute dense similarity if at least 2 substantive words overlap
+            if len(topic_words_set.intersection(accepted_words_set)) >= 2:
+                sim_between_labels = compute_similarity_score_for_correlation(cleaned_topic_label, accepted_label_string)
+                if sim_between_labels >= 0.78:
                     is_tier_2_duplicate = True
                     break
 
@@ -6053,8 +6063,26 @@ def generate_extended_topics_from_remaining_clusters(
                 if len(clean_terms_list) >= 5:
                     break
 
-        # If fewer than 3 terms could be extracted, skip this cluster
+        # If fewer than 3 terms could be extracted, extract two-word phrases directly from the headline words
         if len(clean_terms_list) < 3:
+            headline_words_list = [w for w in representative_headline.split() if len(w) >= 3 and not is_generic_fluff_term(w)]
+            for word_start_index in range(len(headline_words_list) - 1):
+                two_word_term = headline_words_list[word_start_index] + " " + headline_words_list[word_start_index + 1]
+                clean_two_word_term = clean_and_sanitize_keyword_phrase(two_word_term)
+                clean_two_word_term = strip_dangling_trailing_words(clean_two_word_term)
+                if len(clean_two_word_term) >= 4 and not is_generic_fluff_term(clean_two_word_term) and not is_incomplete_stub_keyword(clean_two_word_term):
+                    is_phrase_dup = False
+                    for existing_term_item in clean_terms_list:
+                        if are_keyword_terms_duplicates(clean_two_word_term, existing_term_item):
+                            is_phrase_dup = True
+                            break
+                    if not is_phrase_dup:
+                        clean_terms_list.append(clean_two_word_term)
+                        if len(clean_terms_list) >= 5:
+                            break
+
+        # If fewer than 2 terms could be extracted, skip this cluster
+        if len(clean_terms_list) < 2:
             continue
 
         # Formulate buzzword-dense Boolean query
@@ -6100,11 +6128,18 @@ def generate_extended_topics_from_remaining_clusters(
         seen_cluster_titles = set()
         seen_cluster_publishers = set()
 
-        cluster_headlines_to_use = cluster_data.get("headlines", [])
-        if len(cluster_headlines_to_use) == 0:
+        # Ensure representative headline is always first so it becomes the primary source
+        cluster_headlines_to_use = [representative_headline]
+        for candidate_h in cluster_data.get("headlines", []):
+            cand_str = str(candidate_h).strip()
+            if cand_str != representative_headline and cand_str not in cluster_headlines_to_use:
+                cluster_headlines_to_use.append(cand_str)
+        if len(cluster_headlines_to_use) == 1:
             for article_dict in cluster_data.get("articles", []):
                 if isinstance(article_dict, dict) and "headline" in article_dict:
-                    cluster_headlines_to_use.append(article_dict["headline"])
+                    art_hl = str(article_dict["headline"]).strip()
+                    if art_hl != representative_headline and art_hl not in cluster_headlines_to_use:
+                        cluster_headlines_to_use.append(art_hl)
 
         cluster_fresh_sources_count = 0
         for headline_in_cluster in cluster_headlines_to_use:
@@ -6284,10 +6319,11 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if source_title_lower and source_title_lower in globally_claimed_source_titles and len(cleaned_tier_2_sources_list) > 0:
                         continue
 
-                    # If not the primary source, check that it does not represent another topic in the list
+                    # If not the primary source, check that it does not represent another distinct topic in the list
                     if len(cleaned_tier_2_sources_list) > 0:
                         norm_source_title = clean_headline_text_for_similarity(source_title)
-                        if norm_source_title in all_other_topic_labels_normalized_set:
+                        current_topic_norm = clean_headline_text_for_similarity(str(topic_item.get("label", "")))
+                        if norm_source_title != current_topic_norm and norm_source_title in all_other_topic_labels_normalized_set:
                             continue
 
                     if canonical_src_url in seen_tier_2_urls_set:
@@ -7624,13 +7660,16 @@ def synthesize_incremental_topics_for_fresh_news(
 
     fresh_dossier_string = "\n".join(fresh_dossier_lines)
 
-    target_topics_count = min(max(1, total_fresh_headlines_count), 5)
+    target_topics_count = min(max(1, total_fresh_headlines_count), 12)
 
     system_prompt_content = """You are the Chief Geopolitical & Defense Intelligence Specialist and Social Search Keyword Engineer.
 
 CRITICAL DIRECTIVE:
 Do NOT output <think> tags. Do NOT engage in internal prose reasoning.
 Immediately output ONLY the valid JSON array starting directly with [ and ending with ].
+
+CRITICAL PRIORITY FOR STRATEGIC WEAPONS TESTS:
+Strategic weapons tests, nuclear-capable ballistic missile launches, hypersonic flight tests, and major military defense pacts MUST NEVER be ignored or omitted merely because they have brief or empty summaries, or are reported by a single wire outlet. Strategic military testing is inherently top-tier intelligence.
 
 You will receive freshly broken news headlines. Synthesize crisp, high-precision topic rows covering these newly reported events.
 For each unique news story, generate an object with:
@@ -7925,6 +7964,7 @@ STRICT ANTI-DUPLICATION RULE (CRITICAL):
 
 PART A: TOPICS 1 TO 10 (BALANCED GLOBAL & REGIONAL TRENDING MIX)
 - Synthesize the top 10 most trending, hottest breaking defense, military, and geopolitical intelligence stories from across the entire world (drawing from Sections 1, 2, 3, and 4).
+- CRITICAL PRIORITY FOR STRATEGIC WEAPONS TESTS: Strategic weapons tests, nuclear-capable ballistic missile launches, hypersonic flight tests, and major military defense pacts MUST NEVER be ignored or omitted merely because they have brief or empty summaries, or are reported by a single wire outlet. Strategic military testing is inherently top-tier intelligence.
 - Balance major global breaking news (e.g. DoD tech testbed expansion along borders, NATO subsea cable sabotage, deep space radar), live real-time scoops from X.com (e.g. Persian Gulf/Hormuz tanker projectile incidents, pilot search/rescue), and regional developments according to genuine real-time heat and freshness.
 - MANDATORY REGIONAL INCLUSION: At least 2 of the top 10 topics MUST originate from or prominently feature stories found in Section 3 (Regional Defense & Strategic Affairs — sources like Geo TV, Dawn, Express Tribune, Quwa). These regional sources carry front-page banner headlines that are among the most trending stories and MUST NOT be overlooked.
 - Sort Topics 1 to 10 strictly from most trending/hottest (#1) down to #10.

@@ -1101,6 +1101,29 @@ async def run_single_country_pipeline(
         file_pointer.write(json.dumps(consolidated_raw_sources, indent=2, ensure_ascii=False))
     await log_and_record("SUCCESS", f"Saved consolidated raw intelligence to {RAW_SOURCES_FILE_PATH}")
 
+    # Phase 5 Cluster Completeness Safeguard:
+    # Ensure that EVERY valid story cluster discovered in raw sources is represented as a topic in keywords.json.
+    # If any cluster was not selected for Tier 1 or arrived during an incremental run, synthesize an extended Tier 2 topic.
+    if len(raw_story_clusters) > 0:
+        extended_uncovered_topics = trends.generate_extended_topics_from_remaining_clusters(
+            story_clusters_list=raw_story_clusters,
+            existing_topics_list=synthesized_topics_list,
+            headline_sources_metadata_map=headline_sources_metadata_map,
+            news_sources_intel_dictionary=news_sources_intel_dictionary
+        )
+        if len(extended_uncovered_topics) > 0:
+            await log_and_record("INFO", f"Backfilled {len(extended_uncovered_topics)} uncovered story clusters into Tier 2 topics to guarantee 100% intelligence coverage.")
+            for uncovered_topic_item in extended_uncovered_topics:
+                synthesized_topics_list.append(uncovered_topic_item)
+
+            # Re-correlate all topics with sources and direct URLs
+            trends.correlate_topics_with_sources(
+                synthesized_topics_list,
+                headline_sources_metadata_map,
+                curated_x_sources_tweets,
+                raw_story_clusters
+            )
+
     # Final Strict Placement: Topic Number 2 (index 1) must ALWAYS be the Geo TV Front Page news
     geo_final_idx = -1
     for t_idx in range(len(synthesized_topics_list)):

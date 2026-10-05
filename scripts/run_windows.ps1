@@ -16,9 +16,9 @@ Write-Host "============================================================" -Foreg
 Write-Host "Working directory: $ProjectRoot" -ForegroundColor Gray
 Write-Host ""
 
-Write-Host "[1/2] Launching FastAPI Backend on http://localhost:8000..." -ForegroundColor Yellow
+Write-Host "[1/2] Launching FastAPI Backend on http://localhost:8083..." -ForegroundColor Yellow
 $PythonPath = Join-Path $ProjectRoot ".venv\Scripts\python.exe"
-Start-Process -FilePath "cmd.exe" -WorkingDirectory $ProjectRoot -ArgumentList "/k", "`"$PythonPath`" -m uvicorn app.backend.main:app --host 0.0.0.0 --port 8000 --reload --loop asyncio.windows_events:ProactorEventLoop"
+Start-Process -FilePath "cmd.exe" -WorkingDirectory $ProjectRoot -ArgumentList "/k", "`"$PythonPath`" -m uvicorn app.backend.main:app --host 0.0.0.0 --port 8083 --reload --loop asyncio.windows_events:ProactorEventLoop"
 
 Start-Sleep -Seconds 2
 
@@ -29,8 +29,8 @@ Start-Process -FilePath "cmd.exe" -WorkingDirectory $FrontendDir -ArgumentList "
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
 Write-Host "    Services are running in separate terminal windows:" -ForegroundColor Green
-Write-Host "    - Backend:  http://localhost:8000" -ForegroundColor White
+Write-Host "    - Backend:  http://localhost:8083" -ForegroundColor White
 Write-Host "    - Frontend: http://localhost:5173" -ForegroundColor White
-Write-Host "    - API Docs: http://localhost:8000/docs" -ForegroundColor White
+Write-Host "    - API Docs: http://localhost:8083/docs" -ForegroundColor White
 Write-Host "============================================================" -ForegroundColor Green
 Write-Host "Close the terminal windows when you want to stop the servers." -ForegroundColor Gray

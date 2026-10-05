@@ -37,8 +37,8 @@ cleanup_processes() {
 trap cleanup_processes SIGINT SIGTERM
 
 # Start FastAPI backend in the background
-echo "[1/2] Starting FastAPI Backend on http://localhost:8000..."
-"$PROJECT_ROOT_DIRECTORY/.venv/bin/uvicorn" app.backend.main:app --host 0.0.0.0 --port 8000 --reload &
+echo "[1/2] Starting FastAPI Backend on http://localhost:8083..."
+"$PROJECT_ROOT_DIRECTORY/.venv/bin/uvicorn" app.backend.main:app --host 0.0.0.0 --port 8083 --reload &
 BACKEND_PROCESS_ID=$!
 
 # Give backend a moment to bind to the port
@@ -52,9 +52,9 @@ FRONTEND_PROCESS_ID=$!
 echo ""
 echo "============================================================"
 echo "    Services are now running:"
-echo "    - Backend:  http://localhost:8000"
+echo "    - Backend:  http://localhost:8083"
 echo "    - Frontend: http://localhost:5173"
-echo "    - API Docs: http://localhost:8000/docs"
+echo "    - API Docs: http://localhost:8083/docs"
 echo "============================================================"
 echo "Press [Ctrl+C] to stop all servers."
 echo ""

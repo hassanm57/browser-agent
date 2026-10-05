@@ -28,8 +28,8 @@ echo Working directory: %PROJECT_ROOT%
 echo.
 
 :: Launch FastAPI backend in a separate terminal window
-echo [1/2] Starting FastAPI Backend on http://localhost:8000...
-start "Browser Agent - FastAPI Backend" /d "%PROJECT_ROOT%" cmd /k ".venv\Scripts\python.exe -m uvicorn app.backend.main:app --host 0.0.0.0 --port 8000 --reload --loop asyncio.windows_events:ProactorEventLoop"
+echo [1/2] Starting FastAPI Backend on http://localhost:8083...
+start "Browser Agent - FastAPI Backend" /d "%PROJECT_ROOT%" cmd /k ".venv\Scripts\python.exe -m uvicorn app.backend.main:app --host 0.0.0.0 --port 8083 --reload --loop asyncio.windows_events:ProactorEventLoop"
 
 :: Give backend a second to start
 ping 127.0.0.1 -n 3 >nul
@@ -41,9 +41,9 @@ start "Browser Agent - Vite Frontend" /d "%PROJECT_ROOT%\app\frontend" cmd /k "n
 echo.
 echo ============================================================
 echo     Services are launching in separate windows:
-echo     - Backend:  http://localhost:8000
+echo     - Backend:  http://localhost:8083
 echo     - Frontend: http://localhost:5173
-echo     - API Docs: http://localhost:8000/docs
+echo     - API Docs: http://localhost:8083/docs
 echo ============================================================
 echo You can close those windows when you want to stop the servers.
 echo.

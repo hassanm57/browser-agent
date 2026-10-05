@@ -50,8 +50,8 @@ const backendHost = (typeof window !== "undefined" && window.location.hostname) 
 const backendProtocol = (typeof window !== "undefined" && window.location.protocol === "https:") ? "https" : "http";
 const websocketProtocol = (typeof window !== "undefined" && window.location.protocol === "https:") ? "wss" : "ws";
 
-const BACKEND_API_BASE_URL = `${backendProtocol}://${backendHost}:8000`;
-const BACKEND_WEBSOCKET_URL = `${websocketProtocol}://${backendHost}:8000/ws/pipeline`;
+const BACKEND_API_BASE_URL = `${backendProtocol}://${backendHost}:8083`;
+const BACKEND_WEBSOCKET_URL = `${websocketProtocol}://${backendHost}:8083/ws/pipeline`;
 
 export default function App() {
   // Navigation & Shell State

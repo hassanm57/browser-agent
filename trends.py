@@ -1982,12 +1982,61 @@ def seed_profile_from_system_chrome(target_profile_path: str) -> bool:
     return has_auth_token
 
 
+def bring_chrome_window_to_foreground() -> bool:
+    # On Windows, brings any headful Google Chrome window to the active foreground
+    if sys.platform != "win32":
+        return False
+    try:
+        import ctypes
+        import ctypes.wintypes
+        user32 = ctypes.windll.user32
+
+        # Attach thread to interactive Default desktop so it can see and focus user windows
+        h_default_desk = user32.OpenDesktopW("Default", 0, False, 0x01FF)
+        if h_default_desk:
+            user32.SetThreadDesktop(h_default_desk)
+
+        found_window_handles = []
+        def enum_windows_callback(hwnd, lparam):
+            if user32.IsWindowVisible(hwnd):
+                class_buffer = ctypes.create_unicode_buffer(256)
+                user32.GetClassNameW(hwnd, class_buffer, 256)
+                window_class_name = class_buffer.value
+                if window_class_name == "Chrome_WidgetWin_1":
+                    found_window_handles.append(hwnd)
+            return True
+
+        enum_callback_type = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.wintypes.HWND, ctypes.wintypes.LPARAM)
+        user32.EnumWindows(enum_callback_type(enum_windows_callback), 0)
+
+        for hwnd in found_window_handles:
+            # 9 is SW_RESTORE (un-minimizes window), 3 is SW_SHOWMAXIMIZED
+            user32.ShowWindow(hwnd, 9)
+            user32.BringWindowToTop(hwnd)
+            user32.SetForegroundWindow(hwnd)
+
+        return len(found_window_handles) > 0
+    except Exception:
+        return False
+
+
 async def create_resilient_browser_instance(
     is_headless_mode: bool = False,
     should_use_real_system_profile: bool = True,
     profile_directory_name: str = "agent_profile",
     log_callback_function = None
 ) -> Browser:
+    # On Windows, ensure calling thread is attached to the interactive Default desktop
+    # so any browser process spawned inherits the active physical display
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            user32 = ctypes.windll.user32
+            h_default_desk = user32.OpenDesktopW("Default", 0, False, 0x01FF)
+            if h_default_desk:
+                user32.SetThreadDesktop(h_default_desk)
+        except Exception:
+            pass
     # Detect real Google Chrome executable on the system so we use Chrome rather than Playwright Chromium.
     # On Windows, using chrome.exe allows Chrome to decrypt user cookies via Windows DPAPI and App-Bound encryption.
     system_chrome_executable_path = find_system_chrome_executable_path()
@@ -2817,6 +2866,8 @@ async def ensure_x_logged_in_or_prompt_user(
     )
     try:
         await browser_instance.navigate_to("https://x.com/login")
+        await asyncio.sleep(2)
+        bring_chrome_window_to_foreground()
     except Exception as navigation_login_error:
         await log_callback_function("WARN", f"Navigation to login page note: {str(navigation_login_error)}")
 
@@ -2839,6 +2890,7 @@ async def ensure_x_logged_in_or_prompt_user(
             return True
 
         if elapsed_seconds % 15 == 0:
+            bring_chrome_window_to_foreground()
             remaining_seconds = maximum_wait_seconds - elapsed_seconds
             await log_callback_function(
                 "INFO",

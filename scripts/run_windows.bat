@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal enabledelayedexpansion
 
 :: Move to project root directory (one level up from scripts folder)
 cd /d "%~dp0.."
@@ -7,10 +7,18 @@ set "PROJECT_ROOT=%CD%"
 
 :: Ensure virtual environment exists
 if not exist ".venv\Scripts\python.exe" (
-    echo ERROR: Virtual environment (.venv) not found at %PROJECT_ROOT%\.venv
-    echo Please run setup.bat (or scripts\setup_windows.bat) first to set up the project.
+    echo ERROR: Virtual environment not found at %PROJECT_ROOT%\.venv
+    echo Please run setup.bat or scripts\setup_windows.bat first to set up the project.
     pause
     exit /b 1
+)
+
+:: Ensure Node.js is in PATH if installed in local programs
+if exist "%LocalAppData%\Programs\nodejs\node.exe" (
+    set "PATH=%LocalAppData%\Programs\nodejs;!PATH!"
+)
+if exist "%ProgramFiles%\nodejs\node.exe" (
+    set "PATH=%ProgramFiles%\nodejs;!PATH!"
 )
 
 echo ============================================================
@@ -21,10 +29,10 @@ echo.
 
 :: Launch FastAPI backend in a separate terminal window
 echo [1/2] Starting FastAPI Backend on http://localhost:8000...
-start "Browser Agent - FastAPI Backend" /d "%PROJECT_ROOT%" cmd /k ".venv\Scripts\python.exe -m uvicorn app.backend.main:app --host 0.0.0.0 --port 8000 --reload"
+start "Browser Agent - FastAPI Backend" /d "%PROJECT_ROOT%" cmd /k ".venv\Scripts\python.exe -m uvicorn app.backend.main:app --host 0.0.0.0 --port 8000 --reload --loop asyncio.windows_events:ProactorEventLoop"
 
 :: Give backend a second to start
-timeout /t 2 /nobreak >nul
+ping 127.0.0.1 -n 3 >nul
 
 :: Launch Vite frontend in a separate terminal window
 echo [2/2] Starting Vite Frontend on http://localhost:5173...

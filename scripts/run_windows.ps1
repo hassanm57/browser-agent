@@ -18,7 +18,7 @@ Write-Host ""
 
 Write-Host "[1/2] Launching FastAPI Backend on http://localhost:8000..." -ForegroundColor Yellow
 $PythonPath = Join-Path $ProjectRoot ".venv\Scripts\python.exe"
-Start-Process -FilePath "cmd.exe" -WorkingDirectory $ProjectRoot -ArgumentList "/k", "`"$PythonPath`" -m uvicorn app.backend.main:app --host 0.0.0.0 --port 8000 --reload"
+Start-Process -FilePath "cmd.exe" -WorkingDirectory $ProjectRoot -ArgumentList "/k", "`"$PythonPath`" -m uvicorn app.backend.main:app --host 0.0.0.0 --port 8000 --reload --loop asyncio.windows_events:ProactorEventLoop"
 
 Start-Sleep -Seconds 2
 

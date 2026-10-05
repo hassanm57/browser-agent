@@ -3,6 +3,16 @@ import sys
 import json
 import re
 import asyncio
+
+if sys.platform == "win32":
+    # On Windows, asyncio.create_subprocess_exec (used by browser-use to launch Chrome)
+    # requires WindowsProactorEventLoopPolicy. SelectorEventLoop does not support subprocesses
+    # and raises NotImplementedError.
+    try:
+        asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
+    except Exception:
+        pass
+
 import urllib.parse
 from datetime import datetime
 from typing import List, Dict, Any, Optional
@@ -1642,11 +1652,16 @@ async def trigger_pipeline_job(countries_list: List[str]):
             await send_log_to_websockets("WARN", "Pipeline task was successfully aborted.")
             await send_status_to_websockets("cancelled")
         except Exception as unhandled_error:
-            mark_active_runs_cancelled(f"Failed: {str(unhandled_error)}")
+            error_text = str(unhandled_error)
+            if len(error_text.strip()) == 0:
+                error_text = repr(unhandled_error)
+            import traceback
+            traceback.print_exc()
+            mark_active_runs_cancelled(f"Failed: {error_text}")
             current_pipeline_progress_state["status"] = "error"
             current_pipeline_progress_state["phase"] = "Error"
-            current_pipeline_progress_state["detail"] = str(unhandled_error)
-            await send_log_to_websockets("ERROR", f"Unhandled pipeline exception: {str(unhandled_error)}")
+            current_pipeline_progress_state["detail"] = error_text
+            await send_log_to_websockets("ERROR", f"Unhandled pipeline exception: {error_text}")
             await send_status_to_websockets("error")
         finally:
             current_pipeline_progress_state["is_running"] = False

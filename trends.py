@@ -6390,12 +6390,20 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         seen_tier_2_titles_set.add(source_title_lower)
                         globally_claimed_source_titles.add(source_title_lower)
 
+                    source_metadata_record = {}
+                    if headline_sources_metadata_map is not None:
+                        source_metadata_record = headline_sources_metadata_map.get(source_title, {})
+
+                    # A headline is fresh only if it was newly discovered in the current pipeline run
+                    is_current_source_fresh = bool(source_metadata_record.get("is_new", False))
+                    first_seen_timestamp_string = source_metadata_record.get("first_seen_at", "") or source_entry.get("first_seen_at", "")
+
                     cleaned_tier_2_sources_list.append({
                         "title": source_title,
                         "source_name": canonical_publisher,
                         "url": canonical_src_url,
-                        "is_fresh": bool(source_entry.get("is_fresh", False)),
-                        "first_seen_at": source_entry.get("first_seen_at", "")
+                        "is_fresh": is_current_source_fresh,
+                        "first_seen_at": first_seen_timestamp_string
                     })
 
             # Pull in all fellow cluster member articles from headline_to_story_cluster_map
@@ -6976,13 +6984,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             source_meta = {}
             if headline_sources_metadata_map is not None:
                 source_meta = headline_sources_metadata_map.get(source_title, {})
-                if not source_meta and source_entry.get("is_fresh") is not None:
-                    source_meta = {
-                        "is_new": source_entry.get("is_fresh", False),
-                        "first_seen_at": source_entry.get("first_seen_at", "")
-                    }
 
-            source_is_fresh = bool(source_meta.get("is_new", False) or source_entry.get("is_fresh", False))
+            # A headline is fresh only if it was newly discovered in the current pipeline run
+            source_is_fresh = bool(source_meta.get("is_new", False))
             source_first_seen = source_meta.get("first_seen_at", "") or source_entry.get("first_seen_at", "")
 
             if source_canonical_url and source_canonical_url not in seen_final_urls and source_title_lower not in seen_final_titles:
@@ -7845,6 +7849,15 @@ def merge_fresh_topics_with_cached_topics(fresh_topics_list, cached_topics_list)
         else:
             continuing_topic = dict(cached_topic)
             continuing_topic["is_fresh"] = False
+            continuing_sources_list = []
+            for existing_source_item in continuing_topic.get("sources", []):
+                if isinstance(existing_source_item, dict):
+                    source_item_copy = dict(existing_source_item)
+                    source_item_copy["is_fresh"] = False
+                    continuing_sources_list.append(source_item_copy)
+                else:
+                    continuing_sources_list.append(existing_source_item)
+            continuing_topic["sources"] = continuing_sources_list
             merged_topics_list.append(continuing_topic)
 
     # Any remaining fresh topics that did not match an existing topic are brand new breaking stories

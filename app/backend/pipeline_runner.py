@@ -836,6 +836,13 @@ async def run_single_country_pipeline(
                     f"Incremental synthesis generated {len(fresh_synthesized_topics)} fresh topic rows for {new_articles_count} new headlines."
                 )
 
+                # Reset freshness flags on cached topics from previous runs so only new events are flagged
+                for cached_topic_item in cached_previous_topics:
+                    cached_topic_item["is_fresh"] = False
+                    for cached_source_item in cached_topic_item.get("sources", []):
+                        if isinstance(cached_source_item, dict):
+                            cached_source_item["is_fresh"] = False
+
                 # Merge fresh topics with cached topics
                 merged_topics_list = trends.merge_fresh_topics_with_cached_topics(
                     fresh_synthesized_topics,

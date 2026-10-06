@@ -29,7 +29,7 @@ echo.
 
 :: Launch FastAPI backend in a separate terminal window
 echo [1/2] Starting FastAPI Backend on http://localhost:8083...
-start "Browser Agent - FastAPI Backend" /d "%PROJECT_ROOT%" cmd /k ".venv\Scripts\python.exe -m uvicorn app.backend.main:app --host 0.0.0.0 --port 8083 --reload --loop asyncio.windows_events:ProactorEventLoop"
+start "Browser Agent - FastAPI Backend" /d "%PROJECT_ROOT%" cmd /k "call .venv\Scripts\activate.bat && python -m uvicorn app.backend.main:app --host 0.0.0.0 --port 8083 --reload --loop asyncio.windows_events:ProactorEventLoop"
 
 :: Give backend a second to start
 ping 127.0.0.1 -n 3 >nul

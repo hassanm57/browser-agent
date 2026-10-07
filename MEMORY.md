@@ -143,3 +143,25 @@ When adding features or modifying code in this repository, strictly adhere to th
   4. **Ranks 4 to 10**: Diverse mix from remaining sources (Indian Defence outlets like IDRW, Indian Defence News, DefenceXP; Defense News RSS; Dawn; Tribune; The News; Reuters; etc.).
 - **New Indian Defence Source**: `https://www.indiandefensenews.in/feeds/posts/default?alt=rss` added to `sources.json` and recognized as an Indian defence domain.
 
+---
+
+## 8. Autonomous Scheduled Monitoring (24/7 Background Auto-Runner)
+
+- **Purpose**: Autonomous, recurring background execution of the news & intelligence pipeline at configurable intervals (e.g. 15m, 30m, 1h, 2h).
+- **Compute Optimization**: Synergizes with the incremental LLM cache; repeat runs finish within 20–40 seconds because previously evaluated stories are skipped.
+- **Backend Architecture**:
+  - `current_pipeline_scheduler_state`: Active status dictionary with `is_active`, `interval_minutes`, `seconds_remaining`, `total_cycles_completed`, quiet hours settings, and quiet hours state.
+  - `run_pipeline_scheduler_background_loop`: Background asyncio task running non-blocking countdown loops.
+  - **Overlap Prevention**: Checks `current_pipeline_progress_state["is_running"]` before initiating every cycle; prevents job clashing.
+  - **Quiet Hours**: `check_is_current_time_in_quiet_hours()` safely handles overnight time ranges spanning midnight (e.g., 01:00 to 06:00). Pauses execution until morning without terminating the schedule.
+  - **WebSocket Feeds**: Broadcasts `pipeline_schedule_tick` (1s resolution) and `pipeline_schedule_status` events over `/ws/pipeline`.
+  - **REST Endpoints**:
+    - `GET /api/pipeline/schedule/status`
+    - `POST /api/pipeline/schedule/start`
+    - `POST /api/pipeline/schedule/stop`
+  - **Manual Abort Safety**: Manually cancelling an active run automatically disarms recurring auto-runners.
+- **Frontend Controller**:
+  - Located on `PipelinePage.tsx`.
+  - Includes interval presets (15m, 30m, 1h, 2h), custom minute input, quiet hours toggle, live pulsing countdown banner, and one-click start/stop buttons.
+
+

@@ -1538,6 +1538,31 @@ current_pipeline_progress_state: Dict[str, Any] = {
 class PipelineStartRequest(BaseModel):
     countries: List[str] = ["Worldwide"]
 
+# Global pipeline recurring scheduler handles and in-memory state
+current_running_pipeline_scheduler_task: Optional[asyncio.Task] = None
+pipeline_scheduler_cancellation_event: Optional[asyncio.Event] = None
+current_pipeline_scheduler_state: Dict[str, Any] = {
+    "is_active": False,
+    "interval_minutes": 30,
+    "selected_countries": ["Worldwide"],
+    "seconds_remaining": 0,
+    "next_run_timestamp": None,
+    "last_run_timestamp": None,
+    "total_cycles_completed": 0,
+    "is_pipeline_running_now": False,
+    "quiet_hours_enabled": False,
+    "quiet_hours_start": "01:00",
+    "quiet_hours_end": "06:00",
+    "is_in_quiet_hours": False
+}
+
+class PipelineScheduleStartRequest(BaseModel):
+    interval_minutes: Optional[int] = 30
+    countries: Optional[List[str]] = ["Worldwide"]
+    quiet_hours_enabled: Optional[bool] = False
+    quiet_hours_start: Optional[str] = "01:00"
+    quiet_hours_end: Optional[str] = "06:00"
+
 async def send_log_to_websockets(level_name: str, message_text: str):
     timestamp_string = datetime.now().strftime("%H:%M:%S")
     await broadcast_websocket_message({
@@ -1673,6 +1698,23 @@ async def trigger_pipeline_job(countries_list: List[str]):
 
 async def abort_pipeline_job():
     global current_running_pipeline_task, pipeline_cancellation_event
+    global current_running_pipeline_scheduler_task, pipeline_scheduler_cancellation_event, current_pipeline_scheduler_state
+
+    # If recurring scheduler is active, halt it as well so it does not restart
+    if current_pipeline_scheduler_state["is_active"]:
+        if pipeline_scheduler_cancellation_event is not None:
+            pipeline_scheduler_cancellation_event.set()
+        if current_running_pipeline_scheduler_task is not None and not current_running_pipeline_scheduler_task.done():
+            current_running_pipeline_scheduler_task.cancel()
+            current_running_pipeline_scheduler_task = None
+        current_pipeline_scheduler_state["is_active"] = False
+        current_pipeline_scheduler_state["is_pipeline_running_now"] = False
+        current_pipeline_scheduler_state["seconds_remaining"] = 0
+        current_pipeline_scheduler_state["next_run_timestamp"] = None
+        await broadcast_websocket_message({
+            "type": "pipeline_schedule_status",
+            "data": current_pipeline_scheduler_state
+        })
 
     if pipeline_cancellation_event is not None:
         pipeline_cancellation_event.set()
@@ -1738,7 +1780,8 @@ def get_pipeline_status_endpoint():
         "started_at": current_pipeline_progress_state["started_at"] or latest_run_started_at,
         "finished_at": current_pipeline_progress_state["finished_at"] or latest_run_finished_at,
         "latest_run_id": latest_run_id,
-        "latest_run_finished_at": latest_run_finished_at
+        "latest_run_finished_at": latest_run_finished_at,
+        "scheduler": current_pipeline_scheduler_state
     }
 
 @app.post("/api/pipeline/start")
@@ -1753,6 +1796,229 @@ async def api_start_pipeline(request_payload: Optional[PipelineStartRequest] = N
 async def api_cancel_pipeline():
     result = await abort_pipeline_job()
     return result
+
+def check_is_current_time_in_quiet_hours(start_time_string: str, end_time_string: str) -> bool:
+    # Checks whether current local time falls between quiet hours start and end
+    try:
+        current_time_obj = datetime.now().time()
+        start_time_obj = datetime.strptime(start_time_string.strip(), "%H:%M").time()
+        end_time_obj = datetime.strptime(end_time_string.strip(), "%H:%M").time()
+
+        if start_time_obj <= end_time_obj:
+            return start_time_obj <= current_time_obj < end_time_obj
+        else:
+            # Range spans midnight (e.g. 23:00 to 06:00)
+            return current_time_obj >= start_time_obj or current_time_obj < end_time_obj
+    except Exception:
+        return False
+
+async def run_pipeline_scheduler_background_loop(
+    interval_minutes: int,
+    selected_countries: List[str],
+    quiet_hours_enabled: bool = False,
+    quiet_hours_start: str = "01:00",
+    quiet_hours_end: str = "06:00"
+):
+    # Recurring background loop: runs pipeline, waits for finish, then counts down until next run
+    global current_pipeline_scheduler_state, pipeline_scheduler_cancellation_event
+
+    while not pipeline_scheduler_cancellation_event.is_set():
+        # Step 1: Check quiet hours before launching a run
+        is_quiet_now = False
+        if quiet_hours_enabled:
+            is_quiet_now = check_is_current_time_in_quiet_hours(quiet_hours_start, quiet_hours_end)
+
+        current_pipeline_scheduler_state["is_in_quiet_hours"] = is_quiet_now
+
+        if is_quiet_now:
+            await send_log_to_websockets(
+                "INFO",
+                f"Scheduler: Quiet hours active ({quiet_hours_start} to {quiet_hours_end}). Pausing automated run for 15 minutes."
+            )
+            current_pipeline_scheduler_state["is_pipeline_running_now"] = False
+            # Wait 15 minutes before re-checking quiet hours
+            quiet_sleep_seconds = 15 * 60
+            while quiet_sleep_seconds > 0 and not pipeline_scheduler_cancellation_event.is_set():
+                await asyncio.sleep(1)
+                quiet_sleep_seconds = quiet_sleep_seconds - 1
+            continue
+
+        # Step 2: Trigger the pipeline execution
+        current_pipeline_scheduler_state["is_pipeline_running_now"] = True
+        current_pipeline_scheduler_state["seconds_remaining"] = 0
+        current_pipeline_scheduler_state["next_run_timestamp"] = None
+
+        await broadcast_websocket_message({
+            "type": "pipeline_schedule_status",
+            "data": current_pipeline_scheduler_state
+        })
+
+        await send_log_to_websockets(
+            "INFO",
+            f"Scheduler: Triggering automated cycle #{current_pipeline_scheduler_state['total_cycles_completed'] + 1} for countries: {', '.join(selected_countries)}."
+        )
+
+        await trigger_pipeline_job(selected_countries)
+
+        # Step 3: Wait for pipeline to finish before starting countdown timer
+        await asyncio.sleep(2)
+        while current_pipeline_progress_state.get("is_running", False):
+            if pipeline_scheduler_cancellation_event.is_set():
+                break
+            await asyncio.sleep(1)
+
+        if pipeline_scheduler_cancellation_event.is_set():
+            break
+
+        # Step 4: Record completion of cycle
+        current_pipeline_scheduler_state["is_pipeline_running_now"] = False
+        current_pipeline_scheduler_state["total_cycles_completed"] = current_pipeline_scheduler_state["total_cycles_completed"] + 1
+        current_pipeline_scheduler_state["last_run_timestamp"] = datetime.now().isoformat()
+
+        # Step 5: Calculate next run timestamp and countdown
+        total_wait_seconds = interval_minutes * 60
+        next_run_timestamp_seconds = datetime.now().timestamp() + total_wait_seconds
+        next_run_iso_string = datetime.fromtimestamp(next_run_timestamp_seconds).isoformat()
+        current_pipeline_scheduler_state["next_run_timestamp"] = next_run_iso_string
+        current_pipeline_scheduler_state["seconds_remaining"] = total_wait_seconds
+
+        await broadcast_websocket_message({
+            "type": "pipeline_schedule_status",
+            "data": current_pipeline_scheduler_state
+        })
+
+        # Step 6: Count down second-by-second
+        remaining_seconds = total_wait_seconds
+        while remaining_seconds > 0 and not pipeline_scheduler_cancellation_event.is_set():
+            try:
+                await asyncio.sleep(1)
+            except asyncio.CancelledError:
+                break
+            remaining_seconds = remaining_seconds - 1
+            current_pipeline_scheduler_state["seconds_remaining"] = remaining_seconds
+
+            # Broadcast countdown tick to keep the UI timer synchronized
+            await broadcast_websocket_message({
+                "type": "pipeline_schedule_tick",
+                "data": {
+                    "is_active": True,
+                    "interval_minutes": interval_minutes,
+                    "seconds_remaining": remaining_seconds,
+                    "next_run_timestamp": next_run_iso_string,
+                    "total_cycles_completed": current_pipeline_scheduler_state["total_cycles_completed"],
+                    "is_pipeline_running_now": False,
+                    "is_in_quiet_hours": current_pipeline_scheduler_state["is_in_quiet_hours"]
+                }
+            })
+
+    # Scheduler loop finished or stopped; clean up state
+    current_pipeline_scheduler_state["is_active"] = False
+    current_pipeline_scheduler_state["is_pipeline_running_now"] = False
+    current_pipeline_scheduler_state["seconds_remaining"] = 0
+    current_pipeline_scheduler_state["next_run_timestamp"] = None
+
+    await broadcast_websocket_message({
+        "type": "pipeline_schedule_status",
+        "data": current_pipeline_scheduler_state
+    })
+
+@app.get("/api/pipeline/schedule/status")
+def get_pipeline_schedule_status_endpoint():
+    # Returns the current active recurring pipeline scheduler state
+    return current_pipeline_scheduler_state
+
+@app.post("/api/pipeline/schedule/start")
+async def start_pipeline_schedule_endpoint(payload: Optional[PipelineScheduleStartRequest] = None):
+    # Starts the recurring pipeline scheduler loop with specified interval and countries
+    global current_running_pipeline_scheduler_task, pipeline_scheduler_cancellation_event
+    global current_pipeline_scheduler_state
+
+    if current_pipeline_scheduler_state["is_active"]:
+        return {
+            "status": "already_active",
+            "message": "A recurring pipeline schedule is already active.",
+            **current_pipeline_scheduler_state
+        }
+
+    interval_minutes = 30
+    countries_to_run = ["Worldwide"]
+    quiet_hours_enabled = False
+    quiet_hours_start = "01:00"
+    quiet_hours_end = "06:00"
+
+    if payload is not None:
+        if payload.interval_minutes and payload.interval_minutes > 0:
+            interval_minutes = max(1, payload.interval_minutes)
+        if payload.countries and len(payload.countries) > 0:
+            countries_to_run = payload.countries
+        if payload.quiet_hours_enabled is not None:
+            quiet_hours_enabled = payload.quiet_hours_enabled
+        if payload.quiet_hours_start:
+            quiet_hours_start = payload.quiet_hours_start
+        if payload.quiet_hours_end:
+            quiet_hours_end = payload.quiet_hours_end
+
+    pipeline_scheduler_cancellation_event = asyncio.Event()
+    current_pipeline_scheduler_state["is_active"] = True
+    current_pipeline_scheduler_state["interval_minutes"] = interval_minutes
+    current_pipeline_scheduler_state["selected_countries"] = countries_to_run
+    current_pipeline_scheduler_state["quiet_hours_enabled"] = quiet_hours_enabled
+    current_pipeline_scheduler_state["quiet_hours_start"] = quiet_hours_start
+    current_pipeline_scheduler_state["quiet_hours_end"] = quiet_hours_end
+    current_pipeline_scheduler_state["seconds_remaining"] = 0
+    current_pipeline_scheduler_state["next_run_timestamp"] = None
+    current_pipeline_scheduler_state["total_cycles_completed"] = 0
+    current_pipeline_scheduler_state["is_pipeline_running_now"] = False
+
+    current_running_pipeline_scheduler_task = asyncio.create_task(
+        run_pipeline_scheduler_background_loop(
+            interval_minutes=interval_minutes,
+            selected_countries=countries_to_run,
+            quiet_hours_enabled=quiet_hours_enabled,
+            quiet_hours_start=quiet_hours_start,
+            quiet_hours_end=quiet_hours_end
+        )
+    )
+
+    await broadcast_websocket_message({
+        "type": "pipeline_schedule_status",
+        "data": current_pipeline_scheduler_state
+    })
+
+    return {
+        "status": "started",
+        "message": f"Pipeline schedule started with {interval_minutes}m interval for {', '.join(countries_to_run)}.",
+        **current_pipeline_scheduler_state
+    }
+
+@app.post("/api/pipeline/schedule/stop")
+async def stop_pipeline_schedule_endpoint():
+    # Stops the recurring pipeline schedule and resets countdown
+    global current_running_pipeline_scheduler_task, pipeline_scheduler_cancellation_event
+    global current_pipeline_scheduler_state
+
+    if pipeline_scheduler_cancellation_event is not None:
+        pipeline_scheduler_cancellation_event.set()
+
+    if current_running_pipeline_scheduler_task is not None and not current_running_pipeline_scheduler_task.done():
+        current_running_pipeline_scheduler_task.cancel()
+        current_running_pipeline_scheduler_task = None
+
+    current_pipeline_scheduler_state["is_active"] = False
+    current_pipeline_scheduler_state["is_pipeline_running_now"] = False
+    current_pipeline_scheduler_state["seconds_remaining"] = 0
+    current_pipeline_scheduler_state["next_run_timestamp"] = None
+
+    await broadcast_websocket_message({
+        "type": "pipeline_schedule_status",
+        "data": current_pipeline_scheduler_state
+    })
+
+    return {
+        "status": "stopped",
+        "message": "Pipeline recurring schedule stopped.",
+        **current_pipeline_scheduler_state
+    }
 
 @app.websocket("/ws/pipeline")
 async def pipeline_websocket_endpoint(websocket: WebSocket):

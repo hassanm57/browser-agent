@@ -120,6 +120,21 @@ export interface TwitterScheduleStatus {
   is_scraping_now: boolean;
 }
 
+export interface PipelineScheduleStatus {
+  is_active: boolean;
+  interval_minutes: number;
+  selected_countries: string[];
+  seconds_remaining: number;
+  next_run_timestamp: string | null;
+  last_run_timestamp: string | null;
+  total_cycles_completed: number;
+  is_pipeline_running_now: boolean;
+  quiet_hours_enabled: boolean;
+  quiet_hours_start: string;
+  quiet_hours_end: string;
+  is_in_quiet_hours: boolean;
+}
+
 export interface CountryItem {
   name: string;
   slug?: string;

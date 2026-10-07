@@ -165,7 +165,12 @@ def initialize_database():
         ("use_real_chrome", os.getenv("USE_REAL_CHROME", "true")),
         ("maximum_tweets_per_trend", "20"),
         ("maximum_scroll_rounds", "12"),
-        ("number_of_trends_to_mine", "6")
+        ("number_of_trends_to_mine", "6"),
+        ("pipeline_schedule_interval_minutes", "30"),
+        ("pipeline_schedule_countries", "Worldwide"),
+        ("pipeline_schedule_quiet_hours_enabled", "false"),
+        ("pipeline_schedule_quiet_hours_start", "01:00"),
+        ("pipeline_schedule_quiet_hours_end", "06:00")
     ]
 
     for setting_tuple in default_settings_list:

@@ -29,7 +29,8 @@ import type {
   RawSourcesData,
   PipelineRunRecord,
   LogMessageItem,
-  ApplicationSettings
+  ApplicationSettings,
+  PipelineScheduleStatus
 } from "./types";
 import { SidebarNav, type NavGroupData, type NavItemData } from "./components/ui/dashboard-sidebar";
 import { LogPanel } from "./components/LogPanel";
@@ -143,6 +144,22 @@ export default function App() {
   const [currentPipelinePhase, setCurrentPipelinePhase] = useState<string>("init");
   const [logsList, setLogsList] = useState<LogMessageItem[]>([]);
 
+  // Pipeline Recurring Auto-Runner State
+  const [pipelineScheduleStatus, setPipelineScheduleStatus] = useState<PipelineScheduleStatus>({
+    is_active: false,
+    interval_minutes: 30,
+    selected_countries: ["Worldwide"],
+    seconds_remaining: 0,
+    next_run_timestamp: null,
+    last_run_timestamp: null,
+    total_cycles_completed: 0,
+    is_pipeline_running_now: false,
+    quiet_hours_enabled: false,
+    quiet_hours_start: "01:00",
+    quiet_hours_end: "06:00",
+    is_in_quiet_hours: false
+  });
+
   // WebSocket reference
   const websocketRef = useRef<WebSocket | null>(null);
 
@@ -205,6 +222,13 @@ export default function App() {
               } else if (data.status === "cancelled" || data.status === "error") {
                 setActivePipelineCountry(null);
               }
+            } else if (data.type === "pipeline_schedule_status") {
+              setPipelineScheduleStatus(data.data);
+            } else if (data.type === "pipeline_schedule_tick") {
+              setPipelineScheduleStatus((prev) => ({
+                ...prev,
+                ...data.data
+              }));
             }
           } catch (e) {
             console.error("Error parsing websocket message", e);
@@ -356,6 +380,21 @@ export default function App() {
       });
   }
 
+  function fetchPipelineScheduleStatus() {
+    fetch(BACKEND_API_BASE_URL + "/api/pipeline/schedule/status")
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (scheduleData: PipelineScheduleStatus) {
+        if (scheduleData) {
+          setPipelineScheduleStatus(scheduleData);
+        }
+      })
+      .catch(function (err) {
+        console.error("Failed to load pipeline schedule status", err);
+      });
+  }
+
   useEffect(function () {
     fetchCountries();
     fetchSources();
@@ -363,7 +402,23 @@ export default function App() {
     fetchRuns();
     fetchLatestData();
     fetchScrapedTweetsCount();
+    fetchPipelineScheduleStatus();
   }, []);
+
+  // Periodic heartbeat poll for pipeline schedule status while schedule is active
+  useEffect(function () {
+    let schedulePollingIntervalId: any = null;
+    if (pipelineScheduleStatus.is_active) {
+      schedulePollingIntervalId = setInterval(function () {
+        fetchPipelineScheduleStatus();
+      }, 5000);
+    }
+    return function () {
+      if (schedulePollingIntervalId) {
+        clearInterval(schedulePollingIntervalId);
+      }
+    };
+  }, [pipelineScheduleStatus.is_active]);
 
   // Pipeline Country Toggle Handlers
   function handleToggleCountry(countryName: string) {
@@ -427,6 +482,63 @@ export default function App() {
         })
       );
     }
+  }
+
+  function handleStartPipelineSchedule(
+    intervalMinutesToUse: number,
+    countriesToUse?: string[],
+    quietHoursEnabled?: boolean,
+    quietHoursStart?: string,
+    quietHoursEnd?: string
+  ) {
+    const countriesList =
+      countriesToUse && countriesToUse.length > 0
+        ? countriesToUse
+        : selectedCountries.length > 0
+        ? selectedCountries
+        : ["Worldwide"];
+
+    fetch(BACKEND_API_BASE_URL + "/api/pipeline/schedule/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        interval_minutes: intervalMinutesToUse,
+        countries: countriesList,
+        quiet_hours_enabled: quietHoursEnabled !== undefined ? quietHoursEnabled : false,
+        quiet_hours_start: quietHoursStart || "01:00",
+        quiet_hours_end: quietHoursEnd || "06:00"
+      })
+    })
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (result: PipelineScheduleStatus) {
+        if (result) {
+          setPipelineScheduleStatus(result);
+          addLogMessage("INFO", "Autonomous Pipeline Scheduler started (Every " + result.interval_minutes + " minutes).");
+        }
+      })
+      .catch(function (err) {
+        console.error("Error starting pipeline schedule:", err);
+      });
+  }
+
+  function handleStopPipelineSchedule() {
+    fetch(BACKEND_API_BASE_URL + "/api/pipeline/schedule/stop", {
+      method: "POST"
+    })
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (result: PipelineScheduleStatus) {
+        if (result) {
+          setPipelineScheduleStatus(result);
+          addLogMessage("INFO", "Autonomous Pipeline Scheduler stopped.");
+        }
+      })
+      .catch(function (err) {
+        console.error("Error stopping pipeline schedule:", err);
+      });
   }
 
   // Global Keyboard shortcuts: ⌘+Enter to start pipeline, Esc to cancel
@@ -912,6 +1024,9 @@ export default function App() {
               onInspectRun={handleSelectHistoricalRun}
               activePipelineCountry={activePipelineCountry}
               currentPipelinePhase={currentPipelinePhase}
+              pipelineScheduleStatus={pipelineScheduleStatus}
+              onStartSchedule={handleStartPipelineSchedule}
+              onStopSchedule={handleStopPipelineSchedule}
             />
           )}
 

@@ -1,4 +1,5 @@
-import type { CountryItem, PipelineRunRecord } from "../types";
+import { useState, useEffect } from "react";
+import type { CountryItem, PipelineRunRecord, PipelineScheduleStatus } from "../types";
 import {
   Play,
   Square,
@@ -10,7 +11,11 @@ import {
   Flame,
   Radio,
   Cpu,
-  MessageSquare
+  MessageSquare,
+  Timer,
+  ChevronDown,
+  Moon,
+  X
 } from "lucide-react";
 
 export function formatPipelineDate(dateString?: string | null): string {
@@ -57,6 +62,27 @@ export function formatPipelineDuration(startedAt?: string | null, finishedAt?: s
   return `${elapsedMinutes}m ${remainingSeconds}s`;
 }
 
+export function formatStopwatchDisplay(totalSecondsCount: number): string {
+  if (totalSecondsCount <= 0) {
+    return "0s";
+  }
+
+  const hoursCount = Math.floor(totalSecondsCount / 3600);
+  const remainingSecondsAfterHours = totalSecondsCount % 3600;
+  const minutesCount = Math.floor(remainingSecondsAfterHours / 60);
+  const secondsCount = remainingSecondsAfterHours % 60;
+
+  if (hoursCount > 0) {
+    return hoursCount + "h " + minutesCount + "m " + secondsCount + "s";
+  }
+
+  if (minutesCount > 0) {
+    return minutesCount + "m " + secondsCount + "s";
+  }
+
+  return secondsCount + "s";
+}
+
 interface PipelinePageProps {
   availableCountries?: CountryItem[];
   selectedCountries?: string[];
@@ -72,6 +98,15 @@ interface PipelinePageProps {
   onInspectRun?: (runId: number) => void;
   activePipelineCountry?: string | null;
   currentPipelinePhase?: string;
+  pipelineScheduleStatus?: PipelineScheduleStatus;
+  onStartSchedule?: (
+    intervalMinutes: number,
+    countries?: string[],
+    quietHoursEnabled?: boolean,
+    quietHoursStart?: string,
+    quietHoursEnd?: string
+  ) => void;
+  onStopSchedule?: () => void;
 }
 
 export function PipelinePage(props: PipelinePageProps) {
@@ -79,6 +114,75 @@ export function PipelinePage(props: PipelinePageProps) {
   const isPipelineActive = props.pipelineStatus === "running";
   const recentRuns = props.recentRunsList || [];
   const latestRun = recentRuns.length > 0 ? recentRuns[0] : null;
+
+  const scheduleStatus = props.pipelineScheduleStatus;
+  const isScheduleActive = scheduleStatus ? scheduleStatus.is_active : false;
+
+  const [isTimerPopoverOpen, setIsTimerPopoverOpen] = useState<boolean>(false);
+  const [selectedIntervalMinutes, setSelectedIntervalMinutes] = useState<number>(30);
+  const [customIntervalInput, setCustomIntervalInput] = useState<string>("");
+  const [quietHoursEnabled, setQuietHoursEnabled] = useState<boolean>(false);
+  const [quietHoursStart, setQuietHoursStart] = useState<string>("01:00");
+  const [quietHoursEnd, setQuietHoursEnd] = useState<string>("06:00");
+
+  // Keep internal form state synchronized with active schedule status
+  useEffect(function () {
+    if (scheduleStatus) {
+      if (scheduleStatus.interval_minutes) {
+        setSelectedIntervalMinutes(scheduleStatus.interval_minutes);
+      }
+      if (scheduleStatus.quiet_hours_enabled !== undefined) {
+        setQuietHoursEnabled(scheduleStatus.quiet_hours_enabled);
+      }
+      if (scheduleStatus.quiet_hours_start) {
+        setQuietHoursStart(scheduleStatus.quiet_hours_start);
+      }
+      if (scheduleStatus.quiet_hours_end) {
+        setQuietHoursEnd(scheduleStatus.quiet_hours_end);
+      }
+    }
+  }, [scheduleStatus]);
+
+  // Close timer popover when user presses Escape key
+  useEffect(function () {
+    function handleEscapeKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsTimerPopoverOpen(false);
+      }
+    }
+    window.addEventListener("keydown", handleEscapeKeyDown);
+    return function () {
+      window.removeEventListener("keydown", handleEscapeKeyDown);
+    };
+  }, []);
+
+  // Close timer popover when user clicks outside
+  useEffect(function () {
+    if (!isTimerPopoverOpen) return;
+    function handleOutsideClick(event: MouseEvent) {
+      const targetElement = event.target as HTMLElement;
+      if (!targetElement.closest(".pipeline-timer-popover-container")) {
+        setIsTimerPopoverOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutsideClick);
+    return function () {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, [isTimerPopoverOpen]);
+
+  function handleTriggerStartSchedule() {
+    if (props.onStartSchedule) {
+      props.onStartSchedule(
+        selectedIntervalMinutes,
+        props.selectedCountries,
+        quietHoursEnabled,
+        quietHoursStart,
+        quietHoursEnd
+      );
+    }
+    setIsTimerPopoverOpen(false);
+  }
 
   // 5 Strategic Phases definition for visual stepper (Trends24 completely removed)
   const PIPELINE_PHASES = [
@@ -149,6 +253,172 @@ export function PipelinePage(props: PipelinePageProps) {
             </button>
           )}
 
+          {/* Auto-Runner Scheduler Button / Popover */}
+          {isScheduleActive ? (
+            <button
+              onClick={props.onStopSchedule}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 transition-all cursor-pointer shadow-xs"
+              title="Stop recurring autonomous pipeline execution"
+            >
+              <Square className="w-3.5 h-3.5 fill-current" />
+              <span>Stop Auto-Runner</span>
+            </button>
+          ) : (
+            <div className="relative inline-flex pipeline-timer-popover-container">
+              <button
+                onClick={function () {
+                  setIsTimerPopoverOpen(!isTimerPopoverOpen);
+                }}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-card hover:bg-muted text-foreground transition-colors border border-border/60 cursor-pointer shadow-xs"
+                title="Configure 24/7 autonomous background monitoring"
+              >
+                <Timer className="w-3.5 h-3.5 text-blue-500" />
+                <span>Auto-Runner: Off</span>
+                <ChevronDown className="w-3 h-3 opacity-60 ml-0.5" />
+              </button>
+
+              {/* Timer Popover Menu */}
+              {isTimerPopoverOpen && (
+                <div className="absolute right-0 top-full mt-2 w-80 p-4 bg-card border border-border rounded-xl shadow-2xl z-50 text-xs space-y-3.5 animate-in fade-in-50 duration-150">
+                  <div className="flex items-center justify-between border-b border-border/50 pb-2.5">
+                    <div className="flex items-center gap-2 font-semibold text-foreground">
+                      <Timer className="w-4 h-4 text-blue-500" />
+                      <span>24/7 Autonomous Monitoring</span>
+                    </div>
+                    <button
+                      onClick={function () {
+                        setIsTimerPopoverOpen(false);
+                      }}
+                      className="text-muted-foreground hover:text-foreground cursor-pointer p-0.5"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    Runs the intelligence pipeline in the background on a recurring schedule. Fast incremental LLM caching processes fresh breaking news without re-processing older stories.
+                  </p>
+
+                  {/* Interval Presets */}
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-medium text-foreground">
+                      Run Frequency:
+                    </label>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {[15, 30, 60, 120].map(function (presetMinutes) {
+                        const isPresetSelected =
+                          selectedIntervalMinutes === presetMinutes &&
+                          customIntervalInput === "";
+                        const presetLabel =
+                          presetMinutes >= 60
+                            ? presetMinutes / 60 + "h"
+                            : presetMinutes + "m";
+                        return (
+                          <button
+                            key={presetMinutes}
+                            type="button"
+                            onClick={function () {
+                              setSelectedIntervalMinutes(presetMinutes);
+                              setCustomIntervalInput("");
+                            }}
+                            className={
+                              "px-2 py-1.5 rounded-lg text-xs font-medium text-center border transition-all cursor-pointer " +
+                              (isPresetSelected
+                                ? "bg-primary text-primary-foreground border-primary shadow-xs"
+                                : "bg-muted/40 border-border/70 text-muted-foreground hover:text-foreground hover:bg-muted")
+                            }
+                          >
+                            {presetLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Custom Interval Input */}
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-medium text-muted-foreground">
+                      Custom interval (minutes):
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={1440}
+                      placeholder="e.g. 45"
+                      value={customIntervalInput}
+                      onChange={function (inputEvent) {
+                        const valueString = inputEvent.target.value;
+                        setCustomIntervalInput(valueString);
+                        const numericValue = parseInt(valueString, 10);
+                        if (!isNaN(numericValue) && numericValue > 0) {
+                          setSelectedIntervalMinutes(numericValue);
+                        }
+                      }}
+                      className="w-full bg-muted/40 border border-border rounded-lg px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+                    />
+                  </div>
+
+                  {/* Quiet Hours Section */}
+                  <div className="pt-2 border-t border-border/40 space-y-2">
+                    <label className="flex items-center gap-2 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={quietHoursEnabled}
+                        onChange={function (e) {
+                          setQuietHoursEnabled(e.target.checked);
+                        }}
+                        className="rounded border-border text-primary focus:ring-primary w-3.5 h-3.5"
+                      />
+                      <span className="text-[11px] font-medium text-foreground flex items-center gap-1.5">
+                        <Moon className="w-3.5 h-3.5 text-indigo-400" />
+                        <span>Quiet Hours (pause overnight)</span>
+                      </span>
+                    </label>
+
+                    {quietHoursEnabled && (
+                      <div className="grid grid-cols-2 gap-2 pl-5 pt-1">
+                        <div>
+                          <label className="text-[10px] text-muted-foreground">From:</label>
+                          <input
+                            type="time"
+                            value={quietHoursStart}
+                            onChange={function (e) {
+                              setQuietHoursStart(e.target.value);
+                            }}
+                            className="w-full bg-muted/40 border border-border rounded px-2 py-1 text-xs text-foreground mt-0.5 focus:outline-none focus:border-primary"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[10px] text-muted-foreground">To:</label>
+                          <input
+                            type="time"
+                            value={quietHoursEnd}
+                            onChange={function (e) {
+                              setQuietHoursEnd(e.target.value);
+                            }}
+                            className="w-full bg-muted/40 border border-border rounded px-2 py-1 text-xs text-foreground mt-0.5 focus:outline-none focus:border-primary"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Start Schedule Button */}
+                  <button
+                    onClick={handleTriggerStartSchedule}
+                    className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-blue-500/20 shadow-xs"
+                  >
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>
+                      Start Auto-Runner (Every {selectedIntervalMinutes}m)
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Regular Run / Cancel Pipeline Button */}
           {isPipelineActive ? (
             <button
               onClick={props.onCancelPipeline}
@@ -168,6 +438,58 @@ export function PipelinePage(props: PipelinePageProps) {
           )}
         </div>
       </div>
+
+      {/* Autonomous Auto-Runner Active Banner */}
+      {isScheduleActive && scheduleStatus && (
+        <div className="p-3.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3 text-xs shadow-xs animate-in fade-in-50 duration-200">
+          <div className="flex items-center gap-3">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            </span>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+              <span className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <Timer className="w-3.5 h-3.5 text-emerald-500" />
+                <span>Autonomous Auto-Runner Active (Every {scheduleStatus.interval_minutes}m)</span>
+              </span>
+
+              {scheduleStatus.is_in_quiet_hours ? (
+                <span className="text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
+                  <Moon className="w-3.5 h-3.5" />
+                  <span>Quiet Hours ({scheduleStatus.quiet_hours_start} – {scheduleStatus.quiet_hours_end}). Paused until morning.</span>
+                </span>
+              ) : scheduleStatus.is_pipeline_running_now || isPipelineActive ? (
+                <span className="text-blue-600 dark:text-blue-400 font-medium flex items-center gap-1.5">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Executing Cycle #{scheduleStatus.total_cycles_completed + 1} now...</span>
+                </span>
+              ) : (
+                <span className="text-muted-foreground font-mono flex items-center gap-1.5">
+                  <span>Next run in:</span>
+                  <strong className="text-foreground bg-background/80 border border-border/50 px-2 py-0.5 rounded font-mono font-bold">
+                    {formatStopwatchDisplay(scheduleStatus.seconds_remaining)}
+                  </strong>
+                  <span>(Cycle #{scheduleStatus.total_cycles_completed + 1})</span>
+                </span>
+              )}
+
+              {scheduleStatus.total_cycles_completed > 0 && (
+                <span className="text-muted-foreground text-[11px] bg-background/50 border border-border/40 px-2 py-0.5 rounded font-mono">
+                  {scheduleStatus.total_cycles_completed} cycle{scheduleStatus.total_cycles_completed > 1 ? "s" : ""} completed
+                </span>
+              )}
+            </div>
+          </div>
+
+          <button
+            onClick={props.onStopSchedule}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 transition-colors cursor-pointer"
+          >
+            <Square className="w-3 h-3 fill-current" />
+            <span>Stop Auto-Runner</span>
+          </button>
+        </div>
+      )}
 
       {/* Progress & 5-Phase Pipeline Stepper */}
       <div className="p-5 rounded-2xl bg-card border border-border/50 space-y-4 shadow-xs">

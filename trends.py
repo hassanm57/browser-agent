@@ -4852,6 +4852,311 @@ def get_canonical_publisher_display_name(raw_source_name, headline_text="", arti
     return "News Wire"
 
 
+# ----------------- NAMED ENTITY (NER) GAZETTEERS & PATTERNS -----------------
+
+GAZETTEER_PAKISTAN_LOCALITIES = [
+    "karachi", "lahore", "islamabad", "rawalpindi", "quetta", "peshawar",
+    "gwadar", "multan", "faisalabad", "hyderabad", "sialkot", "gujranwala",
+    "abbottabad", "bannu", "d.i. khan", "kohat", "kurram", "swat", "bajaur",
+    "waziristan", "balochistan", "kpk", "khyber pakhtunkhwa", "sindh", "punjab",
+    "gilgit", "baltistan", "azad kashmir", "chaman", "turbat", "khuzdar", "hub"
+]
+
+GAZETTEER_REGIONAL_AND_WORLD_LOCALITIES = [
+    "new delhi", "delhi", "mumbai", "srinagar", "kashmir", "ladakh", "kerala",
+    "bengaluru", "chennai", "kolkata", "manipur", "assam", "jammu", "tehran",
+    "tel aviv", "jerusalem", "beirut", "gaza", "damascus", "riyadh", "sanaa",
+    "doha", "abu dhabi", "dubai", "cairo", "baghdad", "kyiv", "kiev", "moscow",
+    "beijing", "taipei", "tokyo", "washington", "london", "paris", "berlin",
+    "ankara", "jakarta", "manila", "greenland", "ottawa", "tripoli"
+]
+
+GAZETTEER_ORGANIZATIONS_AND_AGENCIES = [
+    "ispr", "paf", "iaf", "drdo", "irgc", "idf", "nato", "pentagon",
+    "houthi", "houthis", "hezbollah", "hamas", "taliban", "bsf", "raw", "isi",
+    "supreme court", "high court", "ihc", "lhc", "shc", "phc", "ecp", "nab",
+    "imf", "world bank", "state bank", "sbp", "united nations", "un", "undp",
+    "eu", "european union", "sco", "brics", "quad", "asean", "g7", "g20",
+    "pti", "pml-n", "pmln", "ppp", "bjp", "congress"
+]
+
+GAZETTEER_KEY_PERSONS = [
+    "imran khan", "shehbaz sharif", "nawaz sharif", "asim munir", "yahya afridi",
+    "qazi faez isa", "bilawal", "zardari", "modi", "narendra modi", "rajnath",
+    "jaishankar", "trump", "donald trump", "biden", "joe biden", "putin",
+    "vladimir putin", "xi jinping", "khamenei", "pezeshkian", "netanyahu",
+    "zelensky", "erdogan", "mohammad bin salman", "mbs", "dar", "dpm dar",
+    "ishaq dar", "mohsin naqvi", "ben hodges", "koizumi"
+]
+
+GAZETTEER_HARDWARE_AND_PACTS = [
+    "f-16", "f-35", "f-22", "jf-17", "su-30", "su-35", "su-57", "s-400", "s-300",
+    "brahmos", "shaheen", "babur", "cpec", "makkah pact", "mecca pact",
+    "defense pact", "defence pact", "security pact", "drone", "drones",
+    "ballistic missile", "hypersonic", "aircraft carrier", "submarine"
+]
+
+ENGLISH_STOP_WORDS_SET = {
+    "a", "about", "above", "after", "again", "against", "all", "am", "an", "and",
+    "any", "are", "aren't", "as", "at", "be", "because", "been", "before", "being",
+    "below", "between", "both", "but", "by", "can", "can't", "cannot", "could",
+    "couldn't", "did", "didn't", "do", "does", "doesn't", "doing", "don't", "down",
+    "during", "each", "few", "for", "from", "further", "had", "hadn't", "has",
+    "hasn't", "have", "haven't", "having", "he", "he'd", "he'll", "he's", "her",
+    "here", "here's", "hers", "herself", "him", "himself", "his", "how", "how's",
+    "i", "i'd", "i'll", "i'm", "i've", "if", "in", "into", "is", "isn't", "it",
+    "it's", "its", "itself", "let's", "me", "more", "most", "mustn't", "my",
+    "myself", "no", "nor", "not", "of", "off", "on", "once", "only", "or", "other",
+    "ought", "our", "ours", "ourselves", "out", "over", "own", "same", "shan't",
+    "she", "she'd", "she'll", "she's", "should", "shouldn't", "so", "some", "such",
+    "than", "that", "that's", "the", "their", "theirs", "them", "themselves", "then",
+    "there", "there's", "these", "they", "they'd", "they'll", "they're", "they've",
+    "this", "those", "through", "to", "too", "under", "until", "up", "very", "was",
+    "wasn't", "we", "we'd", "we'll", "we're", "we've", "were", "weren't", "what",
+    "what's", "when", "when's", "where", "where's", "which", "while", "who", "who's",
+    "whom", "why", "why's", "with", "won't", "would", "wouldn't", "you", "you'd",
+    "you'll", "you're", "you've", "your", "yours", "yourself", "yourselves"
+}
+
+def tokenize_and_extract_headline_ngrams(text_string):
+    cleaned = re.sub(r'[^a-zA-Z0-9\s\-]', ' ', str(text_string or "").lower())
+    words = [w.strip() for w in cleaned.split() if len(w.strip()) > 1]
+    meaningful_words = [w for w in words if w not in ENGLISH_STOP_WORDS_SET and not w.isdigit()]
+
+    ngrams_list = []
+    for word in meaningful_words:
+        ngrams_list.append(word)
+    for i in range(len(meaningful_words) - 1):
+        bigram = meaningful_words[i] + "_" + meaningful_words[i + 1]
+        ngrams_list.append(bigram)
+    return ngrams_list
+
+def compute_procedural_tfidf_matrix(documents_list):
+    total_docs = len(documents_list)
+    doc_tokens_list = []
+    doc_freq_map = {}
+
+    for doc in documents_list:
+        tokens = tokenize_and_extract_headline_ngrams(doc)
+        doc_tokens_list.append(tokens)
+        unique_tokens = set(tokens)
+        for tok in unique_tokens:
+            doc_freq_map[tok] = doc_freq_map.get(tok, 0) + 1
+
+    vocabulary_list = []
+    for tok, df in doc_freq_map.items():
+        if df <= max(1, int(total_docs * 0.95)):
+            vocabulary_list.append(tok)
+
+    vocab_index_map = {term: idx for idx, term in enumerate(vocabulary_list)}
+    vocab_size = len(vocabulary_list)
+
+    if vocab_size == 0 or total_docs == 0:
+        return np.zeros((total_docs, 1), dtype=np.float32)
+
+    idf_vector = np.zeros(vocab_size, dtype=np.float32)
+    for term, idx in vocab_index_map.items():
+        df = doc_freq_map[term]
+        idf_vector[idx] = math.log((1.0 + total_docs) / (1.0 + df)) + 1.0
+
+    tfidf_matrix = np.zeros((total_docs, vocab_size), dtype=np.float32)
+
+    for doc_idx, tokens in enumerate(doc_tokens_list):
+        tf_counts = {}
+        for tok in tokens:
+            if tok in vocab_index_map:
+                tf_counts[tok] = tf_counts.get(tok, 0) + 1
+
+        for tok, count in tf_counts.items():
+            col_idx = vocab_index_map[tok]
+            sublinear_tf = 1.0 + math.log(count)
+            tfidf_matrix[doc_idx, col_idx] = sublinear_tf * idf_vector[col_idx]
+
+        row_norm = np.linalg.norm(tfidf_matrix[doc_idx])
+        if row_norm > 0:
+            tfidf_matrix[doc_idx] /= row_norm
+
+    return tfidf_matrix
+
+def compute_procedural_cosine_similarity(matrix):
+    sim = np.dot(matrix, matrix.T)
+    return np.clip(sim, 0.0, 1.0)
+
+def run_procedural_agglomerative_clustering(distance_matrix, distance_threshold=0.60, linkage="complete"):
+    n = distance_matrix.shape[0]
+    clusters = {i: [i] for i in range(n)}
+    active_clusters = list(range(n))
+
+    def compute_cluster_distance(c1_members, c2_members):
+        if linkage == "complete":
+            max_d = 0.0
+            for i in c1_members:
+                for j in c2_members:
+                    if distance_matrix[i, j] > max_d:
+                        max_d = distance_matrix[i, j]
+            return max_d
+        elif linkage == "average":
+            sum_d = 0.0
+            for i in c1_members:
+                for j in c2_members:
+                    sum_d += distance_matrix[i, j]
+            return sum_d / float(len(c1_members) * len(c2_members))
+        else:
+            min_d = 1e9
+            for i in c1_members:
+                for j in c2_members:
+                    if distance_matrix[i, j] < min_d:
+                        min_d = distance_matrix[i, j]
+            return min_d
+
+    next_cluster_id = n
+
+    while len(active_clusters) > 1:
+        best_distance = 1e9
+        best_pair = None
+
+        for idx_a in range(len(active_clusters)):
+            c_a = active_clusters[idx_a]
+            for idx_b in range(idx_a + 1, len(active_clusters)):
+                c_b = active_clusters[idx_b]
+                dist_val = compute_cluster_distance(clusters[c_a], clusters[c_b])
+                if dist_val < best_distance:
+                    best_distance = dist_val
+                    best_pair = (c_a, c_b)
+
+        if best_distance > distance_threshold or best_pair is None:
+            break
+
+        c_first, c_second = best_pair
+        merged_members = clusters[c_first] + clusters[c_second]
+
+        del clusters[c_first]
+        del clusters[c_second]
+        active_clusters.remove(c_first)
+        active_clusters.remove(c_second)
+
+        clusters[next_cluster_id] = merged_members
+        active_clusters.append(next_cluster_id)
+        next_cluster_id += 1
+
+    labels_array = np.full(n, -1, dtype=int)
+    for cluster_label, members in enumerate(clusters.values()):
+        for member_idx in members:
+            labels_array[member_idx] = cluster_label
+
+    return labels_array
+
+def extract_entities_from_headline(headline_text):
+    text_lower = str(headline_text or "").lower()
+
+    detected_cities = set()
+    for loc in GAZETTEER_PAKISTAN_LOCALITIES + GAZETTEER_REGIONAL_AND_WORLD_LOCALITIES:
+        pattern = r'\b' + re.escape(loc) + r'\b'
+        if re.search(pattern, text_lower):
+            detected_cities.add(loc)
+
+    detected_countries = set()
+    for country, aliases in COUNTRY_ALIASES_MAP.items():
+        for alias in aliases:
+            if alias == "u.s.":
+                if re.search(r'\bu\.s\.', text_lower):
+                    detected_countries.add(country)
+                    break
+            else:
+                pattern = r'\b' + re.escape(alias) + r'\b'
+                if re.search(pattern, text_lower):
+                    detected_countries.add(country)
+                    break
+
+    detected_orgs = set()
+    for org in GAZETTEER_ORGANIZATIONS_AND_AGENCIES:
+        pattern = r'\b' + re.escape(org) + r'\b'
+        if re.search(pattern, text_lower):
+            detected_orgs.add(org)
+
+    detected_persons = set()
+    for person in GAZETTEER_KEY_PERSONS:
+        pattern = r'\b' + re.escape(person) + r'\b'
+        if re.search(pattern, text_lower):
+            detected_persons.add(person)
+
+    detected_hardware = set()
+    for item in GAZETTEER_HARDWARE_AND_PACTS:
+        pattern = r'\b' + re.escape(item) + r'\b'
+        if re.search(pattern, text_lower):
+            detected_hardware.add(item)
+
+    proper_nouns = set()
+    raw_proper_matches = re.findall(r'\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+\b', str(headline_text or ""))
+    for m in raw_proper_matches:
+        m_lower = m.lower().strip()
+        if len(m_lower) > 4 and m_lower not in {"what russia", "security and", "the department", "central and"}:
+            proper_nouns.add(m_lower)
+
+    all_tokens = set()
+    all_tokens.update(detected_cities)
+    all_tokens.update(detected_countries)
+    all_tokens.update(detected_orgs)
+    all_tokens.update(detected_persons)
+    all_tokens.update(detected_hardware)
+    all_tokens.update(proper_nouns)
+
+    return {
+        "cities": detected_cities,
+        "countries": detected_countries,
+        "organizations": detected_orgs,
+        "persons": detected_persons,
+        "hardware_and_pacts": detected_hardware,
+        "proper_nouns": proper_nouns,
+        "all_tokens": all_tokens
+    }
+
+def check_location_conflict(entity_record_one, entity_record_two):
+    cities_one = entity_record_one["cities"]
+    cities_two = entity_record_two["cities"]
+
+    if len(cities_one) > 0 and len(cities_two) > 0:
+        if len(cities_one.intersection(cities_two)) == 0:
+            shared_orgs = entity_record_one["organizations"].intersection(entity_record_two["organizations"])
+            shared_persons = entity_record_one["persons"].intersection(entity_record_two["persons"])
+            shared_hardware = entity_record_one["hardware_and_pacts"].intersection(entity_record_two["hardware_and_pacts"])
+            shared_proper = entity_record_one["proper_nouns"].intersection(entity_record_two["proper_nouns"])
+
+            if len(shared_orgs) == 0 and len(shared_persons) == 0 and len(shared_hardware) == 0 and len(shared_proper) == 0:
+                return True
+    return False
+
+def compute_entity_jaccard_similarity(set_one, set_two):
+    if len(set_one) == 0 or len(set_two) == 0:
+        return 0.0
+    intersection_count = len(set_one.intersection(set_two))
+    union_count = len(set_one.union(set_two))
+    if union_count == 0:
+        return 0.0
+    return float(intersection_count) / float(union_count)
+
+def check_key_entity_match_boost(entity_record_one, entity_record_two):
+    tokens_one = entity_record_one["all_tokens"]
+    tokens_two = entity_record_two["all_tokens"]
+    shared_tokens = tokens_one.intersection(tokens_two)
+
+    boost = 0.0
+    if len(shared_tokens) >= 2:
+        boost = 0.15
+    elif len(shared_tokens) == 1:
+        single_item = list(shared_tokens)[0]
+        if single_item in GAZETTEER_KEY_PERSONS or single_item in GAZETTEER_HARDWARE_AND_PACTS or single_item in entity_record_one["proper_nouns"]:
+            boost = 0.12
+
+    countries_one = entity_record_one["countries"]
+    countries_two = entity_record_two["countries"]
+    shared_countries = countries_one.intersection(countries_two)
+    if len(shared_countries) >= 2:
+        boost = max(boost, 0.22)
+
+    return boost
+
+
 def group_headlines_into_story_clusters(
     news_sources_intel_dictionary,
     similarity_threshold=0.25,
@@ -4861,13 +5166,10 @@ def group_headlines_into_story_clusters(
 ):
     """
     Groups similar headlines from different sources into 'story clusters' using
-    pure dense semantic embeddings (Sentence-Transformers all-MiniLM-L6-v2)
-    with average-linkage Agglomerative Clustering.
-
-    Each cluster represents a single real-world news story that multiple sources
-    may have reported on with paraphrased wording.
+    Hybrid Dense Semantic Embeddings + Named Entity Recognition (NER) with
+    Locality Conflict Guardrails and Procedural Agglomerative Clustering.
     """
-    print("    Grouping headlines using Pure Dense Semantic Embeddings (Sentence-Transformers)...")
+    print("    Grouping headlines using Hybrid Semantic + Named Entity (NER) Engine...")
 
     # Step 1: Flatten all headlines into a single list, pre-deduplicating per canonical publisher
     all_headlines_flat_list = []
@@ -4885,7 +5187,6 @@ def group_headlines_into_story_clusters(
             if not clean_headline_text:
                 continue
 
-            # Skip navigation, organization taglines, bylines, and donation noise
             if is_navigation_or_tagline_noise(clean_headline_text):
                 continue
 
@@ -4905,7 +5206,6 @@ def group_headlines_into_story_clusters(
             all_source_names_flat_list.append(canonical_publisher)
             all_canonical_publishers_list.append(canonical_publisher)
 
-            # Enrich clustering representation with sub-headline summary if available
             clustering_text = clean_headline_text
             summary_text = meta_entry.get("summary", "")
             if summary_text and len(summary_text.strip()) > 15:
@@ -4923,6 +5223,7 @@ def group_headlines_into_story_clusters(
             meta_item = {}
             if headline_sources_metadata_map is not None and clean_hl in headline_sources_metadata_map:
                 meta_item = headline_sources_metadata_map[clean_hl]
+            ent_rec = extract_entities_from_headline(clean_hl)
             single_cluster_list.append({
                 "cluster_id": index,
                 "representative_headline": clean_hl,
@@ -4932,212 +5233,145 @@ def group_headlines_into_story_clusters(
                     "headline": clean_hl,
                     "source_name": all_canonical_publishers_list[index],
                     "url": meta_item.get("url", ""),
-                    "summary": meta_item.get("summary", "")
+                    "summary": meta_item.get("summary", ""),
+                    "extracted_entities": {
+                        "cities": sorted(list(ent_rec["cities"])),
+                        "countries": sorted(list(ent_rec["countries"])),
+                        "persons": sorted(list(ent_rec["persons"])),
+                        "organizations": sorted(list(ent_rec["organizations"])),
+                        "hardware_and_pacts": sorted(list(ent_rec["hardware_and_pacts"]))
+                    }
                 }],
                 "headline_count": 1,
-                "multi_source": False
+                "multi_source": False,
+                "extracted_entities": {
+                    "cities": sorted(list(ent_rec["cities"])),
+                    "countries": sorted(list(ent_rec["countries"])),
+                    "persons": sorted(list(ent_rec["persons"])),
+                    "organizations": sorted(list(ent_rec["organizations"])),
+                    "hardware_and_pacts": sorted(list(ent_rec["hardware_and_pacts"]))
+                }
             })
         return single_cluster_list
 
-    # Step 2: Pure dense semantic clustering via Sentence-Transformers
-    sentence_model = get_sentence_transformer_model()
-    use_semantic_clustering = sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE and SKLEARN_AVAILABLE and (HDBSCAN_AVAILABLE or AGGLOMERATIVE_AVAILABLE)
+    # Step 2: Extract entities for all clean headlines
+    headline_entity_records_list = []
+    for hl_text in all_headlines_flat_list:
+        headline_entity_records_list.append(extract_entities_from_headline(hl_text))
 
-    final_cluster_assignment_map = {}
+    # Step 3: Compute base semantic similarity matrix
+    # Try retrieving 384-d dense vectors from SQLite cache first
+    all_text_hashes_list = []
+    for text_to_encode in all_clustering_texts_list:
+        text_hash_value = compute_headline_text_hash(text_to_encode)
+        all_text_hashes_list.append(text_hash_value)
 
-    if use_semantic_clustering:
-        print("    Computing 384-dimensional pure dense semantic embeddings via all-MiniLM-L6-v2 (with SQLite caching)...")
+    cached_embeddings_by_hash = {}
+    if backend_database is not None:
+        try:
+            cached_embeddings_by_hash = backend_database.get_cached_embeddings_batch(all_text_hashes_list)
+        except Exception:
+            cached_embeddings_by_hash = {}
 
-        # Step 2a: Generate deterministic hashes for each headline/summary text to query cache
-        all_text_hashes_list = []
-        for text_to_encode in all_clustering_texts_list:
-            text_hash_value = compute_headline_text_hash(text_to_encode)
-            all_text_hashes_list.append(text_hash_value)
+    has_full_dense_cache = (len(cached_embeddings_by_hash) >= total_headline_count)
 
-        # Step 2b: Batch lookup in SQLite headline_embeddings_cache table
-        cached_embeddings_by_hash = {}
-        if backend_database is not None:
-            try:
-                cached_embeddings_by_hash = backend_database.get_cached_embeddings_batch(all_text_hashes_list)
-            except Exception as cache_lookup_error:
-                print("    Warning: Failed to fetch cached embeddings from database:", cache_lookup_error)
-                cached_embeddings_by_hash = {}
-
-        # Step 2c: Identify texts that need fresh Sentence-Transformer encoding
-        missing_texts_to_encode = []
-        missing_indices_list = []
-        for text_index in range(len(all_clustering_texts_list)):
-            text_hash_value = all_text_hashes_list[text_index]
-            if text_hash_value not in cached_embeddings_by_hash:
-                missing_texts_to_encode.append(all_clustering_texts_list[text_index])
-                missing_indices_list.append(text_index)
-
-        cache_hits_count = len(all_clustering_texts_list) - len(missing_texts_to_encode)
-        print(f"    Dense embeddings cache lookup: {cache_hits_count} cached hits, {len(missing_texts_to_encode)} new texts to encode.")
-
-        # Step 2d: Encode only the missing texts using sentence_model
-        if len(missing_texts_to_encode) > 0:
-            newly_encoded_array = sentence_model.encode(
-                missing_texts_to_encode,
-                normalize_embeddings=True,
-                show_progress_bar=False
-            )
-            new_embeddings_to_save = []
-            for save_index in range(len(missing_texts_to_encode)):
-                original_text_index = missing_indices_list[save_index]
-                text_hash_val = all_text_hashes_list[original_text_index]
-                emb_vector = newly_encoded_array[save_index].astype(np.float32)
-                new_embeddings_to_save.append((text_hash_val, emb_vector))
-                cached_embeddings_by_hash[text_hash_val] = emb_vector
-
-            if backend_database is not None and len(new_embeddings_to_save) > 0:
-                try:
-                    backend_database.save_cached_embeddings_batch(new_embeddings_to_save)
-                except Exception as cache_save_error:
-                    print("    Warning: Failed to save cached embeddings to database:", cache_save_error)
-
-        # Step 2e: Assemble full dense_embeddings matrix in exact original order
+    if has_full_dense_cache:
+        print("    Using 100% cached dense semantic vectors from SQLite...")
         dense_embeddings_list = []
         for text_hash_value in all_text_hashes_list:
             dense_embeddings_list.append(cached_embeddings_by_hash[text_hash_value])
         dense_embeddings = np.array(dense_embeddings_list, dtype=np.float32)
-
-        dense_similarity_matrix = cosine_similarity(dense_embeddings)
-
-        # Pure semantic distance matrix
-        dense_distance_matrix = np.clip(1.0 - dense_similarity_matrix, 0.0, 1.0).astype(np.float64)
-
-        # Extract country actors for each headline to prevent cross-country single-linkage chaining
-        headline_country_sets_list = []
-        for text_item in all_headlines_flat_list:
-            headline_country_sets_list.append(extract_country_actors_from_text(text_item))
-
-        # Procedurally penalize distance between headlines that have conflicting country actors
-        for first_index in range(total_headline_count):
-            first_countries = headline_country_sets_list[first_index]
-            if len(first_countries) == 0:
-                continue
-            for second_index in range(first_index + 1, total_headline_count):
-                second_countries = headline_country_sets_list[second_index]
-                if len(second_countries) == 0:
-                    continue
-                unshared_in_first = first_countries - second_countries
-                unshared_in_second = second_countries - first_countries
-                if len(unshared_in_first) > 0 and len(unshared_in_second) > 0:
-                    dense_distance_matrix[first_index, second_index] = 1.0
-                    dense_distance_matrix[second_index, first_index] = 1.0
-                elif len(first_countries) >= 2 and len(second_countries) < 2 and len(unshared_in_first) > 0:
-                    dense_distance_matrix[first_index, second_index] = 1.0
-                    dense_distance_matrix[second_index, first_index] = 1.0
-                elif len(second_countries) >= 2 and len(first_countries) < 2 and len(unshared_in_second) > 0:
-                    dense_distance_matrix[first_index, second_index] = 1.0
-                    dense_distance_matrix[second_index, first_index] = 1.0
-
-        # Determine distance threshold from parameter (defaults to 0.25 for HDBSCAN)
-        if similarity_threshold is not None:
-            if float(similarity_threshold) > 0.65:
-                clustering_distance_threshold = 1.0 - float(similarity_threshold)
-            else:
-                clustering_distance_threshold = float(similarity_threshold)
-        else:
-            clustering_distance_threshold = 0.25
-
-        if HDBSCAN_AVAILABLE:
-            print(f"    Running HDBSCAN clustering (pure dense semantic embeddings, epsilon={clustering_distance_threshold}, leaf method)...")
-            hdbscan_clusterer = hdbscan.HDBSCAN(
-                min_cluster_size=2,
-                min_samples=1,
-                metric="precomputed",
-                cluster_selection_epsilon=clustering_distance_threshold,
-                cluster_selection_method="leaf"
-            )
-            raw_cluster_labels = hdbscan_clusterer.fit_predict(dense_distance_matrix)
-
-            next_single_cluster_id = 100000
-            for headline_index in range(len(raw_cluster_labels)):
-                cluster_label_value = int(raw_cluster_labels[headline_index])
-                if cluster_label_value != -1:
-                    final_cluster_assignment_map[headline_index] = cluster_label_value
-                else:
-                    final_cluster_assignment_map[headline_index] = next_single_cluster_id
-                    next_single_cluster_id = next_single_cluster_id + 1
-
-        elif AGGLOMERATIVE_AVAILABLE:
-            print(f"    Running Agglomerative Clustering fallback (complete linkage, distance_threshold={clustering_distance_threshold})...")
-            agglomerative_clusterer = AgglomerativeClustering(
-                n_clusters=None,
-                metric="precomputed",
-                linkage="complete",
-                distance_threshold=clustering_distance_threshold
-            )
-            raw_cluster_labels = agglomerative_clusterer.fit_predict(dense_distance_matrix)
-            for headline_index in range(len(raw_cluster_labels)):
-                final_cluster_assignment_map[headline_index] = int(raw_cluster_labels[headline_index])
-
+        semantic_similarity_matrix = np.dot(dense_embeddings, dense_embeddings.T)
+        semantic_similarity_matrix = np.clip(semantic_similarity_matrix, 0.0, 1.0)
     else:
-        # Fallback to TF-IDF cosine similarity if sentence transformers or agglomerative clustering are unavailable
-        print("    Notice: Falling back to pure TF-IDF cosine similarity clustering...")
-        similarity_matrix = compute_headline_similarity_matrix(all_clustering_texts_list)
-        if similarity_matrix is None:
-            fallback_clusters_list = []
-            for index in range(total_headline_count):
-                clean_hl = all_headlines_flat_list[index]
-                meta_item = {}
-                if headline_sources_metadata_map is not None and clean_hl in headline_sources_metadata_map:
-                    meta_item = headline_sources_metadata_map[clean_hl]
-                fallback_clusters_list.append({
-                    "cluster_id": index,
-                    "representative_headline": clean_hl,
-                    "headlines": [clean_hl],
-                    "source_names": [all_source_names_flat_list[index]],
-                    "articles": [{
-                        "headline": clean_hl,
-                        "source_name": all_canonical_publishers_list[index],
-                        "url": meta_item.get("url", ""),
-                        "summary": meta_item.get("summary", "")
-                    }],
-                    "headline_count": 1,
-                    "multi_source": False
-                })
-            return fallback_clusters_list
+        print("    Computing procedural TF-IDF semantic similarity matrix...")
+        tfidf_matrix = compute_procedural_tfidf_matrix(all_clustering_texts_list)
+        semantic_similarity_matrix = compute_procedural_cosine_similarity(tfidf_matrix)
 
-        cluster_assignment_list = []
-        for index in range(total_headline_count):
-            cluster_assignment_list.append(index)
+    # Step 4: Synthesize Hybrid Distance Matrix with Locality Conflict & NER Boosts
+    hybrid_distance_matrix = np.zeros((total_headline_count, total_headline_count), dtype=np.float64)
+    hybrid_similarity_matrix = np.zeros((total_headline_count, total_headline_count), dtype=np.float64)
 
-        def find_cluster_root(headline_index):
-            root_index = headline_index
-            while cluster_assignment_list[root_index] != root_index:
-                root_index = cluster_assignment_list[root_index]
-            current_index = headline_index
-            while current_index != root_index:
-                next_index = cluster_assignment_list[current_index]
-                cluster_assignment_list[current_index] = root_index
-                current_index = next_index
-            return root_index
+    for first_idx in range(total_headline_count):
+        ent_first = headline_entity_records_list[first_idx]
 
-        for row_index in range(total_headline_count):
-            for col_index in range(row_index + 1, total_headline_count):
-                similarity_score = similarity_matrix[row_index][col_index]
-                if similarity_score >= 0.25:
-                    root_of_row = find_cluster_root(row_index)
-                    root_of_col = find_cluster_root(col_index)
-                    if root_of_row != root_of_col:
-                        count_for_row_cluster = 0
-                        count_for_col_cluster = 0
-                        for check_index in range(total_headline_count):
-                            check_root = find_cluster_root(check_index)
-                            if check_root == root_of_row:
-                                count_for_row_cluster = count_for_row_cluster + 1
-                            if check_root == root_of_col:
-                                count_for_col_cluster = count_for_col_cluster + 1
-                        if (count_for_row_cluster + count_for_col_cluster) <= maximum_cluster_size:
-                            cluster_assignment_list[root_of_col] = root_of_row
+        for second_idx in range(first_idx, total_headline_count):
+            if first_idx == second_idx:
+                hybrid_distance_matrix[first_idx, second_idx] = 0.0
+                hybrid_similarity_matrix[first_idx, second_idx] = 1.0
+                continue
 
-        for headline_index in range(total_headline_count):
-            final_cluster_assignment_map[headline_index] = find_cluster_root(headline_index)
+            ent_second = headline_entity_records_list[second_idx]
+            base_sem_sim = float(semantic_similarity_matrix[first_idx, second_idx])
 
-    # Step 3: Group headline indices by their final cluster ID
+            # 4a. Hard Locality Conflict (Quetta != Karachi -> distance 1.0)
+            if check_location_conflict(ent_first, ent_second):
+                hybrid_distance_matrix[first_idx, second_idx] = 1.0
+                hybrid_distance_matrix[second_idx, first_idx] = 1.0
+                hybrid_similarity_matrix[first_idx, second_idx] = 0.0
+                hybrid_similarity_matrix[second_idx, first_idx] = 0.0
+                continue
+
+            # 4b. Country Actor Conflict
+            first_countries = ent_first["countries"]
+            second_countries = ent_second["countries"]
+            if len(first_countries) > 0 and len(second_countries) > 0:
+                diff_1 = first_countries - second_countries
+                diff_2 = second_countries - first_countries
+                if len(diff_1) > 0 and len(diff_2) > 0:
+                    hybrid_distance_matrix[first_idx, second_idx] = 1.0
+                    hybrid_distance_matrix[second_idx, first_idx] = 1.0
+                    hybrid_similarity_matrix[first_idx, second_idx] = 0.0
+                    hybrid_similarity_matrix[second_idx, first_idx] = 0.0
+                    continue
+
+            # 4c. Entity Jaccard Overlap
+            entity_jaccard_score = compute_entity_jaccard_similarity(
+                ent_first["all_tokens"],
+                ent_second["all_tokens"]
+            )
+
+            # 4d. Key Entity Match Boost
+            entity_boost_score = check_key_entity_match_boost(ent_first, ent_second)
+
+            # 4e. Weighted Hybrid Formulation: 70% Semantic + 30% Entity Jaccard + Boost
+            if len(ent_first["all_tokens"]) > 0 and len(ent_second["all_tokens"]) > 0:
+                hybrid_sim = (0.70 * base_sem_sim) + (0.30 * entity_jaccard_score) + entity_boost_score
+            else:
+                hybrid_sim = base_sem_sim + entity_boost_score
+
+            hybrid_sim = max(0.0, min(1.0, hybrid_sim))
+            calc_distance = 1.0 - hybrid_sim
+
+            hybrid_distance_matrix[first_idx, second_idx] = calc_distance
+            hybrid_distance_matrix[second_idx, first_idx] = calc_distance
+            hybrid_similarity_matrix[first_idx, second_idx] = hybrid_sim
+            hybrid_similarity_matrix[second_idx, first_idx] = hybrid_sim
+
+    # Step 5: Execute Procedural Agglomerative Clustering
+    clustering_dist_threshold = 0.60
+    if similarity_threshold is not None:
+        try:
+            user_threshold = float(similarity_threshold)
+            if user_threshold > 0.40:
+                clustering_dist_threshold = 1.0 - user_threshold
+            else:
+                clustering_dist_threshold = user_threshold
+        except Exception:
+            clustering_dist_threshold = 0.60
+
+    print(f"    Running Procedural Complete-Linkage Clustering (distance_threshold={clustering_dist_threshold})...")
+    raw_cluster_labels = run_procedural_agglomerative_clustering(
+        hybrid_distance_matrix,
+        distance_threshold=clustering_dist_threshold,
+        linkage="complete"
+    )
+
+    final_cluster_assignment_map = {}
+    for headline_index in range(len(raw_cluster_labels)):
+        final_cluster_assignment_map[headline_index] = int(raw_cluster_labels[headline_index])
+
+    # Step 6: Group headline indices by their final cluster ID
     clusters_dictionary = {}
     for headline_index in range(total_headline_count):
         cluster_key = final_cluster_assignment_map[headline_index]
@@ -5145,7 +5379,7 @@ def group_headlines_into_story_clusters(
             clusters_dictionary[cluster_key] = []
         clusters_dictionary[cluster_key].append(headline_index)
 
-    # Step 4: Build output cluster objects with semantic medoids
+    # Step 7: Build output cluster objects with Hybrid Medoids and Entity Aggregation
     output_clusters_list = []
     cluster_id_counter = 0
 
@@ -5165,38 +5399,36 @@ def group_headlines_into_story_clusters(
             if source_name not in cluster_source_names_list:
                 cluster_source_names_list.append(source_name)
 
-        # Select representative headline:
-        # If semantic clustering is active and cluster has 2+ headlines, use semantic medoid
-        if use_semantic_clustering and len(member_indices) >= 2:
-            member_embeddings_array = dense_embeddings[member_indices]
-            pairwise_similarity_matrix = cosine_similarity(member_embeddings_array)
+        # Select representative headline via Hybrid Medoid
+        if len(member_indices) >= 2:
             highest_similarity_sum = -1.0
             medoid_local_index = 0
-            for row_index in range(len(member_indices)):
+            for row_pos in range(len(member_indices)):
+                m_row = member_indices[row_pos]
                 current_row_sum = 0.0
-                for col_index in range(len(member_indices)):
-                    current_row_sum = current_row_sum + float(pairwise_similarity_matrix[row_index][col_index])
+                for col_pos in range(len(member_indices)):
+                    m_col = member_indices[col_pos]
+                    current_row_sum += float(hybrid_similarity_matrix[m_row, m_col])
                 if current_row_sum > highest_similarity_sum:
                     highest_similarity_sum = current_row_sum
-                    medoid_local_index = row_index
+                    medoid_local_index = row_pos
             representative_headline = cluster_headlines_list[medoid_local_index]
 
-            # Medoid similarity sanity check to prevent chaining spillover:
-            # Any member whose similarity to the medoid is below 0.48 is ejected
-            # to become its own standalone single-story cluster so no article is lost.
+            # Medoid outlier ejection check (hybrid similarity to medoid >= 0.45)
             tight_member_indices = []
             ejected_member_indices = []
-            for local_member_index in range(len(member_indices)):
-                similarity_to_medoid = float(pairwise_similarity_matrix[medoid_local_index][local_member_index])
-                if similarity_to_medoid >= 0.48:
-                    tight_member_indices.append(member_indices[local_member_index])
-                else:
-                    ejected_member_indices.append(member_indices[local_member_index])
+            medoid_global_index = member_indices[medoid_local_index]
 
-            # If any outliers were ejected, update member_indices to the tight subset
+            for local_pos in range(len(member_indices)):
+                m_idx = member_indices[local_pos]
+                sim_to_medoid = float(hybrid_similarity_matrix[medoid_global_index, m_idx])
+                if sim_to_medoid >= 0.45:
+                    tight_member_indices.append(m_idx)
+                else:
+                    ejected_member_indices.append(m_idx)
+
             if len(ejected_member_indices) > 0 and len(tight_member_indices) > 0:
                 member_indices = tight_member_indices
-                # Rebuild the cluster headlines and publishers for the tight subset
                 cluster_headlines_list = []
                 cluster_source_names_list = []
                 cluster_publishers_set = set()
@@ -5209,15 +5441,16 @@ def group_headlines_into_story_clusters(
                     if source_name not in cluster_source_names_list:
                         cluster_source_names_list.append(source_name)
 
-                # Each ejected article is preserved by creating a standalone cluster for it
+                # Each ejected article becomes its own standalone single-story cluster
                 for ejected_index in ejected_member_indices:
                     ejected_hl = all_headlines_flat_list[ejected_index]
-                    ejected_source = all_source_names_flat_list[ejected_index]
                     ejected_pub = all_canonical_publishers_list[ejected_index]
                     ejected_meta = {}
                     if headline_sources_metadata_map is not None and ejected_hl in headline_sources_metadata_map:
                         ejected_meta = headline_sources_metadata_map[ejected_hl]
                     ejected_fresh = bool(ejected_meta.get("is_new", False))
+                    ejected_ent = headline_entity_records_list[ejected_index]
+
                     output_clusters_list.append({
                         "cluster_id": cluster_id_counter,
                         "representative_headline": ejected_hl,
@@ -5229,27 +5462,42 @@ def group_headlines_into_story_clusters(
                             "url": ejected_meta.get("url", ""),
                             "summary": ejected_meta.get("summary", ""),
                             "is_fresh": ejected_fresh,
-                            "first_seen_at": ejected_meta.get("first_seen_at", "")
+                            "first_seen_at": ejected_meta.get("first_seen_at", ""),
+                            "extracted_entities": {
+                                "cities": sorted(list(ejected_ent["cities"])),
+                                "countries": sorted(list(ejected_ent["countries"])),
+                                "persons": sorted(list(ejected_ent["persons"])),
+                                "organizations": sorted(list(ejected_ent["organizations"])),
+                                "hardware_and_pacts": sorted(list(ejected_ent["hardware_and_pacts"]))
+                            }
                         }],
                         "headline_count": 1,
                         "multi_source": False,
                         "fresh_headlines_count": 1 if ejected_fresh else 0,
                         "has_new_activity": ejected_fresh,
-                        "is_fresh": ejected_fresh
+                        "is_fresh": ejected_fresh,
+                        "extracted_entities": {
+                            "cities": sorted(list(ejected_ent["cities"])),
+                            "countries": sorted(list(ejected_ent["countries"])),
+                            "persons": sorted(list(ejected_ent["persons"])),
+                            "organizations": sorted(list(ejected_ent["organizations"])),
+                            "hardware_and_pacts": sorted(list(ejected_ent["hardware_and_pacts"]))
+                        }
                     })
                     cluster_id_counter = cluster_id_counter + 1
         else:
-            # Fallback: pick longest headline
             representative_headline = cluster_headlines_list[0]
-            for headline_item in cluster_headlines_list:
-                if len(headline_item) > len(representative_headline):
-                    representative_headline = headline_item
 
-        # Multi-source requirement: Must have at least 2 articles or 2 distinct publications
         is_multi_source = (len(cluster_publishers_set) >= 2 or len(cluster_headlines_list) >= 2)
 
         fresh_member_count = 0
         cluster_articles_list = []
+        cluster_cities_set = set()
+        cluster_countries_set = set()
+        cluster_persons_set = set()
+        cluster_orgs_set = set()
+        cluster_hardware_set = set()
+
         for member_index in member_indices:
             clean_hl = all_headlines_flat_list[member_index]
             meta_item = {}
@@ -5260,13 +5508,27 @@ def group_headlines_into_story_clusters(
             if article_is_fresh:
                 fresh_member_count = fresh_member_count + 1
 
+            ent_record = headline_entity_records_list[member_index]
+            cluster_cities_set.update(ent_record["cities"])
+            cluster_countries_set.update(ent_record["countries"])
+            cluster_persons_set.update(ent_record["persons"])
+            cluster_orgs_set.update(ent_record["organizations"])
+            cluster_hardware_set.update(ent_record["hardware_and_pacts"])
+
             cluster_articles_list.append({
                 "headline": clean_hl,
                 "source_name": all_canonical_publishers_list[member_index],
                 "url": meta_item.get("url", ""),
                 "summary": meta_item.get("summary", ""),
                 "is_fresh": article_is_fresh,
-                "first_seen_at": meta_item.get("first_seen_at", "")
+                "first_seen_at": meta_item.get("first_seen_at", ""),
+                "extracted_entities": {
+                    "cities": sorted(list(ent_record["cities"])),
+                    "countries": sorted(list(ent_record["countries"])),
+                    "persons": sorted(list(ent_record["persons"])),
+                    "organizations": sorted(list(ent_record["organizations"])),
+                    "hardware_and_pacts": sorted(list(ent_record["hardware_and_pacts"]))
+                }
             })
 
         has_new_activity = (fresh_member_count > 0)
@@ -5281,12 +5543,19 @@ def group_headlines_into_story_clusters(
             "multi_source": is_multi_source,
             "fresh_headlines_count": fresh_member_count,
             "has_new_activity": has_new_activity,
-            "is_fresh": has_new_activity
+            "is_fresh": has_new_activity,
+            "extracted_entities": {
+                "cities": sorted(list(cluster_cities_set)),
+                "countries": sorted(list(cluster_countries_set)),
+                "persons": sorted(list(cluster_persons_set)),
+                "organizations": sorted(list(cluster_orgs_set)),
+                "hardware_and_pacts": sorted(list(cluster_hardware_set))
+            }
         })
 
         cluster_id_counter = cluster_id_counter + 1
 
-    # Step 5: Sort clusters so multi-source clusters appear first, then by headline count descending
+    # Step 8: Sort clusters so multi-source clusters appear first, then by headline count descending
     for outer_index in range(len(output_clusters_list)):
         for inner_index in range(outer_index + 1, len(output_clusters_list)):
             outer_cluster = output_clusters_list[outer_index]
@@ -5318,7 +5587,7 @@ def group_headlines_into_story_clusters(
         else:
             single_source_count = single_source_count + 1
 
-    print(f"    Headline grouping complete: {len(output_clusters_list)} clusters formed")
+    print(f"    Hybrid headline grouping complete: {len(output_clusters_list)} clusters formed")
     print(f"      → {multi_source_count} multi-source clusters (same story from 2+ sources)")
     print(f"      → {single_source_count} single-source clusters (unique stories)")
 
@@ -5326,7 +5595,9 @@ def group_headlines_into_story_clusters(
     for cluster in output_clusters_list:
         if cluster["multi_source"] and printed_multi_source_count < 5:
             sources_preview = ", ".join(cluster["source_names"][:3])
-            print(f"      [Cluster {cluster['cluster_id']}] ({cluster['headline_count']} headlines, Sources: {sources_preview})")
+            cluster_ents = cluster.get("extracted_entities", {})
+            ents_preview = ", ".join((cluster_ents.get("cities", []) + cluster_ents.get("persons", []) + cluster_ents.get("countries", []))[:4])
+            print(f"      [Cluster {cluster['cluster_id']}] ({cluster['headline_count']} headlines, Sources: {sources_preview}, Entities: [{ents_preview}])")
             print(f"        Representative: {cluster['representative_headline'][:100]}")
             printed_multi_source_count = printed_multi_source_count + 1
 
@@ -8674,6 +8945,15 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
                 source_article_counts[article_source_name] = 0
             source_article_counts[article_source_name] = source_article_counts[article_source_name] + 1
 
+            # Attach extracted entities if available from raw article
+            article_extracted_entities = raw_article_dictionary.get("extracted_entities", {
+                "cities": [],
+                "countries": [],
+                "persons": [],
+                "organizations": [],
+                "hardware_and_pacts": []
+            })
+
             flat_articles_list.append({
                 "article_id": f"cluster_{cluster_identifier}_article_{article_index}",
                 "headline": article_headline_string,
@@ -8683,7 +8963,8 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
                 "cluster_id": cluster_identifier,
                 "representative_headline": representative_headline_text,
                 "cluster_color": cluster_color_string,
-                "multi_source": is_multi_source_cluster
+                "multi_source": is_multi_source_cluster,
+                "extracted_entities": article_extracted_entities
             })
 
     total_articles_count = len(flat_articles_list)
@@ -8876,6 +9157,14 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
         centroid_tsne_x = round(accumulated_tsne_x / float(number_of_member_articles), 2)
         centroid_tsne_y = round(accumulated_tsne_y / float(number_of_member_articles), 2)
 
+        cluster_extracted_entities = raw_cluster_item.get("extracted_entities", {
+            "cities": [],
+            "countries": [],
+            "persons": [],
+            "organizations": [],
+            "hardware_and_pacts": []
+        })
+
         output_clusters_list.append({
             "cluster_id": cluster_id_key,
             "representative_headline": representative_headline_string,
@@ -8889,7 +9178,8 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
             "tsne_y": centroid_tsne_y,
             "x": centroid_tsne_x,
             "y": centroid_tsne_y,
-            "articles": articles_belonging_to_cluster
+            "articles": articles_belonging_to_cluster,
+            "extracted_entities": cluster_extracted_entities
         })
 
     # Step: Sort output clusters so multi-source news clusters appear first, then by article count descending

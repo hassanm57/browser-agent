@@ -523,11 +523,107 @@ export function ClustersPage(props: ClustersPageProps) {
               {articleItem.summary}
             </p>
           )}
+
+          {/* Extracted named entities for this article */}
+          {renderArticleEntityChips(articleItem)}
         </div>
       );
     }
 
     return renderedArticleCards;
+  }
+
+  // Render entity chips for a single article card using procedural loops
+  function renderArticleEntityChips(articleItem: ClusterVisualizationArticle) {
+    if (!articleItem.extracted_entities) {
+      return null;
+    }
+
+    const entityRecord = articleItem.extracted_entities;
+    const citiesList = entityRecord.cities || [];
+    const countriesList = entityRecord.countries || [];
+    const personsList = entityRecord.persons || [];
+    const organizationsList = entityRecord.organizations || [];
+    const hardwareList = entityRecord.hardware_and_pacts || [];
+
+    const totalCount =
+      citiesList.length +
+      countriesList.length +
+      personsList.length +
+      organizationsList.length +
+      hardwareList.length;
+
+    if (totalCount === 0) {
+      return null;
+    }
+
+    const renderedChips = [];
+
+    for (let cityIndex = 0; cityIndex < citiesList.length; cityIndex++) {
+      const cityName = citiesList[cityIndex];
+      renderedChips.push(
+        <span
+          key={"art_city_" + cityName}
+          className="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20 font-medium"
+        >
+          📍 {cityName}
+        </span>
+      );
+    }
+
+    for (let countryIndex = 0; countryIndex < countriesList.length; countryIndex++) {
+      const countryName = countriesList[countryIndex];
+      renderedChips.push(
+        <span
+          key={"art_country_" + countryName}
+          className="text-[9px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 font-medium"
+        >
+          🌐 {countryName}
+        </span>
+      );
+    }
+
+    for (let personIndex = 0; personIndex < personsList.length; personIndex++) {
+      const personName = personsList[personIndex];
+      renderedChips.push(
+        <span
+          key={"art_person_" + personName}
+          className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium"
+        >
+          👤 {personName}
+        </span>
+      );
+    }
+
+    for (let orgIndex = 0; orgIndex < organizationsList.length; orgIndex++) {
+      const organizationName = organizationsList[orgIndex];
+      renderedChips.push(
+        <span
+          key={"art_org_" + organizationName}
+          className="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20 font-medium"
+        >
+          🏛️ {organizationName}
+        </span>
+      );
+    }
+
+    for (let hardwareIndex = 0; hardwareIndex < hardwareList.length; hardwareIndex++) {
+      const hardwareName = hardwareList[hardwareIndex];
+      renderedChips.push(
+        <span
+          key={"art_hw_" + hardwareName}
+          className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium"
+        >
+          🛡️ {hardwareName}
+        </span>
+      );
+    }
+
+    return (
+      <div className="flex flex-wrap gap-1 pt-1.5 border-t border-border/30">
+        {renderedChips}
+      </div>
+    );
   }
 
   // Render news source badges for the selected cluster using a procedural loop
@@ -549,6 +645,110 @@ export function ClustersPage(props: ClustersPageProps) {
       );
     }
     return renderedBadgeElements;
+  }
+
+  // Render named entity badges for the selected cluster
+  function renderSelectedClusterEntityBadges() {
+    if (!selectedClusterItem || !selectedClusterItem.extracted_entities) {
+      return null;
+    }
+
+    const entityRecord = selectedClusterItem.extracted_entities;
+    const citiesList = entityRecord.cities || [];
+    const countriesList = entityRecord.countries || [];
+    const personsList = entityRecord.persons || [];
+    const organizationsList = entityRecord.organizations || [];
+    const hardwareList = entityRecord.hardware_and_pacts || [];
+
+    const totalCount =
+      citiesList.length +
+      countriesList.length +
+      personsList.length +
+      organizationsList.length +
+      hardwareList.length;
+
+    if (totalCount === 0) {
+      return null;
+    }
+
+    const renderedPills = [];
+
+    for (let cityIndex = 0; cityIndex < citiesList.length; cityIndex++) {
+      const cityName = citiesList[cityIndex];
+      renderedPills.push(
+        <span
+          key={"cl_city_" + cityName}
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20"
+        >
+          <span>📍</span>
+          <span>{cityName}</span>
+        </span>
+      );
+    }
+
+    for (let countryIndex = 0; countryIndex < countriesList.length; countryIndex++) {
+      const countryName = countriesList[countryIndex];
+      renderedPills.push(
+        <span
+          key={"cl_country_" + countryName}
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20"
+        >
+          <span>🌐</span>
+          <span>{countryName}</span>
+        </span>
+      );
+    }
+
+    for (let personIndex = 0; personIndex < personsList.length; personIndex++) {
+      const personName = personsList[personIndex];
+      renderedPills.push(
+        <span
+          key={"cl_person_" + personName}
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+        >
+          <span>👤</span>
+          <span>{personName}</span>
+        </span>
+      );
+    }
+
+    for (let orgIndex = 0; orgIndex < organizationsList.length; orgIndex++) {
+      const organizationName = organizationsList[orgIndex];
+      renderedPills.push(
+        <span
+          key={"cl_org_" + organizationName}
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20"
+        >
+          <span>🏛️</span>
+          <span>{organizationName}</span>
+        </span>
+      );
+    }
+
+    for (let hardwareIndex = 0; hardwareIndex < hardwareList.length; hardwareIndex++) {
+      const hardwareName = hardwareList[hardwareIndex];
+      renderedPills.push(
+        <span
+          key={"cl_hardware_" + hardwareName}
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20"
+        >
+          <span>🛡️</span>
+          <span>{hardwareName}</span>
+        </span>
+      );
+    }
+
+    return (
+      <div className="px-4 py-3 bg-muted/20 border-b border-border space-y-1.5">
+        <div className="text-[11px] font-medium text-muted-foreground flex items-center justify-between">
+          <span>Named Entities (NER):</span>
+          <span className="text-[10px] text-muted-foreground/70 font-mono">{totalCount} detected</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {renderedPills}
+        </div>
+      </div>
+    );
   }
 
   // Active cluster for tooltip display
@@ -865,6 +1065,9 @@ export function ClustersPage(props: ClustersPageProps) {
               </div>
             </div>
 
+            {/* Named Entities (NER) Badges */}
+            {renderSelectedClusterEntityBadges()}
+
             {/* Articles List with Direct Links */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               <div className="text-[11px] font-semibold text-foreground flex items-center justify-between">
@@ -925,6 +1128,25 @@ export function ClustersPage(props: ClustersPageProps) {
               </span>
             )}
           </div>
+
+          {/* Quick Entity Tags Preview in Tooltip */}
+          {tooltipClusterRecord.extracted_entities && (
+            ((tooltipClusterRecord.extracted_entities.cities?.length || 0) > 0) ||
+            ((tooltipClusterRecord.extracted_entities.persons?.length || 0) > 0) ||
+            ((tooltipClusterRecord.extracted_entities.countries?.length || 0) > 0)
+          ) && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-border/40 text-[9px]">
+              {tooltipClusterRecord.extracted_entities.cities && tooltipClusterRecord.extracted_entities.cities.length > 0 && (
+                <span className="text-rose-400 font-medium">📍 {tooltipClusterRecord.extracted_entities.cities[0]}</span>
+              )}
+              {tooltipClusterRecord.extracted_entities.countries && tooltipClusterRecord.extracted_entities.countries.length > 0 && (
+                <span className="text-blue-400 font-medium">🌐 {tooltipClusterRecord.extracted_entities.countries[0]}</span>
+              )}
+              {tooltipClusterRecord.extracted_entities.persons && tooltipClusterRecord.extracted_entities.persons.length > 0 && (
+                <span className="text-emerald-400 font-medium">👤 {tooltipClusterRecord.extracted_entities.persons[0]}</span>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

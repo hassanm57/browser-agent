@@ -13,6 +13,14 @@ export type NavigationTabType =
   | "history"
   | "settings";
 
+export interface ExtractedEntities {
+  cities?: string[];
+  countries?: string[];
+  persons?: string[];
+  organizations?: string[];
+  hardware_and_pacts?: string[];
+}
+
 export interface ClusterVisualizationArticle {
   article_id: string;
   headline: string;
@@ -31,6 +39,7 @@ export interface ClusterVisualizationArticle {
   y: number;
   is_fresh?: boolean;
   first_seen_at?: string;
+  extracted_entities?: ExtractedEntities;
 }
 
 export interface ClusterVisualizationItem {
@@ -49,6 +58,7 @@ export interface ClusterVisualizationItem {
   articles: ClusterVisualizationArticle[];
   is_fresh?: boolean;
   fresh_headlines_count?: number;
+  extracted_entities?: ExtractedEntities;
 }
 
 export interface ClusterVisualizationSourceSummary {

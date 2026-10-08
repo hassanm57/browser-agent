@@ -4244,6 +4244,17 @@ def clean_headline_for_topic_label(raw_headline_text):
         flags=re.IGNORECASE
     ).strip()
 
+    # Strip trailing publisher branding artifacts (e.g. ' - Al Jazeera', ' - The Times of India', ' - The Week')
+    cleaned_label = re.sub(
+        r'\s+[\-\–\|]\s*(?:The International Institute for Strategic Studies|Stimson Center|Defence\.in|aljazeera\.com|Al Jazeera|timesofindia\.indiatimes\.com|The Times of India|Times of India|thehindu\.com|The Hindu|The Indian Express|Indian Express|theweek\.in|The Week|EurAsian Times|Daily Times|Dawn|The Express Tribune|The News International|The News|Reuters|AP News|AP|CNN|BBC News|BBC|Firstpost|Deutsche Welle|DW|Arab News|Middle East Monitor|MEMO|DefenceXP|Alpha Defense|IDRW|Livefist|USNI News|War on the Rocks|Atlantic Council|Hindustan Times|India Today|NDTV|ANI News|ANI|Press Trust of India|PTI News|PTI|PIB India|PIB)$',
+        '',
+        cleaned_label,
+        flags=re.IGNORECASE
+    ).strip()
+
+    # Strip trailing explainers (e.g. ' - all you need to know', ' - what we know')
+    cleaned_label = re.sub(r'\s+[\-\–\|]\s*(?:all you need to know|here is what we know|what we know so far|explained)\s*$', '', cleaned_label, flags=re.IGNORECASE).strip()
+
     cleaned_label = cleaned_label.strip()
     cleaned_label = strip_dangling_trailing_words(cleaned_label)
     return cleaned_label.strip()

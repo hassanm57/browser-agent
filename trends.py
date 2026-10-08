@@ -1208,7 +1208,9 @@ SPECIALIZED_DEFENSE_DOMAINS = [
     "warontherocks.com", "thediplomat.com", "iaea.org", "scmp.com",
     "defencexp.com", "defence.in", "defenceupdate.in", "nationaldefence.in",
     "alphadefense.in", "iadnews.in", "indiandefencereview.com",
-    "defencecapital.in", "indiandefensenews.in"
+    "defencecapital.in", "indiandefensenews.in",
+    "pib.gov.in", "mod.gov.in", "mea.gov.in", "drdo.gov.in", "isro.gov.in",
+    "indianarmy", "indiannavy", "indianairforce"
 ]
 
 
@@ -1257,7 +1259,7 @@ def clean_and_sanitize_raw_headline(raw_headline_text):
     # Strip trailing publisher branding artifacts such as ' - The International Institute for Strategic Studies', ' - aljazeera.com', etc.
     # Leaving publisher names inside headline texts artificially clusters articles from the same publisher regardless of topic.
     cleaned_headline_string = re.sub(
-        r'\s+[\-\–\|]\s+(The International Institute for Strategic Studies|Stimson Center|Defence\.in|aljazeera\.com|timesofindia\.indiatimes\.com|thehindu\.com|theweek\.in|EurAsian Times|Daily Times|Dawn|The Express Tribune|The News International|Reuters|AP News|CNN|BBC News|Firstpost|Deutsche Welle|Arab News|Middle East Monitor|DefenceXP|Alpha Defense|IDRW|Livefist|USNI News|War on the Rocks|Atlantic Council)$',
+        r'\s+[\-\–\|]\s+(The International Institute for Strategic Studies|Stimson Center|Defence\.in|aljazeera\.com|timesofindia\.indiatimes\.com|Times of India|thehindu\.com|The Hindu|The Indian Express|Indian Express|theweek\.in|EurAsian Times|Daily Times|Dawn|The Express Tribune|The News International|Reuters|AP News|CNN|BBC News|Firstpost|Deutsche Welle|Arab News|Middle East Monitor|DefenceXP|Alpha Defense|IDRW|Livefist|USNI News|War on the Rocks|Atlantic Council|Hindustan Times|India Today|NDTV|ANI News|ANI|Press Trust of India|PTI News|PTI|PIB India|PIB)$',
         '',
         cleaned_headline_string,
         flags=re.IGNORECASE

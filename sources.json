@@ -460,5 +460,131 @@
     "type": "web",
     "url": "https://profit.pakistantoday.com.pk/",
     "enabled": true
+  },
+  {
+    "name": "The Hindu India",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://www.thehindu.com/news/national/feeder/default.rss",
+    "enabled": true
+  },
+  {
+    "name": "The Hindu World",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://www.thehindu.com/news/international/feeder/default.rss",
+    "enabled": true
+  },
+  {
+    "name": "The Indian Express",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:indianexpress.com&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Hindustan Times",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:hindustantimes.com&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Times of India General",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:timesofindia.indiatimes.com&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "India Today",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:indiatoday.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "NDTV India",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://feeds.feedburner.com/ndtvnews-india-news",
+    "enabled": true
+  },
+  {
+    "name": "NDTV World",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://feeds.feedburner.com/ndtvnews-world-news",
+    "enabled": true
+  },
+  {
+    "name": "ANI News",
+    "category": "wire_services",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:aninews.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "PTI Wire Service",
+    "category": "wire_services",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:ptinews.com&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Press Information Bureau India",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Ministry of Defence India",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:mod.gov.in+OR+(%22Ministry+of+Defence%22+site:pib.gov.in)&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Ministry of External Affairs India",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:mea.gov.in+OR+(%22Ministry+of+External+Affairs%22+site:pib.gov.in)&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Indian Army",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=(%22Indian+Army%22+site:pib.gov.in)+OR+site:indianarmy.nic.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Indian Navy",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=(%22Indian+Navy%22+site:pib.gov.in)+OR+site:indiannavy.nic.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Indian Air Force",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=(%22Indian+Air+Force%22+site:pib.gov.in)+OR+site:indianairforce.nic.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "DRDO India",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:drdo.gov.in+OR+(%22DRDO%22+site:pib.gov.in)&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "ISRO India",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:isro.gov.in+OR+(%22ISRO%22+site:pib.gov.in)&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
   }
 ]

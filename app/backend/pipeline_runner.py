@@ -1155,6 +1155,13 @@ async def run_single_country_pipeline(
                 raw_story_clusters
             )
 
+        # Execute final comprehensive end-to-end topic deduplication
+        # Merges duplicate topics covering the same news event and unifies their sources
+        synthesized_topics_list = trends.deduplicate_synthesized_topics_using_cosine_similarity(
+            synthesized_topics_list,
+            similarity_threshold=0.20
+        )
+
     # Final Strict Placement: Topic Number 2 (index 1) must ALWAYS be the Geo TV Front Page news
     geo_final_idx = -1
     for t_idx in range(len(synthesized_topics_list)):

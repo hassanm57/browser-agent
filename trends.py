@@ -5952,11 +5952,14 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                 primary_topic = topics_list[outer_idx]
                 duplicate_topic = topics_list[inner_idx]
 
+                safe_prim_label = str(primary_topic.get('label', '')).encode('ascii', 'replace').decode('ascii')
+                safe_dup_label = str(duplicate_topic.get('label', '')).encode('ascii', 'replace').decode('ascii')
+
                 # Special protection: if duplicate_topic is the dedicated Geo TV Front Page topic,
                 # merge primary into duplicate and mark outer_idx as duplicate instead
                 if duplicate_topic.get("is_geo_frontpage_topic") and not primary_topic.get("is_geo_frontpage_topic"):
                     print(f"    Detected duplicate of Geo TV Front Page topic (cosine similarity: {similarity_score:.2f}):")
-                    print(f"      [Topic {outer_idx + 1}]: {primary_topic.get('label')} -> MERGING into Geo TV Front Page Topic")
+                    print(f"      [Topic {outer_idx + 1}]: {safe_prim_label} -> MERGING into Geo TV Front Page Topic")
                     geo_terms = duplicate_topic.get("terms", [])
                     geo_terms_lower = [t.lower() for t in geo_terms]
                     for term_item in primary_topic.get("terms", []):
@@ -5968,8 +5971,8 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                     break
 
                 print(f"    Detected duplicate topic (cosine similarity: {similarity_score:.2f}):")
-                print(f"      [Topic {outer_idx + 1}]: {primary_topic.get('label')}")
-                print(f"      [Topic {inner_idx + 1}]: {duplicate_topic.get('label')} -> MERGING into Topic {outer_idx + 1}")
+                print(f"      [Topic {outer_idx + 1}]: {safe_prim_label}")
+                print(f"      [Topic {inner_idx + 1}]: {safe_dup_label} -> MERGING into Topic {outer_idx + 1}")
 
                 # Merge terms from duplicate into primary without exceeding 12 terms
                 primary_terms = primary_topic.get("terms", [])

@@ -1052,8 +1052,9 @@ async def run_single_country_pipeline(
     await log_and_record("STEP", "[5/5] Consolidating and saving intelligence artifacts...")
     current_iso_time = datetime.datetime.now().isoformat()
     # Build detailed story clusters enriched with direct URLs for deep analysis
+    raw_story_clusters = []
     enriched_story_clusters_list = []
-    if trends.SKLEARN_AVAILABLE and len(news_sources_intel_dictionary) > 0:
+    if len(news_sources_intel_dictionary) > 0:
         raw_story_clusters = trends.group_headlines_into_story_clusters(
             news_sources_intel_dictionary,
             similarity_threshold=0.25,
@@ -1070,14 +1071,30 @@ async def run_single_country_pipeline(
                     single_headline,
                     canonical_article_url
                 )
+
+                # Look up extracted entities from cluster_entry["articles"]
+                article_entities_dict = {
+                    "cities": [],
+                    "countries": [],
+                    "persons": [],
+                    "organizations": [],
+                    "hardware_and_pacts": []
+                }
+                for existing_article_record in cluster_entry.get("articles", []):
+                    if existing_article_record.get("headline") == single_headline:
+                        article_entities_dict = existing_article_record.get("extracted_entities", article_entities_dict)
+                        break
+
                 cluster_articles_list.append({
                     "headline": single_headline,
                     "source_name": canonical_publisher_name,
                     "url": canonical_article_url,
                     "summary": meta_item.get("summary", ""),
                     "is_fresh": bool(meta_item.get("is_new", False)),
-                    "first_seen_at": meta_item.get("first_seen_at", "")
+                    "first_seen_at": meta_item.get("first_seen_at", ""),
+                    "extracted_entities": article_entities_dict
                 })
+
             enriched_story_clusters_list.append({
                 "cluster_id": cluster_entry.get("cluster_id"),
                 "representative_headline": cluster_entry.get("representative_headline"),
@@ -1087,7 +1104,14 @@ async def run_single_country_pipeline(
                 "headlines": cluster_entry.get("headlines", []),
                 "articles": cluster_articles_list,
                 "is_fresh": bool(cluster_entry.get("is_fresh", False)),
-                "fresh_headlines_count": cluster_entry.get("fresh_headlines_count", 0)
+                "fresh_headlines_count": cluster_entry.get("fresh_headlines_count", 0),
+                "extracted_entities": cluster_entry.get("extracted_entities", {
+                    "cities": [],
+                    "countries": [],
+                    "persons": [],
+                    "organizations": [],
+                    "hardware_and_pacts": []
+                })
             })
 
     consolidated_raw_sources = {

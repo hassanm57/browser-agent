@@ -1187,6 +1187,18 @@ async def run_single_country_pipeline(
             else:
                 synthesized_topics_list.append(fresh_topic)
 
+    # Ensure all topic labels and boolean search queries are crisp, date-free, and high-precision
+    for topic_item_index in range(len(synthesized_topics_list)):
+        current_topic_item = synthesized_topics_list[topic_item_index]
+        cleaned_label_text = trends.clean_headline_for_topic_label(current_topic_item.get("label", ""))
+        current_topic_item["label"] = cleaned_label_text
+        current_topic_terms = current_topic_item.get("terms", [])
+        current_topic_item["boolean_query"] = trends.refine_boolean_query_with_buzzwords(
+            current_topic_item.get("boolean_query", ""),
+            cleaned_label_text,
+            terms_list=current_topic_terms
+        )
+
     final_keywords_payload = {
         "generated_at": current_iso_time,
         "country": target_country_name,

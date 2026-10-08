@@ -1265,6 +1265,40 @@ def clean_and_sanitize_raw_headline(raw_headline_text):
         flags=re.IGNORECASE
     ).strip()
 
+    # Strip trailing date artifacts left by CMS or RSS feeds (e.g. 'Oct 06, 2026', ' - Oct 07, 2026', ' | 08 October 2026')
+    cleaned_headline_string = re.sub(
+        r'\s+[\-\–\|\,]?\s*(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?,?\s*\d{4}\b.*$',
+        '',
+        cleaned_headline_string,
+        flags=re.IGNORECASE
+    ).strip()
+    cleaned_headline_string = re.sub(
+        r'\s+[\-\–\|\,]?\s*\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?),?\s*\d{4}\b.*$',
+        '',
+        cleaned_headline_string,
+        flags=re.IGNORECASE
+    ).strip()
+    cleaned_headline_string = re.sub(
+        r'\s+[\-\–\|\,]?\s*\d{4}-\d{2}-\d{2}\b.*$',
+        '',
+        cleaned_headline_string,
+        flags=re.IGNORECASE
+    ).strip()
+
+    # Strip leading date artifacts left by news wires or blogs (e.g. '08 October 2026...', 'Industry 08 October 2026...')
+    cleaned_headline_string = re.sub(
+        r'^(?:Industry\s+)?\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4}\s*[:\-–\|]?\s*',
+        '',
+        cleaned_headline_string,
+        flags=re.IGNORECASE
+    ).strip()
+    cleaned_headline_string = re.sub(
+        r'^(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4}\s*[:\-–\|]?\s*',
+        '',
+        cleaned_headline_string,
+        flags=re.IGNORECASE
+    ).strip()
+
     return cleaned_headline_string
 
 
@@ -3489,7 +3523,35 @@ BANNED_QUERY_FLUFF_WORDS = {
     "keeps", "kept", "keeping", "leaves", "left", "leaving", "finds", "found", "finding",
     "discusses", "discuss", "discussed", "discussing", "bolster", "bolsters", "bolstering",
     "worry", "worries", "worrying", "hails", "hailed", "deeper", "part", "still", "like", "list",
-    "air", "army", "navy", "forces", "force", "systems", "system", "defence", "defense", "military", "security"
+    "air", "army", "navy", "forces", "force", "systems", "system", "defence", "defense", "military", "security",
+    "portion", "link", "links", "linked", "completed", "completes", "complete", "completing",
+    "witnesses", "witness", "spotted", "spot", "spots", "nearly", "puts", "put", "getting",
+    "gets", "got", "turns", "turn", "turned", "moves", "move", "moved", "moving",
+    "discloses", "disclose", "disclosed", "rumble", "rumbles", "edges", "edge",
+    "read", "article", "special", "report", "industry", "details",
+    "jan", "january", "feb", "february", "mar", "march", "apr", "april", "may", "jun", "june",
+    "jul", "july", "aug", "august", "sep", "sept", "september", "oct", "october", "nov", "november",
+    "dec", "december", "2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027", "2028", "2029", "2030",
+    "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15",
+    "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31",
+    "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th", "13th", "14th", "15th",
+    "16th", "17th", "18th", "19th", "20th", "21st", "22nd", "23rd", "24th", "25th", "26th", "27th", "28th", "29th", "30th", "31st"
+}
+
+SUBSTANTIVE_NEWS_NOUNS = {
+    "pilot", "pilots", "copilot", "co-pilot", "flight", "flights", "aviation", "airline", "airlines",
+    "flydubai", "plane", "planes", "aircraft", "crash", "crashed", "crashes", "training",
+    "police", "investigation", "probe", "probes", "probed", "arrest", "arrests", "arrested",
+    "warrant", "warrants", "court", "trial", "custody", "prosecutors", "plague", "quarantine",
+    "quarantined", "pneumonia", "strike", "strikes", "attack", "attacks", "missile", "missiles",
+    "drone", "drones", "sanctions", "embargo", "tariff", "tariffs", "treaty", "pact", "accord",
+    "summit", "diplomacy", "diplomatic", "ambassador", "consulate", "embassy", "minister",
+    "president", "premier", "troops", "forces", "military", "army", "navy", "airforce",
+    "carrier", "submarine", "warship", "war", "truce", "ceasefire", "border", "clashes",
+    "hostage", "hostages", "explosion", "explosions", "casualty", "casualties", "kill", "kills",
+    "killed", "injured", "dead", "death", "deaths", "oil", "gas", "pipeline", "tanker", "tankers",
+    "sailors", "projectile", "zealand", "australia", "australian", "nigeria", "ethiopia",
+    "eritrean", "poland", "bahrain", "netherlands", "dutch", "greece", "greek"
 }
 
 KNOWN_QUERY_ENTITIES_SET = {
@@ -3592,7 +3654,7 @@ def extract_country_actors_from_text(input_text_string):
 
 def extract_high_action_words_for_query(label_text_string, candidate_query_string="", terms_list=None, primary_headline_string=""):
     # Procedurally extracts only high-action, high-salience words from the news topic,
-    # stripping away all fluff, filler, attribution verbs, prepositions, and generic clichés.
+    # stripping away all fluff, filler, attribution verbs, prepositions, and date stamps.
     # Searching this concise 3 to 5 word query on X.com directly surfaces the breaking story.
     clean_label_text = str(label_text_string or "").strip()
     if len(clean_label_text) == 0:
@@ -3601,6 +3663,55 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
         clean_label_text = str(candidate_query_string or "").strip()
     if len(clean_label_text) == 0:
         return "defense intelligence update"
+
+    # Procedurally clean trailing and leading dates from label text before tokenizing
+    clean_label_text = re.sub(
+        r'\s+[\-\–\|\,]?\s*(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?,?\s*\d{4}\b.*$',
+        '',
+        clean_label_text,
+        flags=re.IGNORECASE
+    ).strip()
+    clean_label_text = re.sub(
+        r'\s+[\-\–\|\,]?\s*\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?),?\s*\d{4}\b.*$',
+        '',
+        clean_label_text,
+        flags=re.IGNORECASE
+    ).strip()
+    clean_label_text = re.sub(
+        r'\s+[\-\–\|\,]?\s*\d{4}-\d{2}-\d{2}\b.*$',
+        '',
+        clean_label_text,
+        flags=re.IGNORECASE
+    ).strip()
+    clean_label_text = re.sub(
+        r'^(?:Industry\s+)?\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4}\s*[:\-–\|]?\s*',
+        '',
+        clean_label_text,
+        flags=re.IGNORECASE
+    ).strip()
+    clean_label_text = re.sub(
+        r'^(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4}\s*[:\-–\|]?\s*',
+        '',
+        clean_label_text,
+        flags=re.IGNORECASE
+    ).strip()
+
+    # Strip trailing publisher branding
+    clean_label_text = re.sub(
+        r'\s+[\-\–\|]\s*(?:The Times of India|Times of India|Al Jazeera|Reuters|Dawn|Geo TV|BBC News|The Hindu|The Indian Express|Indian Express|NDTV|ANI|PTI)$',
+        '',
+        clean_label_text,
+        flags=re.IGNORECASE
+    ).strip()
+
+    # Build reference text from terms_list if provided
+    terms_reference_text = ""
+    if terms_list is not None and isinstance(terms_list, list):
+        terms_tokens = []
+        for single_term in terms_list:
+            if isinstance(single_term, str):
+                terms_tokens.append(single_term.lower())
+        terms_reference_text = " ".join(terms_tokens)
 
     # Tokenize words while preserving alphanumeric models, currencies, and numbers
     raw_tokens_list = re.findall(r'[a-zA-Z0-9\-\$\€\£\%\,\.]+', clean_label_text)
@@ -3637,37 +3748,66 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
         if len(cleaned_word) < 2 and not cleaned_word.isdigit():
             continue
 
+        # Discard 4-digit years (e.g. 1970, 2024, 2025, 2026)
+        if len(cleaned_word) == 4 and cleaned_word.isdigit():
+            year_value = int(cleaned_word)
+            if 1900 <= year_value <= 2099:
+                continue
+
         # Calculate informativeness score to prioritize unique actors, entities, and actions
         salience_score = 5
 
-        # Priority 1: Alphanumeric models, weapon codes, percentages, or numbers (e.g. S-400, F-35, Mk1A, 1000)
+        has_letter = False
         has_digit = False
         for char in cleaned_word:
-            if char.isdigit():
+            if char.isalpha():
+                has_letter = True
+            elif char.isdigit():
                 has_digit = True
-                break
-        if has_digit:
+
+        # Priority 1: Genuine alphanumeric military/hardware codes (must contain BOTH letters and digits, e.g. F-35, S-400, B-1, Su-57)
+        if has_letter and has_digit:
+            salience_score = 16
+
+        # Priority 2: All-uppercase acronyms of 2 or more characters (e.g. UNGA, US, IAF, INSS, NATO, IRGC, PNS, ICC)
+        elif cleaned_word.isupper() and len(cleaned_word) >= 2:
             salience_score = 15
 
-        # Priority 2: All-uppercase acronyms of 2 or more characters (e.g. UNGA, US, IAF, INSS, NATO, IRGC, PNS)
-        elif cleaned_word.isupper() and len(cleaned_word) >= 2:
+        # Priority 3: Substantive news nouns (e.g. pilot, copilot, training, crash, warrants, plague, quarantine, missile, drone)
+        elif lower_word in SUBSTANTIVE_NEWS_NOUNS:
             salience_score = 14
 
-        # Priority 3: Known proper nouns, national actors, leaders, and strategic locations
+        # Priority 4: Words explicitly confirmed by the topic's synthesized terms list
+        elif len(terms_reference_text) > 0 and lower_word in terms_reference_text:
+            salience_score = 13
+
+        # Priority 5: Known proper nouns, national actors, leaders, and strategic locations
         elif lower_word in KNOWN_QUERY_ENTITIES_SET:
             salience_score = 12
 
-        # Priority 4: Core event action words and substantive military/event nouns
-        elif lower_word in CORE_EVENT_ACTION_WORDS_SET:
+        # Priority 6: Capitalized proper nouns when headline is NOT title-cased
+        elif cleaned_word[0].isupper() and not is_headline_title_cased:
+            salience_score = 11
+
+        # Priority 7: Compound hyphenated nouns (e.g. co-pilot, anti-ship)
+        elif lower_word.startswith(("co-", "anti-", "counter-")) or ("-" in lower_word and len(lower_word) > 4):
             salience_score = 10
 
-        # Priority 5: Capitalized proper nouns when headline is NOT title-cased
-        elif cleaned_word[0].isupper() and not is_headline_title_cased:
+        # Priority 8: Core event action words
+        elif lower_word in CORE_EVENT_ACTION_WORDS_SET:
             salience_score = 9
 
-        # Priority 6: Broad domain words have low priority so they do not crowd out specific event words
+        # Priority 9: Broad domain words have lower priority so specific event words win
         elif lower_word in GENERIC_DOMAIN_WORDS_SET:
+            salience_score = 3
+
+        # Pure numbers (e.g. casualty counts '32', percentages '73%') get low score so substantive nouns take precedence
+        if cleaned_word.isdigit() or (cleaned_word.endswith("%") and cleaned_word[:-1].isdigit()):
             salience_score = 2
+
+        # Early headline boost: The first 3 words of a headline usually state the primary subject/actor
+        if token_index < 3:
+            salience_score = salience_score + 3
 
         if lower_word not in seen_lower_words_set:
             seen_lower_words_set.add(lower_word)
@@ -4069,6 +4209,40 @@ def clean_headline_for_topic_label(raw_headline_text):
     ]
     for prefix_pattern in conversational_prefixes:
         cleaned_label = re.sub(prefix_pattern, '', cleaned_label, flags=re.IGNORECASE)
+
+    # Strip trailing date artifacts (e.g. 'Oct 06, 2026', ' - Oct 07, 2026', ' | 08 October 2026')
+    cleaned_label = re.sub(
+        r'\s+[\-\–\|\,]?\s*(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?,?\s*\d{4}\b.*$',
+        '',
+        cleaned_label,
+        flags=re.IGNORECASE
+    ).strip()
+    cleaned_label = re.sub(
+        r'\s+[\-\–\|\,]?\s*\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?),?\s*\d{4}\b.*$',
+        '',
+        cleaned_label,
+        flags=re.IGNORECASE
+    ).strip()
+    cleaned_label = re.sub(
+        r'\s+[\-\–\|\,]?\s*\d{4}-\d{2}-\d{2}\b.*$',
+        '',
+        cleaned_label,
+        flags=re.IGNORECASE
+    ).strip()
+
+    # Strip leading date artifacts (e.g. '08 October 2026...', 'Industry 08 October 2026...')
+    cleaned_label = re.sub(
+        r'^(?:Industry\s+)?\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{4}\s*[:\-–\|]?\s*',
+        '',
+        cleaned_label,
+        flags=re.IGNORECASE
+    ).strip()
+    cleaned_label = re.sub(
+        r'^(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4}\s*[:\-–\|]?\s*',
+        '',
+        cleaned_label,
+        flags=re.IGNORECASE
+    ).strip()
 
     cleaned_label = cleaned_label.strip()
     cleaned_label = strip_dangling_trailing_words(cleaned_label)

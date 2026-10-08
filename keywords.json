@@ -73,7 +73,7 @@
     {
       "label": "US military directed to be ready for potential major combat operations in Iran",
       "category": "defense",
-      "boolean_query": "US ready potential combat Iran",
+      "boolean_query": "US directed ready potential combat",
       "terms": [
         "us military directed ready potential",
         "us military potential major combat",
@@ -224,7 +224,7 @@
     {
       "label": "Houthi Attacks on Saudi Airports Kill Three, Wound 36 Amid Escalating Yemen War",
       "category": "defense",
-      "boolean_query": "Houthi Attacks Saudi 36 Yemen",
+      "boolean_query": "Houthi Attacks Saudi Kill War",
       "terms": [
         "Houthi attacks on Saudi airports",
         "Saudi airports Houthi casualties",
@@ -325,7 +325,7 @@
     {
       "label": "U.S. and Iran Explore Phased Path to End War, Including Reopening Hormuz and Lifting Sanctions",
       "category": "diplomacy",
-      "boolean_query": "U.S Iran Reopening Hormuz Sanctions",
+      "boolean_query": "U.S Iran Phased War Sanctions",
       "terms": [
         "US Iran war end Hormuz",
         "Iran US sanctions lifting",
@@ -395,7 +395,7 @@
     {
       "label": "Pakistani troops already in Saudi Arabia across multiple domains: ISPR DG",
       "category": "defense",
-      "boolean_query": "Pakistani troops Saudi ISPR DG",
+      "boolean_query": "Pakistani troops already ISPR DG",
       "terms": [
         "dg ispr saudi arabia pakistani troops already",
         "dg ispr saudi arabia already across multiple",
@@ -553,7 +553,7 @@
     {
       "label": "At UN, Pakistan says India provides 'active support' to Taliban, backs terrorist groups",
       "category": "politics",
-      "boolean_query": "UN Pakistan India active Taliban",
+      "boolean_query": "UN Pakistan India provides active",
       "terms": [
         "pakistan india un provides active",
         "pakistan india active support taliban",
@@ -622,7 +622,7 @@
     {
       "label": "President Trump's Nobel bug strikes again as he makes fresh Peace Prize pitch",
       "category": "defense",
-      "boolean_query": "President Trump Nobel strikes Peace",
+      "boolean_query": "President Trump Nobel bug strikes",
       "terms": [
         "president trumps nobel bug strikes",
         "president trumps strikes again",
@@ -656,7 +656,7 @@
     {
       "label": "10 injured in knife attack at Polish school",
       "category": "politics",
-      "boolean_query": "10 injured knife attack Polish",
+      "boolean_query": "injured knife attack Polish school",
       "terms": [
         "10 injured knife attack polish",
         "10 injured polish school",
@@ -718,7 +718,7 @@
     {
       "label": "Russia's pneumonic plague scare: Nearly 200 quarantined after lab worker's death - all you need to know - The Times of India",
       "category": "defense",
-      "boolean_query": "Russia Nearly 200 Times India",
+      "boolean_query": "Russia pneumonic plague quarantined death",
       "terms": [
         "india russia russias pneumonic plague",
         "india russia plague scare nearly",
@@ -794,7 +794,7 @@
     {
       "label": "India-bound sunflower oil cargoes face cancellation, delays as war disrupts Russian shipments",
       "category": "defense",
-      "boolean_query": "India-bound oil cargoes face Russian",
+      "boolean_query": "India-bound sunflower oil face war",
       "terms": [
         "india russia india-bound sunflower oil",
         "india russia oil cargoes face",
@@ -832,9 +832,9 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Russia kills 11 in one of its biggest strikes on Ukraine, claims Zelenskiy Oct 07, 2026",
+      "label": "Russia kills 11 in one of its biggest strikes on Ukraine, claims Zelenskiy",
       "category": "defense",
-      "boolean_query": "Russia 11 Ukraine 07 2026",
+      "boolean_query": "Russia kills strikes Ukraine Zelenskiy",
       "terms": [
         "russia kills 11 one",
         "russia one biggest strikes",
@@ -892,7 +892,7 @@
     {
       "label": "Dutch firm uses AI to help drone systems 'talk' on Ukraine's battlefield",
       "category": "defense",
-      "boolean_query": "Dutch AI help drone Ukraine",
+      "boolean_query": "Dutch firm uses AI drone",
       "terms": [
         "military drone dutch firm uses",
         "military drone uses ai help",
@@ -945,7 +945,7 @@
     {
       "label": "South Korea recalls Ukraine ambassador over North Korean POW dispute",
       "category": "defense",
-      "boolean_query": "South Korea Ukraine ambassador POW",
+      "boolean_query": "South Korea recalls ambassador POW",
       "terms": [
         "south korea recalls ukraine ambassador",
         "south korea ambassador",
@@ -999,7 +999,7 @@
     {
       "label": "Most UK diplomats to leave East Jerusalem consulate, Israel says, as Miliband says 'vital services' to remain",
       "category": "politics",
-      "boolean_query": "UK East Jerusalem Israel Miliband",
+      "boolean_query": "UK diplomats East Jerusalem consulate",
       "terms": [
         "israel uk diplomats leave",
         "israel leave east jerusalem",
@@ -1045,7 +1045,7 @@
     {
       "label": "UK's FTSE 100 dips as oil surges; investors eye BoE Governor's speech",
       "category": "politics",
-      "boolean_query": "UK FTSE 100 BoE Governor",
+      "boolean_query": "UK FTSE dips oil surges",
       "terms": [
         "uks ftse 100 dips",
         "uks ftse as oil surges",
@@ -1072,7 +1072,7 @@
     {
       "label": "Drones hit Yandex site in first major attack on Russian data hub",
       "category": "defense",
-      "boolean_query": "Drones hit Yandex attack Russian",
+      "boolean_query": "Drones hit Yandex site attack",
       "terms": [
         "russia drones hit yandex",
         "russia yandex site",
@@ -1126,7 +1126,7 @@
     {
       "label": "Gold edges up after hitting 2-month low as markets weigh Fed rate path",
       "category": "economic",
-      "boolean_query": "Gold edges 2-month low Fed",
+      "boolean_query": "Gold hitting 2-month low markets",
       "terms": [
         "gold edges hitting 2-month low",
         "gold edges low as markets",
@@ -1152,7 +1152,7 @@
     {
       "label": "Sterling edges down before BoE's Bailey speech",
       "category": "politics",
-      "boolean_query": "Sterling edges BoE Bailey speech",
+      "boolean_query": "Sterling BoE Bailey speech",
       "terms": [
         "sterling edges down boes bailey",
         "sterling edges bailey speech"
@@ -1176,7 +1176,7 @@
     {
       "label": "Taiwan September exports hit fresh monthly record on AI demand, US leads",
       "category": "politics",
-      "boolean_query": "Taiwan September fresh AI US",
+      "boolean_query": "Taiwan exports record AI US",
       "terms": [
         "us taiwan september exports",
         "us exports hit fresh",
@@ -1251,7 +1251,7 @@
     {
       "label": "UK lenders scale back mortgage supply for first time in 3 years",
       "category": "politics",
-      "boolean_query": "UK scale back mortgage 3",
+      "boolean_query": "UK lenders scale back mortgage",
       "terms": [
         "uk lenders scale back mortgage",
         "uk lenders mortgage supply",
@@ -1330,7 +1330,7 @@
     {
       "label": "Olivia Rodrigo discloses anonymous social media account with five followers",
       "category": "politics",
-      "boolean_query": "Olivia Rodrigo discloses anonymous social",
+      "boolean_query": "Olivia Rodrigo anonymous social account",
       "terms": [
         "olivia rodrigo discloses anonymous social",
         "olivia rodrigo social media account",
@@ -1380,7 +1380,7 @@
     {
       "label": "Kingspan hit with €40 million EU fine for misleading data on Slovenian deal",
       "category": "politics",
-      "boolean_query": "Kingspan €40 EU Slovenian deal",
+      "boolean_query": "Kingspan hit €40 million EU",
       "terms": [
         "kingspan hit €40 million eu",
         "kingspan hit eu fine misleading",
@@ -1406,7 +1406,7 @@
     {
       "label": "Security forces kill 9 terrorists in intelligence-based operation in North Waziristan",
       "category": "politics",
-      "boolean_query": "9 intelligence-based operation North Waziristan",
+      "boolean_query": "kill terrorists intelligence-based operation North",
       "terms": [
         "security forces kill terrorists intelligence-based",
         "security forces intelligence-based operation",
@@ -1452,7 +1452,7 @@
     {
       "label": "CDF Munir reaffirms Pakistan’s commitment to international peace in meeting with UN chief",
       "category": "defense",
-      "boolean_query": "CDF Munir Pakistan commitment UN",
+      "boolean_query": "CDF Munir reaffirms international UN",
       "terms": [
         "pakistan un cdf munir reaffirms",
         "pakistan un reaffirms pakistans international",
@@ -1504,7 +1504,7 @@
     {
       "label": "Trump approves firing squad for convicted US military base shooter",
       "category": "defense",
-      "boolean_query": "Trump squad convicted US base",
+      "boolean_query": "Trump approves firing convicted US",
       "terms": [
         "us military trump approves firing",
         "us military firing squad convicted",
@@ -1550,7 +1550,7 @@
     {
       "label": "US, Greece forge major security pact to combat regional threats",
       "category": "defense",
-      "boolean_query": "US Greece forge pact combat",
+      "boolean_query": "US Greece pact combat threats",
       "terms": [
         "us landmark defense agreement",
         "us bilateral security pact",
@@ -1588,9 +1588,9 @@
       "fresh_sources_count": 0
     },
     {
-      "label": "Military plane crash kills 32 in Nigeria Oct 06, 2026",
+      "label": "Military plane crash kills 32 in Nigeria",
       "category": "defense",
-      "boolean_query": "crash 32 Nigeria 06 2026",
+      "boolean_query": "plane crash kills 32 Nigeria",
       "terms": [
         "military plane crash kills 32",
         "military plane 32 nigeria",
@@ -1615,7 +1615,7 @@
     {
       "label": "IMF reaches staff-level agreement with Pakistan, paving way for up to $1.21bn",
       "category": "defense",
-      "boolean_query": "IMF reaches agreement Pakistan $1.21bn",
+      "boolean_query": "IMF staff-level agreement Pakistan $1.21bn",
       "terms": [
         "pakistan landmark defense agreement",
         "pakistan bilateral security pact",
@@ -1665,7 +1665,7 @@
     {
       "label": "France holds talks with Taliban govt on deporting Afghans",
       "category": "diplomacy",
-      "boolean_query": "France Taliban govt deporting Afghans",
+      "boolean_query": "France talks Taliban govt deporting",
       "terms": [
         "france holds talks taliban govt",
         "france holds govt deporting afghans",
@@ -1701,7 +1701,7 @@
     {
       "label": "Pakistan showcases AI and technology products in Abu Dhabi",
       "category": "politics",
-      "boolean_query": "Pakistan AI products Abu Dhabi",
+      "boolean_query": "Pakistan showcases AI technology products",
       "terms": [
         "pakistan showcases ai technology",
         "pakistan technology products abu",
@@ -1726,7 +1726,7 @@
     {
       "label": "Mike Rogers turns against Trump’s Canada tariffs in Michigan Senate race",
       "category": "politics",
-      "boolean_query": "Mike Rogers Trump Canada Michigan",
+      "boolean_query": "Mike Rogers Trump Canada tariffs",
       "terms": [
         "mike rogers turns against trumps",
         "mike rogers trumps canada tariffs",
@@ -1750,9 +1750,9 @@
       "fresh_sources_count": 0
     },
     {
-      "label": "ICC provides more details on arrest warrants for two Taliban leaders Oct 05, 2026",
+      "label": "ICC provides more details on arrest warrants for two Taliban leaders",
       "category": "diplomacy",
-      "boolean_query": "ICC Taliban Oct 05 2026",
+      "boolean_query": "ICC provides arrest warrants Taliban",
       "terms": [
         "icc provides police investigation judicial custody order",
         "icc provides judicial custody court proceedings inquiry",
@@ -1777,9 +1777,9 @@
       "fresh_sources_count": 0
     },
     {
-      "label": "flydubai co-pilot completed portion of his flight training in New Zealand, say police Oct 06, 2026",
+      "label": "flydubai co-pilot completed portion of his flight training in New Zealand, say police",
       "category": "politics",
-      "boolean_query": "New Zealand Oct 06 2026",
+      "boolean_query": "flydubai co-pilot flight training Zealand",
       "terms": [
         "flydubai co-pilot airline aviation safety regulatory action",
         "flydubai co-pilot commercial pilot suspension safety inquiry",
@@ -1823,7 +1823,7 @@
     {
       "label": "Poland pushes EU toward complete cutoff of Russian energy amid security threats",
       "category": "defense",
-      "boolean_query": "Poland EU complete cutoff Russian",
+      "boolean_query": "Poland EU toward cutoff Russian",
       "terms": [
         "russia poland pushes eu",
         "russia eu toward complete",
@@ -1876,7 +1876,7 @@
     {
       "label": "Witnesses spot Eritrean troops inside northern Ethiopia as tensions flare - Al Jazeera",
       "category": "defense",
-      "boolean_query": "Witnesses Eritrean troops Ethiopia Al",
+      "boolean_query": "Eritrean troops inside northern Ethiopia",
       "terms": [
         "witnesses spot eritrean troops inside",
         "witnesses spot inside northern ethiopia",
@@ -1917,7 +1917,7 @@
     {
       "label": "Bulgaria's president blames Russia's war in Ukraine for worsening security environment in Black Sea",
       "category": "defense",
-      "boolean_query": "Bulgaria Russia Ukraine Black Sea",
+      "boolean_query": "Bulgaria president Russia war Black",
       "terms": [
         "russia naval warship maritime collision incident black sea",
         "russia international waters naval collision response black sea",
@@ -1944,7 +1944,7 @@
     {
       "label": "US, Russia explore gas sales to Europe via Nord stream pipelines amid Ukraine conflict",
       "category": "defense",
-      "boolean_query": "US Russia sales Nord Ukraine",
+      "boolean_query": "US Russia explore gas sales",
       "terms": [
         "us russia explore gas sales",
         "us russia sales europe via",
@@ -2030,7 +2030,7 @@
     {
       "label": "US and Lebanon protecting wanted Syrian general, BBC finds",
       "category": "defense",
-      "boolean_query": "US Lebanon protecting Syrian BBC",
+      "boolean_query": "US Lebanon wanted Syrian BBC",
       "terms": [
         "us lebanon protecting wanted",
         "us wanted syrian general",
@@ -2059,7 +2059,7 @@
     {
       "label": "UK, Germany unite against Russia’s ‘shadow war’ as spy chief warns of ‘violent conflict’",
       "category": "defense",
-      "boolean_query": "UK Germany unite Russia shadow",
+      "boolean_query": "UK Germany unite shadow war",
       "terms": [
         "russia uk germany unite",
         "russia unite against russias",
@@ -2135,7 +2135,7 @@
     {
       "label": "EU ambassadors approve new sanctions package against Russia",
       "category": "defense",
-      "boolean_query": "EU ambassadors new sanctions Russia",
+      "boolean_query": "EU ambassadors approve sanctions Russia",
       "terms": [
         "russia UN sanctions monitoring panel vote",
         "russia UN resolution sanctions vote abstention",
@@ -2195,9 +2195,9 @@
       "fresh_sources_count": 0
     },
     {
-      "label": "Iran warns enemies of stronger response as diplomatic efforts to end war falter Oct 05, 2026",
+      "label": "Iran warns enemies of stronger response as diplomatic efforts to end war falter",
       "category": "diplomacy",
-      "boolean_query": "Iran diplomatic Oct 05 2026",
+      "boolean_query": "Iran enemies stronger diplomatic war",
       "terms": [
         "iran enemies stronger response",
         "iran response as diplomatic",
@@ -2223,7 +2223,7 @@
     {
       "label": "China sends two giant pandas to US after Trump-Xi summit",
       "category": "diplomacy",
-      "boolean_query": "China sends US Trump-Xi summit",
+      "boolean_query": "China sends giant US summit",
       "terms": [
         "us china sends two giant",
         "us china giant pandas trump-xi",
@@ -2284,7 +2284,7 @@
     {
       "label": "Trump signs order extending tax-free use of red-dyed diesel during midterm stop in Nebraska",
       "category": "economic",
-      "boolean_query": "Trump order extending tax-free Nebraska",
+      "boolean_query": "Trump signs order extending tax-free",
       "terms": [
         "trump signs order extending tax-free",
         "trump signs tax-free use red-dyed",
@@ -2309,9 +2309,9 @@
       "fresh_sources_count": 0
     },
     {
-      "label": "Trump's 32% approval rating stays at record low as Democrats lead ahead of midterms Oct 06, 2026",
+      "label": "Trump's 32% approval rating stays at record low as Democrats lead ahead of midterms",
       "category": "politics",
-      "boolean_query": "Trump 32% Democrats 06 2026",
+      "boolean_query": "Trump approval rating stays record",
       "terms": [
         "trumps 32% approval rating stays",
         "trumps 32% stays record low",
@@ -2338,7 +2338,7 @@
     {
       "label": "US VP Vance says Iran must cut enrichment to end war",
       "category": "politics",
-      "boolean_query": "US VP Vance Iran cut",
+      "boolean_query": "US VP Vance cut war",
       "terms": [
         "us iran vp vance must",
         "us iran must cut enrichment",
@@ -2411,7 +2411,7 @@
     {
       "label": "Israelis demand accountability over 7 October failures three years after attacks",
       "category": "politics",
-      "boolean_query": "Israelis accountability 7 October attacks",
+      "boolean_query": "Israelis demand accountability failures attacks",
       "terms": [
         "israelis demand accountability october failures",
         "israelis demand failures three years",
@@ -2471,7 +2471,7 @@
     {
       "label": "Most US voters say Trump, Congress don't take AI risks seriously, Reuters/Ipsos poll finds",
       "category": "politics",
-      "boolean_query": "US Trump Congress AI Reuters",
+      "boolean_query": "US voters Congress don AI",
       "terms": [
         "us voters say trump",
         "us trump congress dont",
@@ -2499,7 +2499,7 @@
     {
       "label": "El Nino will intensify, then peak in December: UN",
       "category": "politics",
-      "boolean_query": "El Nino intensify December UN",
+      "boolean_query": "El Nino intensify peak UN",
       "terms": [
         "un monsoon rainfall climate impact forecast",
         "un weather forecast agricultural season impact",
@@ -2577,7 +2577,7 @@
     {
       "label": "Populations of wild species fell by an average of 73% from 1970 to 2022, says WWF",
       "category": "politics",
-      "boolean_query": "Populations 73% 1970 2022 WWF",
+      "boolean_query": "Populations wild fell average WWF",
       "terms": [
         "populations wild species fell average",
         "populations wild average 73% 1970",
@@ -2626,7 +2626,7 @@
     {
       "label": "White House aide: Trump did not call for attacks on US cities but explained how he's preventing",
       "category": "defense",
-      "boolean_query": "White House Trump attacks US",
+      "boolean_query": "White House aide attacks US",
       "terms": [
         "white house us aide trump did",
         "white house us did not call",
@@ -2656,7 +2656,7 @@
     {
       "label": "India Signs ₹661-Crore Contract for BrahMos Fire Control System and Launchers for Navy",
       "category": "economic",
-      "boolean_query": "India Signs 661-Crore Contract BrahMos",
+      "boolean_query": "India 661-Crore Contract BrahMos Fire",
       "terms": [
         "India BrahMos Navy contract",
         "BrahMos fire control system India",
@@ -2725,7 +2725,7 @@
     {
       "label": "DRDO Conducts Maiden Live Jump of Advanced High-Altitude Parachute in Ladakh",
       "category": "defense",
-      "boolean_query": "DRDO Conducts Maiden Jump Advanced",
+      "boolean_query": "DRDO Advanced High-Altitude Parachute Ladakh",
       "terms": [
         "DRDO high altitude parachute test",
         "Advanced parachute DRDO test",
@@ -2774,7 +2774,7 @@
     {
       "label": "India Launches First Fleet Support Ship 'Surya' for Indian Navy at Hindustan Shipyard",
       "category": "defense",
-      "boolean_query": "India Launches Fleet Support Ship",
+      "boolean_query": "India Fleet Support Ship Surya",
       "terms": [
         "India Navy Surya ship launch",
         "Hindustan Shipyard Surya launch",
@@ -2824,7 +2824,7 @@
     {
       "label": "France Test-Fires Upgraded M51.3 Nuclear-Capable Missile from Submarine",
       "category": "defense",
-      "boolean_query": "France M51.3 Nuclear-Capable Missile Submarine",
+      "boolean_query": "France Upgraded M51.3 Missile Submarine",
       "terms": [
         "France M51.3 missile test",
         "French submarine M51.3 test",
@@ -2866,7 +2866,7 @@
     {
       "label": "U.S. Withdraws B-1 Bombers from UK Amid Security Concerns Near Iran Operations",
       "category": "defense",
-      "boolean_query": "U.S Withdraws B-1 UK Iran",
+      "boolean_query": "U.S B-1 Bombers UK Concerns",
       "terms": [
         "US B-1 bombers withdrawal from UK",
         "Security concerns UK B-1 bombers",
@@ -2950,7 +2950,7 @@
     {
       "label": "India and UAE Commence Joint Military Exercise Mountain Guardian 2026 in Uttarakhand",
       "category": "defense",
-      "boolean_query": "India UAE Commence Exercise 2026",
+      "boolean_query": "India UAE Joint Exercise Mountain",
       "terms": [
         "India UAE Mountain Guardian exercise",
         "UAE India joint military exercise",
@@ -3008,7 +3008,7 @@
     {
       "label": "AI-generated audio falsely shows COAS General Dhiraj Seth promoting drinking cow urine",
       "category": "politics",
-      "boolean_query": "AI-generated COAS General Dhiraj Seth",
+      "boolean_query": "AI-generated falsely COAS General Dhiraj",
       "terms": [
         "dhiraj seth ai-generated audio falsely",
         "dhiraj seth falsely shows coas",
@@ -3035,7 +3035,7 @@
     {
       "label": "Golden Trump statue displayed at European Parliament in satirical protest",
       "category": "defense",
-      "boolean_query": "Golden Trump statue European Parliament",
+      "boolean_query": "Golden Trump statue displayed European",
       "terms": [
         "golden trump statue displayed european",
         "golden trump european parliament satirical",
@@ -3074,7 +3074,7 @@
     {
       "label": "India Defence: India Russia Sustaining Military Technical Cooperation to 2075",
       "category": "defense",
-      "boolean_query": "India Russia Sustaining Technical 2075",
+      "boolean_query": "India Russia Sustaining Technical",
       "terms": [
         "india russia defence sustaining military",
         "india russia military technical cooperation",
@@ -3527,7 +3527,7 @@
     {
       "label": "U.S. military restricts troops from leaving the base in Okinawa after Marine is arrested in a killing",
       "category": "defense",
-      "boolean_query": "U.S troops base Okinawa Marine",
+      "boolean_query": "U.S restricts troops Okinawa arrested",
       "terms": [
         "us military restricts troops leaving",
         "us military leaving base okinawa",
@@ -3623,7 +3623,7 @@
     {
       "label": "Admiral Paparo meets top Indian military leadership at U.S. Envoy’s dinner in New Delhi",
       "category": "defense",
-      "boolean_query": "Admiral Indian U.S Envoy Delhi",
+      "boolean_query": "Admiral Paparo Indian leadership U.S",
       "terms": [
         "admiral paparo meets",
         "admiral paparo indian military leadership",
@@ -3719,7 +3719,7 @@
     {
       "label": "Israel puts military on alert for October 7 anniversary, warns Gazans",
       "category": "defense",
-      "boolean_query": "Israel October 7 anniversary Gazans",
+      "boolean_query": "Israel 7 anniversary Gazans",
       "terms": [
         "israel air policing mission",
         "israel airspace patrol operation",
@@ -3759,7 +3759,7 @@
     {
       "label": "Defence Minister Rajnath Singh to launch Navy’s FSS-1 at Visakhapatnam’s HSL on October 6",
       "category": "defense",
-      "boolean_query": "Rajnath FSS-1 Visakhapatnam HSL 6",
+      "boolean_query": "Minister Rajnath Singh FSS-1 HSL",
       "terms": [
         "defence minister naval warship maritime collision incident",
         "defence minister international waters naval collision response",
@@ -3789,7 +3789,7 @@
     {
       "label": "India, Switzerland identify areas of cooperation in defence, nuclear energy: PM",
       "category": "defense",
-      "boolean_query": "India Switzerland areas nuclear PM",
+      "boolean_query": "India Switzerland identify nuclear PM",
       "terms": [
         "india switzerland identify areas",
         "india areas cooperation defence",
@@ -3827,7 +3827,7 @@
     {
       "label": "INDIAN NAVY–US NAVY EXPLOSIVE ORDNANCE DISPOSAL EXERCISE 2026 TO COMMENCE AT SOUTHERN NAVAL COMMAND, KOCHI",
       "category": "defense",
-      "boolean_query": "US EXPLOSIVE ORDNANCE DISPOSAL 2026",
+      "boolean_query": "INDIAN US EXPLOSIVE ORDNANCE DISPOSAL",
       "terms": [
         "indian navy us naval warship maritime collision incident",
         "indian navy us international waters naval collision response",
@@ -3981,7 +3981,7 @@
     {
       "label": "Nuclear Power Corporation Of India Offers CA/CMA Internships, Check Stipend Details",
       "category": "defense",
-      "boolean_query": "Nuclear India Offers CA CMA",
+      "boolean_query": "Nuclear Power Corporation CA CMA",
       "terms": [
         "india nuclear power corporation",
         "india corporation offers cacma",
@@ -4035,7 +4035,7 @@
     {
       "label": "LIST OF GALLANTRY AWARDS AND MENTION IN DESPATCHES TO INDIAN AIR FORCE PERSONNEL APPROVED BY SMT. DROUPADI MURMU ON THE EVE OF INDEPENDENCE DAY 2026",
       "category": "defense",
-      "boolean_query": "AWARDS MENTION DESPATCHES INDIAN 2026",
+      "boolean_query": "GALLANTRY AWARDS MENTION DESPATCHES INDIAN",
       "terms": [
         "indian air force list gallantry awards",
         "indian air force awards mention despatches",
@@ -4068,7 +4068,7 @@
     {
       "label": "Indian Air Force ushers in Digital Transformation with DigiLocker Integration",
       "category": "defense",
-      "boolean_query": "ushers Digital Transformation DigiLocker Integration",
+      "boolean_query": "Indian ushers Digital Transformation DigiLocker",
       "terms": [
         "indian air force ushers digital transformation",
         "indian air force transformation digilocker integration",
@@ -4125,7 +4125,7 @@
     {
       "label": "Evaporator Assembly Rear (b) Part No.: PC90254-01(MEGGIT ADDISON), 9599001112 (c) - Indian Air Force",
       "category": "defense",
-      "boolean_query": "Assembly PC90254-01 MEGGIT ADDISON 9599001112",
+      "boolean_query": "Evaporator Assembly Rear PC90254-01 MEGGIT",
       "terms": [
         "indian air force evaporator assembly rear",
         "indian air force rear part no",
@@ -4178,7 +4178,7 @@
     {
       "label": "U.S. military says latest strike on alleged drug-smuggling boat in Caribbean kills 4",
       "category": "defense",
-      "boolean_query": "U.S strike boat Caribbean 4",
+      "boolean_query": "U.S strike drug-smuggling boat kills",
       "terms": [
         "us military latest strike alleged",
         "us military alleged drug-smuggling boat",
@@ -4204,7 +4204,7 @@
     {
       "label": "Crime Branch defends pace of probe into Chander Kunj Army towers in Kochi amid owners’ concerns",
       "category": "defense",
-      "boolean_query": "Crime Branch Chander Kunj Kochi",
+      "boolean_query": "Crime Branch probe Chander Kunj",
       "terms": [
         "crime branch police investigation judicial custody order",
         "crime branch judicial custody court proceedings inquiry",
@@ -4231,7 +4231,7 @@
     {
       "label": "Army Subedar faces court martial for cheating civilians of Rs 51.44 lakh",
       "category": "defense",
-      "boolean_query": "Subedar cheating civilians Rs 51.44",
+      "boolean_query": "Subedar court cheating civilians Rs",
       "terms": [
         "army subedar police investigation judicial custody order",
         "army subedar judicial custody court proceedings inquiry",
@@ -4340,7 +4340,7 @@
     {
       "label": "Revised SOP eases defence industry access to proof ranges, test facilities",
       "category": "defense",
-      "boolean_query": "Revised SOP eases industry access",
+      "boolean_query": "Revised SOP eases access proof",
       "terms": [
         "revised sop eases defence industry",
         "revised sop industry access proof",
@@ -4367,7 +4367,7 @@
     {
       "label": "A Missed Email By A UPS Worker May Have Landed US' F-35 Jet Tech At China's Door",
       "category": "defense",
-      "boolean_query": "UPS US F-35 Jet China",
+      "boolean_query": "Missed Email UPS US F-35",
       "terms": [
         "us china missed email ups",
         "us china ups worker landed",
@@ -4516,7 +4516,7 @@
     {
       "label": "CDS inaugurates two-day CBRN Conclave organised by DRDO in New Delhi",
       "category": "politics",
-      "boolean_query": "CDS CBRN Conclave DRDO Delhi",
+      "boolean_query": "CDS inaugurates two-day CBRN DRDO",
       "terms": [
         "drdo cds inaugurates two-day",
         "drdo two-day cbrn conclave",
@@ -4543,7 +4543,7 @@
     {
       "label": "DRDO conducts high-altitude trials of Indigenous Integrated Life Support System for LCA Tejas",
       "category": "defense",
-      "boolean_query": "DRDO conducts Indigenous LCA Tejas",
+      "boolean_query": "DRDO high-altitude Indigenous LCA Tejas",
       "terms": [
         "HAL LCA Mk2 airframe assembly Indian Air Force",
         "Tejas LCA Mk2 fighter jet HAL development",
@@ -4612,7 +4612,7 @@
     {
       "label": "Russian Foreign Minister Sergey Lavrov bats for New Delhi, backs India's permanent UNSC bid at UNGA",
       "category": "defense",
-      "boolean_query": "Sergey Delhi India UNSC UNGA",
+      "boolean_query": "Minister Delhi India UNSC UNGA",
       "terms": [
         "india russia UN sanctions monitoring panel vote",
         "india russia UN resolution sanctions vote abstention",
@@ -4639,7 +4639,7 @@
     {
       "label": "DRDO holds interaction with the industry in Hyderabad to understand their concerns & raise awareness about its policies",
       "category": "politics",
-      "boolean_query": "DRDO interaction industry Hyderabad understand",
+      "boolean_query": "DRDO interaction Hyderabad understand concerns",
       "terms": [
         "drdo holds interaction industry",
         "drdo industry hyderabad understand",
@@ -4693,7 +4693,7 @@
     {
       "label": "DRDO’s Air Independent Propulsion system gets boost with operation of land-based prototype",
       "category": "politics",
-      "boolean_query": "DRDO Independent Propulsion operation land-based",
+      "boolean_query": "DRDO Independent Propulsion boost operation",
       "terms": [
         "drdo drdos air independent",
         "drdo independent propulsion system",
@@ -4720,7 +4720,7 @@
     {
       "label": "Union Environment Minister releases two male Great Indian Bustards into the wild at Desert National Park, Jaisalmer",
       "category": "politics",
-      "boolean_query": "Union Environment releases male Great",
+      "boolean_query": "Union Environment Minister releases male",
       "terms": [
         "union environment minister releases two",
         "union environment two male great",
@@ -4748,7 +4748,7 @@
     {
       "label": "India a preferred destination for manufacturing space systems : ISRO Chairman S Somanath",
       "category": "politics",
-      "boolean_query": "India space ISRO Chairman Somanath",
+      "boolean_query": "India preferred manufacturing space ISRO",
       "terms": [
         "india preferred destination manufacturing",
         "india manufacturing space systems",
@@ -4775,7 +4775,7 @@
     {
       "label": "India Energy Week 2027 Sets the Stage for Global Energy Dialogue in Kolkata",
       "category": "politics",
-      "boolean_query": "India Energy 2027 Stage Kolkata",
+      "boolean_query": "India Energy Stage Global Kolkata",
       "terms": [
         "india energy week 2027",
         "india 2027 sets stage",
@@ -4802,7 +4802,7 @@
     {
       "label": "Cabinet approves One Network, Smarter Traffic: Delhi Moves to Real-Time Traffic Management",
       "category": "politics",
-      "boolean_query": "approves Network Smarter Traffic Delhi",
+      "boolean_query": "Cabinet approves Network Smarter Traffic",
       "terms": [
         "cabinet approves one network smarter",
         "cabinet approves smarter traffic delhi",
@@ -4839,7 +4839,7 @@
     {
       "label": "Union Minister of Petroleum and Natural Gas Shri Hardeep Singh Puri launches GOBARdhan Scheme to accelerate development of India’s Compressed Biogas sector",
       "category": "politics",
-      "boolean_query": "Petroleum Natural Gas Shri India",
+      "boolean_query": "Union Minister Petroleum Natural Gas",
       "terms": [
         "india union minister petroleum",
         "india petroleum natural gas",
@@ -4947,7 +4947,7 @@
     {
       "label": "Trump mixes up India and Brazil, says 125 million voted in presidential election",
       "category": "politics",
-      "boolean_query": "Trump mixes India Brazil 125",
+      "boolean_query": "Trump mixes India Brazil million",
       "terms": [
         "india trump mixes brazil",
         "india brazil 125 million",
@@ -4974,7 +4974,7 @@
     {
       "label": "11 Indian sailors injured as projectile hits ship in Hormuz, evacuated to Oman",
       "category": "defense",
-      "boolean_query": "11 Indian projectile Hormuz Oman",
+      "boolean_query": "Indian sailors injured projectile hits",
       "terms": [
         "11 indian sailors injured as strait of hormuz",
         "11 indian as projectile hits strait of hormuz",
@@ -5015,7 +5015,7 @@
     {
       "label": "Commerce Secretary Shri Rajesh Agrawal Calls for Greater Utilisation of India-EFTA TEPA Opportunities",
       "category": "politics",
-      "boolean_query": "Secretary Shri Rajesh Agrawal TEPA",
+      "boolean_query": "Commerce Secretary Shri Agrawal TEPA",
       "terms": [
         "india commerce secretary shri",
         "india shri rajesh agrawal",
@@ -5069,7 +5069,7 @@
     {
       "label": "DRDO leads thematic session on ‘Electronics & Semiconductor Manufacturing’ at ESTIC 2025",
       "category": "politics",
-      "boolean_query": "DRDO Electronics Manufacturing ESTIC 2025",
+      "boolean_query": "DRDO Electronics Semiconductor Manufacturing ESTIC",
       "terms": [
         "drdo semiconductor chip design taped out",
         "drdo indigenous processor chip design launch",
@@ -5096,7 +5096,7 @@
     {
       "label": "“NABHRATHNA” the Flying Test Bed (FTB) Handed Over to DRDO",
       "category": "politics",
-      "boolean_query": "NABHRATHNA Flying Bed FTB DRDO",
+      "boolean_query": "NABHRATHNA Flying Test FTB DRDO",
       "terms": [
         "drdo nabhrathna flying test",
         "drdo test bed ftb",
@@ -5122,7 +5122,7 @@
     {
       "label": "Empowered Youth, Stronger Nation: India’s Vision for Viksit Bharat @ 2047",
       "category": "politics",
-      "boolean_query": "Empowered Stronger Nation India 2047",
+      "boolean_query": "Empowered Youth Stronger Nation India",
       "terms": [
         "india empowered youth stronger",
         "india stronger nation indias",
@@ -5197,7 +5197,7 @@
     {
       "label": "UCIL Celebrates Diamond Jubilee Year, Marks Six Decades of India’s Uranium Mining and Processing Capability",
       "category": "politics",
-      "boolean_query": "UCIL Diamond Jubilee Marks India",
+      "boolean_query": "UCIL Celebrates Diamond Jubilee Marks",
       "terms": [
         "india ucil celebrates diamond",
         "india diamond jubilee year",
@@ -5225,7 +5225,7 @@
     {
       "label": "Indian pilot Smit Machchhar airlifted to Abu Dhabi for advanced medical care after mid-air stabbing by co-pilot on Dubai-Tel Aviv flight",
       "category": "politics",
-      "boolean_query": "Indian Smit Machchhar Abu Dhabi",
+      "boolean_query": "Indian pilot Smit co-pilot flight",
       "terms": [
         "indian pilot airline aviation safety regulatory action",
         "indian pilot commercial suspension safety inquiry",
@@ -5255,7 +5255,7 @@
     {
       "label": "LOKAYAN 2026 - BUILDING BRIDGES OF FRIENDSHIP, INDIAN NAVAL SHIP SUDARSHINI SAILS INTO LIVORNO, ITALY",
       "category": "defense",
-      "boolean_query": "LOKAYAN 2026 BUILDING BRIDGES FRIENDSHIP",
+      "boolean_query": "LOKAYAN BUILDING BRIDGES FRIENDSHIP INDIAN",
       "terms": [
         "lokayan 2026 naval warship maritime collision incident",
         "lokayan 2026 international waters naval collision response",
@@ -5353,7 +5353,7 @@
     {
       "label": "Raksha Mantri to mark delivery of 2,000th aero-engine at HAL Koraput tomorrow",
       "category": "politics",
-      "boolean_query": "Raksha Mantri 2,000th HAL Koraput",
+      "boolean_query": "Raksha Mantri mark 2,000th HAL",
       "terms": [
         "hal raksha mantri mark",
         "hal mark delivery 2000th",
@@ -5390,9 +5390,9 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Industry 08 October 2026 Land Forces 2026: Kongsberg advances Australian missile production, exports Read Article",
+      "label": "Industry",
       "category": "defense",
-      "boolean_query": "Industry 08 2026 Land missile",
+      "boolean_query": "Industry",
       "terms": [
         "industry 08 october 2026 land",
         "industry 08 land forces kongsberg",
@@ -5447,7 +5447,7 @@
     {
       "label": "Defence Accounts Department Achieves 100% Normalization of Air Force and Navy Pension Cases on SPARSH",
       "category": "defense",
-      "boolean_query": "Accounts 100% Normalization Pension SPARSH",
+      "boolean_query": "Accounts Normalization Pension Cases SPARSH",
       "terms": [
         "defence accounts naval warship maritime collision incident",
         "defence accounts international waters naval collision response",
@@ -5472,9 +5472,9 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "08 October 2026 Special Report: Japan's Kawasaki targets defence growth through AI, autonomy, and missiles Read Article",
+      "label": "Special Report: Japan's Kawasaki targets defence growth through AI, autonomy, and missiles Read Article",
       "category": "defense",
-      "boolean_query": "08 2026 Japan targets AI",
+      "boolean_query": "Japan Kawasaki growth AI missiles",
       "terms": [
         "japan economic growth GDP forecast update",
         "japan currency exchange rate financial trend",
@@ -5553,7 +5553,7 @@
     {
       "label": "Defense Business Brief: 1:1 with Gabe Camarillo; Tariff ripple effects?, and more",
       "category": "defense",
-      "boolean_query": "Business Brief 1 Gabe Camarillo",
+      "boolean_query": "Business Brief Gabe Camarillo Tariff",
       "terms": [
         "defense business brief 11 gabe",
         "defense business gabe camarillo tariff",
@@ -5578,7 +5578,7 @@
     {
       "label": "White House Denies Trump Suggested Iran Should \"Take Out\" US Cities",
       "category": "politics",
-      "boolean_query": "White Trump Suggested Iran US",
+      "boolean_query": "White House Denies Suggested US",
       "terms": [
         "white house us denies trump suggested",
         "white house us suggested iran",
@@ -5610,7 +5610,7 @@
     {
       "label": "Flydubai co-pilot Hammam al-Hammami: His past, a crash axe, a ‘terror’ plot — 5 big updates",
       "category": "politics",
-      "boolean_query": "Flydubai co-pilot Hammam crash 5",
+      "boolean_query": "Flydubai co-pilot Hammam al-Hammami crash",
       "terms": [
         "flydubai co-pilot airline aviation safety regulatory action",
         "flydubai co-pilot commercial pilot suspension safety inquiry",
@@ -5767,7 +5767,7 @@
     {
       "label": "ISRO organised Curtain Raiser on ESTIC 2025",
       "category": "politics",
-      "boolean_query": "ISRO organised Raiser ESTIC 2025",
+      "boolean_query": "ISRO organised Curtain Raiser ESTIC",
       "terms": [
         "isro organised curtain raiser estic",
         "isro organised estic 2025",
@@ -5845,7 +5845,7 @@
     {
       "label": "Over the last three years, ISRO has been steadily leveraging Artificial Intelligence and Machine Learning in Space domain, says Union Minister Dr Jitendra Singh",
       "category": "politics",
-      "boolean_query": "ISRO Artificial Intelligence Machine Learning",
+      "boolean_query": "last ISRO leveraging Artificial Minister",
       "terms": [
         "last three years isro steadily",
         "last three steadily leveraging artificial",
@@ -5874,7 +5874,7 @@
     {
       "label": "Biden and Trump call each other liar, worst president, during testy presidential debate",
       "category": "politics",
-      "boolean_query": "Biden Trump call liar worst",
+      "boolean_query": "Biden Trump liar worst president",
       "terms": [
         "biden trump call each other",
         "biden trump other liar worst",
@@ -5903,7 +5903,7 @@
     {
       "label": "California realtor arrested for spying for China; tracked Taiwan President's son",
       "category": "politics",
-      "boolean_query": "California realtor China Taiwan President",
+      "boolean_query": "California realtor arrested China President",
       "terms": [
         "china california realtor arrested",
         "china arrested spying tracked",
@@ -5988,7 +5988,7 @@
     {
       "label": "Union Environment Minister and CM (West Bengal) release 1st Tigress in Buxa Tiger Reserve under Tiger Reintroduction Programme",
       "category": "politics",
-      "boolean_query": "Union CM West Bengal 1st",
+      "boolean_query": "Union Environment Minister CM West",
       "terms": [
         "union environment minister cm",
         "union environment west bengal release",
@@ -6043,7 +6043,7 @@
     {
       "label": "Ministry of Rural Development Notifies 375 Permissible Works under VB–G RAM G",
       "category": "politics",
-      "boolean_query": "375 Permissible Works VB RAM",
+      "boolean_query": "Rural Notifies Works VB RAM",
       "terms": [
         "ministry rural development notifies 375",
         "ministry rural 375 permissible works",
@@ -6072,7 +6072,7 @@
     {
       "label": "E-Sanjeevani Crosses 50 Crore Teleconsultations, Strengthening Access to Healthcare Across the Country",
       "category": "politics",
-      "boolean_query": "E-Sanjeevani Crosses 50 Crore Teleconsultations",
+      "boolean_query": "E-Sanjeevani Crosses Crore Teleconsultations Strengthening",
       "terms": [
         "e-sanjeevani crosses 50 crore teleconsultations",
         "e-sanjeevani crosses teleconsultations strengthening access",
@@ -6099,7 +6099,7 @@
     {
       "label": "PM interacts with Global System for Mobile Communications Association (GSMA) Board Members",
       "category": "politics",
-      "boolean_query": "PM Mobile Communications Association GSMA",
+      "boolean_query": "PM interacts Mobile Communications GSMA",
       "terms": [
         "pm interacts global system mobile",
         "pm interacts mobile communications association",
@@ -6126,7 +6126,7 @@
     {
       "label": "Sanchar Saathi portal crosses 30 crore visits as citizens turn Cyber Warriors against telecom fraud",
       "category": "politics",
-      "boolean_query": "Sanchar Saathi 30 Cyber Warriors",
+      "boolean_query": "Sanchar Saathi portal crosses crore",
       "terms": [
         "sanchar saathi portal crosses 30",
         "sanchar saathi 30 crore visits",
@@ -6154,7 +6154,7 @@
     {
       "label": "The Many Expressions of Karnataka in the 8th Edition of PM Mementos",
       "category": "politics",
-      "boolean_query": "Many Karnataka 8th Edition PM",
+      "boolean_query": "Expressions Karnataka Edition PM Mementos",
       "terms": [
         "expressions karnataka 8th edition pm",
         "expressions karnataka pm mementos",
@@ -6179,7 +6179,7 @@
     {
       "label": "Cabinet approves Commitment of Rs.10,000 Crore towards establishment of the SME Growth Fund for direct equity investments in Small and Medium Enterprises to create future champions",
       "category": "economic",
-      "boolean_query": "Cabinet Commitment Rs.10,000 Crore SME",
+      "boolean_query": "Cabinet approves Commitment Rs.10,000 SME",
       "terms": [
         "cabinet approves economic growth GDP forecast update",
         "cabinet approves currency exchange rate financial trend",
@@ -6206,7 +6206,7 @@
     {
       "label": "National Household Travel Survey July, 2025 – June, 2026",
       "category": "politics",
-      "boolean_query": "Household Survey July 2025 2026",
+      "boolean_query": "National Household Travel Survey",
       "terms": [
         "national household travel survey july",
         "national household july 2025 june",
@@ -6260,7 +6260,7 @@
     {
       "label": "Pradhan Mantri Viksit Bharat Rojgar Yojana (PM-VBRY)",
       "category": "politics",
-      "boolean_query": "Mantri Viksit Bharat Rojgar PM-VBRY",
+      "boolean_query": "Pradhan Mantri Viksit Rojgar PM-VBRY",
       "terms": [
         "pradhan mantri viksit bharat rojgar",
         "pradhan mantri rojgar yojana pm-vbry",
@@ -6353,7 +6353,7 @@
     {
       "label": "Trump administration plans to charge international students $70,000 for work authorization",
       "category": "defense",
-      "boolean_query": "Trump administration charge students $70,000",
+      "boolean_query": "Trump administration charge international students",
       "terms": [
         "trump administration plans charge international",
         "trump administration international students $70000",
@@ -6406,7 +6406,7 @@
     {
       "label": "Chandrayaan-2 precisely inserted in defined lunar orbit: ISRO Chairman",
       "category": "politics",
-      "boolean_query": "Chandrayaan-2 defined lunar ISRO Chairman",
+      "boolean_query": "Chandrayaan-2 precisely inserted lunar ISRO",
       "terms": [
         "chandrayaan-2 precisely inserted defined lunar",
         "chandrayaan-2 precisely lunar orbit isro",
@@ -6432,7 +6432,7 @@
     {
       "label": "ISRO's year end mission to seek the rare feat of docking or merging or joining together two satellites in Space",
       "category": "politics",
-      "boolean_query": "ISRO mission seek rare Space",
+      "boolean_query": "ISRO end mission seek rare",
       "terms": [
         "isros year end mission seek",
         "isros year seek rare feat",
@@ -6460,7 +6460,7 @@
     {
       "label": "Prof. Anil Bhardwaj, Director PRL, is awarded the 2024 COSPAR Vikram Sarabhai Medal",
       "category": "politics",
-      "boolean_query": "Prof Director PRL 2024 COSPAR",
+      "boolean_query": "Prof Anil Bhardwaj PRL COSPAR",
       "terms": [
         "prof anil bhardwaj director prl",
         "prof anil prl awarded 2024",
@@ -6487,7 +6487,7 @@
     {
       "label": "Union Minister Dr Jitendra Singh informs that NASA and ISRO have jointly manufactured an earth science satellite named, NISAR (NASA-ISRO Synthetic Aperture Radar) at a cost of about Rs 470 crore",
       "category": "politics",
-      "boolean_query": "NASA ISRO NISAR NASA-ISRO 470",
+      "boolean_query": "Union Minister Dr NASA ISRO",
       "terms": [
         "radar system union minister dr",
         "radar system dr jitendra singh",
@@ -6586,7 +6586,7 @@
     {
       "label": "U.S. Navy Awards $24.4 Billion Contract to RTX for SM-6 Missiles",
       "category": "economic",
-      "boolean_query": "U.S $24.4 RTX SM-6 Missiles",
+      "boolean_query": "U.S Contract RTX SM-6 Missiles",
       "terms": [
         "US Navy SM-6 missile contract",
         "RTX SM-6 missile deal",
@@ -6620,7 +6620,7 @@
       "fresh_sources_count": 0
     },
     {
-      "label": "Ukraine Deploys FP-7 Tactical Ballistic Missile in Combat for First Time",
+      "label": "Ukraine Deploys FP-7 Tactical Ballistic Missile in Combat",
       "category": "defense",
       "boolean_query": "Ukraine FP-7 Tactical Ballistic Missile",
       "terms": [
@@ -6822,7 +6822,7 @@
     {
       "label": "Pakistan Army High Command Reshuffle: 11 Major Generals Promoted to Lieutenant General",
       "category": "defense",
-      "boolean_query": "Pakistan High Command Reshuffle 11",
+      "boolean_query": "Pakistan High Command Reshuffle Generals",
       "terms": [
         "pakistan army high command reshuffle",
         "pakistan army reshuffle 11",
@@ -6873,7 +6873,7 @@
     {
       "label": "Demand Tracker: Pakistan Army Light Armoured Vehicle Procurement (Sept. 2026)",
       "category": "defense",
-      "boolean_query": "Pakistan Light Armoured Procurement 2026",
+      "boolean_query": "Demand Tracker Pakistan Light Armoured",
       "terms": [
         "pakistan army demand tracker light",
         "pakistan army light armoured vehicle",
@@ -6905,7 +6905,7 @@
     {
       "label": "Pakistan, Kuwait sign expanded defense agreement amid regional tensions",
       "category": "defense",
-      "boolean_query": "Pakistan Kuwait sign agreement tensions",
+      "boolean_query": "Pakistan Kuwait sign agreement regional",
       "terms": [
         "pakistan landmark defense agreement",
         "pakistan bilateral security pact",
@@ -6967,7 +6967,7 @@
     {
       "label": "Honeytrap: Indian Navy sailor leaks key defence data to Pakistani intelligence operative, arrested in Coi - The Times of India",
       "category": "defense",
-      "boolean_query": "Indian Pakistani Coi Times India",
+      "boolean_query": "Honeytrap Indian Pakistani arrested Coi",
       "terms": [
         "indian navy india naval warship maritime collision incident",
         "indian navy india international waters naval collision response",
@@ -7059,7 +7059,7 @@
     {
       "label": "ParkView City Islamabad signs agreement with McDonald’s for new restaurant at Downtown Islamabad",
       "category": "defense",
-      "boolean_query": "ParkView City Islamabad McDonald Downtown",
+      "boolean_query": "ParkView City Islamabad agreement McDonald",
       "terms": [
         "parkview city landmark defense agreement",
         "parkview city bilateral security pact",
@@ -7088,7 +7088,7 @@
     {
       "label": "Pakistan, Poland agree to strengthen security and migration cooperation - The Nation (Pakistan )",
       "category": "politics",
-      "boolean_query": "Pakistan Poland agree migration Nation",
+      "boolean_query": "Pakistan Poland agree strengthen migration",
       "terms": [
         "pakistan poland agree strengthen",
         "pakistan strengthen security migration",
@@ -7113,7 +7113,7 @@
     {
       "label": "UNGA Day 1: Trump's 38 Min Speech, Iran Walkout & Pakistan's Mention | UNGA 2026",
       "category": "politics",
-      "boolean_query": "UNGA 1 38 Iran 2026",
+      "boolean_query": "UNGA Day Trump Min Speech",
       "terms": [
         "pakistan iran unga day trumps",
         "pakistan iran trumps 38 min",
@@ -7165,7 +7165,7 @@
     {
       "label": "Guterres Sidesteps Kashmir Query In Islamabad, Renews Call For UN Security Council Reform",
       "category": "diplomacy",
-      "boolean_query": "Guterres Kashmir Query Islamabad UN",
+      "boolean_query": "Guterres Sidesteps Kashmir Islamabad UN",
       "terms": [
         "un guterres sidesteps kashmir",
         "un kashmir query islamabad",
@@ -7192,7 +7192,7 @@
     {
       "label": "Demand Tracker: Reports of Azeri Loitering Munitions Sales to Pakistan",
       "category": "defense",
-      "boolean_query": "Azeri Loitering Munitions Sales Pakistan",
+      "boolean_query": "Demand Tracker Azeri Loitering Munitions",
       "terms": [
         "pakistan demand tracker",
         "pakistan reports azeri loitering",
@@ -7221,7 +7221,7 @@
     {
       "label": "Demand Tracker: Is Pakistan Replacing Its Alouette III Helicopters With Airbus H125s?",
       "category": "defense",
-      "boolean_query": "Pakistan Replacing Alouette III H125s",
+      "boolean_query": "Demand Tracker Alouette III H125s",
       "terms": [
         "pakistan demand tracker replacing",
         "pakistan replacing alouette iii",
@@ -7250,7 +7250,7 @@
     {
       "label": "Pakistan’s Public Procurement Rules 2026: What Has Changed, What Remains, and Where DIPRA Fits",
       "category": "politics",
-      "boolean_query": "Pakistan Public Procurement 2026 DIPRA",
+      "boolean_query": "Pakistan Public Rules Changed DIPRA",
       "terms": [
         "pakistan pakistans public procurement",
         "pakistan procurement rules 2026",
@@ -7279,7 +7279,7 @@
     {
       "label": "The New Eurasian Triangle: How India, Greece and Armenia Are Quietly Cornering the Turkey–Pakistan–Azerbaijan Axis",
       "category": "politics",
-      "boolean_query": "New India Greece Turkey Pakistan",
+      "boolean_query": "New Eurasian Triangle India Greece",
       "terms": [
         "pakistan india analysis new eurasian",
         "pakistan india eurasian triangle greece",
@@ -7306,7 +7306,7 @@
     {
       "label": "Indian company inked agreement with Powerus 3 months before US firm signed pact with Pakistan - The Times of India",
       "category": "defense",
-      "boolean_query": "3 US pact Pakistan India",
+      "boolean_query": "Indian agreement US pact Pakistan",
       "terms": [
         "pakistan india landmark defense agreement",
         "pakistan india bilateral security pact",
@@ -7391,7 +7391,7 @@
     {
       "label": "Rising terrorism in KP ‘must be stopped’ at any cost: PM",
       "category": "politics",
-      "boolean_query": "Rising KP stopped cost PM",
+      "boolean_query": "Rising terrorism KP cost PM",
       "terms": [
         "rising terrorism kp must stopped",
         "rising terrorism stopped cost pm"
@@ -7415,7 +7415,7 @@
     {
       "label": "India’s Defence Privatisation: Built for Self-Reliance, Not Inspired from Western War Economy",
       "category": "defense",
-      "boolean_query": "India Privatisation Built Self-Reliance Inspired",
+      "boolean_query": "India Privatisation Self-Reliance Inspired War",
       "terms": [
         "india economic growth GDP forecast update",
         "india currency exchange rate financial trend",
@@ -7484,7 +7484,7 @@
     {
       "label": "The way Gen Z views India-Israel defence & diplomatic ties – Findings of a Pan-Indian survey of India Isr - The Times of India",
       "category": "defense",
-      "boolean_query": "Gen India-Israel Findings Pan-Indian India",
+      "boolean_query": "way Gen views India-Israel diplomatic",
       "terms": [
         "india israel way gen views",
         "india israel views india-israel defence",
@@ -7512,7 +7512,7 @@
     {
       "label": "India’s ₹30,000 Crore MALE UAV: 10 Defence Firms in Race",
       "category": "defense",
-      "boolean_query": "India 30,000 MALE UAV 10",
+      "boolean_query": "India Crore MALE UAV Firms",
       "terms": [
         "india indias ₹30000 crore",
         "india crore male uav",
@@ -7567,7 +7567,7 @@
     {
       "label": "SAFRAN Pushes 'Aravalli Model' For AMCA MK-2 Engine As HAL Partnership Deepens",
       "category": "politics",
-      "boolean_query": "SAFRAN Model AMCA MK-2 HAL",
+      "boolean_query": "SAFRAN Aravalli AMCA MK-2 HAL",
       "terms": [
         "hal safran pushes aravalli",
         "hal aravalli model amca",
@@ -7608,7 +7608,7 @@
     {
       "label": "Beyond the Quad: How India is expanding its defence arc across the Indo-Pacific",
       "category": "defense",
-      "boolean_query": "Beyond Quad India across Indo-Pacific",
+      "boolean_query": "Beyond Quad India expanding arc",
       "terms": [
         "india beyond quad expanding",
         "india expanding defence arc",
@@ -7644,7 +7644,7 @@
     {
       "label": "New Shakti engine facility in Odisha set to boost India's defence aero-engine dreams - The Week",
       "category": "defense",
-      "boolean_query": "New Shakti engine Odisha India",
+      "boolean_query": "New Shakti engine facility Odisha",
       "terms": [
         "india new shakti engine",
         "india engine facility odisha",
@@ -7753,7 +7753,7 @@
     {
       "label": "No foreign fifth-gen fighter for India? Su-57 offer on the table, but India puts all its eggs in AMCA basket - The Week",
       "category": "defense",
-      "boolean_query": "fighter India Su-57 offer AMCA",
+      "boolean_query": "foreign fifth-gen fighter Su-57 AMCA",
       "terms": [
         "india no foreign fifth-gen",
         "india fifth-gen fighter su-57",
@@ -7781,7 +7781,7 @@
     {
       "label": "PM Modi meets Iranian President Masoud Pezeshkian on sidelines of BRICS Summit",
       "category": "diplomacy",
-      "boolean_query": "PM Modi Pezeshkian BRICS Summit",
+      "boolean_query": "PM Modi President BRICS Summit",
       "terms": [
         "iran pm modi meets",
         "iran meets iranian president",
@@ -7818,7 +7818,7 @@
     {
       "label": "Lithuania ready to cover cost if US establishes military base; parliament votes to host foreign arms - The Times of India",
       "category": "defense",
-      "boolean_query": "Lithuania US base Times India",
+      "boolean_query": "Lithuania ready cost if US",
       "terms": [
         "india us lithuania ready cover",
         "india us cover cost if",
@@ -7862,7 +7862,7 @@
     {
       "label": "Defence Minister to Commission 'INS Tushil' Stealth Frigate in Russia This December",
       "category": "defense",
-      "boolean_query": "INS Tushil Stealth Frigate Russia",
+      "boolean_query": "Minister Commission INS Tushil Stealth",
       "terms": [
         "russia defence minister commission",
         "russia commission ins tushil",
@@ -7892,7 +7892,7 @@
     {
       "label": "IIT Roorkee and India Optel join hands for defence technology research and industry collaboration - The Times of India",
       "category": "defense",
-      "boolean_query": "IIT Roorkee India Optel Times",
+      "boolean_query": "IIT Roorkee India Optel join",
       "terms": [
         "india iit roorkee optel",
         "india optel join hands",
@@ -7919,7 +7919,7 @@
     {
       "label": "Operation Sindoor: Gen Anil Chauhan Reveals Truth About Indian Casualties, Six Fallen Soldiers & Kirana Hills",
       "category": "defense",
-      "boolean_query": "Sindoor Gen Anil Chauhan Soldiers",
+      "boolean_query": "Operation Sindoor Gen Chauhan Casualties",
       "terms": [
         "operation sindoor gen anil chauhan",
         "operation sindoor chauhan reveals truth",
@@ -7947,7 +7947,7 @@
     {
       "label": "Indian and Polish Defence Officials Meet in New Delhi to Operationalise Strategic Joint Action Plan 2024-28",
       "category": "defense",
-      "boolean_query": "Polish New Delhi Operationalise 2024-28",
+      "boolean_query": "Indian Polish Meet New Delhi",
       "terms": [
         "indian polish defence officials meet",
         "indian polish meet new delhi",
@@ -7978,7 +7978,7 @@
     {
       "label": "South Korea could scrap military service exemption for Asian Games gold medal after backlash - Sportstar",
       "category": "defense",
-      "boolean_query": "South Korea Asian Games Sportstar",
+      "boolean_query": "South Korea scrap service exemption",
       "terms": [
         "south korea scrap military service",
         "south korea service exemption asian",
@@ -8015,7 +8015,7 @@
     {
       "label": "IAF Accelerates ASTRA MK-2 Integration As ASTRA MK-3 Development Gains Momentum Say IAF Chief AP Singh",
       "category": "defense",
-      "boolean_query": "IAF ASTRA MK-2 MK-3 AP",
+      "boolean_query": "IAF Accelerates ASTRA MK-2 MK-3",
       "terms": [
         "indian air force iaf accelerates astra",
         "indian air force astra mk-2 integration",
@@ -8044,7 +8044,7 @@
     {
       "label": "When Nana Patekar wanted to join the Indian Army for Kargil War and contacted Defence Minister… - The Week",
       "category": "defense",
-      "boolean_query": "Nana Patekar wanted join Kargil",
+      "boolean_query": "Nana Patekar Indian War Minister",
       "terms": [
         "indian army nana patekar wanted",
         "indian army wanted join kargil",
@@ -8100,7 +8100,7 @@
     {
       "label": "Bigger, Better, India’s 3rd ‘Boomer’ INS Aridhaman Enters Service",
       "category": "defense",
-      "boolean_query": "Better India 3rd Boomer INS",
+      "boolean_query": "Bigger Better India Boomer INS",
       "terms": [
         "india bigger better indias",
         "india indias 3rd boomer",
@@ -8129,7 +8129,7 @@
     {
       "label": "Indian Startup Wins $14M IAF Deal For Mirage Simulators",
       "category": "defense",
-      "boolean_query": "Startup Wins $14M IAF Deal",
+      "boolean_query": "Indian Startup Wins $14M IAF",
       "terms": [
         "indian air force startup wins $14m",
         "indian air force $14m iaf deal",
@@ -8158,7 +8158,7 @@
     {
       "label": "Indian and Ethiopian Officials Deliberate Over Joint Military Training and Exploring Advancements in Defence Industries",
       "category": "defense",
-      "boolean_query": "Ethiopian Deliberate Joint Training Exploring",
+      "boolean_query": "Indian Ethiopian Deliberate Joint Training",
       "terms": [
         "indian ethiopian joint military training exercise",
         "indian ethiopian armed forces defense drills",
@@ -8190,7 +8190,7 @@
     {
       "label": "High-level US delegation strengthens defence ties with visit to Indian Army's Western Command HQ",
       "category": "defense",
-      "boolean_query": "US Indian Western Command HQ",
+      "boolean_query": "High-level US delegation Indian HQ",
       "terms": [
         "indian army us high-level delegation strengthens",
         "indian army us strengthens defence ties",
@@ -8217,7 +8217,7 @@
     {
       "label": "Four nations, four drills, one month: How the army is expanding its military partnerships - The Times of India",
       "category": "defense",
-      "boolean_query": "nations drills expanding Times India",
+      "boolean_query": "nations drills expanding partnerships",
       "terms": [
         "india joint military training exercise",
         "india armed forces defense drills",
@@ -8246,7 +8246,7 @@
     {
       "label": "Startup EyeROV Delivers Military-Grade Remotely-Operated Vehicles to Indian Navy",
       "category": "defense",
-      "boolean_query": "Startup EyeROV Delivers Military-Grade Remotely-Operated",
+      "boolean_query": "EyeROV Delivers Military-Grade Remotely-Operated Indian",
       "terms": [
         "indian navy naval warship maritime collision incident",
         "indian navy international waters naval collision response",
@@ -8285,7 +8285,7 @@
     {
       "label": "Reimagining Multilateralism through Ekatma Manavavada: India and the BRICS New Delhi Declaration",
       "category": "diplomacy",
-      "boolean_query": "Reimagining Manavavada India BRICS Delhi",
+      "boolean_query": "Reimagining Multilateralism Manavavada India BRICS",
       "terms": [
         "india reimagining multilateralism ekatma",
         "india ekatma manavavada brics",
@@ -8314,7 +8314,7 @@
     {
       "label": "Pentagon orders US military to gear up for Iran strikes; Trump yet to decide dates - The Times of India",
       "category": "defense",
-      "boolean_query": "US Iran strikes Trump India",
+      "boolean_query": "Pentagon orders US Iran strikes",
       "terms": [
         "india us military pentagon orders gear",
         "india us military gear iran strikes",
@@ -8370,7 +8370,7 @@
     {
       "label": "'Made-In-India Civilian Aircraft Targeted Within Two Years As India Accelerates Aviation Ambitions' Says Civil Aviation Minister",
       "category": "politics",
-      "boolean_query": "Made-In-India Aircraft Targeted Within India",
+      "boolean_query": "Made-In-India Aircraft Aviation Civil Minister",
       "terms": [
         "india airline aviation safety regulatory action",
         "india commercial pilot suspension safety inquiry",
@@ -8397,7 +8397,7 @@
     {
       "label": "23 Indian Seafarers Rescued After Ukrainian Drone Strike Sparks Oil Tanker Inferno Off Russian Coast",
       "category": "defense",
-      "boolean_query": "23 Seafarers Ukrainian Drone Strike",
+      "boolean_query": "Indian Seafarers Drone Strike Oil",
       "terms": [
         "russia drone strike 23 indian seafarers",
         "russia drone strike seafarers rescued",
@@ -8425,7 +8425,7 @@
     {
       "label": "Rolls-Royce And India Deepen Strategic Partnership As CEO Meets PM Modi",
       "category": "politics",
-      "boolean_query": "Rolls-Royce India CEO PM Modi",
+      "boolean_query": "Rolls-Royce India Deepen CEO PM",
       "terms": [
         "india rolls-royce deepen strategic",
         "india as ceo meets",
@@ -8450,7 +8450,7 @@
     {
       "label": "India thinks France could be the ideal partner for a sixth-generation fighter jet - The Week",
       "category": "defense",
-      "boolean_query": "India France partner fighter jet",
+      "boolean_query": "India thinks France ideal partner",
       "terms": [
         "india thinks france ideal",
         "india ideal partner sixth-generation",
@@ -8503,7 +8503,7 @@
     {
       "label": "Embraer, Lockheed Martin vie for India’s $10.5B military transport aircraft deal",
       "category": "defense",
-      "boolean_query": "Lockheed India $10.5B aircraft deal",
+      "boolean_query": "Embraer Lockheed Martin $10.5B aircraft",
       "terms": [
         "india embraer lockheed martin",
         "india martin vie indias",
@@ -8530,7 +8530,7 @@
     {
       "label": "Right direction, wrong pace? IAF chief calls for faster induction, more combat mass - The Week",
       "category": "defense",
-      "boolean_query": "Right direction pace IAF induction",
+      "boolean_query": "Right direction wrong pace IAF",
       "terms": [
         "indian air force right direction wrong",
         "indian air force wrong pace iaf",
@@ -8558,7 +8558,7 @@
     {
       "label": "Sunny Deol to return as criminal defence lawyer Ikka in 'Ikka 2' but Akshaye Khanna not will not reprise - The Times of India",
       "category": "defense",
-      "boolean_query": "Sunny Ikka 2 Akshaye India",
+      "boolean_query": "Sunny Deol return criminal lawyer",
       "terms": [
         "india sunny deol return",
         "india return as criminal",
@@ -8586,7 +8586,7 @@
     {
       "label": "The Age of Indigenous Technology for Geodetics in Indian Missile System",
       "category": "defense",
-      "boolean_query": "Age Indigenous Technology Geodetics Missile",
+      "boolean_query": "Age Technology Geodetics Indian Missile",
       "terms": [
         "age indigenous technology geodetics",
         "age indigenous indian missile system",
@@ -8644,7 +8644,7 @@
     {
       "label": "OpenAI's human rights head Sarah Yager, who was hired after company signed deal with Pentagon, says: She - The Times of India",
       "category": "defense",
-      "boolean_query": "OpenAI Yager deal Pentagon India",
+      "boolean_query": "OpenAI human rights head Sarah",
       "terms": [
         "india pentagon openais human rights",
         "india pentagon rights head sarah",
@@ -8671,7 +8671,7 @@
     {
       "label": "K-8 attack jets, military vehicles spotted at new China-Laos air base: Report - The Times of India",
       "category": "defense",
-      "boolean_query": "K-8 attack jets base India",
+      "boolean_query": "K-8 attack jets vehicles new",
       "terms": [
         "india china k-8 attack jets",
         "india china jets military vehicles",
@@ -8726,7 +8726,7 @@
     {
       "label": "Javelin vs Indian Army ATGMs: A Comprehensive Comparison of Anti-Tank Capabilities",
       "category": "defense",
-      "boolean_query": "Javelin vs ATGMs Comprehensive Comparison",
+      "boolean_query": "Javelin vs Indian ATGMs Comprehensive",
       "terms": [
         "indian army javelin vs atgms",
         "indian army atgms comprehensive comparison",
@@ -8751,7 +8751,7 @@
     {
       "label": "PM Modi’s Three-Step Ukraine Truce Push Gains Attention As War Escalates",
       "category": "defense",
-      "boolean_query": "PM Modi Three-Step Ukraine Truce",
+      "boolean_query": "PM Modi Three-Step Truce War",
       "terms": [
         "pm modis three-step ukraine truce",
         "pm modis truce push gains",
@@ -8780,7 +8780,7 @@
     {
       "label": "India Pursuing Indigenous Jet Engine Technology Says Defence Minister",
       "category": "defense",
-      "boolean_query": "India Pursuing Indigenous Jet Engine",
+      "boolean_query": "India Pursuing Indigenous Engine Minister",
       "terms": [
         "india pursuing indigenous jet",
         "india jet engine technology",
@@ -8808,7 +8808,7 @@
     {
       "label": "Tata and Javelin Makers Sign Pact to Explore Missile Co-Production in India",
       "category": "defense",
-      "boolean_query": "Tata Sign Pact Missile India",
+      "boolean_query": "Tata Pact Missile Co-Production India",
       "terms": [
         "india landmark defense agreement",
         "india bilateral security pact",
@@ -8834,7 +8834,7 @@
     {
       "label": "Another Indian defence firm heads to Morocco. MKU to manufacture helmets, body armour and shields in the country - THE WEEK",
       "category": "defense",
-      "boolean_query": "Another Indian firm Morocco MKU",
+      "boolean_query": "Another Indian heads Morocco MKU",
       "terms": [
         "another indian defence firm heads",
         "another indian heads morocco mku",
@@ -8890,7 +8890,7 @@
     {
       "label": "Defence Minister Sets Ambitious 2025 Targets for DRDO, Calls for 100 Projects and Increased Private Sector Collaboration",
       "category": "defense",
-      "boolean_query": "Ambitious 2025 Targets DRDO 100",
+      "boolean_query": "Minister Ambitious Targets DRDO Projects",
       "terms": [
         "drdo defence minister sets",
         "drdo sets ambitious 2025",
@@ -8950,7 +8950,7 @@
     {
       "label": "India-Japan defence ties in focus as Rajnath, Koizumi to meet on August 20",
       "category": "defense",
-      "boolean_query": "India-Japan Rajnath Koizumi August 20",
+      "boolean_query": "India-Japan Rajnath Koizumi meet",
       "terms": [
         "india japan india-japan defence ties",
         "india japan ties focus",
@@ -8977,7 +8977,7 @@
     {
       "label": "Carlo Ancelotti lauds youngsters, seeks improvement in defence despite Brazil’s 4-0 win over India - Sportstar",
       "category": "defense",
-      "boolean_query": "Carlo Ancelotti Brazil 4-0 India",
+      "boolean_query": "Carlo Ancelotti lauds youngsters improvement",
       "terms": [
         "india carlo ancelotti lauds",
         "india lauds youngsters",
@@ -9005,7 +9005,7 @@
     {
       "label": "Defence Ministry Plans to Expand Private Sector Role in AMCA Project amid Industry Investment Concerns and Delayed Timelines",
       "category": "defense",
-      "boolean_query": "Private Sector Role AMCA Project",
+      "boolean_query": "Expand Private Sector Role AMCA",
       "terms": [
         "defence ministry plans expand private",
         "defence ministry private sector role",
@@ -9036,7 +9036,7 @@
     {
       "label": "Philippines: The Coastal Defense Regiment 2026 BrahMos Update",
       "category": "defense",
-      "boolean_query": "Philippines Coastal Regiment 2026 BrahMos",
+      "boolean_query": "Philippines Coastal Regiment BrahMos",
       "terms": [
         "brahmos missile philippines coastal defense",
         "brahmos missile defense regiment 2026",
@@ -9084,7 +9084,7 @@
     {
       "label": "London brought back beavers after 400 years to fight floods: How the animals built dams, created natural reservoirs and turned a railway station’s flood-prone surroundings into a surprising wetland defence - The Times of India",
       "category": "defense",
-      "boolean_query": "London 400 fight Times India",
+      "boolean_query": "London back beavers fight floods",
       "terms": [
         "india monsoon rainfall climate impact forecast",
         "india weather forecast agricultural season impact",
@@ -9113,7 +9113,7 @@
     {
       "label": "HICAL And SAFRAN Explore Joint Venture To Manufacture Advanced Rafale Systems In India",
       "category": "politics",
-      "boolean_query": "HICAL SAFRAN Joint Venture India",
+      "boolean_query": "HICAL SAFRAN Explore Joint Venture",
       "terms": [
         "india rafale fighter hical safran explore",
         "india rafale fighter explore joint venture",
@@ -9153,7 +9153,7 @@
     {
       "label": "India-China Hold 25th Round of Special Representatives Talks on Boundary Question",
       "category": "diplomacy",
-      "boolean_query": "India-China 25th Round Special Representatives",
+      "boolean_query": "India-China Hold Round Representatives Talks",
       "terms": [
         "india china india-china hold 25th",
         "india china 25th round special",
@@ -9185,7 +9185,7 @@
     {
       "label": "Raghu Vamsi launches new facility unveils six UAV defence products",
       "category": "defense",
-      "boolean_query": "Raghu Vamsi new facility UAV",
+      "boolean_query": "Raghu Vamsi launches facility UAV",
       "terms": [
         "raghu vamsi launches new facility",
         "raghu vamsi facility unveils six",
@@ -9241,7 +9241,7 @@
     {
       "label": "PM Modi Expresses Gratitude To Global Leaders For Wishes Marking 25 Years Milestone In Governance",
       "category": "politics",
-      "boolean_query": "PM Modi Gratitude Leaders 25",
+      "boolean_query": "PM Modi Expresses Gratitude Global",
       "terms": [
         "pm modi expresses gratitude global",
         "pm modi global leaders wishes",
@@ -9268,7 +9268,7 @@
     {
       "label": "After 7 Year Delay, Indian MoD Clears 6 Additional P-8I Aircraft",
       "category": "politics",
-      "boolean_query": "7 Delay 6 P-8I Aircraft",
+      "boolean_query": "MoD Clears Additional P-8I Aircraft",
       "terms": [
         "year delay indian mod clears",
         "year delay clears additional p-8i",
@@ -9329,7 +9329,7 @@
     {
       "label": "CSIR-CSIO Transfers Indigenous Su-30MKI HUD Technology To BEL To Strengthen Aerospace Self-Reliance",
       "category": "politics",
-      "boolean_query": "CSIR-CSIO Indigenous Su-30MKI HUD BEL",
+      "boolean_query": "CSIR-CSIO Transfers Indigenous Su-30MKI HUD",
       "terms": [
         "csir-csio transfers indigenous su-30mki hud",
         "csir-csio transfers hud technology bel",
@@ -9408,7 +9408,7 @@
     {
       "label": "First Made-In-India C295 Transport Aircraft Delivery Slips As Final Testing Extends Induction Timeline",
       "category": "politics",
-      "boolean_query": "Made-In-India C295 Aircraft Delivery Induction",
+      "boolean_query": "Made-In-India C295 Transport Aircraft Delivery",
       "terms": [
         "india first made-in-india c295",
         "india c295 transport aircraft",
@@ -9436,7 +9436,7 @@
     {
       "label": "Nathu La 1967: The Battle That Changed India’s China Story After 1962",
       "category": "politics",
-      "boolean_query": "1967 Changed India China 1962",
+      "boolean_query": "Nathu La Battle Changed India",
       "terms": [
         "india china nathu la 1967",
         "india china 1967 battle changed",
@@ -9490,7 +9490,7 @@
     {
       "label": "Ladakh Doesn’t Need an Ultimatum. It Needs a Signature",
       "category": "politics",
-      "boolean_query": "Ladakh Doesn Need Ultimatum It",
+      "boolean_query": "Ladakh Doesn Need Ultimatum Needs",
       "terms": [
         "ladakh doesnt need ultimatum needs",
         "ladakh doesnt needs signature",
@@ -9519,7 +9519,7 @@
     {
       "label": "3 Months 0 Flights, HAL’s LUH Descends To Limbo",
       "category": "defense",
-      "boolean_query": "3 0 Flights HAL LUH",
+      "boolean_query": "Flights HAL LUH Descends Limbo",
       "terms": [
         "hal months flights hals",
         "hal hals luh descends",
@@ -9548,7 +9548,7 @@
     {
       "label": "GRSE Launches Indigenous Research Vessel ‘Sagar Manthan’, Strengthens India’s Deep Ocean Mission",
       "category": "defense",
-      "boolean_query": "GRSE Indigenous Research Vessel India",
+      "boolean_query": "GRSE Launches Indigenous Vessel India",
       "terms": [
         "india naval warship maritime collision incident",
         "india international waters naval collision response",
@@ -9689,7 +9689,7 @@
     {
       "label": "Kalyani Strategic Systems to Build 1,000 Acres Defence Plant in Andhra Pradesh with ₹2,400 Crore Investment",
       "category": "defense",
-      "boolean_query": "Kalyani 1,000 Acres Plant 2,400",
+      "boolean_query": "Kalyani Build Acres Plant Andhra",
       "terms": [
         "kalyani strategic systems build 1000",
         "kalyani strategic 1000 acres defence",
@@ -9773,7 +9773,7 @@
     {
       "label": "Orbital Wins Landmark L&T UAV Propulsion Order With First Gen II Power Management System Deployment",
       "category": "defense",
-      "boolean_query": "Orbital UAV Propulsion II Deployment",
+      "boolean_query": "Orbital Wins Landmark UAV II",
       "terms": [
         "orbital wins landmark lt uav",
         "orbital wins uav propulsion order",
@@ -9801,7 +9801,7 @@
     {
       "label": "Punjab Police and BSF Are Securing the Border Against Drone-Based Narcotics",
       "category": "defense",
-      "boolean_query": "Punjab Police BSF Securing Border",
+      "boolean_query": "Punjab Police BSF Border Drone-Based",
       "terms": [
         "military drone police investigation judicial custody order",
         "military drone judicial custody court proceedings inquiry",
@@ -9828,7 +9828,7 @@
     {
       "label": "When Padharo Mhare Des Intertwined Perfectly with Atithi Devo Bhava: BRICS Summit",
       "category": "diplomacy",
-      "boolean_query": "Des Intertwined Perfectly BRICS Summit",
+      "boolean_query": "Padharo Mhare Perfectly BRICS Summit",
       "terms": [
         "padharo mhare des intertwined perfectly",
         "padharo mhare perfectly atithi devo",
@@ -9915,7 +9915,7 @@
     {
       "label": "BRICS Summit in India | Why Xi Jinping is the Biggest Winner Before Meeting Trump? Multipolar World",
       "category": "diplomacy",
-      "boolean_query": "BRICS Summit India Jinping Trump",
+      "boolean_query": "BRICS Summit India Xi Jinping",
       "terms": [
         "india brics summit xi",
         "india xi jinping biggest",
@@ -9971,7 +9971,7 @@
     {
       "label": "U.S. Navy Completes Successful Test Flight of Blackbeard Long-range Hypersonic Strike Missile",
       "category": "defense",
-      "boolean_query": "U.S Test Flight Strike Missile",
+      "boolean_query": "U.S Flight Hypersonic Strike Missile",
       "terms": [
         "US Navy Blackbeard hypersonic missile contract",
         "Castelion Blackbeard hypersonic missile 200M",
@@ -10060,7 +10060,7 @@
     {
       "label": "three years of Israel’s genocidal war have changed Gaza - Al Jazeera",
       "category": "defense",
-      "boolean_query": "Israel genocidal Gaza Al Jazeera",
+      "boolean_query": "Israel genocidal war changed Gaza",
       "terms": [
         "israel three years israels",
         "israel israels genocidal war",
@@ -10113,7 +10113,7 @@
     {
       "label": "Anduril, U.S. Navy Invest $6.6 Billion to Expand America’s Submarine Industrial Base",
       "category": "defense",
-      "boolean_query": "U.S $6.6 Billion Submarine Base",
+      "boolean_query": "Anduril U.S Billion Submarine Base",
       "terms": [
         "naval submarine warship maritime collision incident",
         "naval submarine international waters collision response",
@@ -10215,7 +10215,7 @@
     {
       "label": "Up North: Confronting Arctic Insecurity Implications for the United States and NATO",
       "category": "defense",
-      "boolean_query": "Confronting Arctic Insecurity United NATO",
+      "boolean_query": "North Confronting Insecurity United NATO",
       "terms": [
         "us nato north confronting arctic",
         "us nato arctic insecurity implications",
@@ -10289,7 +10289,7 @@
     {
       "label": "Update 369 – IAEA Director General Statement on Situation in Ukraine",
       "category": "defense",
-      "boolean_query": "369 IAEA General Situation Ukraine",
+      "boolean_query": "IAEA Director General Situation Ukraine",
       "terms": [
         "update 369 iaea director general",
         "update 369 general statement situation",
@@ -10446,7 +10446,7 @@
     {
       "label": "U.S. Army Picks 5 to Prototype Long-range Maritime Strike Missile",
       "category": "defense",
-      "boolean_query": "U.S 5 Maritime Strike Missile",
+      "boolean_query": "U.S Picks Maritime Strike Missile",
       "terms": [
         "us army picks prototype long-range",
         "us army long-range maritime strike",
@@ -10726,7 +10726,7 @@
     {
       "label": "Germany to set up first drone regiment next year, modeled after Ukraine war lessons",
       "category": "defense",
-      "boolean_query": "Germany drone next modeled Ukraine",
+      "boolean_query": "Germany drone next modeled war",
       "terms": [
         "military drone germany set",
         "military drone first regiment next",
@@ -10753,7 +10753,7 @@
     {
       "label": "Pentagon names 4 directed-energy weapons for counter-drone program at US bases",
       "category": "defense",
-      "boolean_query": "Pentagon 4 weapons US bases",
+      "boolean_query": "Pentagon names weapons counter-drone US",
       "terms": [
         "pentagon us names directed-energy weapons",
         "pentagon us weapons counter-drone program",
@@ -10863,7 +10863,7 @@
     {
       "label": "Ukraine war fatigue fuels defense-spending downgrade plan in Italy",
       "category": "defense",
-      "boolean_query": "Ukraine fatigue fuels defense-spending Italy",
+      "boolean_query": "Ukraine war fatigue fuels defense-spending",
       "terms": [
         "ukraine war fatigue fuels defense-spending",
         "ukraine war defense-spending downgrade plan",
@@ -10972,7 +10972,7 @@
     {
       "label": "US missile shortfalls raise stakes for a potential Taiwan Strait conflict",
       "category": "defense",
-      "boolean_query": "US missile stakes Taiwan Strait",
+      "boolean_query": "US missile shortfalls raise stakes",
       "terms": [
         "us missile shortfalls raise taiwan strait",
         "us raise stakes potential taiwan strait",
@@ -11026,7 +11026,7 @@
     {
       "label": "The US’ F-47 would be “the world’s first sixth-generation fighter”, according to a senior US Air Force officer. Photo: US Air Force",
       "category": "defense",
-      "boolean_query": "US F-47 fighter senior Photo",
+      "boolean_query": "US F-47 world sixth-generation fighter",
       "terms": [
         "us air force f-47 worlds",
         "us air force first sixth-generation fighter",
@@ -11208,7 +11208,7 @@
     {
       "label": "European defense startups to raise record $10.5 billion in 2026, Dealroom forecasts",
       "category": "defense",
-      "boolean_query": "European startups $10.5 2026 Dealroom",
+      "boolean_query": "European startups raise record $10.5",
       "terms": [
         "european defense startups raise record",
         "european defense record $10.5 billion",
@@ -11266,7 +11266,7 @@
     {
       "label": "Netanyahu's UNGA Speech UNRAVELED: 77 Nations Walked Out, No Gaza Plan, Only Lies | Marvi Sirmed",
       "category": "defense",
-      "boolean_query": "Netanyahu UNGA UNRAVELED 77 Gaza",
+      "boolean_query": "Netanyahu UNGA Speech UNRAVELED Nations",
       "terms": [
         "netanyahus unga speech unraveled 77",
         "netanyahus unga 77 nations walked",
@@ -11294,7 +11294,7 @@
     {
       "label": "Turkmenistan grows its arsenal of Chinese air defences as Russia’s role shrinks",
       "category": "defense",
-      "boolean_query": "Turkmenistan grows Chinese defences Russia",
+      "boolean_query": "Turkmenistan grows arsenal Chinese defences",
       "terms": [
         "russia china turkmenistan grows arsenal",
         "russia china arsenal chinese air",
@@ -11321,7 +11321,7 @@
     {
       "label": "Amid regional instability, Central Asian nations look beyond Moscow for arms as the war in Ukraine drains Russian stocks",
       "category": "defense",
-      "boolean_query": "Central Asian Moscow Ukraine Russian",
+      "boolean_query": "regional instability Asian nations war",
       "terms": [
         "russia moscow regional instability central",
         "russia moscow central asian nations",
@@ -11350,7 +11350,7 @@
     {
       "label": "Chinese-made FK-2000 missile-and-gun systems on display during Turkmenistan’s Independence Day parade in Ashgabat on September 27. Photo: Handout",
       "category": "defense",
-      "boolean_query": "FK-2000 Turkmenistan Independence Day 27",
+      "boolean_query": "Chinese-made FK-2000 missile-and-gun display Turkmenistan",
       "terms": [
         "china chinese-made fk-2000 missile-and-gun",
         "china missile-and-gun systems display",
@@ -11379,7 +11379,7 @@
     {
       "label": "Aircraft was built to hunt tanks and support ground troops, but a broader maritime role means it can operate closer to Taiwan",
       "category": "defense",
-      "boolean_query": "Aircraft tanks troops maritime Taiwan",
+      "boolean_query": "Aircraft built tanks support troops",
       "terms": [
         "aircraft built hunt tanks support",
         "aircraft built support ground troops",
@@ -11410,7 +11410,7 @@
     {
       "label": "Move would mark a key upgrade in military ties but sparks domestic concern over budget growth and loss of strategic autonomy",
       "category": "defense",
-      "boolean_query": "mark upgrade sparks domestic concern",
+      "boolean_query": "mark sparks domestic concern growth",
       "terms": [
         "move mark economic growth GDP forecast update",
         "move mark currency exchange rate financial trend",
@@ -11437,7 +11437,7 @@
     {
       "label": "The mass drill involved tens of thousands of personnel from SCO countries to apply lessons from Ukraine war, Moscow",
       "category": "defense",
-      "boolean_query": "tens thousands SCO Ukraine Moscow",
+      "boolean_query": "mass drill thousands SCO war",
       "terms": [
         "moscow mass drill",
         "moscow involved tens thousands",
@@ -11492,7 +11492,7 @@
     {
       "label": "As competition intensifies with the PLA over future air power, American officer says the aircraft will fly during Trump’s term",
       "category": "defense",
-      "boolean_query": "PLA power American aircraft Trump",
+      "boolean_query": "competition intensifies PLA power aircraft",
       "terms": [
         "pla as competition",
         "pla intensifies future air",
@@ -11546,7 +11546,7 @@
     {
       "label": "Army issues just under $100M in application awards for NGC2 to 9 companies",
       "category": "defense",
-      "boolean_query": "$100M application awards NGC2 9",
+      "boolean_query": "$100M application awards NGC2 companies",
       "terms": [
         "army issues just $100m application",
         "army issues application awards ngc2",
@@ -11736,7 +11736,7 @@
     {
       "label": "Regional Cooperation Drives Progress in the Peaceful Uses of Nuclear Technology",
       "category": "defense",
-      "boolean_query": "Progress Peaceful Uses Nuclear Technology",
+      "boolean_query": "Regional Progress Peaceful Uses Nuclear",
       "terms": [
         "regional cooperation drives progress peaceful",
         "regional cooperation peaceful uses nuclear",
@@ -11811,7 +11811,7 @@
     {
       "label": "Army Command Holds Mercury Rising Event to Strengthen Readiness",
       "category": "defense",
-      "boolean_query": "Command Mercury Rising Event Readiness",
+      "boolean_query": "Command Mercury Rising Event Strengthen",
       "terms": [
         "army command holds mercury rising",
         "army command rising event strengthen",
@@ -11897,7 +11897,7 @@
     {
       "label": "French Air Force plans loyal wingman flight in 2028 in sovereign AI push",
       "category": "defense",
-      "boolean_query": "French loyal flight 2028 AI",
+      "boolean_query": "French loyal flight sovereign AI",
       "terms": [
         "french air airline aviation safety regulatory action",
         "french air commercial pilot suspension safety inquiry",
@@ -11965,7 +11965,7 @@
     {
       "label": "7th Air Force Ends ‘Super Squadron’ Test, Returns F-16s to Kunsan",
       "category": "defense",
-      "boolean_query": "7th Super Squadron Test F-16s",
+      "boolean_query": "Super Squadron Test Returns F-16s",
       "terms": [
         "7th air force ends super",
         "7th air super squadron test",
@@ -11992,9 +11992,9 @@
       "fresh_sources_count": 0
     },
     {
-      "label": "C4iSR 07 October 2026 Ireland increases 2027 defence budget by EUR129 million Read Article",
+      "label": "C4iSR",
       "category": "defense",
-      "boolean_query": "C4iSR 07 2026 2027 EUR129",
+      "boolean_query": "C4iSR",
       "terms": [
         "c4isr 07 october 2026 ireland",
         "c4isr 07 ireland increases 2027",
@@ -12020,9 +12020,9 @@
       "fresh_sources_count": 0
     },
     {
-      "label": "Defence 08 October 2026 Australia pauses Supacat operations after fatal training roll-over Read Article",
+      "label": "Defence",
       "category": "defense",
-      "boolean_query": "08 October 2026 Australia Supacat",
+      "boolean_query": "Defence",
       "terms": [
         "defence 08 joint military training exercise",
         "defence 08 armed forces defense drills",
@@ -12138,7 +12138,7 @@
     {
       "label": "Air Force and Space Force Shooting for Historic Recruiting Goals in 2027",
       "category": "defense",
-      "boolean_query": "Space Shooting Recruiting Goals 2027",
+      "boolean_query": "Space Shooting Historic Recruiting Goals",
       "terms": [
         "air force space shooting historic",
         "air force historic recruiting goals",
@@ -12200,7 +12200,7 @@
     {
       "label": "South Korea Rolls Out First Production RQ-105K: Seoul’s First Strategic-Grade UAV Takes Shape",
       "category": "defense",
-      "boolean_query": "South Korea Production RQ-105K UAV",
+      "boolean_query": "South Korea Rolls RQ-105K UAV",
       "terms": [
         "south korea seoul rolls out",
         "south korea seoul first production rq-105k",
@@ -12260,7 +12260,7 @@
     {
       "label": "Israeli soldier assaults Palestinian woman in occupied West Bank - Al Jazeera",
       "category": "defense",
-      "boolean_query": "Israeli Palestinian West Bank Al",
+      "boolean_query": "Israeli soldier assaults Palestinian woman",
       "terms": [
         "israel israeli soldier assaults",
         "israel assaults palestinian woman",
@@ -12314,7 +12314,7 @@
     {
       "label": "Who is Major Hasan? US Army using firing squad for the first time since WWII - The Week",
       "category": "defense",
-      "boolean_query": "Who Hasan US firing WWII",
+      "boolean_query": "Who US using firing WWII",
       "terms": [
         "us major hasan army",
         "us army using firing",
@@ -12345,7 +12345,7 @@
     {
       "label": "Unpacking Boeing’s F/A-XX win, plus a report from wartime Ukraine",
       "category": "defense",
-      "boolean_query": "Unpacking Boeing A-XX plus Ukraine",
+      "boolean_query": "Unpacking Boeing A-XX win plus",
       "terms": [
         "unpacking boeings fa-xx win plus",
         "unpacking boeings plus report wartime",
@@ -12374,7 +12374,7 @@
     {
       "label": "Paperless payments, faster fund release, better tracking: How 3 new initiatives will change defence finances - The Week",
       "category": "defense",
-      "boolean_query": "Paperless faster fund release 3",
+      "boolean_query": "Paperless payments faster fund release",
       "terms": [
         "paperless payments faster fund release",
         "paperless payments release better tracking",
@@ -12401,7 +12401,7 @@
     {
       "label": "Polish defense official says US has decided to establish a base in Poland",
       "category": "defense",
-      "boolean_query": "Polish US decided base Poland",
+      "boolean_query": "Polish US establish base Poland",
       "terms": [
         "us polish defense official",
         "us official decided establish",
@@ -12456,7 +12456,7 @@
     {
       "label": "It’s official: US Army’s improved M8 rifle to begin fielding in December",
       "category": "defense",
-      "boolean_query": "It US M8 rifle December",
+      "boolean_query": "It US improved M8 rifle",
       "terms": [
         "us official armys improved",
         "us improved m8 rifle",
@@ -12485,7 +12485,7 @@
     {
       "label": "Mexico Strengthens Expertise for Long-Term Nuclear Power Plant Operation",
       "category": "defense",
-      "boolean_query": "Mexico Expertise Long-Term Nuclear Power",
+      "boolean_query": "Mexico Strengthens Expertise Long-Term Nuclear",
       "terms": [
         "mexico strengthens expertise long-term nuclear",
         "mexico strengthens nuclear power plant",
@@ -12541,7 +12541,7 @@
     {
       "label": "Dar, Guterres call for stronger multilateralism, diplomacy to tackle global challenges",
       "category": "diplomacy",
-      "boolean_query": "Dar Guterres call stronger multilateralism",
+      "boolean_query": "Dar Guterres call multilateralism diplomacy",
       "terms": [
         "dar guterres call stronger multilateralism",
         "dar guterres multilateralism diplomacy tackle",
@@ -12592,7 +12592,7 @@
     {
       "label": "White House unveils ‘super intelligence’ executive order and industry accord",
       "category": "diplomacy",
-      "boolean_query": "White House super intelligence accord",
+      "boolean_query": "White House unveils intelligence accord",
       "terms": [
         "white house unveils super intelligence",
         "white house intelligence executive order",
@@ -12625,7 +12625,7 @@
     {
       "label": "\"We Have Only Defended Ourselves\" - Pezeshkian Shows Children's Photos at UNGA | Trump-Xi Summit",
       "category": "diplomacy",
-      "boolean_query": "We Pezeshkian Children UNGA Summit",
+      "boolean_query": "Defended Pezeshkian Children UNGA Summit",
       "terms": [
         "only defended ourselves pezeshkian shows",
         "only defended shows childrens",
@@ -12651,7 +12651,7 @@
     {
       "label": "U.S. Carrier Expected to Make Port Call in Yokosuka, First in 4 Years",
       "category": "defense",
-      "boolean_query": "U.S Carrier Make Port 4",
+      "boolean_query": "U.S Carrier Expected Make Port",
       "terms": [
         "us carrier expected make port",
         "us carrier port call yokosuka",
@@ -12692,7 +12692,7 @@
     {
       "label": "Brunei Darussalam Signs its Second Country Programme Framework (CPF) for 2025-2031",
       "category": "politics",
-      "boolean_query": "Brunei Signs Programme CPF 2025-2031",
+      "boolean_query": "Brunei Darussalam Signs Programme CPF",
       "terms": [
         "brunei darussalam signs second country",
         "brunei darussalam country programme framework",
@@ -12733,7 +12733,7 @@
     {
       "label": "Alaska’s Rivers Are Turning Orange, and Metal Levels Have Surged 70-Fold",
       "category": "defense",
-      "boolean_query": "Rivers Orange Metal Levels 70-Fold",
+      "boolean_query": "Alaska Rivers Metal Levels 70-Fold",
       "terms": [
         "alaskas rivers turning orange metal",
         "alaskas rivers metal levels surged",
@@ -12762,7 +12762,7 @@
     {
       "label": "Scientists Found Life Thriving at 147°F, and Its Survival Strategy Is Unlike Anything Seen in Heat-Loving Microbes",
       "category": "politics",
-      "boolean_query": "Scientists Life Thriving 147 Survival",
+      "boolean_query": "Scientists Life Thriving Survival Unlike",
       "terms": [
         "scientists found life thriving 147f",
         "scientists found 147f survival strategy",
@@ -12789,7 +12789,7 @@
     {
       "label": "This Octopus Didn’t Just Look in the Mirror, It Used the Reflection to Navigate",
       "category": "politics",
-      "boolean_query": "Octopus Didn Mirror It Used",
+      "boolean_query": "Octopus Didn Mirror Used Reflection",
       "terms": [
         "octopus didnt just look mirror",
         "octopus didnt mirror used reflection",
@@ -12845,7 +12845,7 @@
     {
       "label": "What Is Leaking From Arctic Permafrost Could Quietly Make Global Warming Worse",
       "category": "politics",
-      "boolean_query": "What Leaking Arctic Permafrost Quietly",
+      "boolean_query": "Leaking Arctic Permafrost Quietly Make",
       "terms": [
         "leaking arctic permafrost quietly make",
         "leaking arctic make global warming",
@@ -12874,7 +12874,7 @@
     {
       "label": "They Walked Past This Old Church Chest for Years, Now Experts Think It Could Be Centuries Old",
       "category": "politics",
-      "boolean_query": "They Walked Old Church Chest",
+      "boolean_query": "Walked Old Church Chest Think",
       "terms": [
         "walked past old church chest",
         "walked past chest years now",
@@ -13044,7 +13044,7 @@
     {
       "label": "They Found 48 Ancient Arrows in Norway’s Melting Ice, and the Oldest Could Be 6,000 Years Old",
       "category": "politics",
-      "boolean_query": "48 Ancient Arrows Norway 6,000",
+      "boolean_query": "Ancient Arrows Norway Melting Ice",
       "terms": [
         "found 48 ancient arrows norways",
         "found 48 norways melting ice",
@@ -13135,7 +13135,7 @@
     {
       "label": "Napoleon’s Mysterious 1809 Letter Has Been Decoded After More Than Two Centuries",
       "category": "defense",
-      "boolean_query": "Napoleon Mysterious 1809 Letter Decoded",
+      "boolean_query": "Napoleon Mysterious Letter Decoded Centuries",
       "terms": [
         "napoleons mysterious 1809 letter decoded",
         "napoleons mysterious decoded than two",
@@ -13164,7 +13164,7 @@
     {
       "label": "Germany Just Built the World’s Tallest Turbine, Towering Above the Eiffel Tower",
       "category": "politics",
-      "boolean_query": "Germany Built Tallest Turbine Towering",
+      "boolean_query": "Germany Built World Tallest Turbine",
       "terms": [
         "germany just built worlds tallest",
         "germany just tallest turbine towering",
@@ -13193,7 +13193,7 @@
     {
       "label": "He Bought 1,150 NASA Tapes for $218, Not Knowing Three Captured the Apollo 11 Moonwalk, He Later Sold Them for $1.82 Million",
       "category": "politics",
-      "boolean_query": "1,150 NASA $218 11 $1.82",
+      "boolean_query": "He Bought NASA Tapes $218",
       "terms": [
         "bought 1150 nasa tapes $218",
         "bought 1150 $218 not knowing",
@@ -13251,7 +13251,7 @@
     {
       "label": "A Nearly 5,000-Mile-Long Structure Has Appeared Across the Atlantic, and Satellites Captured It From Space",
       "category": "politics",
-      "boolean_query": "Nearly 5,000-Mile-Long Structure Appeared Across",
+      "boolean_query": "5,000-Mile-Long Structure Appeared Across Atlantic",
       "terms": [
         "nearly 5000-mile-long structure appeared across",
         "nearly 5000-mile-long across atlantic satellites",
@@ -13420,7 +13420,7 @@
     {
       "label": "Thousands of Pieces of Luxury Tableware Emerge From a 2,100-Year-Old Mediterranean Wreck",
       "category": "politics",
-      "boolean_query": "Pieces Luxury Tableware Emerge 2,100-Year-Old",
+      "boolean_query": "Thousands Pieces Tableware Emerge 2,100-Year-Old",
       "terms": [
         "thousands pieces luxury tableware emerge",
         "thousands pieces emerge 2100-year-old mediterranean",
@@ -13449,7 +13449,7 @@
     {
       "label": "Strange Jupiter-Like Planet Could Vanish From View in 2033",
       "category": "defense",
-      "boolean_query": "Jupiter-Like Planet Vanish View 2033",
+      "boolean_query": "Strange Jupiter-Like Planet Vanish View",
       "terms": [
         "strange jupiter-like planet vanish view",
         "strange jupiter-like view 2033",
@@ -13476,9 +13476,9 @@
       "fresh_sources_count": 0
     },
     {
-      "label": "Security 08 October 2026 Special Report: Greenroom Robotics positions autonomy technology for Australia's littoral fleet Read Article",
+      "label": "Security",
       "category": "politics",
-      "boolean_query": "08 2026 Special Greenroom fleet",
+      "boolean_query": "Security",
       "terms": [
         "security 08 october 2026 special",
         "security 08 special report greenroom",
@@ -13506,7 +13506,7 @@
     {
       "label": "U.S.-China Competition in Emerging Technologies Read Case Study",
       "category": "defense",
-      "boolean_query": "U.S.-China Competition Emerging Technologies Read",
+      "boolean_query": "U.S.-China Competition Emerging Technologies Case",
       "terms": [
         "US China competition in emerging military technology",
         "US China artificial intelligence defense rivalry",
@@ -13562,7 +13562,7 @@
     {
       "label": "US leaders send mixed messages to Indo-Pacific nations",
       "category": "defense",
-      "boolean_query": "US send mixed messages Indo-Pacific",
+      "boolean_query": "US leaders send mixed messages",
       "terms": [
         "us leaders send mixed",
         "us mixed messages indo-pacific",
@@ -13649,7 +13649,7 @@
     {
       "label": "Hegseth Visits USS Lincoln Ahead of Homecoming After Record-Breaking Deployment",
       "category": "defense",
-      "boolean_query": "Hegseth USS Homecoming Record-Breaking Deployment",
+      "boolean_query": "Hegseth USS Lincoln Homecoming Record-Breaking",
       "terms": [
         "hegseth visits uss lincoln",
         "hegseth visits ahead homecoming record-breaking",
@@ -13707,7 +13707,7 @@
     {
       "label": "Air Test, Evaluation Squadron Provides Integral Capabilities During Exercise Gray Flag",
       "category": "defense",
-      "boolean_query": "Evaluation Squadron Provides Integral Exercise",
+      "boolean_query": "Test Evaluation Squadron Provides Integral",
       "terms": [
         "air test joint military training exercise",
         "air test armed forces defense drills",
@@ -13765,7 +13765,7 @@
     {
       "label": "Northrop Grumman’s YFQ-48A CCA completes first fully autonomous flight",
       "category": "politics",
-      "boolean_query": "Northrop Grumman YFQ-48A CCA completes",
+      "boolean_query": "Northrop Grumman YFQ-48A CCA flight",
       "terms": [
         "northrop grummans airline aviation safety regulatory action",
         "northrop grummans commercial pilot suspension safety inquiry",
@@ -13792,7 +13792,7 @@
     {
       "label": "Award-winning Kashmiri filmmaker Arfat Sheikh detained by US immigration authorities",
       "category": "politics",
-      "boolean_query": "Award-winning Kashmiri Arfat Sheikh US",
+      "boolean_query": "Award-winning Kashmiri filmmaker Sheikh US",
       "terms": [
         "us award-winning kashmiri filmmaker",
         "us filmmaker arfat sheikh",
@@ -13850,7 +13850,7 @@
     {
       "label": "MBDA Offers SM39 Block 2 Mod 2 for Indonesia’s Scorpène Submarines",
       "category": "defense",
-      "boolean_query": "MBDA SM39 2 Indonesia Submarines",
+      "boolean_query": "MBDA Offers SM39 Block Mod",
       "terms": [
         "mbda offers sm39 block mod",
         "mbda offers mod indonesias scorpne",
@@ -13879,7 +13879,7 @@
     {
       "label": "B-21 Testing, Manufacturing Ramp Up: ‘We’re Moving Fast’",
       "category": "defense",
-      "boolean_query": "B-21 Testing Manufacturing Ramp We",
+      "boolean_query": "B-21 Testing Manufacturing Ramp Fast",
       "terms": [
         "b-21 testing manufacturing ramp moving",
         "b-21 testing moving fast",
@@ -13937,7 +13937,7 @@
     {
       "label": "Recent Taiwan simulation highlights US cyberdefense gaps against China, experts warn",
       "category": "defense",
-      "boolean_query": "Taiwan US cyberdefense gaps China",
+      "boolean_query": "Taiwan simulation US cyberdefense gaps",
       "terms": [
         "us china recent taiwan simulation",
         "us china simulation highlights cyberdefense",
@@ -13967,9 +13967,9 @@
       ]
     },
     {
-      "label": "Security 08 October 2026 Brazil looks to strengthen its amphibious capability Read Article",
+      "label": "Security",
       "category": "politics",
-      "boolean_query": "08 October 2026 Brazil Read",
+      "boolean_query": "Security",
       "terms": [
         "security 08 october 2026 brazil",
         "security 08 brazil looks strengthen",
@@ -13995,7 +13995,7 @@
     {
       "label": "Call for Abstracts: International Symposium on Trends in Radiopharmaceuticals",
       "category": "politics",
-      "boolean_query": "Call Abstracts Symposium Trends Radiopharmaceuticals",
+      "boolean_query": "Call Abstracts International Symposium Trends",
       "terms": [
         "call abstracts international symposium trends",
         "call abstracts trends radiopharmaceuticals"
@@ -14019,7 +14019,7 @@
     {
       "label": "IAEA Board of Governors Elects New Chairperson for 2026-2027",
       "category": "politics",
-      "boolean_query": "IAEA Governors Elects New 2026-2027",
+      "boolean_query": "IAEA Board Governors Elects New",
       "terms": [
         "iaea board governors elects",
         "iaea board new chairperson 2026-2027"
@@ -14043,7 +14043,7 @@
     {
       "label": "Romania orders 12 Airbus H225M multirole helicopters",
       "category": "politics",
-      "boolean_query": "Romania orders 12 Airbus H225M",
+      "boolean_query": "Romania orders Airbus H225M multirole",
       "terms": [
         "romania orders 12 airbus h225m",
         "romania orders h225m multirole helicopters",
@@ -14187,7 +14187,7 @@
     {
       "label": "While the ruling party welcomed the arrival of two jets, the opposition KMT criticised delays to the fighter programme",
       "category": "politics",
-      "boolean_query": "While arrival jets KMT fighter",
+      "boolean_query": "While ruling welcomed arrival KMT",
       "terms": [
         "ruling party welcomed arrival two",
         "ruling party two jets opposition",
@@ -14239,7 +14239,7 @@
     {
       "label": "Yemen’s displaced children dream of returning to school - Al Jazeera",
       "category": "defense",
-      "boolean_query": "Yemen dream returning Al Jazeera",
+      "boolean_query": "Yemen displaced children dream returning",
       "terms": [
         "yemens displaced children dream returning",
         "yemens displaced returning school al",
@@ -14292,7 +14292,7 @@
     {
       "label": "The mass killing does not mean Israel’s winning - Al Jazeera",
       "category": "politics",
-      "boolean_query": "mass Israel winning Al Jazeera",
+      "boolean_query": "mass killing mean Israel winning",
       "terms": [
         "israel mass killing does",
         "israel does not mean",
@@ -14347,7 +14347,7 @@
     {
       "label": "With OCX Axed, Space Force Moves Forward with New GPS Ground Plan",
       "category": "defense",
-      "boolean_query": "OCX Space Forward New GPS",
+      "boolean_query": "OCX Axed Forward New GPS",
       "terms": [
         "ocx axed space force moves",
         "ocx axed moves forward",
@@ -14374,9 +14374,9 @@
       "fresh_sources_count": 0
     },
     {
-      "label": "28 September 2026 China builds Arctic shipping autonomy through weather navigation service Read",
+      "label": "China builds Arctic shipping autonomy through weather navigation service Read",
       "category": "politics",
-      "boolean_query": "28 September 2026 China Arctic",
+      "boolean_query": "China builds Arctic shipping autonomy",
       "terms": [
         "china monsoon rainfall climate impact forecast",
         "china weather forecast agricultural season impact",
@@ -14405,7 +14405,7 @@
     {
       "label": "Did Beijing and Washington agree on a crisis prevention deal, or not?",
       "category": "politics",
-      "boolean_query": "Beijing Washington crisis prevention deal",
+      "boolean_query": "Beijing Washington agree crisis prevention",
       "terms": [
         "beijing did washington agree",
         "beijing agree crisis prevention",
@@ -14430,7 +14430,7 @@
     {
       "label": "While the Chinese side says the nations agreed to conclude a deal, a US official reportedly denies the discussion took place",
       "category": "defense",
-      "boolean_query": "While Chinese agreed deal US",
+      "boolean_query": "While Chinese nations agreed US",
       "terms": [
         "us china chinese side nations",
         "us china nations agreed conclude",
@@ -14458,7 +14458,7 @@
     {
       "label": "HD Hyundai Signs Strategic Teaming Agreement With Croatia’s Iskra Shipyard for Multirole Corvettes and Expanded Maritime Cooperation",
       "category": "defense",
-      "boolean_query": "HD Teaming Agreement Corvettes Maritime",
+      "boolean_query": "HD Hyundai Agreement Corvettes Maritime",
       "terms": [
         "hd hyundai landmark defense agreement",
         "hd hyundai bilateral security pact",
@@ -14490,7 +14490,7 @@
     {
       "label": "Boeing locks in 7-year deal to triple PAC-3 MSE seeker output",
       "category": "defense",
-      "boolean_query": "Boeing 7-year deal PAC-3 MSE",
+      "boolean_query": "Boeing locks 7-year PAC-3 MSE",
       "terms": [
         "boeing locks 7-year deal triple",
         "boeing locks triple pac-3 mse",
@@ -14519,7 +14519,7 @@
     {
       "label": "US spy chief tapped as White House AI czar",
       "category": "economic",
-      "boolean_query": "US spy White House AI",
+      "boolean_query": "US spy chief White AI",
       "terms": [
         "white house us spy chief tapped",
         "white house us tapped as ai",
@@ -14551,7 +14551,7 @@
     {
       "label": "China-linked hackers posed as former US officials, Anthropic employee to target AI experts",
       "category": "politics",
-      "boolean_query": "China-linked hackers US Anthropic AI",
+      "boolean_query": "China-linked hackers posed US AI",
       "terms": [
         "us china china-linked hackers posed",
         "us china posed as former",
@@ -14578,7 +14578,7 @@
     {
       "label": "Finserve Global Security Fund announces the appointment of Lieutenant General (Ret.) Ben Hodges to the fund's Advisory Board as Principal Strategic Advisor for Geopolitics and Security",
       "category": "politics",
-      "boolean_query": "Finserve Fund appointment Lieutenant General",
+      "boolean_query": "Finserve Global Fund appointment Lieutenant",
       "terms": [
         "finserve global security fund announces",
         "finserve global announces appointment lieutenant",
@@ -14610,7 +14610,7 @@
     {
       "label": "General Dynamics CEO Phebe Novakovic to step down in 2027",
       "category": "politics",
-      "boolean_query": "General CEO Phebe Novakovic 2027",
+      "boolean_query": "General CEO Phebe Novakovic step",
       "terms": [
         "general dynamics ceo phebe novakovic",
         "general dynamics novakovic step down",
@@ -14638,7 +14638,7 @@
     {
       "label": "will new longer-range aircraft boost Manila’s South China Sea surveillance?",
       "category": "defense",
-      "boolean_query": "aircraft Manila South China Sea",
+      "boolean_query": "longer-range aircraft Manila South China",
       "terms": [
         "china naval warship maritime collision incident",
         "china international waters naval collision response",
@@ -14665,7 +14665,7 @@
     {
       "label": "The more ‘other countries aid the Philippines, the more likely that they will take an interest’ in the waters, analyst",
       "category": "defense",
-      "boolean_query": "aid Philippines likely they take",
+      "boolean_query": "countries Philippines likely they waters",
       "terms": [
         "other countries naval warship maritime collision incident",
         "other countries international waters naval collision response",
@@ -14692,7 +14692,7 @@
     {
       "label": "IAEA Helps Countries Mobilize Investment to Expand Radiotherapy Services",
       "category": "politics",
-      "boolean_query": "IAEA Helps Mobilize Investment Radiotherapy",
+      "boolean_query": "IAEA Helps Countries Mobilize Investment",
       "terms": [
         "iaea helps countries mobilize investment",
         "iaea helps investment expand radiotherapy",
@@ -14747,7 +14747,7 @@
     {
       "label": "Tritium Level Far Below Japan’s Operational Limit in 24th Batch of ALPS Treated Water, IAEA Confirms",
       "category": "defense",
-      "boolean_query": "Japan Operational 24th ALPS IAEA",
+      "boolean_query": "Level Japan ALPS Water IAEA",
       "terms": [
         "japan naval warship maritime collision incident",
         "japan international waters naval collision response",
@@ -14798,7 +14798,7 @@
     {
       "label": "IAEA Launches First National Water Quality and Isotope Hydrology Atlas for the Central African Republic",
       "category": "defense",
-      "boolean_query": "IAEA Launches Water Quality Isotope",
+      "boolean_query": "IAEA Launches National Water Quality",
       "terms": [
         "iaea launches naval warship maritime collision incident",
         "iaea launches international waters naval collision response",
@@ -14825,7 +14825,7 @@
     {
       "label": "US firm to make battle-tested drones in Taiwan, boosting supply chain resilience",
       "category": "defense",
-      "boolean_query": "US firm battle-tested drones Taiwan",
+      "boolean_query": "US firm make battle-tested drones",
       "terms": [
         "us firm make battle-tested",
         "us battle-tested drones taiwan",
@@ -14849,9 +14849,9 @@
       "fresh_sources_count": 0
     },
     {
-      "label": "Indonesia to take delivery of first Chinese J-10CE jets in 6 months, report",
+      "label": "Indonesia to take delivery of first Chinese J-10CE jets in 6 months",
       "category": "politics",
-      "boolean_query": "Indonesia Chinese J-10CE jets 6",
+      "boolean_query": "Indonesia take delivery Chinese J-10CE",
       "terms": [
         "china indonesia take delivery",
         "china chinese j-10ce jets",
@@ -14879,7 +14879,7 @@
     {
       "label": "ideaForge unveils ZOLT UCAV, ZOLT Hybrid. What do these drones bring to the battlefield? - The Week",
       "category": "defense",
-      "boolean_query": "ZOLT UCAV Hybrid What drones",
+      "boolean_query": "ideaForge unveils ZOLT UCAV drones",
       "terms": [
         "ideaforge unveils zolt ucav hybrid",
         "ideaforge unveils hybrid do drones",
@@ -14905,7 +14905,7 @@
     {
       "label": "IAEA SMR School in the Russian Federation Offers Insights into Operating Technologies",
       "category": "defense",
-      "boolean_query": "IAEA SMR School Federation Offers",
+      "boolean_query": "IAEA SMR School Russian Federation",
       "terms": [
         "russia iaea smr school",
         "russia school russian federation",
@@ -14956,7 +14956,7 @@
     {
       "label": "Taiwan’s first two F-16V fighter jets arrive to bolster defenses against China",
       "category": "defense",
-      "boolean_query": "Taiwan F-16V fighter jets China",
+      "boolean_query": "Taiwan F-16V fighter jets arrive",
       "terms": [
         "china taiwans first two",
         "china two f-16v fighter",
@@ -14985,7 +14985,7 @@
     {
       "label": "IAEA Signs Agreements with Six Industry Partners to Advance Cancer Care under Rays of Hope",
       "category": "politics",
-      "boolean_query": "IAEA Signs Agreements Industry Partners",
+      "boolean_query": "IAEA Signs Agreements Partners Advance",
       "terms": [
         "iaea signs agreements six industry",
         "iaea signs industry partners advance",

@@ -4893,7 +4893,8 @@ GAZETTEER_HARDWARE_AND_PACTS = [
     "f-16", "f-35", "f-22", "jf-17", "su-30", "su-35", "su-57", "s-400", "s-300",
     "brahmos", "shaheen", "babur", "cpec", "makkah pact", "mecca pact",
     "defense pact", "defence pact", "security pact", "drone", "drones",
-    "ballistic missile", "hypersonic", "aircraft carrier", "submarine"
+    "ballistic missile", "hypersonic", "aircraft carrier", "submarine",
+    "staff-level agreement", "bailout package", "imf tranche", "loan tranche"
 ]
 
 ENGLISH_STOP_WORDS_SET = {
@@ -4926,6 +4927,19 @@ def tokenize_and_extract_headline_ngrams(text_string):
     ngrams_list = []
     for word in meaningful_words:
         ngrams_list.append(word)
+        # Add basic procedural inflection roots for verbs and plurals
+        if len(word) > 4:
+            if word.endswith("ies"):
+                ngrams_list.append(word[:-3] + "y")
+            elif word.endswith("es") and not word.endswith("ss"):
+                ngrams_list.append(word[:-2])
+            elif word.endswith("ing"):
+                ngrams_list.append(word[:-3])
+            elif word.endswith("ed"):
+                ngrams_list.append(word[:-2])
+            elif word.endswith("s") and not word.endswith("ss"):
+                ngrams_list.append(word[:-1])
+
     for i in range(len(meaningful_words) - 1):
         bigram = meaningful_words[i] + "_" + meaningful_words[i + 1]
         ngrams_list.append(bigram)
@@ -4943,9 +4957,10 @@ def compute_procedural_tfidf_matrix(documents_list):
         for tok in unique_tokens:
             doc_freq_map[tok] = doc_freq_map.get(tok, 0) + 1
 
+    max_allowed_df = int(total_docs * 0.95) if total_docs >= 20 else total_docs
     vocabulary_list = []
     for tok, df in doc_freq_map.items():
-        if df <= max(1, int(total_docs * 0.95)):
+        if df <= max(1, max_allowed_df):
             vocabulary_list.append(tok)
 
     vocab_index_map = {term: idx for idx, term in enumerate(vocabulary_list)}
@@ -5141,12 +5156,16 @@ def check_key_entity_match_boost(entity_record_one, entity_record_two):
     shared_tokens = tokens_one.intersection(tokens_two)
 
     boost = 0.0
-    if len(shared_tokens) >= 2:
-        boost = 0.15
+    if len(shared_tokens) >= 3:
+        boost = 0.22
+    elif len(shared_tokens) == 2:
+        boost = 0.16
     elif len(shared_tokens) == 1:
         single_item = list(shared_tokens)[0]
         if single_item in GAZETTEER_KEY_PERSONS or single_item in GAZETTEER_HARDWARE_AND_PACTS or single_item in entity_record_one["proper_nouns"]:
             boost = 0.12
+        else:
+            boost = 0.06
 
     countries_one = entity_record_one["countries"]
     countries_two = entity_record_two["countries"]
@@ -5159,7 +5178,7 @@ def check_key_entity_match_boost(entity_record_one, entity_record_two):
 
 def group_headlines_into_story_clusters(
     news_sources_intel_dictionary,
-    similarity_threshold=0.25,
+    similarity_threshold=0.48,
     minimum_cluster_size=2,
     maximum_cluster_size=15,
     headline_sources_metadata_map=None
@@ -5312,13 +5331,12 @@ def group_headlines_into_story_clusters(
                 hybrid_similarity_matrix[second_idx, first_idx] = 0.0
                 continue
 
-            # 4b. Country Actor Conflict
+            # 4b. Country Actor Conflict (only if completely disjoint sets of countries with zero shared country)
             first_countries = ent_first["countries"]
             second_countries = ent_second["countries"]
             if len(first_countries) > 0 and len(second_countries) > 0:
-                diff_1 = first_countries - second_countries
-                diff_2 = second_countries - first_countries
-                if len(diff_1) > 0 and len(diff_2) > 0:
+                shared_countries = first_countries.intersection(second_countries)
+                if len(shared_countries) == 0:
                     hybrid_distance_matrix[first_idx, second_idx] = 1.0
                     hybrid_distance_matrix[second_idx, first_idx] = 1.0
                     hybrid_similarity_matrix[first_idx, second_idx] = 0.0
@@ -5334,9 +5352,11 @@ def group_headlines_into_story_clusters(
             # 4d. Key Entity Match Boost
             entity_boost_score = check_key_entity_match_boost(ent_first, ent_second)
 
-            # 4e. Weighted Hybrid Formulation: 70% Semantic + 30% Entity Jaccard + Boost
+            # 4e. Weighted Hybrid Formulation: Dominant Semantic Embeddings (85%) + Entity Support (15%) + Boost
+            # Crucial: Semantic similarity is primary. Lack of entity overlap must never penalize or pull down strong semantic similarity.
             if len(ent_first["all_tokens"]) > 0 and len(ent_second["all_tokens"]) > 0:
-                hybrid_sim = (0.70 * base_sem_sim) + (0.30 * entity_jaccard_score) + entity_boost_score
+                weighted_base = (0.85 * base_sem_sim) + (0.15 * entity_jaccard_score)
+                hybrid_sim = max(base_sem_sim, weighted_base) + entity_boost_score
             else:
                 hybrid_sim = base_sem_sim + entity_boost_score
 
@@ -5349,16 +5369,19 @@ def group_headlines_into_story_clusters(
             hybrid_similarity_matrix[second_idx, first_idx] = hybrid_sim
 
     # Step 5: Execute Procedural Agglomerative Clustering
-    clustering_dist_threshold = 0.60
+    # A distance threshold of 0.52 requires at least 48% (0.48) hybrid similarity across cluster pairs.
+    clustering_dist_threshold = 0.52
     if similarity_threshold is not None:
         try:
             user_threshold = float(similarity_threshold)
-            if user_threshold > 0.40:
-                clustering_dist_threshold = 1.0 - user_threshold
-            else:
-                clustering_dist_threshold = user_threshold
+            if 0.05 <= user_threshold <= 0.95:
+                if user_threshold >= 0.30:
+                    clustering_dist_threshold = round(1.0 - user_threshold, 2)
+                else:
+                    # Guardrail: Prevent inverted legacy threshold trap (e.g. 0.25 was falsely used as distance 0.25)
+                    clustering_dist_threshold = 0.52
         except Exception:
-            clustering_dist_threshold = 0.60
+            clustering_dist_threshold = 0.52
 
     print(f"    Running Procedural Complete-Linkage Clustering (distance_threshold={clustering_dist_threshold})...")
     raw_cluster_labels = run_procedural_agglomerative_clustering(
@@ -5414,7 +5437,7 @@ def group_headlines_into_story_clusters(
                     medoid_local_index = row_pos
             representative_headline = cluster_headlines_list[medoid_local_index]
 
-            # Medoid outlier ejection check (hybrid similarity to medoid >= 0.45)
+            # Medoid outlier ejection check (hybrid similarity to medoid >= 0.32)
             tight_member_indices = []
             ejected_member_indices = []
             medoid_global_index = member_indices[medoid_local_index]
@@ -5422,7 +5445,7 @@ def group_headlines_into_story_clusters(
             for local_pos in range(len(member_indices)):
                 m_idx = member_indices[local_pos]
                 sim_to_medoid = float(hybrid_similarity_matrix[medoid_global_index, m_idx])
-                if sim_to_medoid >= 0.45:
+                if sim_to_medoid >= 0.32:
                     tight_member_indices.append(m_idx)
                 else:
                     ejected_member_indices.append(m_idx)
@@ -5588,15 +5611,22 @@ def group_headlines_into_story_clusters(
             single_source_count = single_source_count + 1
 
     print(f"    Hybrid headline grouping complete: {len(output_clusters_list)} clusters formed")
-    print(f"      → {multi_source_count} multi-source clusters (same story from 2+ sources)")
-    print(f"      → {single_source_count} single-source clusters (unique stories)")
+    print(f"      -> {multi_source_count} multi-source clusters (same story from 2+ sources)")
+    print(f"      -> {single_source_count} single-source clusters (unique stories)")
 
     printed_multi_source_count = 0
     for cluster in output_clusters_list:
         if cluster["multi_source"] and printed_multi_source_count < 5:
             sources_preview = ", ".join(cluster["source_names"][:3])
             cluster_ents = cluster.get("extracted_entities", {})
-            ents_preview = ", ".join((cluster_ents.get("cities", []) + cluster_ents.get("persons", []) + cluster_ents.get("countries", []))[:4])
+            all_preview_entities = (
+                cluster_ents.get("organizations", []) +
+                cluster_ents.get("hardware_and_pacts", []) +
+                cluster_ents.get("cities", []) +
+                cluster_ents.get("persons", []) +
+                cluster_ents.get("countries", [])
+            )
+            ents_preview = ", ".join(all_preview_entities[:4])
             print(f"      [Cluster {cluster['cluster_id']}] ({cluster['headline_count']} headlines, Sources: {sources_preview}, Entities: [{ents_preview}])")
             print(f"        Representative: {cluster['representative_headline'][:100]}")
             printed_multi_source_count = printed_multi_source_count + 1
@@ -5882,9 +5912,9 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                 show_progress_bar=False
             )
             sim_matrix = cosine_similarity(dense_topic_embeddings)
-            # For dense embeddings, 0.78 accurately identifies true duplicate event coverage
-            # while protecting distinct defense, military, or diplomatic actions from merging
-            active_dedup_threshold = 0.78
+            # For dense embeddings, 0.60 reliably identifies duplicate coverage of the same event
+            # ensuring identical news headlines are merged into a single topic
+            active_dedup_threshold = 0.60
         except Exception as dense_error:
             print(f"    Notice: Dense topic deduplication error ({dense_error}), falling back to TF-IDF...")
             sim_matrix = None
@@ -5899,7 +5929,7 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
             )
             tfidf_matrix = vectorizer.fit_transform(topic_text_representations)
             sim_matrix = cosine_similarity(tfidf_matrix)
-            active_dedup_threshold = max(similarity_threshold, 0.58)
+            active_dedup_threshold = max(similarity_threshold, 0.42)
         except Exception as err:
             print(f"    Notice: Topic deduplication similarity calculation skipped: {err}")
             return topics_list
@@ -6230,12 +6260,10 @@ def generate_extended_topics_from_remaining_clusters(
                 break
 
             existing_words_set = set(w for w in existing_label_norm.split() if len(w) >= 3)
-            # Only calculate full dense semantic similarity if at least 2 substantive words overlap
-            if len(rep_words_set.intersection(existing_words_set)) >= 2:
-                similarity_to_existing = compute_similarity_score_for_correlation(cleaned_representative, existing_label)
-                if similarity_to_existing >= 0.78:
-                    is_already_covered = True
-                    break
+            similarity_to_existing = compute_similarity_score_for_correlation(cleaned_representative, existing_label)
+            if similarity_to_existing >= 0.58:
+                is_already_covered = True
+                break
 
         if is_already_covered:
             continue
@@ -6243,18 +6271,15 @@ def generate_extended_topics_from_remaining_clusters(
         # Also check other member headlines in this cluster against existing Tier 1 topics
         for member_headline in cluster_item.get("headlines", []):
             member_norm = clean_headline_text_for_similarity(str(member_headline))
-            member_words_set = set(w for w in member_norm.split() if len(w) >= 3)
             for existing_label in existing_topic_labels_list:
                 existing_label_norm = clean_headline_text_for_similarity(existing_label)
                 if member_norm == existing_label_norm:
                     is_already_covered = True
                     break
-                existing_words_set = set(w for w in existing_label_norm.split() if len(w) >= 3)
-                if len(member_words_set.intersection(existing_words_set)) >= 2:
-                    member_similarity = compute_similarity_score_for_correlation(str(member_headline), existing_label)
-                    if member_similarity >= 0.80:
-                        is_already_covered = True
-                        break
+                member_similarity = compute_similarity_score_for_correlation(str(member_headline), existing_label)
+                if member_similarity >= 0.58:
+                    is_already_covered = True
+                    break
             if is_already_covered:
                 break
 
@@ -8199,7 +8224,7 @@ def synthesize_topics_from_news_and_trends(
     if SKLEARN_AVAILABLE and len(news_sources_intel_dictionary) > 0:
         story_clusters_list = group_headlines_into_story_clusters(
             news_sources_intel_dictionary,
-            similarity_threshold=0.25,
+            similarity_threshold=0.48,
             headline_sources_metadata_map=headline_sources_metadata_map
         )
 

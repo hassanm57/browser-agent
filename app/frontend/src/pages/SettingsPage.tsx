@@ -122,6 +122,11 @@ export function SettingsPage(props: SettingsPageProps) {
   }
 
   function handleDeleteAccount(targetAccountName: string) {
+    const targetAccountItem = cookieAccountsList.find(function (acc) {
+      return acc.account_name === targetAccountName;
+    });
+    const wasActive = targetAccountItem ? targetAccountItem.is_active : false;
+
     const confirmed = window.confirm(
       "Are you sure you want to delete the cookie file for '" + targetAccountName + "'?"
     );
@@ -138,6 +143,16 @@ export function SettingsPage(props: SettingsPageProps) {
       .then(function (data) {
         if (data && data.settings) {
           props.onSaveSettings(data.settings);
+        }
+        if (wasActive) {
+          const remainingAccounts = cookieAccountsList.filter(function (acc) {
+            return acc.account_name !== targetAccountName;
+          });
+          if (remainingAccounts.length > 0) {
+            const nextAccount = remainingAccounts[0];
+            handleSelectActiveAccount(nextAccount.account_name);
+            return;
+          }
         }
         fetchCookieAccounts();
       })
@@ -365,16 +380,16 @@ export function SettingsPage(props: SettingsPageProps) {
 
       {/* X (Twitter) Session & Headless Cookies Card */}
       <div className="p-5 rounded-lg bg-card border border-border space-y-4 shadow-xs">
-        <div className="flex items-center justify-between border-b border-border pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <Key className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+            <Key className="w-4 h-4 text-emerald-500" />
             <div>
               <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
-                X (Twitter) Session & Cookie Authentication
+                X (Twitter) Session Cookies
               </h3>
               {activeCookieFilePath && (
                 <span className="text-[10px] text-muted-foreground block">
-                  Active file: <code className="font-mono text-foreground font-semibold">{activeCookieFilePath}</code>
+                  Active session: <code className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">{activeCookieFilePath}</code>
                 </span>
               )}
             </div>
@@ -385,10 +400,10 @@ export function SettingsPage(props: SettingsPageProps) {
               type="button"
               onClick={fetchCookieAccounts}
               disabled={isLoadingCookieAccounts}
-              className="flex items-center gap-1 px-2.5 py-1 rounded bg-muted hover:bg-muted/80 text-[11px] font-medium text-foreground transition-colors cursor-pointer"
+              title="Refresh list"
+              className="p-1.5 rounded bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             >
-              <RefreshCw className={"w-3 h-3 " + (isLoadingCookieAccounts ? "animate-spin" : "")} />
-              <span>Refresh</span>
+              <RefreshCw className={"w-3.5 h-3.5 " + (isLoadingCookieAccounts ? "animate-spin" : "")} />
             </button>
 
             <button
@@ -398,10 +413,10 @@ export function SettingsPage(props: SettingsPageProps) {
                 setLoginFeedbackMessage(null);
                 setIsLoginModalOpen(true);
               }}
-              className="flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors cursor-pointer shadow-xs"
               title="Launch a visible browser to log in directly"
             >
-              <LogIn className="w-3 h-3" />
+              <LogIn className="w-3.5 h-3.5" />
               <span>Log In via Browser</span>
             </button>
 
@@ -413,35 +428,26 @@ export function SettingsPage(props: SettingsPageProps) {
                 setImportFeedbackMessage(null);
                 setIsImportModalOpen(true);
               }}
-              className="flex items-center gap-1 px-2.5 py-1 rounded bg-muted hover:bg-muted/80 border border-border text-[11px] font-semibold text-foreground transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-muted hover:bg-muted/80 border border-border text-xs font-semibold text-foreground transition-colors cursor-pointer"
             >
-              <Upload className="w-3 h-3" />
+              <Upload className="w-3.5 h-3.5" />
               <span>Import JSON</span>
             </button>
           </div>
         </div>
 
-        <p className="text-[11px] text-muted-foreground leading-relaxed">
-          For headless servers without a GUI display, the scraper injects authenticated cookies automatically from a JSON file.
-          This preserves your signed-in X.com session without prompting for login or opening Chrome windows.
-        </p>
-
-        {/* Available Accounts Table */}
+        {/* Available Accounts List */}
         <div className="space-y-2">
-          <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
-            Available Cookie Accounts ({cookieAccountsList.length})
-          </div>
-
           {cookieAccountsList.length === 0 ? (
             <div className="p-4 rounded-lg bg-muted/30 border border-dashed border-border text-center space-y-2">
               <Shield className="w-6 h-6 mx-auto text-muted-foreground/60" />
-              <p className="text-xs font-medium text-foreground">No JSON cookie profiles found in cookies/</p>
+              <p className="text-xs font-medium text-foreground">No cookie profiles found in cookies/</p>
               <p className="text-[11px] text-muted-foreground max-w-md mx-auto">
-                Click <strong>"Log In via Browser"</strong> to authenticate in a dedicated browser window, or <strong>"Import JSON"</strong> to paste cookies exported from your browser.
+                Use <strong>"Log In via Browser"</strong> or <strong>"Import JSON"</strong> to add an authenticated X account.
               </p>
             </div>
           ) : (
-            <div className="border border-border rounded-lg overflow-hidden divide-y divide-border">
+            <div className="space-y-2.5">
               {cookieAccountsList.map(function (accountItem) {
                 const isThisAccountActive = accountItem.is_active;
                 const verifyState = verificationStatusMap[accountItem.account_name];
@@ -450,15 +456,31 @@ export function SettingsPage(props: SettingsPageProps) {
                   <div
                     key={accountItem.account_name}
                     className={
-                      "p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 transition-colors " +
-                      (isThisAccountActive ? "bg-blue-500/5 dark:bg-blue-500/10" : "bg-card hover:bg-muted/20")
+                      "p-3.5 rounded-lg transition-all flex flex-col md:flex-row md:items-center justify-between gap-3 " +
+                      (isThisAccountActive
+                        ? "border-2 border-emerald-500 bg-emerald-500/10 dark:bg-emerald-950/30 shadow-xs"
+                        : "border border-border bg-card hover:bg-muted/15")
                     }
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-foreground">
+                        <span
+                          className={
+                            "text-xs font-bold " +
+                            (isThisAccountActive
+                              ? "text-emerald-900 dark:text-emerald-300"
+                              : "text-foreground")
+                          }
+                        >
                           {accountItem.account_name}
                         </span>
+
+                        {isThisAccountActive && (
+                          <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950 shadow-xs">
+                            <Check className="w-3 h-3 stroke-[2.5]" />
+                            <span>SELECTED</span>
+                          </span>
+                        )}
 
                         {accountItem.detected_account && (
                           <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
@@ -466,46 +488,25 @@ export function SettingsPage(props: SettingsPageProps) {
                           </span>
                         )}
 
-                        {isThisAccountActive && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30">
-                            ACTIVE
-                          </span>
-                        )}
-
                         {accountItem.has_auth_token ? (
-                          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
                             <CheckCircle2 className="w-3 h-3" />
-                            <span>auth_token verified</span>
+                            <span>auth_token</span>
                           </span>
                         ) : (
                           <span className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                             <AlertCircle className="w-3 h-3" />
-                            <span>no auth_token</span>
+                            <span>no token</span>
                           </span>
                         )}
                       </div>
 
-                      <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-3">
-                        <span>{accountItem.x_cookies_count} X cookies ({accountItem.total_cookies} total)</span>
-                        {accountItem.detected_account ? (
-                          <>
-                            <span>•</span>
-                            <span>Account: <strong className="text-foreground">{accountItem.detected_account}</strong></span>
-                          </>
-                        ) : accountItem.user_id ? (
-                          <>
-                            <span>•</span>
-                            <span>User ID: <code className="text-[10px] font-mono">{accountItem.user_id}</code></span>
-                          </>
-                        ) : null}
+                      <div className="text-[11px] text-muted-foreground flex items-center gap-2">
+                        <span>{accountItem.x_cookies_count} X cookies</span>
                         <span>•</span>
-                        <span>File: <code className="text-[10px] font-mono">{accountItem.relative_path}</code></span>
-                        {accountItem.last_modified && (
-                          <>
-                            <span>•</span>
-                            <span>Updated: {accountItem.last_modified.replace("T", " ").substring(0, 19)}</span>
-                          </>
-                        )}
+                        <code className="text-[10px] font-mono text-muted-foreground">
+                          {accountItem.relative_path}
+                        </code>
                       </div>
 
                       {/* Verification feedback badge */}
@@ -515,17 +516,17 @@ export function SettingsPage(props: SettingsPageProps) {
                             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                               <span>
-                                Session Live & Authenticated
+                                Authenticated
                                 {verifyState.result.detected_account
                                   ? " as " + verifyState.result.detected_account
-                                  : " on X.com!"}
+                                  : " on X.com"}
                               </span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-red-500 dark:text-red-400">
                               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                               <span>
-                                Authentication Check Failed: {verifyState.result.error || "Not signed in"}
+                                Not signed in: {verifyState.result.error || "Session invalid"}
                               </span>
                             </span>
                           )}
@@ -534,16 +535,21 @@ export function SettingsPage(props: SettingsPageProps) {
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      {!isThisAccountActive && (
+                      {!isThisAccountActive ? (
                         <button
                           type="button"
                           onClick={function () {
                             handleSelectActiveAccount(accountItem.account_name);
                           }}
-                          className="px-2.5 py-1 rounded bg-muted hover:bg-muted/80 text-[11px] font-semibold text-foreground border border-border transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-md bg-muted hover:bg-muted/80 text-[11px] font-semibold text-foreground border border-border transition-colors cursor-pointer"
                         >
-                          Use This Account
+                          Select
                         </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/20 border border-emerald-500/40">
+                          <Check className="w-3 h-3 stroke-[2.5]" />
+                          <span>Active</span>
+                        </span>
                       )}
 
                       <button
@@ -552,10 +558,10 @@ export function SettingsPage(props: SettingsPageProps) {
                           handleVerifyAccount(accountItem.account_name);
                         }}
                         disabled={verifyState && verifyState.isVerifying}
-                        className="flex items-center gap-1 px-2.5 py-1 rounded bg-muted hover:bg-muted/80 text-[11px] font-medium text-foreground border border-border transition-colors cursor-pointer"
+                        className="flex items-center gap-1 px-2.5 py-1 rounded-md bg-muted hover:bg-muted/80 text-[11px] font-medium text-foreground border border-border transition-colors cursor-pointer"
                       >
                         <RefreshCw className={"w-3 h-3 " + (verifyState && verifyState.isVerifying ? "animate-spin" : "")} />
-                        <span>{verifyState && verifyState.isVerifying ? "Testing..." : "Test Auth"}</span>
+                        <span>{verifyState && verifyState.isVerifying ? "Checking..." : "Test Auth"}</span>
                       </button>
 
                       <button
@@ -563,7 +569,7 @@ export function SettingsPage(props: SettingsPageProps) {
                         onClick={function () {
                           handleDeleteAccount(accountItem.account_name);
                         }}
-                        className="p-1 rounded text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                        className="p-1 rounded-md text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
                         title="Delete cookie file"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

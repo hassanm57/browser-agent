@@ -356,9 +356,22 @@ def delete_cookie_account_endpoint(account_name: str):
     current_settings = get_all_settings()
     active_path = current_settings.get("x_cookie_file_path", "")
     safe_name = cookie_manager.sanitize_account_name_for_filename(account_name)
-    if f"{safe_name}.json" in active_path:
-        update_setting_value("x_cookie_file_path", "")
-        sync_settings_to_env_file({"x_cookie_file_path": ""})
+    was_active_account_deleted = False
+
+    if active_path and f"{safe_name}.json" in active_path:
+        was_active_account_deleted = True
+
+    # If the active account was deleted, automatically select the next available one
+    if was_active_account_deleted:
+        remaining_accounts = cookie_manager.list_all_cookie_accounts()
+        if len(remaining_accounts) > 0:
+            next_active_account = remaining_accounts[0]
+            new_active_path = next_active_account.get("relative_path", "")
+            update_setting_value("x_cookie_file_path", new_active_path)
+            sync_settings_to_env_file({"x_cookie_file_path": new_active_path})
+        else:
+            update_setting_value("x_cookie_file_path", "")
+            sync_settings_to_env_file({"x_cookie_file_path": ""})
 
     return {
         "message": f"Deleted cookie account '{account_name}'",

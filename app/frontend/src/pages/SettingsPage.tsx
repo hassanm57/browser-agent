@@ -31,6 +31,7 @@ interface SettingsPageProps {
 export function SettingsPage(props: SettingsPageProps) {
   const [formState, setFormState] = useState<ApplicationSettings>(props.currentSettings);
   const [saveSuccessMessage, setSaveSuccessMessage] = useState(false);
+  const [saveButtonState, setSaveButtonState] = useState<"idle" | "saving" | "saved">("idle");
 
   // Cookie accounts state
   const [cookieAccountsList, setCookieAccountsList] = useState<CookieAccount[]>([]);
@@ -94,11 +95,23 @@ export function SettingsPage(props: SettingsPageProps) {
 
   function handleFormSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (saveButtonState === "saving") {
+      return;
+    }
+
+    setSaveButtonState("saving");
     props.onSaveSettings(formState);
-    setSaveSuccessMessage(true);
+
+    // Transition from loading to checkmark saved, then back to idle
     setTimeout(function () {
-      setSaveSuccessMessage(false);
-    }, 2500);
+      setSaveButtonState("saved");
+      setSaveSuccessMessage(true);
+
+      setTimeout(function () {
+        setSaveButtonState("idle");
+        setSaveSuccessMessage(false);
+      }, 2000);
+    }, 600);
   }
 
   function handleSelectActiveAccount(targetAccountName: string) {
@@ -798,13 +811,42 @@ export function SettingsPage(props: SettingsPageProps) {
         </div>
 
         {/* Submit Action */}
-        <div className="flex justify-end">
+        <div className="flex justify-end items-center gap-3">
+          {saveSuccessMessage && (
+            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 animate-in fade-in-50">
+              <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Configuration saved</span>
+            </span>
+          )}
+
           <button
             type="submit"
-            className="flex items-center gap-2 px-5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors shadow cursor-pointer"
+            disabled={saveButtonState === "saving"}
+            className={
+              "flex items-center gap-2 px-5 py-2 rounded-md text-xs font-semibold transition-all duration-200 shadow-xs cursor-pointer disabled:opacity-90 " +
+              (saveButtonState === "saved"
+                ? "bg-emerald-600 hover:bg-emerald-600 text-white"
+                : saveButtonState === "saving"
+                ? "bg-blue-600 text-white cursor-wait"
+                : "bg-blue-600 hover:bg-blue-500 text-white")
+            }
           >
-            <Save className="w-4 h-4" />
-            <span>Save Configuration</span>
+            {saveButtonState === "saving" ? (
+              <>
+                <RefreshCw className="w-4 h-4 animate-spin" />
+                <span>Saving...</span>
+              </>
+            ) : saveButtonState === "saved" ? (
+              <>
+                <Check className="w-4 h-4 stroke-[2.5] animate-in zoom-in-75 duration-200" />
+                <span>Saved!</span>
+              </>
+            ) : (
+              <>
+                <Save className="w-4 h-4" />
+                <span>Save Configuration</span>
+              </>
+            )}
           </button>
         </div>
       </form>

@@ -2352,9 +2352,19 @@ async def enable_browser_resource_interception(browser_instance, log_callback_fu
 
     browser_instance.session_manager._enable_page_monitoring = patched_enable_page_monitoring
 
-    # Apply blocked URLs to all currently open page sessions as well
-    open_sessions_dictionary = browser_instance.session_manager.get_all_sessions()
-    for session_item in open_sessions_dictionary.values():
+    # Apply blocked URLs to all currently open page sessions as well.
+    # Take a safe list snapshot so background CDP callbacks mutating the dictionary
+    # during async awaits cannot trigger "RuntimeError: dictionary changed size during iteration".
+    open_sessions_list = []
+    if hasattr(browser_instance.session_manager, "get_all_sessions"):
+        try:
+            current_sessions_dict = browser_instance.session_manager.get_all_sessions()
+            if isinstance(current_sessions_dict, dict):
+                open_sessions_list = list(current_sessions_dict.values())
+        except Exception:
+            open_sessions_list = []
+
+    for session_item in open_sessions_list:
         try:
             await session_item.cdp_client.send.Network.setBlockedURLs(
                 params={"urls": BLOCKED_NETWORK_PATTERNS_LIST},

@@ -222,7 +222,7 @@ The final output is saved to `keywords.json`:
 - **Extreme Readability**: Explicit, step-by-step procedural logic written like a junior engineer.
 - **No Functional Shorthand**: Zero `map`, `filter`, `reduce`, or `lambda`. Standard `for` and `while` loops with descriptive index counters.
 - **Descriptive Naming**: Full English words (`extracted_headlines_list`, `target_country_slug`, `current_source_item`).
-- **Clean File Footprint**: All logic consolidated cleanly in [trends.py](file:///Users/hassanmansoor57/Documents/browser-agent/trends.py) and [countries.json](file:///Users/hassanmansoor57/Documents/browser-agent/countries.json).
+- **Clean File Footprint**: All logic consolidated cleanly in [trends.py](trends.py) and [countries.json](countries.json).
 
 ---
 

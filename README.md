@@ -155,7 +155,7 @@ Quick REST reference to monitor pipeline status, trigger/cancel runs, retrieve c
 Designed for headless production servers or automated environments where interactive graphical login prompts cannot be displayed. You can import, select, verify, and manage multiple X.com account cookie sessions:
 
 - **`GET /api/cookies/accounts`**
-  - **Description**: Returns all saved cookie account JSON files from `cookies/`, indicating which account is currently active, total cookies, X cookies count, whether `auth_token` is present, user ID, and the authenticated Twitter handle (e.g. `@alyy_fn` or `@Hassan1Mansoor`):
+  - **Description**: Returns all saved cookie account JSON files from `cookies/`, indicating which account is currently active, total cookies, X cookies count, whether `auth_token` is present, user ID, and the authenticated Twitter handle (e.g. `@target_user`):
     ```bash
     curl http://localhost:8000/api/cookies/accounts
     ```

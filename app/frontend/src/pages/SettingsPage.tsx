@@ -924,7 +924,7 @@ export function SettingsPage(props: SettingsPageProps) {
 
             <p className="text-xs text-muted-foreground leading-relaxed">
               Opens a dedicated, visible Google Chrome window navigated to <strong>https://x.com/login</strong>.
-              Log into your target account (e.g. <code>@Hassan1Mansoor</code>). Once signed in, your session cookies are automatically captured and saved.
+              Log into your target account. Once signed in, your session cookies are automatically captured and saved.
             </p>
 
             <form onSubmit={handleInteractiveLoginSubmit} className="space-y-4">
@@ -938,7 +938,7 @@ export function SettingsPage(props: SettingsPageProps) {
                   onChange={function (e) {
                     setLoginAccountNameInput(e.target.value);
                   }}
-                  placeholder="e.g. account_2 or Hassan1Mansoor"
+                  placeholder="e.g. account_2 or x_intel_account"
                   required
                   disabled={isLoggingInViaBrowser}
                   className="w-full px-3 py-2 rounded bg-background border border-border text-xs text-foreground outline-none focus:border-primary transition-colors font-mono disabled:opacity-50"

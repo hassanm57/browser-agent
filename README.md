@@ -151,6 +151,98 @@ Quick REST reference to monitor pipeline status, trigger/cancel runs, retrieve c
     curl -X DELETE http://localhost:8000/api/twitter/handles/1
     ```
 
+### 5. X.com Cookie & Session Management (Headless Authentication)
+Designed for headless production servers or automated environments where interactive graphical login prompts cannot be displayed. You can import, select, verify, and manage multiple X.com account cookie sessions:
+
+- **`GET /api/cookies/accounts`**
+  - **Description**: Returns all saved cookie account JSON files from `cookies/`, indicating which account is currently active, total cookies, X cookies count, whether `auth_token` is present, user ID, and the authenticated Twitter handle (e.g. `@alyy_fn` or `@Hassan1Mansoor`):
+    ```bash
+    curl http://localhost:8000/api/cookies/accounts
+    ```
+
+- **`POST /api/cookies/select`**
+  - **Description**: Sets the specified cookie profile as the active session for the scraping pipeline:
+    ```bash
+    curl -X POST http://localhost:8000/api/cookies/select \
+      -H "Content-Type: application/json" \
+      -d '{"account_name": "account_2"}'
+    ```
+
+- **`POST /api/cookies/interactive-login`**
+  - **Description**: Launches a dedicated, isolated Chrome browser window directly to `https://x.com/login`. Once you complete login in the window, it automatically captures all session cookies, extracts your authenticated handle, and saves the session to `cookies/{account_name}.json`:
+    ```bash
+    curl -X POST http://localhost:8000/api/cookies/interactive-login \
+      -H "Content-Type: application/json" \
+      -d '{"account_name": "account_2", "timeout_seconds": 180}'
+    ```
+
+- **`POST /api/cookies/import`**
+  - **Description**: Imports cookies from a JSON array or Playwright `storageState` format (e.g. exported from Chrome extensions like Cookie-Editor) and saves them as a standardized session profile:
+    ```bash
+    curl -X POST http://localhost:8000/api/cookies/import \
+      -H "Content-Type: application/json" \
+      -d '{
+        "account_name": "account_2",
+        "cookies_data": [
+          {"name": "auth_token", "value": "your_token", "domain": ".x.com"},
+          {"name": "ct0", "value": "your_csrf", "domain": ".x.com"}
+        ]
+      }'
+    ```
+
+- **`POST /api/cookies/export`**
+  - **Description**: Programmatically exports cookies directly from your system Google Chrome profile into `cookies/{account_name}.json`. *(Note: All Google Chrome windows must be closed before invoking this endpoint so that Windows releases its exclusive SQLite file locks on Chrome profile data)*:
+    ```bash
+    curl -X POST http://localhost:8000/api/cookies/export \
+      -H "Content-Type: application/json" \
+      -d '{"account_name": "account_2"}'
+    ```
+
+- **`POST /api/cookies/verify`**
+  - **Description**: Launches an isolated headless browser with the account's cookies, navigates to `https://x.com/home`, verifies whether the session is live and authenticated, and returns the confirmed user handle:
+    ```bash
+    # Verify the currently active account
+    curl -X POST http://localhost:8000/api/cookies/verify \
+      -H "Content-Type: application/json" \
+      -d '{}'
+
+    # Or verify a specific account by name
+    curl -X POST http://localhost:8000/api/cookies/verify \
+      -H "Content-Type: application/json" \
+      -d '{"account_name": "account_2"}'
+    ```
+
+- **`DELETE /api/cookies/{account_name}`**
+  - **Description**: Permanently deletes a saved cookie account JSON file from `cookies/`:
+    ```bash
+    curl -X DELETE http://localhost:8000/api/cookies/account_2
+    ```
+
+### 6. Automated Pipeline Scheduler
+- **`GET /api/pipeline/schedule/status`**
+  - **Description**: Returns status of the recurring multi-country pipeline schedule, countdown timer, target countries, and quiet hours configuration:
+    ```bash
+    curl http://localhost:8000/api/pipeline/schedule/status
+    ```
+
+- **`POST /api/pipeline/schedule/start`**
+  - **Description**: Starts an automated recurring intelligence pipeline schedule:
+    ```bash
+    curl -X POST http://localhost:8000/api/pipeline/schedule/start \
+      -H "Content-Type: application/json" \
+      -d '{
+        "interval_minutes": 30,
+        "countries": ["Worldwide", "Pakistan"],
+        "quiet_hours_enabled": false
+      }'
+    ```
+
+- **`POST /api/pipeline/schedule/stop`**
+  - **Description**: Stops the recurring pipeline scheduler and resets countdown:
+    ```bash
+    curl -X POST http://localhost:8000/api/pipeline/schedule/stop
+    ```
+
 ---
 
 ## 📑 Table of Contents
@@ -533,6 +625,16 @@ The engine executes a **fail-safe hybrid workflow**:
 | `GET` | `/api/twitter/schedule/status`| Live recurring scheduler state, countdown seconds, and cycles |
 | `POST` | `/api/twitter/schedule/start` | Start recurring scrape schedule with custom interval in minutes |
 | `POST` | `/api/twitter/schedule/stop` | Stop recurring schedule and cancel active or waiting tasks |
+| `GET` | `/api/pipeline/schedule/status` | Current recurring multi-country pipeline scheduler state |
+| `POST` | `/api/pipeline/schedule/start` | Start recurring multi-country intelligence pipeline schedule |
+| `POST` | `/api/pipeline/schedule/stop` | Stop recurring multi-country pipeline schedule |
+| `GET` | `/api/cookies/accounts` | List saved cookie session profiles, handles, and active session |
+| `POST` | `/api/cookies/select` | Set active cookie session profile for the scraping pipeline |
+| `POST` | `/api/cookies/interactive-login` | Launch isolated browser for interactive X.com login & cookie capture |
+| `POST` | `/api/cookies/import` | Import cookies from JSON payload or browser extension export |
+| `POST` | `/api/cookies/export` | Programmatic cookie export from system Chrome via API |
+| `POST` | `/api/cookies/verify` | Headless verification of cookie authentication on X.com |
+| `DELETE` | `/api/cookies/{account_name}` | Delete a cookie profile from `cookies/` |
 
 ### WebSocket Protocol (`ws://localhost:8000/ws/pipeline`)
 

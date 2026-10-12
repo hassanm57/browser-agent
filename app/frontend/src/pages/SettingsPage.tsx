@@ -11,7 +11,6 @@ import {
   Moon,
   Key,
   Shield,
-  Download,
   Upload,
   Trash2,
   CheckCircle2,
@@ -42,12 +41,6 @@ export function SettingsPage(props: SettingsPageProps) {
   const [verificationStatusMap, setVerificationStatusMap] = useState<
     Record<string, { isVerifying: boolean; result?: CookieVerificationResult }>
   >({});
-
-  // Export modal state
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-  const [exportAccountNameInput, setExportAccountNameInput] = useState("account_default");
-  const [isExportingCookies, setIsExportingCookies] = useState(false);
-  const [exportFeedbackMessage, setExportFeedbackMessage] = useState<string | null>(null);
 
   // Import modal state
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
@@ -178,47 +171,6 @@ export function SettingsPage(props: SettingsPageProps) {
           result: { success: false, is_authenticated: false, error: String(error) }
         };
         setVerificationStatusMap(nextMap);
-      });
-  }
-
-  function handleExportSubmit(event: React.FormEvent) {
-    event.preventDefault();
-    setIsExportingCookies(true);
-    setExportFeedbackMessage(null);
-
-    fetch(apiBaseUrl + "/api/cookies/export", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ account_name: exportAccountNameInput.trim() })
-    })
-      .then(function (response) {
-        return response.json();
-      })
-      .then(function (data) {
-        setIsExportingCookies(false);
-        if (data && data.result && data.result.success) {
-          setExportFeedbackMessage(
-            "Successfully exported " +
-              data.result.total_cookies +
-              " cookies (" +
-              data.result.x_cookies_count +
-              " X.com cookies)!"
-          );
-          if (data.settings) {
-            props.onSaveSettings(data.settings);
-          }
-          fetchCookieAccounts();
-          setTimeout(function () {
-            setIsExportModalOpen(false);
-            setExportFeedbackMessage(null);
-          }, 1800);
-        } else {
-          setExportFeedbackMessage("Export failed: " + (data.detail || "Unknown error"));
-        }
-      })
-      .catch(function (error) {
-        setIsExportingCookies(false);
-        setExportFeedbackMessage("Error during export: " + String(error));
       });
   }
 
@@ -446,24 +398,11 @@ export function SettingsPage(props: SettingsPageProps) {
                 setLoginFeedbackMessage(null);
                 setIsLoginModalOpen(true);
               }}
-              className="flex items-center gap-1 px-2.5 py-1 rounded bg-purple-600/15 hover:bg-purple-600/25 border border-purple-500/30 text-[11px] font-semibold text-purple-600 dark:text-purple-400 transition-colors cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold transition-colors cursor-pointer"
               title="Launch a visible browser to log in directly"
             >
               <LogIn className="w-3 h-3" />
               <span>Log In via Browser</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={function () {
-                setExportAccountNameInput("account_default");
-                setExportFeedbackMessage(null);
-                setIsExportModalOpen(true);
-              }}
-              className="flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-[11px] font-semibold text-blue-600 dark:text-blue-400 transition-colors cursor-pointer"
-            >
-              <Download className="w-3 h-3" />
-              <span>Export from Browser</span>
             </button>
 
             <button
@@ -498,7 +437,7 @@ export function SettingsPage(props: SettingsPageProps) {
               <Shield className="w-6 h-6 mx-auto text-muted-foreground/60" />
               <p className="text-xs font-medium text-foreground">No JSON cookie profiles found in cookies/</p>
               <p className="text-[11px] text-muted-foreground max-w-md mx-auto">
-                Click <strong>"Log In via Browser"</strong> to authenticate in a dedicated browser window, <strong>"Export from Browser"</strong> to capture cookies from your current Chrome profile, or <strong>"Import JSON"</strong> to paste cookies.
+                Click <strong>"Log In via Browser"</strong> to authenticate in a dedicated browser window, or <strong>"Import JSON"</strong> to paste cookies exported from your browser.
               </p>
             </div>
           ) : (
@@ -863,97 +802,6 @@ export function SettingsPage(props: SettingsPageProps) {
           </button>
         </div>
       </form>
-
-      {/* Export Cookies Modal */}
-      {isExportModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in-50">
-          <div className="bg-card border border-border rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div className="flex items-center gap-2">
-                <Download className="w-4 h-4 text-blue-500" />
-                <h4 className="text-sm font-bold text-foreground">Export Cookies from Browser</h4>
-              </div>
-              <button
-                type="button"
-                onClick={function () {
-                  setIsExportModalOpen(false);
-                }}
-                className="p-1 rounded text-muted-foreground hover:text-foreground cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-xs text-muted-foreground">
-              Extracts session cookies and saves them to{" "}
-              <code className="text-foreground font-mono font-bold">cookies/{exportAccountNameInput}.json</code>.
-            </p>
-
-            <div className="p-3 rounded bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-400 space-y-1">
-              <p className="font-semibold flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>Notice for Google Chrome users:</span>
-              </p>
-              <p>
-                Windows locks Chrome's cookie files while Google Chrome is open. If exporting from your desktop Chrome profile, please <strong>close Google Chrome</strong> before exporting, or use <strong>"Log In via Browser"</strong> to authenticate in an isolated browser window.
-              </p>
-            </div>
-
-            <form onSubmit={handleExportSubmit} className="space-y-4">
-              <div>
-                <label className="block text-[11px] font-medium text-muted-foreground mb-1.5">
-                  Account Identifier / Label
-                </label>
-                <input
-                  type="text"
-                  value={exportAccountNameInput}
-                  onChange={function (e) {
-                    setExportAccountNameInput(e.target.value);
-                  }}
-                  placeholder="e.g. account_default or x_osint_account"
-                  required
-                  className="w-full px-3 py-2 rounded bg-background border border-border text-xs text-foreground outline-none focus:border-primary transition-colors font-mono"
-                />
-              </div>
-
-              {exportFeedbackMessage && (
-                <div className="p-3 rounded bg-muted/50 border border-border text-xs font-medium text-foreground">
-                  {exportFeedbackMessage}
-                </div>
-              )}
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={function () {
-                    setIsExportModalOpen(false);
-                  }}
-                  className="px-4 py-2 rounded bg-muted hover:bg-muted/80 text-xs font-medium text-foreground transition-colors cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isExportingCookies}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-                >
-                  {isExportingCookies ? (
-                    <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                      <span>Exporting...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Start Export</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* Import Cookies Modal */}
       {isImportModalOpen && (

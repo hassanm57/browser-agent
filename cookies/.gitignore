@@ -1,0 +1,5 @@
+# Ignore actual sensitive JSON cookie files containing auth_tokens
+*.json
+*.bak
+!example_storage_state.json
+

@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": "auth_token",
+      "value": "REPLACE_WITH_YOUR_X_AUTH_TOKEN",
+      "domain": ".x.com",
+      "path": "/",
+      "expires": 1799999999,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "ct0",
+      "value": "REPLACE_WITH_YOUR_X_CSRF_TOKEN",
+      "domain": ".x.com",
+      "path": "/",
+      "expires": 1799999999,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

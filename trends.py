@@ -2019,40 +2019,203 @@ def seed_profile_from_system_chrome(target_profile_path: str) -> bool:
     return has_auth_token
 
 
-def bring_chrome_window_to_foreground() -> bool:
-    # On Windows, brings any headful Google Chrome window to the active foreground
+def get_browser_process_id(browser_instance: Browser) -> Optional[int]:
+    # Retrieves the operating system process ID for the browser instance
+    try:
+        local_watchdog = getattr(browser_instance, "_local_browser_watchdog", None)
+        if local_watchdog is not None:
+            subprocess_object = getattr(local_watchdog, "_subprocess", None)
+            if subprocess_object is not None:
+                return getattr(subprocess_object, "pid", None)
+    except Exception:
+        pass
+    return None
+
+
+# Global flag to ensure the Windows launcher patch is installed only once
+WINDOWS_LAUNCHER_PATCH_INSTALLED = False
+
+
+def apply_windows_browser_launcher_patch() -> None:
+    # On Windows, patches LocalBrowserWatchdog to spawn Chrome directly on the interactive Default desktop
+    global WINDOWS_LAUNCHER_PATCH_INSTALLED
+    if sys.platform != "win32" or WINDOWS_LAUNCHER_PATCH_INSTALLED:
+        return
+
+    try:
+        from browser_use.browser.watchdogs.local_browser_watchdog import LocalBrowserWatchdog
+        import ctypes
+        import ctypes.wintypes
+        import psutil
+        import subprocess
+
+        class STARTUPINFO_STRUCTURE(ctypes.Structure):
+            _fields_ = [
+                ('cb', ctypes.wintypes.DWORD),
+                ('lpReserved', ctypes.wintypes.LPWSTR),
+                ('lpDesktop', ctypes.wintypes.LPWSTR),
+                ('lpTitle', ctypes.wintypes.LPWSTR),
+                ('dwX', ctypes.wintypes.DWORD),
+                ('dwY', ctypes.wintypes.DWORD),
+                ('dwXSize', ctypes.wintypes.DWORD),
+                ('dwYSize', ctypes.wintypes.DWORD),
+                ('dwXCountChars', ctypes.wintypes.DWORD),
+                ('dwYCountChars', ctypes.wintypes.DWORD),
+                ('dwFillAttribute', ctypes.wintypes.DWORD),
+                ('dwFlags', ctypes.wintypes.DWORD),
+                ('wShowWindow', ctypes.wintypes.WORD),
+                ('cbReserved2', ctypes.wintypes.WORD),
+                ('lpReserved2', ctypes.c_char_p),
+                ('hStdInput', ctypes.wintypes.HANDLE),
+                ('hStdOutput', ctypes.wintypes.HANDLE),
+                ('hStdError', ctypes.wintypes.HANDLE),
+            ]
+
+        class PROCESS_INFORMATION_STRUCTURE(ctypes.Structure):
+            _fields_ = [
+                ('hProcess', ctypes.wintypes.HANDLE),
+                ('hThread', ctypes.wintypes.HANDLE),
+                ('dwProcessId', ctypes.wintypes.DWORD),
+                ('dwThreadId', ctypes.wintypes.DWORD),
+            ]
+
+        original_launch_method = LocalBrowserWatchdog._launch_browser
+
+        async def launch_browser_on_interactive_desktop(self, max_retries: int = 3):
+            browser_profile_config = self.browser_session.browser_profile
+            self._original_user_data_dir = str(browser_profile_config.user_data_dir) if browser_profile_config.user_data_dir else None
+            self._temp_dirs_to_cleanup = []
+
+            for attempt_number in range(max_retries):
+                try:
+                    launch_arguments_list = browser_profile_config.get_args()
+                    free_debug_port = self._find_free_port()
+                    launch_arguments_list.extend([f"--remote-debugging-port={free_debug_port}"])
+
+                    if browser_profile_config.executable_path:
+                        chosen_browser_executable_path = browser_profile_config.executable_path
+                    else:
+                        chosen_browser_executable_path = self._find_installed_browser_path(channel=browser_profile_config.channel)
+                        if not chosen_browser_executable_path:
+                            chosen_browser_executable_path = await self._install_browser_with_playwright()
+
+                    if not chosen_browser_executable_path:
+                        raise RuntimeError("No local Google Chrome or Chromium installation was found")
+
+                    full_launch_command_line = f'"{chosen_browser_executable_path}" ' + subprocess.list2cmdline(launch_arguments_list)
+
+                    kernel32_dll = ctypes.windll.kernel32
+                    startup_information = STARTUPINFO_STRUCTURE()
+                    startup_information.cb = ctypes.sizeof(STARTUPINFO_STRUCTURE)
+                    # Force process GUI window creation onto the physical user desktop
+                    startup_information.lpDesktop = "WinSta0\\Default"
+                    startup_information.dwFlags = 1  # STARTF_USESHOWWINDOW
+                    startup_information.wShowWindow = 3 if not browser_profile_config.headless else 0
+
+                    process_information = PROCESS_INFORMATION_STRUCTURE()
+
+                    process_created_successfully = kernel32_dll.CreateProcessW(
+                        None,
+                        full_launch_command_line,
+                        None,
+                        None,
+                        False,
+                        0,
+                        None,
+                        None,
+                        ctypes.byref(startup_information),
+                        ctypes.byref(process_information)
+                    )
+
+                    if not process_created_successfully:
+                        windows_error_code = kernel32_dll.GetLastError()
+                        raise RuntimeError(f"CreateProcessW failed with error code: {windows_error_code}")
+
+                    kernel32_dll.CloseHandle(process_information.hProcess)
+                    kernel32_dll.CloseHandle(process_information.hThread)
+
+                    browser_process_handle = psutil.Process(process_information.dwProcessId)
+                    self._subprocess = browser_process_handle
+
+                    cdp_websocket_url = await self._wait_for_cdp_url(free_debug_port)
+                    return browser_process_handle, cdp_websocket_url
+                except Exception as launch_failure_exception:
+                    self.logger.warning(f"Browser launch attempt {attempt_number + 1} failed: {launch_failure_exception}")
+                    if attempt_number == max_retries - 1:
+                        raise
+                    await asyncio.sleep(0.5)
+
+        LocalBrowserWatchdog._launch_browser = launch_browser_on_interactive_desktop
+        WINDOWS_LAUNCHER_PATCH_INSTALLED = True
+    except Exception:
+        pass
+
+
+def bring_chrome_window_to_foreground(target_process_id: Optional[int] = None) -> bool:
+    # On Windows, brings the agent's browser window to the active foreground.
+    # Strictly avoids touching any windows belonging to the user's personal applications.
     if sys.platform != "win32":
         return False
     try:
         import ctypes
         import ctypes.wintypes
-        user32 = ctypes.windll.user32
+        import psutil
+        user32_dll = ctypes.windll.user32
 
-        # Attach thread to interactive Default desktop so it can see and focus user windows
-        h_default_desk = user32.OpenDesktopW("Default", 0, False, 0x01FF)
-        if h_default_desk:
-            user32.SetThreadDesktop(h_default_desk)
+        # Attach thread to interactive Default desktop so it can find and activate user windows
+        interactive_desktop_handle = user32_dll.OpenDesktopW("Default", 0, False, 0x01FF)
+        if interactive_desktop_handle:
+            user32_dll.SetThreadDesktop(interactive_desktop_handle)
 
-        found_window_handles = []
+        target_process_ids_set = set()
+        if target_process_id is not None:
+            target_process_ids_set.add(target_process_id)
+            try:
+                parent_process_record = psutil.Process(target_process_id)
+                child_processes_list = parent_process_record.children(recursive=True)
+                for child_record in child_processes_list:
+                    target_process_ids_set.add(child_record.pid)
+            except Exception:
+                pass
+
+        matching_window_handles_list = []
         def enum_windows_callback(hwnd, lparam):
-            if user32.IsWindowVisible(hwnd):
-                class_buffer = ctypes.create_unicode_buffer(256)
-                user32.GetClassNameW(hwnd, class_buffer, 256)
-                window_class_name = class_buffer.value
+            if user32_dll.IsWindowVisible(hwnd):
+                window_process_id = ctypes.wintypes.DWORD()
+                user32_dll.GetWindowThreadProcessId(hwnd, ctypes.byref(window_process_id))
+
+                # If target PID was specified, strictly ignore any window that belongs to other applications
+                if len(target_process_ids_set) > 0:
+                    if window_process_id.value not in target_process_ids_set:
+                        return True
+
+                class_name_buffer = ctypes.create_unicode_buffer(256)
+                user32_dll.GetClassNameW(hwnd, class_name_buffer, 256)
+                window_class_name = class_name_buffer.value
+
                 if window_class_name == "Chrome_WidgetWin_1":
-                    found_window_handles.append(hwnd)
+                    # If no target PID was provided, perform additional safety check on window title
+                    if len(target_process_ids_set) == 0:
+                        title_length = user32_dll.GetWindowTextLengthW(hwnd)
+                        title_buffer = ctypes.create_unicode_buffer(title_length + 1)
+                        user32_dll.GetWindowTextW(hwnd, title_buffer, title_length + 1)
+                        window_title = title_buffer.value.lower()
+                        # Only target windows that explicitly belong to X/Twitter or blank browser page
+                        if not any(token in window_title for token in ["x.com", "twitter", "about:blank", "home / x"]):
+                            return True
+                    matching_window_handles_list.append(hwnd)
             return True
 
         enum_callback_type = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.wintypes.HWND, ctypes.wintypes.LPARAM)
-        user32.EnumWindows(enum_callback_type(enum_windows_callback), 0)
+        user32_dll.EnumWindows(enum_callback_type(enum_windows_callback), 0)
 
-        for hwnd in found_window_handles:
-            # 9 is SW_RESTORE (un-minimizes window), 3 is SW_SHOWMAXIMIZED
-            user32.ShowWindow(hwnd, 9)
-            user32.BringWindowToTop(hwnd)
-            user32.SetForegroundWindow(hwnd)
+        for hwnd_element in matching_window_handles_list:
+            # 9 is SW_RESTORE (restores window), 3 is SW_SHOWMAXIMIZED
+            user32_dll.ShowWindow(hwnd_element, 9)
+            user32_dll.BringWindowToTop(hwnd_element)
+            user32_dll.SetForegroundWindow(hwnd_element)
 
-        return len(found_window_handles) > 0
+        return len(matching_window_handles_list) > 0
     except Exception:
         return False
 
@@ -2064,32 +2227,30 @@ async def create_resilient_browser_instance(
     storage_state_file_path: str = None,
     log_callback_function = None
 ) -> Browser:
-    # On Windows, ensure calling thread is attached to the interactive Default desktop
-    # so any browser process spawned inherits the active physical display
+    # Ensure launcher patch is active so any spawned window appears on user's interactive desktop
+    apply_windows_browser_launcher_patch()
+
     if sys.platform == "win32":
         try:
             import ctypes
-            user32 = ctypes.windll.user32
-            h_default_desk = user32.OpenDesktopW("Default", 0, False, 0x01FF)
-            if h_default_desk:
-                user32.SetThreadDesktop(h_default_desk)
+            user32_dll = ctypes.windll.user32
+            interactive_desktop_handle = user32_dll.OpenDesktopW("Default", 0, False, 0x01FF)
+            if interactive_desktop_handle:
+                user32_dll.SetThreadDesktop(interactive_desktop_handle)
         except Exception:
             pass
-    # Detect real Google Chrome executable on the system so we use Chrome rather than Playwright Chromium.
-    # On Windows, using chrome.exe allows Chrome to decrypt user cookies via Windows DPAPI and App-Bound encryption.
+
+    # Detect real Google Chrome executable on the system so we use Chrome rather than Playwright Chromium
     system_chrome_executable_path = find_system_chrome_executable_path()
 
-    # Prevent browser-use from copying the Chrome profile to a random temporary directory.
-    # On Windows, Chrome v20 App-Bound encryption renders cookies non-transferable; copying the
-    # SQLite file to another folder breaks decryption and causes X.com to appear logged out.
+    # Prevent browser-use from copying the Chrome profile to a random temporary directory
     try:
         from browser_use.browser.profile import BrowserProfile
         BrowserProfile._copy_profile = lambda self: None
     except Exception:
         pass
 
-    # Always use the dedicated persistent profile directory with browser-use-user-data-dir- prefix.
-    # This avoids SingletonLock conflicts when your regular Google Chrome is already running.
+    # Persistent dedicated profile path used when no explicit JSON cookies are provided
     dedicated_profile_path = get_persistent_profile_path(profile_directory_name)
 
     # Resolve active cookie storage state file if configured
@@ -2107,10 +2268,8 @@ async def create_resilient_browser_instance(
         "headless": is_headless_mode
     }
 
-    # When using JSON cookies on a headless server:
-    # Use storage_state without user_data_dir to run clean, isolated instances without profile locking.
-    # In headful mode (when the user wants to see the browser window), attach the dedicated profile directory
-    # so Chrome starts as an independent, fully rendered desktop window.
+    # When JSON cookies are available, pass storage_state so cookies are injected cleanly via CDP
+    # without profile locking collisions. When no JSON cookies are present, use the dedicated profile directory.
     if resolved_storage_state_path:
         browser_configuration_parameters["storage_state"] = resolved_storage_state_path
         if log_callback_function is not None:
@@ -2118,8 +2277,6 @@ async def create_resilient_browser_instance(
                 await log_callback_function("INFO", f"Injected authenticated X.com session cookies from: {resolved_storage_state_path}")
             except Exception:
                 pass
-        if not is_headless_mode or should_use_real_system_profile:
-            browser_configuration_parameters["user_data_dir"] = dedicated_profile_path
     else:
         browser_configuration_parameters["user_data_dir"] = dedicated_profile_path
         if log_callback_function is not None:
@@ -2127,6 +2284,7 @@ async def create_resilient_browser_instance(
                 await log_callback_function("INFO", f"Using dedicated Chrome profile directory: {dedicated_profile_path}")
             except Exception:
                 pass
+
     if len(system_chrome_executable_path) > 0 and os.path.exists(system_chrome_executable_path):
         browser_configuration_parameters["executable_path"] = system_chrome_executable_path
 
@@ -3034,10 +3192,11 @@ async def ensure_x_logged_in_or_prompt_user(
         "WARN",
         "X.com is not signed in this agent window. Navigating to https://x.com/login in the open window. Please log into your X.com account here once (session will be saved permanently)."
     )
+    agent_process_id = get_browser_process_id(browser_instance)
     try:
         await browser_instance.navigate_to("https://x.com/login")
         await asyncio.sleep(2)
-        bring_chrome_window_to_foreground()
+        bring_chrome_window_to_foreground(target_process_id=agent_process_id)
     except Exception as navigation_login_error:
         await log_callback_function("WARN", f"Navigation to login page note: {str(navigation_login_error)}")
 
@@ -3060,7 +3219,7 @@ async def ensure_x_logged_in_or_prompt_user(
             return True
 
         if elapsed_seconds % 15 == 0:
-            bring_chrome_window_to_foreground()
+            bring_chrome_window_to_foreground(target_process_id=agent_process_id)
             remaining_seconds = maximum_wait_seconds - elapsed_seconds
             await log_callback_function(
                 "INFO",

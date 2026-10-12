@@ -536,7 +536,8 @@ async def run_single_country_pipeline(
     try:
         await browser_instance.start()
         if not is_headless:
-            trends.bring_chrome_window_to_foreground()
+            agent_browser_process_id = trends.get_browser_process_id(browser_instance)
+            trends.bring_chrome_window_to_foreground(target_process_id=agent_browser_process_id)
 
         # Check independently whether X.com is logged in
         is_x_authenticated = await trends.ensure_x_logged_in_or_prompt_user(
@@ -947,7 +948,8 @@ async def run_single_country_pipeline(
         await progress_callback_function("x_mining", 4, 5, f"Mining live tweets for Boolean queries for {target_country_name}...", target_country_name)
 
         if not is_headless:
-            trends.bring_chrome_window_to_foreground()
+            agent_browser_process_id = trends.get_browser_process_id(browser_instance)
+            trends.bring_chrome_window_to_foreground(target_process_id=agent_browser_process_id)
 
         for query_index in range(len(queries_to_mine_list)):
             if cancellation_event.is_set():

@@ -1,5 +1,6 @@
 import asyncio
 import datetime
+import difflib
 import json
 import math
 import os
@@ -6144,23 +6145,50 @@ def compute_similarity_score_for_correlation(topic_text, headline_text, summary_
         except Exception:
             pass
 
-    if not SKLEARN_AVAILABLE:
+    if SKLEARN_AVAILABLE:
+        texts_to_compare = [cleaned_topic, cleaned_headline]
+        try:
+            tfidf_vectorizer = TfidfVectorizer(
+                ngram_range=(1, 2),
+                min_df=1,
+                stop_words='english',
+                sublinear_tf=True
+            )
+            tfidf_matrix = tfidf_vectorizer.fit_transform(texts_to_compare)
+            similarity_result = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])
+            return float(similarity_result[0][0])
+        except Exception:
+            pass
+
+    # Pure-Python fallback using word token overlap, containment, and difflib SequenceMatcher.
+    # This provides robust similarity scoring even when compiled ML C-DLLs are blocked by OS security policy.
+    topic_words_set = set()
+    for word_token in cleaned_topic.split():
+        if len(word_token) >= 3 and word_token not in ENGLISH_STOP_WORDS_SET:
+            topic_words_set.add(word_token)
+
+    headline_words_set = set()
+    for word_token in cleaned_headline.split():
+        if len(word_token) >= 3 and word_token not in ENGLISH_STOP_WORDS_SET:
+            headline_words_set.add(word_token)
+
+    if len(topic_words_set) == 0 or len(headline_words_set) == 0:
         return 0.0
 
-    texts_to_compare = [cleaned_topic, cleaned_headline]
-
-    try:
-        tfidf_vectorizer = TfidfVectorizer(
-            ngram_range=(1, 2),
-            min_df=1,
-            stop_words='english',
-            sublinear_tf=True
-        )
-        tfidf_matrix = tfidf_vectorizer.fit_transform(texts_to_compare)
-        similarity_result = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])
-        return float(similarity_result[0][0])
-    except Exception:
+    shared_words_set = topic_words_set.intersection(headline_words_set)
+    if len(shared_words_set) == 0:
         return 0.0
+
+    smaller_word_count = min(len(topic_words_set), len(headline_words_set))
+    total_unique_word_count = len(topic_words_set.union(headline_words_set))
+
+    containment_ratio = float(len(shared_words_set)) / float(smaller_word_count)
+    jaccard_ratio = float(len(shared_words_set)) / float(total_unique_word_count)
+    sequence_matcher_instance = difflib.SequenceMatcher(None, cleaned_topic, cleaned_headline)
+    sequence_ratio = float(sequence_matcher_instance.ratio())
+
+    composite_similarity_score = (jaccard_ratio * 0.35) + (containment_ratio * 0.35) + (sequence_ratio * 0.30)
+    return float(max(0.0, min(1.0, composite_similarity_score)))
 
 
 
@@ -6216,13 +6244,26 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
             active_dedup_threshold = max(similarity_threshold, 0.42)
         except Exception as err:
             print(f"    Notice: Topic deduplication similarity calculation skipped: {err}")
-            return topics_list
-
-    if sim_matrix is None:
-        return topics_list
+            sim_matrix = None
 
     duplicate_indices_set = set()
     total_topics = len(topics_list)
+
+    # Pre-compute token representations for pure-Python comparison when sim_matrix is None
+    precomputed_topic_word_sets = []
+    if sim_matrix is None:
+        print("    Using pure-Python SequenceMatcher + token containment engine for deduplication...")
+        for topic_item in topics_list:
+            raw_label_text = str(topic_item.get("label", ""))
+            cleaned_label_normalized = clean_headline_text_for_similarity(raw_label_text)
+            words_for_topic = set()
+            for word_token in cleaned_label_normalized.split():
+                if len(word_token) >= 3 and word_token not in ENGLISH_STOP_WORDS_SET:
+                    words_for_topic.add(word_token)
+            precomputed_topic_word_sets.append({
+                "normalized_label": cleaned_label_normalized,
+                "word_set": words_for_topic
+            })
 
     for outer_idx in range(total_topics):
         if outer_idx in duplicate_indices_set:
@@ -6231,8 +6272,36 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
             if inner_idx in duplicate_indices_set:
                 continue
 
-            similarity_score = float(sim_matrix[outer_idx][inner_idx])
-            if similarity_score >= active_dedup_threshold:
+            is_duplicate_pair = False
+            similarity_score = 0.0
+
+            if sim_matrix is not None:
+                similarity_score = float(sim_matrix[outer_idx][inner_idx])
+                if similarity_score >= active_dedup_threshold:
+                    is_duplicate_pair = True
+            else:
+                rep_first = precomputed_topic_word_sets[outer_idx]
+                rep_second = precomputed_topic_word_sets[inner_idx]
+
+                if rep_first["normalized_label"] == rep_second["normalized_label"] and len(rep_first["normalized_label"]) > 0:
+                    is_duplicate_pair = True
+                    similarity_score = 1.0
+                elif len(rep_first["word_set"]) > 0 and len(rep_second["word_set"]) > 0:
+                    shared_words = rep_first["word_set"].intersection(rep_second["word_set"])
+                    if len(shared_words) >= 3:
+                        smaller_count = min(len(rep_first["word_set"]), len(rep_second["word_set"]))
+                        union_count = len(rep_first["word_set"].union(rep_second["word_set"]))
+                        containment_ratio = float(len(shared_words)) / float(smaller_count)
+                        jaccard_ratio = float(len(shared_words)) / float(union_count)
+                        seq_matcher = difflib.SequenceMatcher(None, rep_first["normalized_label"], rep_second["normalized_label"])
+                        sequence_ratio = float(seq_matcher.ratio())
+                        composite_score = (jaccard_ratio * 0.30) + (containment_ratio * 0.40) + (sequence_ratio * 0.30)
+
+                        if composite_score >= 0.50 or containment_ratio >= 0.70 or sequence_ratio >= 0.65:
+                            is_duplicate_pair = True
+                            similarity_score = composite_score
+
+            if is_duplicate_pair:
                 primary_topic = topics_list[outer_idx]
                 duplicate_topic = topics_list[inner_idx]
 
@@ -8505,10 +8574,10 @@ def synthesize_topics_from_news_and_trends(
     indian_exclusive_sections = []
 
     story_clusters_list = []
-    # Use embedding-based clustering to group similar headlines BEFORE building the dossier.
-    # This way, the LLM sees related headlines from different sources grouped together,
-    # which leads to better topic synthesis and deduplication.
-    if SKLEARN_AVAILABLE and len(news_sources_intel_dictionary) > 0:
+    # Use procedural hybrid clustering to group similar headlines BEFORE building the dossier.
+    # group_headlines_into_story_clusters uses procedural TF-IDF and agglomerative clustering
+    # with numpy and pure-python, so it does not require scikit-learn C-DLLs.
+    if len(news_sources_intel_dictionary) > 0:
         story_clusters_list = group_headlines_into_story_clusters(
             news_sources_intel_dictionary,
             similarity_threshold=0.48,

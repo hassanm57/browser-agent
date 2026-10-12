@@ -2061,6 +2061,7 @@ async def create_resilient_browser_instance(
     is_headless_mode: bool = False,
     should_use_real_system_profile: bool = True,
     profile_directory_name: str = "agent_profile",
+    storage_state_file_path: str = None,
     log_callback_function = None
 ) -> Browser:
     # On Windows, ensure calling thread is attached to the interactive Default desktop
@@ -2091,16 +2092,39 @@ async def create_resilient_browser_instance(
     # This avoids SingletonLock conflicts when your regular Google Chrome is already running.
     dedicated_profile_path = get_persistent_profile_path(profile_directory_name)
 
-    if log_callback_function is not None:
-        try:
-            await log_callback_function("INFO", f"Using dedicated Chrome profile directory: {dedicated_profile_path}")
-        except Exception:
-            pass
+    # Resolve active cookie storage state file if configured
+    resolved_storage_state_path = ""
+    if storage_state_file_path and os.path.exists(storage_state_file_path):
+        resolved_storage_state_path = storage_state_file_path
+    else:
+        env_cookie_path = os.getenv("X_COOKIE_FILE_PATH", "")
+        if env_cookie_path and os.path.exists(env_cookie_path):
+            resolved_storage_state_path = env_cookie_path
+        elif os.path.exists(os.path.join("cookies", "account_default.json")):
+            resolved_storage_state_path = os.path.join("cookies", "account_default.json")
 
     browser_configuration_parameters = {
-        "headless": is_headless_mode,
-        "user_data_dir": dedicated_profile_path
+        "headless": is_headless_mode
     }
+
+    # When using JSON cookies on a headless server:
+    # Use storage_state without user_data_dir to run clean, isolated instances without profile locking
+    if resolved_storage_state_path:
+        browser_configuration_parameters["storage_state"] = resolved_storage_state_path
+        if log_callback_function is not None:
+            try:
+                await log_callback_function("INFO", f"Injected authenticated X.com session cookies from: {resolved_storage_state_path}")
+            except Exception:
+                pass
+        if not is_headless_mode and should_use_real_system_profile:
+            browser_configuration_parameters["user_data_dir"] = dedicated_profile_path
+    else:
+        browser_configuration_parameters["user_data_dir"] = dedicated_profile_path
+        if log_callback_function is not None:
+            try:
+                await log_callback_function("INFO", f"Using dedicated Chrome profile directory: {dedicated_profile_path}")
+            except Exception:
+                pass
     if len(system_chrome_executable_path) > 0 and os.path.exists(system_chrome_executable_path):
         browser_configuration_parameters["executable_path"] = system_chrome_executable_path
 
@@ -2959,12 +2983,13 @@ async def ensure_x_logged_in_or_prompt_user(
     browser_instance: Browser,
     log_callback_function,
     cancellation_event = None,
-    maximum_wait_seconds: int = 300
+    maximum_wait_seconds: int = 300,
+    ask_for_login_enabled: bool = False
 ) -> bool:
     # Verifies if X.com is logged in inside this browser instance.
-    # If not logged in, navigates the visible browser window directly to https://x.com/login
-    # and waits for the user to log in. Once logged in, the session is saved permanently
-    # in the dedicated profile (agent_profile) for all future runs.
+    # If not logged in, checks if interactive login prompting is enabled.
+    # If ask_for_login_enabled is False (default for headless servers), logs a notice and returns False without blocking.
+    # If ask_for_login_enabled is True, navigates the visible browser window directly to https://x.com/login and waits for user.
     await log_callback_function("INFO", "Checking if X.com is logged in...")
 
     try:
@@ -2978,6 +3003,15 @@ async def ensure_x_logged_in_or_prompt_user(
         await log_callback_function("SUCCESS", "X.com login verified. Session is active.")
         return True
 
+    # If the user has disabled the interactive login prompt (the default behavior for headless servers):
+    # Do NOT block the pipeline or open a login window. Log an informative warning and proceed immediately.
+    if not ask_for_login_enabled:
+        await log_callback_function(
+            "WARN",
+            "X.com is not signed in. 'Ask for Login' is disabled. Continuing pipeline in public/unauthenticated mode..."
+        )
+        return False
+
     # Check if the browser is running in headless (hidden) mode
     is_browser_headless = False
     if hasattr(browser_instance, "browser_profile") and browser_instance.browser_profile is not None:
@@ -2986,9 +3020,9 @@ async def ensure_x_logged_in_or_prompt_user(
     if is_browser_headless:
         await log_callback_function(
             "ERROR",
-            "X.com is NOT signed in, and Chrome is currently running in Headless (hidden) mode! "
+            "X.com is NOT signed in, and Chrome is currently running in Headless (hidden) mode with 'Ask for Login' enabled! "
             "Because the browser is hidden, you cannot see it to enter your credentials. "
-            "Please turn OFF 'Headless Mode' in Settings (or set HEADLESS=false in .env) and run the pipeline once so a visible Chrome window appears for you to log into X.com. "
+            "Please turn OFF 'Headless Mode' in Settings (or set HEADLESS=false in .env), or export/configure X cookies in Settings. "
             "Once logged in, your session is saved permanently in agent_profile."
         )
         return False

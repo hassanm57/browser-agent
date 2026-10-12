@@ -164,4 +164,32 @@ When adding features or modifying code in this repository, strictly adhere to th
   - Located on `PipelinePage.tsx`.
   - Includes interval presets (15m, 30m, 1h, 2h), custom minute input, quiet hours toggle, live pulsing countdown banner, and one-click start/stop buttons.
 
+---
+
+## 9. Headless Cookie Authentication & Multi-Account Session Rotation
+
+- **Purpose**: Allows running the browser pipeline on headless cloud servers without manual browser interaction or login prompts, using pre-existing JSON cookies (`storage_state`).
+- **Cookie Directory**: `cookies/`
+  - Protected via `cookies/.gitignore` (`*.json` and `*.bak` are ignored to prevent credential leakage).
+  - Preserves template `cookies/example_storage_state.json`.
+- **Backend Architecture (`app/backend/cookie_manager.py`)**:
+  - `list_all_cookie_accounts()`: Scans `cookies/*.json`, checks for critical authentication tokens (`auth_token`, `ct0`), and marks the active account based on database settings.
+  - `export_cookies_from_browser_profile(account_name)`: Exports active session cookies from the local Chrome profile into a named JSON file under `cookies/`.
+  - `import_cookie_json_payload(account_name, cookies_data)`: Validates and saves arbitrary JSON cookies (format: `[{"name": "...", "value": "..."}]` or Playwright storage state `{"cookies": [...]}`).
+  - `verify_cookie_session_authenticity(file_path)`: Launches a headless Chromium instance using only the specified `storage_state`, navigates to `https://x.com/home`, and verifies authenticated session headers or feeds.
+  - **Windows Proactor Fix**: Runs browser automation in a dedicated thread with its own `WindowsProactorEventLoop` to bypass Uvicorn's default event loop subprocess limitations on Windows.
+- **Settings Integration**:
+  - `x_cookie_file_path`: Path to the active cookie JSON file (default: `cookies/account_default.json`).
+  - `ask_for_login_enabled`: Boolean flag (default: `false`). When `false`, the pipeline does not stop or prompt the user for interactive login when running in headless mode.
+- **REST Endpoints**:
+  - `GET /api/cookies/accounts`: Lists all accounts and flags the active account.
+  - `POST /api/cookies/export`: Exports session cookies from local browser.
+  - `POST /api/cookies/import`: Imports uploaded or pasted JSON cookies.
+  - `POST /api/cookies/select`: Selects the active account to use for scraping.
+  - `DELETE /api/cookies/{account_name}`: Deletes a cookie file.
+  - `POST /api/cookies/verify`: Verifies authentication status of a cookie account.
+- **Frontend Controller**:
+  - Integrated into `SettingsPage.tsx` with dedicated cards for active cookie accounts, export modal, import modal, one-click authentication verification, and an interactive login prompt toggle.
+
+
 

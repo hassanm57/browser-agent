@@ -41,7 +41,9 @@ def sync_settings_to_env_file(settings_dictionary):
         "vllm_api_key": "VLLM_API_KEY",
         "llm_model_name": "LLM_MODEL",
         "headless_mode": "HEADLESS",
-        "use_real_chrome": "USE_REAL_CHROME"
+        "use_real_chrome": "USE_REAL_CHROME",
+        "x_cookie_file_path": "X_COOKIE_FILE_PATH",
+        "ask_for_login_enabled": "ASK_FOR_LOGIN_ENABLED"
     }
 
     environment_updates_dictionary = {}
@@ -170,7 +172,9 @@ def initialize_database():
         ("pipeline_schedule_countries", "Worldwide"),
         ("pipeline_schedule_quiet_hours_enabled", "false"),
         ("pipeline_schedule_quiet_hours_start", "01:00"),
-        ("pipeline_schedule_quiet_hours_end", "06:00")
+        ("pipeline_schedule_quiet_hours_end", "06:00"),
+        ("x_cookie_file_path", os.getenv("X_COOKIE_FILE_PATH", "cookies/account_default.json")),
+        ("ask_for_login_enabled", os.getenv("ASK_FOR_LOGIN_ENABLED", "false"))
     ]
 
     for setting_tuple in default_settings_list:

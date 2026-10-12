@@ -51,6 +51,7 @@ from app.backend.database import (
 )
 from app.backend.twitter_handles_runner import run_parallel_twitter_handles_pipeline
 import trends
+from app.backend import cookie_manager
 
 # Initialize the SQLite tables on startup
 initialize_database()
@@ -107,6 +108,19 @@ class TwitterScheduleStartRequest(BaseModel):
     interval_minutes: Optional[int] = 15
     concurrency_level: Optional[int] = 6
     handles: Optional[List[str]] = None
+
+class CookieExportRequest(BaseModel):
+    account_name: Optional[str] = "account_default"
+
+class CookieImportRequest(BaseModel):
+    account_name: str
+    cookies_data: Any
+
+class CookieSelectRequest(BaseModel):
+    account_name: str
+
+class CookieVerifyRequest(BaseModel):
+    account_name: Optional[str] = None
 
 # Active WebSocket connections list to broadcast live logs to the UI
 active_websocket_connections: List[WebSocket] = []
@@ -235,6 +249,116 @@ def update_multiple_settings(update_payload: SettingsUpdateModel):
     sync_settings_to_env_file(sanitized_settings_dictionary)
 
     return {"message": "Settings updated successfully", "settings": get_all_settings()}
+
+# ----------------- COOKIE AUTHENTICATION API -----------------
+
+@app.get("/api/cookies/accounts")
+def list_cookie_accounts():
+    current_settings = get_all_settings()
+    active_path = current_settings.get("x_cookie_file_path", "")
+    accounts = cookie_manager.list_all_cookie_accounts(active_cookie_file_path=active_path)
+    return {
+        "accounts": accounts,
+        "active_cookie_file_path": active_path,
+        "total_accounts": len(accounts)
+    }
+
+@app.post("/api/cookies/export")
+async def export_browser_cookies(request_payload: CookieExportRequest):
+    account_name = request_payload.account_name or "account_default"
+    result = await cookie_manager.export_cookies_from_browser_profile(account_name)
+
+    # If successful, set this account as active in settings
+    current_settings = get_all_settings()
+    active_path = current_settings.get("x_cookie_file_path", "")
+    if not active_path or not os.path.exists(active_path) or account_name == "account_default":
+        new_active_path = result["relative_path"]
+        update_setting_value("x_cookie_file_path", new_active_path)
+        sync_settings_to_env_file({"x_cookie_file_path": new_active_path})
+
+    return {
+        "message": f"Successfully exported cookies for '{account_name}'",
+        "result": result,
+        "settings": get_all_settings()
+    }
+
+@app.post("/api/cookies/import")
+def import_cookies(request_payload: CookieImportRequest):
+    result = cookie_manager.import_cookie_json_payload(
+        request_payload.account_name,
+        request_payload.cookies_data
+    )
+
+    # Set as active if no active cookie file is configured
+    current_settings = get_all_settings()
+    active_path = current_settings.get("x_cookie_file_path", "")
+    if not active_path or not os.path.exists(active_path):
+        new_active_path = result["relative_path"]
+        update_setting_value("x_cookie_file_path", new_active_path)
+        sync_settings_to_env_file({"x_cookie_file_path": new_active_path})
+
+    return {
+        "message": f"Successfully imported cookies for '{request_payload.account_name}'",
+        "result": result,
+        "settings": get_all_settings()
+    }
+
+@app.post("/api/cookies/select")
+def select_active_cookie_account(request_payload: CookieSelectRequest):
+    safe_name = cookie_manager.sanitize_account_name_for_filename(request_payload.account_name)
+    relative_path = os.path.join("cookies", f"{safe_name}.json")
+    full_path = os.path.join(cookie_manager.get_cookies_directory_path(), f"{safe_name}.json")
+
+    if not os.path.exists(full_path):
+        raise HTTPException(status_code=404, detail=f"Cookie file not found for account: {request_payload.account_name}")
+
+    update_setting_value("x_cookie_file_path", relative_path)
+    sync_settings_to_env_file({"x_cookie_file_path": relative_path})
+
+    return {
+        "message": f"Active cookie account set to '{safe_name}'",
+        "active_cookie_file_path": relative_path,
+        "settings": get_all_settings()
+    }
+
+@app.delete("/api/cookies/{account_name}")
+def delete_cookie_account_endpoint(account_name: str):
+    success = cookie_manager.delete_cookie_account(account_name)
+    if not success:
+        raise HTTPException(status_code=404, detail=f"Could not find or delete account: {account_name}")
+
+    current_settings = get_all_settings()
+    active_path = current_settings.get("x_cookie_file_path", "")
+    safe_name = cookie_manager.sanitize_account_name_for_filename(account_name)
+    if f"{safe_name}.json" in active_path:
+        update_setting_value("x_cookie_file_path", "")
+        sync_settings_to_env_file({"x_cookie_file_path": ""})
+
+    return {
+        "message": f"Deleted cookie account '{account_name}'",
+        "settings": get_all_settings()
+    }
+
+@app.post("/api/cookies/verify")
+async def verify_cookie_account(request_payload: CookieVerifyRequest):
+    current_settings = get_all_settings()
+    target_account = request_payload.account_name
+
+    if target_account:
+        safe_name = cookie_manager.sanitize_account_name_for_filename(target_account)
+        target_path = os.path.join(cookie_manager.get_cookies_directory_path(), f"{safe_name}.json")
+    else:
+        active_path = current_settings.get("x_cookie_file_path", "")
+        if active_path:
+            if os.path.isabs(active_path):
+                target_path = active_path
+            else:
+                target_path = os.path.join(PROJECT_ROOT_DIRECTORY, active_path)
+        else:
+            target_path = os.path.join(cookie_manager.get_cookies_directory_path(), "account_default.json")
+
+    result = await cookie_manager.verify_cookie_session_authenticity(target_path)
+    return result
 
 # ----------------- RUNS & HISTORY API -----------------
 

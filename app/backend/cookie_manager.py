@@ -254,12 +254,61 @@ async def export_cookies_from_browser_profile(
     }
 
 
+def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
+    import asyncio
+    import trends
+    from browser_use import Browser
+
+    # Ensure dedicated proactor loop on Windows for clean subprocess execution
+    if sys.platform == "win32":
+        worker_event_loop = asyncio.WindowsProactorEventLoopPolicy().new_event_loop()
+    else:
+        worker_event_loop = asyncio.new_event_loop()
+
+    asyncio.set_event_loop(worker_event_loop)
+
+    async def _async_inner():
+        clean_browser_arguments = {
+            "headless": True,
+            "storage_state": target_cookie_path
+        }
+        browser_instance = Browser(**clean_browser_arguments)
+        is_authenticated = False
+        try:
+            await browser_instance.start()
+            page = await browser_instance.get_current_page()
+            await page.goto("https://x.com/home")
+            await asyncio.sleep(4)
+            is_authenticated = await trends.check_is_x_logged_in(browser_instance)
+        finally:
+            try:
+                await browser_instance.close()
+            except Exception:
+                pass
+        return is_authenticated
+
+    try:
+        auth_status = worker_event_loop.run_until_complete(_async_inner())
+        return {
+            "success": True,
+            "is_authenticated": auth_status,
+            "file_path": target_cookie_path
+        }
+    except Exception as verification_error:
+        return {
+            "success": False,
+            "is_authenticated": False,
+            "error": str(verification_error),
+            "file_path": target_cookie_path
+        }
+    finally:
+        worker_event_loop.close()
+
+
 async def verify_cookie_session_authenticity(cookie_file_path: str) -> Dict[str, Any]:
     # Launches a clean, isolated headless browser with the given storage_state file
     # and checks if X.com recognizes the user as logged in.
     import asyncio
-    import trends
-    from browser_use import Browser
 
     if not os.path.exists(cookie_file_path):
         return {
@@ -268,37 +317,5 @@ async def verify_cookie_session_authenticity(cookie_file_path: str) -> Dict[str,
             "error": f"Cookie file not found at: {cookie_file_path}"
         }
 
-    # Isolated clean browser - no user_data_dir to avoid lock conflicts
-    clean_browser_arguments = {
-        "headless": True,
-        "storage_state": cookie_file_path
-    }
-
-    browser_instance = Browser(**clean_browser_arguments)
-    is_authenticated = False
-    target_url = "https://x.com/home"
-
-    try:
-        await browser_instance.start()
-        page = await browser_instance.get_current_page()
-        await page.goto(target_url)
-        await asyncio.sleep(4)
-
-        is_authenticated = await trends.check_is_x_logged_in(browser_instance)
-    except Exception as verification_error:
-        return {
-            "success": False,
-            "is_authenticated": False,
-            "error": str(verification_error)
-        }
-    finally:
-        try:
-            await browser_instance.close()
-        except Exception:
-            pass
-
-    return {
-        "success": True,
-        "is_authenticated": is_authenticated,
-        "file_path": cookie_file_path
-    }
+    # Execute in a dedicated thread with its own ProactorEventLoop so Uvicorn's event loop is not blocked
+    return await asyncio.to_thread(_sync_verify_worker, cookie_file_path)

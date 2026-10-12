@@ -34,6 +34,8 @@ yarn-error.log*
 # Browser agent temporary storage
 browseruse_agent_data/
 chrome_profile/
+.browser-agent/
+scratch/
 
 # Operating System & IDE metadata
 .DS_Store

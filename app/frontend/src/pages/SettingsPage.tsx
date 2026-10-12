@@ -17,7 +17,7 @@ import {
   AlertCircle,
   RefreshCw,
   X,
-  LogIn
+  Plus
 } from "lucide-react";
 
 interface SettingsPageProps {
@@ -427,10 +427,10 @@ export function SettingsPage(props: SettingsPageProps) {
                 setIsLoginModalOpen(true);
               }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors cursor-pointer shadow-xs"
-              title="Launch a visible browser to log in directly"
+              title="Add a new X.com account by logging in via a dedicated browser window"
             >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>Log In via Browser</span>
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>Add X Account</span>
             </button>
 
             <button
@@ -456,7 +456,7 @@ export function SettingsPage(props: SettingsPageProps) {
               <Shield className="w-6 h-6 mx-auto text-muted-foreground/60" />
               <p className="text-xs font-medium text-foreground">No cookie profiles found in cookies/</p>
               <p className="text-[11px] text-muted-foreground max-w-md mx-auto">
-                Use <strong>"Log In via Browser"</strong> or <strong>"Import JSON"</strong> to add an authenticated X account.
+                Use <strong>"Add X Account"</strong> or <strong>"Import JSON"</strong> to add an authenticated X account.
               </p>
             </div>
           ) : (
@@ -953,8 +953,8 @@ export function SettingsPage(props: SettingsPageProps) {
           <div className="bg-card border border-border rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div className="flex items-center gap-2">
-                <LogIn className="w-4 h-4 text-purple-500" />
-                <h4 className="text-sm font-bold text-foreground">Log In via Browser</h4>
+                <Plus className="w-4 h-4 text-blue-500 stroke-[2.5]" />
+                <h4 className="text-sm font-bold text-foreground">Add X Account</h4>
               </div>
               <button
                 type="button"
@@ -1025,7 +1025,7 @@ export function SettingsPage(props: SettingsPageProps) {
                     </>
                   ) : (
                     <>
-                      <LogIn className="w-3.5 h-3.5" />
+                      <Plus className="w-4 h-4 stroke-[2.5]" />
                       <span>Open Browser Window</span>
                     </>
                   )}

@@ -521,6 +521,12 @@ export function SettingsPage(props: SettingsPageProps) {
                           {accountItem.account_name}
                         </span>
 
+                        {accountItem.detected_account && (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
+                            {accountItem.detected_account}
+                          </span>
+                        )}
+
                         {isThisAccountActive && (
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30">
                             ACTIVE
@@ -542,12 +548,17 @@ export function SettingsPage(props: SettingsPageProps) {
 
                       <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-3">
                         <span>{accountItem.x_cookies_count} X cookies ({accountItem.total_cookies} total)</span>
-                        {accountItem.user_id && (
+                        {accountItem.detected_account ? (
+                          <>
+                            <span>•</span>
+                            <span>Account: <strong className="text-foreground">{accountItem.detected_account}</strong></span>
+                          </>
+                        ) : accountItem.user_id ? (
                           <>
                             <span>•</span>
                             <span>User ID: <code className="text-[10px] font-mono">{accountItem.user_id}</code></span>
                           </>
-                        )}
+                        ) : null}
                         <span>•</span>
                         <span>File: <code className="text-[10px] font-mono">{accountItem.relative_path}</code></span>
                         {accountItem.last_modified && (

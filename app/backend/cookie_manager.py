@@ -104,6 +104,11 @@ def list_all_cookie_accounts(active_cookie_file_path: str = "") -> List[Dict[str
                         if twid_clean:
                             account_user_id = twid_clean
 
+            # Inspect if detected_account was previously recorded in file
+            saved_detected_account = ""
+            if isinstance(parsed_json, dict):
+                saved_detected_account = str(parsed_json.get("detected_account", "")).strip()
+
         except Exception as read_error:
             print(f"Notice: unable to parse cookie file {entry_name}: {read_error}")
 
@@ -119,7 +124,8 @@ def list_all_cookie_accounts(active_cookie_file_path: str = "") -> List[Dict[str
             "has_ct0": has_ct0_cookie,
             "file_size_bytes": file_size_bytes,
             "last_modified": last_modified_iso,
-            "user_id": account_user_id
+            "user_id": account_user_id,
+            "detected_account": saved_detected_account
         })
 
     return all_account_records
@@ -245,35 +251,14 @@ def _sync_export_worker(
                 # Check if system Chrome failed because Chrome is currently open
                 if "locked" in error_text.lower() or "close any chrome windows" in error_text.lower():
                     raise RuntimeError(
-                        "Google Chrome is currently open and has locked your profile files. "
-                        "Please close all Google Chrome windows completely and try Export again, "
-                        "or use 'Log In via Browser' / 'Import Cookies' to capture the session."
+                        "Google Chrome is currently open on your desktop and has locked your profile files. "
+                        "To export your desktop Chrome session, please close all Google Chrome windows completely and try Export again, "
+                        "or use 'Log In via Browser' in Settings to log into your account in an isolated browser window."
                     )
-                # If system_chrome specifically requested and failed, raise the error
-                if source_type == "system_chrome":
-                    raise system_chrome_err
-
-        # Fallback: export from persistent agent profile
-        if not exported_storage:
-            profile_path = trends.get_persistent_profile_path("agent_profile")
-            chrome_executable = trends.find_system_chrome_executable_path()
-            browser_arguments = {
-                "user_data_dir": profile_path,
-                "headless": True
-            }
-            if chrome_executable and os.path.exists(chrome_executable):
-                browser_arguments["executable_path"] = chrome_executable
-
-            browser_instance = Browser(**browser_arguments)
-            try:
-                await browser_instance.start()
-                exported_storage = await browser_instance.export_storage_state(output_path=target_output_file)
-                used_source = "agent_profile"
-            finally:
-                try:
-                    await browser_instance.close()
-                except Exception:
-                    pass
+                raise RuntimeError(
+                    f"Unable to export from system Google Chrome: {error_text}. "
+                    "Please close all Chrome windows and retry, or use 'Log In via Browser' to capture your session."
+                )
 
         return exported_storage, used_source
 
@@ -331,7 +316,7 @@ def _sync_interactive_login_worker(
     raw_account_name: str,
     timeout_seconds: int = 180
 ) -> Dict[str, Any]:
-    # Opens a visible Chrome window to https://x.com/login.
+    # Opens a visible Chrome window to https://x.com/login on the user's interactive desktop.
     # The user logs in directly, and this worker polls until login is confirmed,
     # then exports all session cookies to cookies/{account_name}.json.
     import asyncio
@@ -339,6 +324,7 @@ def _sync_interactive_login_worker(
     from browser_use import Browser
 
     if sys.platform == "win32":
+        trends.apply_windows_browser_launcher_patch()
         worker_event_loop = asyncio.WindowsProactorEventLoopPolicy().new_event_loop()
     else:
         worker_event_loop = asyncio.new_event_loop()
@@ -355,7 +341,15 @@ def _sync_interactive_login_worker(
 
         browser_arguments = {
             "headless": False,
-            "user_data_dir": login_profile_path
+            "user_data_dir": login_profile_path,
+            "ignore_default_args": [
+                "--disable-window-activation",
+                "--disable-focus-on-load"
+            ],
+            "args": [
+                "--start-maximized",
+                "--new-window"
+            ]
         }
         if chrome_exe and os.path.exists(chrome_exe):
             browser_arguments["executable_path"] = chrome_exe
@@ -366,8 +360,11 @@ def _sync_interactive_login_worker(
 
         try:
             await browser_instance.start()
-            page = await browser_instance.get_current_page()
-            await page.goto("https://x.com/login")
+            if sys.platform == "win32":
+                agent_pid = trends.get_browser_process_id(browser_instance)
+                trends.bring_chrome_window_to_foreground(target_process_id=agent_pid)
+
+            await browser_instance.navigate_to("https://x.com/login")
 
             # Poll for successful login
             for second_tick in range(timeout_seconds):
@@ -377,7 +374,8 @@ def _sync_interactive_login_worker(
                     # Give the DOM 2 extra seconds to populate profile elements
                     await asyncio.sleep(2)
                     try:
-                        account_dom = await page.evaluate("""
+                        current_page = await browser_instance.get_current_page()
+                        account_dom = await current_page.evaluate("""
                             () => {
                                 const profile_link = document.querySelector('[data-testid="AppTabBar_Profile_Link"]');
                                 const href = profile_link ? profile_link.getAttribute('href') : '';
@@ -386,6 +384,11 @@ def _sync_interactive_login_worker(
                                 return { href: href, text: text };
                             }
                         """)
+                        if isinstance(account_dom, str):
+                            try:
+                                account_dom = json.loads(account_dom)
+                            except Exception:
+                                pass
                         if isinstance(account_dom, dict):
                             raw_href = str(account_dom.get("href", "")).strip().lstrip("/")
                             raw_text = str(account_dom.get("text", "")).strip().replace("\n", " ")
@@ -399,6 +402,17 @@ def _sync_interactive_login_worker(
                         pass
 
                     await browser_instance.export_storage_state(output_path=target_output_file)
+
+                    # Also persist detected_account directly inside the JSON file
+                    if detected_account_info and os.path.exists(target_output_file):
+                        try:
+                            with open(target_output_file, "r", encoding="utf-8") as f_save:
+                                json_doc = json.load(f_save)
+                            json_doc["detected_account"] = detected_account_info
+                            with open(target_output_file, "w", encoding="utf-8") as f_save:
+                                json.dump(json_doc, f_save, indent=2, ensure_ascii=False)
+                        except Exception:
+                            pass
                     break
         finally:
             try:
@@ -470,6 +484,7 @@ def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
 
     # Ensure dedicated proactor loop on Windows for clean subprocess execution
     if sys.platform == "win32":
+        trends.apply_windows_browser_launcher_patch()
         worker_event_loop = asyncio.WindowsProactorEventLoopPolicy().new_event_loop()
     else:
         worker_event_loop = asyncio.new_event_loop()
@@ -510,6 +525,11 @@ def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
                                     return { href: href, text: text };
                                 }
                             """)
+                            if isinstance(account_dom, str):
+                                try:
+                                    account_dom = json.loads(account_dom)
+                                except Exception:
+                                    pass
                             if isinstance(account_dom, dict):
                                 raw_href = str(account_dom.get("href", "")).strip().lstrip("/")
                                 raw_text = str(account_dom.get("text", "")).strip().replace("\n", " ")
@@ -535,15 +555,28 @@ def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
                 try:
                     with open(target_cookie_path, "r", encoding="utf-8") as f:
                         cookie_file_data = json.load(f)
-                    cookie_items_list = cookie_file_data.get("cookies", []) if isinstance(cookie_file_data, dict) else cookie_file_data
-                    for c_item in cookie_items_list:
-                        if isinstance(c_item, dict) and c_item.get("name") == "twid":
-                            twid_raw = str(c_item.get("value", ""))
-                            # Decode u%3D123456 -> User ID 123456
-                            twid_clean = twid_raw.replace("u%3D", "").replace("u=", "").strip()
-                            if twid_clean:
-                                detected_account_info = f"User ID: {twid_clean}"
-                                break
+                    detected_account_info = cookie_file_data.get("detected_account", "")
+                    if not detected_account_info:
+                        cookie_items_list = cookie_file_data.get("cookies", []) if isinstance(cookie_file_data, dict) else cookie_file_data
+                        for c_item in cookie_items_list:
+                            if isinstance(c_item, dict) and c_item.get("name") == "twid":
+                                twid_raw = str(c_item.get("value", ""))
+                                twid_clean = twid_raw.replace("u%3D", "").replace("u=", "").strip()
+                                if twid_clean:
+                                    detected_account_info = f"User ID: {twid_clean}"
+                                    break
+                except Exception:
+                    pass
+
+            # Store detected account in cookie file so subsequent account listings know the exact handle
+            if is_authenticated and detected_account_info and os.path.exists(target_cookie_path):
+                try:
+                    with open(target_cookie_path, "r", encoding="utf-8") as f_read:
+                        saved_cookie_doc = json.load(f_read)
+                    if saved_cookie_doc.get("detected_account") != detected_account_info:
+                        saved_cookie_doc["detected_account"] = detected_account_info
+                        with open(target_cookie_path, "w", encoding="utf-8") as f_write:
+                            json.dump(saved_cookie_doc, f_write, indent=2, ensure_ascii=False)
                 except Exception:
                     pass
         finally:

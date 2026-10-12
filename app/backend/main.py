@@ -122,6 +122,9 @@ class CookieSelectRequest(BaseModel):
 class CookieVerifyRequest(BaseModel):
     account_name: Optional[str] = None
 
+class CookieInteractiveLoginRequest(BaseModel):
+    account_name: Optional[str] = "account_default"
+
 # Active WebSocket connections list to broadcast live logs to the UI
 active_websocket_connections: List[WebSocket] = []
 
@@ -268,6 +271,9 @@ async def export_browser_cookies(request_payload: CookieExportRequest):
     account_name = request_payload.account_name or "account_default"
     result = await cookie_manager.export_cookies_from_browser_profile(account_name)
 
+    if not result.get("success"):
+        raise HTTPException(status_code=400, detail=result.get("error", f"Failed to export cookies for '{account_name}'"))
+
     # If successful, set this account as active in settings
     current_settings = get_all_settings()
     active_path = current_settings.get("x_cookie_file_path", "")
@@ -278,6 +284,26 @@ async def export_browser_cookies(request_payload: CookieExportRequest):
 
     return {
         "message": f"Successfully exported cookies for '{account_name}'",
+        "result": result,
+        "settings": get_all_settings()
+    }
+
+@app.post("/api/cookies/interactive-login")
+async def start_interactive_cookie_login(request_payload: CookieInteractiveLoginRequest):
+    account_name = request_payload.account_name or "account_default"
+    result = await cookie_manager.capture_interactive_login_session(account_name)
+
+    if not result.get("success"):
+        raise HTTPException(status_code=400, detail=result.get("error", "Interactive login failed or timed out"))
+
+    # If successful, set this account as active in settings
+    current_settings = get_all_settings()
+    new_active_path = result["relative_path"]
+    update_setting_value("x_cookie_file_path", new_active_path)
+    sync_settings_to_env_file({"x_cookie_file_path": new_active_path})
+
+    return {
+        "message": f"Successfully captured login session for '{account_name}'",
         "result": result,
         "settings": get_all_settings()
     }

@@ -268,5 +268,17 @@ export interface CookieAccount {
   has_ct0: boolean;
   file_size_bytes: number;
   last_modified: string;
+  user_id?: string;
+  detected_account?: string;
+}
+
+export interface CookieVerificationResult {
+  success: boolean;
+  is_authenticated: boolean;
+  detected_account?: string;
+  detected_handle?: string;
+  detected_display_name?: string;
+  error?: string;
+  file_path?: string;
 }
 

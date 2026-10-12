@@ -21,7 +21,10 @@ def get_cookies_directory_path() -> str:
 
 def sanitize_account_name_for_filename(raw_account_name: str) -> str:
     # Cleans the user-provided account name into a safe, valid file name
-    clean_name = str(raw_account_name).strip().lower()
+    clean_name = str(raw_account_name).strip()
+    if clean_name.lower().endswith(".json"):
+        clean_name = clean_name[:-5].strip()
+    clean_name = clean_name.lower()
     clean_name = re.sub(r"[^a-z0-9_-]", "_", clean_name)
     clean_name = re.sub(r"_+", "_", clean_name).strip("_")
     if len(clean_name) == 0:
@@ -68,6 +71,8 @@ def list_all_cookie_accounts(active_cookie_file_path: str = "") -> List[Dict[str
         has_auth_token_cookie = False
         has_ct0_cookie = False
 
+        account_user_id = ""
+
         try:
             with open(full_file_path, "r", encoding="utf-8") as file_pointer:
                 parsed_json = json.load(file_pointer)
@@ -93,6 +98,11 @@ def list_all_cookie_accounts(active_cookie_file_path: str = "") -> List[Dict[str
                         has_auth_token_cookie = True
                     if cookie_name == "ct0":
                         has_ct0_cookie = True
+                    if cookie_name == "twid":
+                        twid_raw = str(cookie_item.get("value", "")).strip()
+                        twid_clean = twid_raw.replace("u%3D", "").replace("u=", "").strip()
+                        if twid_clean:
+                            account_user_id = twid_clean
 
         except Exception as read_error:
             print(f"Notice: unable to parse cookie file {entry_name}: {read_error}")
@@ -108,7 +118,8 @@ def list_all_cookie_accounts(active_cookie_file_path: str = "") -> List[Dict[str
             "has_auth_token": has_auth_token_cookie,
             "has_ct0": has_ct0_cookie,
             "file_size_bytes": file_size_bytes,
-            "last_modified": last_modified_iso
+            "last_modified": last_modified_iso,
+            "user_id": account_user_id
         })
 
     return all_account_records
@@ -190,68 +201,266 @@ def delete_cookie_account(account_name: str) -> bool:
     return False
 
 
-async def export_cookies_from_browser_profile(
+def _sync_export_worker(
     raw_account_name: str = "account_default",
-    source_profile_name: str = "agent_profile"
+    source_type: str = "auto"
 ) -> Dict[str, Any]:
-    # Launches a background browser attached to the persistent profile,
-    # extracts all decrypted session cookies via CDP, and writes them to cookies/{account_name}.json.
+    # Runs the cookie export in a dedicated worker thread with Windows Proactor loop
+    import asyncio
     import trends
     from browser_use import Browser
+
+    if sys.platform == "win32":
+        worker_event_loop = asyncio.WindowsProactorEventLoopPolicy().new_event_loop()
+    else:
+        worker_event_loop = asyncio.new_event_loop()
+
+    asyncio.set_event_loop(worker_event_loop)
 
     safe_account_name = sanitize_account_name_for_filename(raw_account_name)
     cookies_folder = get_cookies_directory_path()
     target_output_file = os.path.join(cookies_folder, f"{safe_account_name}.json")
 
-    profile_path = trends.get_persistent_profile_path(source_profile_name)
-    chrome_executable = trends.find_system_chrome_executable_path()
+    async def _async_inner():
+        # First attempt: Try system Chrome if requested or in auto mode
+        browser_instance = None
+        exported_storage = {}
+        used_source = "agent_profile"
 
-    browser_arguments = {
-        "user_data_dir": profile_path,
-        "headless": True
-    }
-    if chrome_executable and os.path.exists(chrome_executable):
-        browser_arguments["executable_path"] = chrome_executable
+        if source_type in ("auto", "system_chrome"):
+            try:
+                browser_instance = Browser.from_system_chrome(headless=True)
+                await browser_instance.start()
+                exported_storage = await browser_instance.export_storage_state(output_path=target_output_file)
+                used_source = "system_chrome"
+            except Exception as system_chrome_err:
+                error_text = str(system_chrome_err)
+                if browser_instance:
+                    try:
+                        await browser_instance.close()
+                    except Exception:
+                        pass
+                    browser_instance = None
 
-    browser_instance = Browser(**browser_arguments)
+                # Check if system Chrome failed because Chrome is currently open
+                if "locked" in error_text.lower() or "close any chrome windows" in error_text.lower():
+                    raise RuntimeError(
+                        "Google Chrome is currently open and has locked your profile files. "
+                        "Please close all Google Chrome windows completely and try Export again, "
+                        "or use 'Log In via Browser' / 'Import Cookies' to capture the session."
+                    )
+                # If system_chrome specifically requested and failed, raise the error
+                if source_type == "system_chrome":
+                    raise system_chrome_err
+
+        # Fallback: export from persistent agent profile
+        if not exported_storage:
+            profile_path = trends.get_persistent_profile_path("agent_profile")
+            chrome_executable = trends.find_system_chrome_executable_path()
+            browser_arguments = {
+                "user_data_dir": profile_path,
+                "headless": True
+            }
+            if chrome_executable and os.path.exists(chrome_executable):
+                browser_arguments["executable_path"] = chrome_executable
+
+            browser_instance = Browser(**browser_arguments)
+            try:
+                await browser_instance.start()
+                exported_storage = await browser_instance.export_storage_state(output_path=target_output_file)
+                used_source = "agent_profile"
+            finally:
+                try:
+                    await browser_instance.close()
+                except Exception:
+                    pass
+
+        return exported_storage, used_source
 
     try:
-        await browser_instance.start()
-        exported_storage = await browser_instance.export_storage_state(output_path=target_output_file)
+        exported_storage, used_source = worker_event_loop.run_until_complete(_async_inner())
+        all_cookies = exported_storage.get("cookies", [])
+        total_cookies_count = len(all_cookies)
+        x_cookies_count = 0
+        has_auth_token = False
+        has_ct0 = False
+
+        for cookie_item in all_cookies:
+            if isinstance(cookie_item, dict):
+                c_name = str(cookie_item.get("name", ""))
+                c_domain = str(cookie_item.get("domain", "")).lower()
+                if "x.com" in c_domain or "twitter.com" in c_domain:
+                    x_cookies_count = x_cookies_count + 1
+                    if c_name == "auth_token":
+                        has_auth_token = True
+                    if c_name == "ct0":
+                        has_ct0 = True
+
+        return {
+            "success": True,
+            "account_name": safe_account_name,
+            "file_name": f"{safe_account_name}.json",
+            "file_path": target_output_file,
+            "relative_path": os.path.join("cookies", f"{safe_account_name}.json"),
+            "used_source": used_source,
+            "total_cookies": total_cookies_count,
+            "x_cookies_count": x_cookies_count,
+            "has_auth_token": has_auth_token,
+            "has_ct0": has_ct0
+        }
+    except Exception as export_error:
+        return {
+            "success": False,
+            "error": str(export_error),
+            "account_name": safe_account_name
+        }
     finally:
+        worker_event_loop.close()
+
+
+async def export_cookies_from_browser_profile(
+    raw_account_name: str = "account_default",
+    source_type: str = "auto"
+) -> Dict[str, Any]:
+    # Executes cookie export in a dedicated worker thread with Proactor loop
+    import asyncio
+    return await asyncio.to_thread(_sync_export_worker, raw_account_name, source_type)
+
+
+def _sync_interactive_login_worker(
+    raw_account_name: str,
+    timeout_seconds: int = 180
+) -> Dict[str, Any]:
+    # Opens a visible Chrome window to https://x.com/login.
+    # The user logs in directly, and this worker polls until login is confirmed,
+    # then exports all session cookies to cookies/{account_name}.json.
+    import asyncio
+    import trends
+    from browser_use import Browser
+
+    if sys.platform == "win32":
+        worker_event_loop = asyncio.WindowsProactorEventLoopPolicy().new_event_loop()
+    else:
+        worker_event_loop = asyncio.new_event_loop()
+
+    asyncio.set_event_loop(worker_event_loop)
+
+    safe_account_name = sanitize_account_name_for_filename(raw_account_name)
+    cookies_folder = get_cookies_directory_path()
+    target_output_file = os.path.join(cookies_folder, f"{safe_account_name}.json")
+
+    async def _async_inner():
+        login_profile_path = trends.get_persistent_profile_path(f"login_session_{safe_account_name}")
+        chrome_exe = trends.find_system_chrome_executable_path()
+
+        browser_arguments = {
+            "headless": False,
+            "user_data_dir": login_profile_path
+        }
+        if chrome_exe and os.path.exists(chrome_exe):
+            browser_arguments["executable_path"] = chrome_exe
+
+        browser_instance = Browser(**browser_arguments)
+        is_authenticated = False
+        detected_account_info = ""
+
         try:
-            await browser_instance.close()
-        except Exception:
-            pass
+            await browser_instance.start()
+            page = await browser_instance.get_current_page()
+            await page.goto("https://x.com/login")
 
-    all_cookies = exported_storage.get("cookies", [])
-    total_cookies_count = len(all_cookies)
-    x_cookies_count = 0
-    has_auth_token = False
-    has_ct0 = False
+            # Poll for successful login
+            for second_tick in range(timeout_seconds):
+                await asyncio.sleep(2)
+                is_authenticated = await trends.check_is_x_logged_in(browser_instance)
+                if is_authenticated:
+                    # Give the DOM 2 extra seconds to populate profile elements
+                    await asyncio.sleep(2)
+                    try:
+                        account_dom = await page.evaluate("""
+                            () => {
+                                const profile_link = document.querySelector('[data-testid="AppTabBar_Profile_Link"]');
+                                const href = profile_link ? profile_link.getAttribute('href') : '';
+                                const switcher = document.querySelector('[data-testid="SideNav_AccountSwitcher_Button"]');
+                                const text = switcher ? switcher.innerText : '';
+                                return { href: href, text: text };
+                            }
+                        """)
+                        if isinstance(account_dom, dict):
+                            raw_href = str(account_dom.get("href", "")).strip().lstrip("/")
+                            raw_text = str(account_dom.get("text", "")).strip().replace("\n", " ")
+                            if raw_href:
+                                detected_account_info = f"@{raw_href}"
+                                if raw_text and raw_href.lower() not in raw_text.lower():
+                                    detected_account_info = f"{raw_text} (@{raw_href})"
+                            elif raw_text:
+                                detected_account_info = raw_text
+                    except Exception:
+                        pass
 
-    for cookie_item in all_cookies:
-        if isinstance(cookie_item, dict):
-            c_name = str(cookie_item.get("name", ""))
-            c_domain = str(cookie_item.get("domain", "")).lower()
-            if "x.com" in c_domain or "twitter.com" in c_domain:
-                x_cookies_count = x_cookies_count + 1
-                if c_name == "auth_token":
-                    has_auth_token = True
-                if c_name == "ct0":
-                    has_ct0 = True
+                    await browser_instance.export_storage_state(output_path=target_output_file)
+                    break
+        finally:
+            try:
+                await browser_instance.close()
+            except Exception:
+                pass
 
-    return {
-        "success": True,
-        "account_name": safe_account_name,
-        "file_name": f"{safe_account_name}.json",
-        "file_path": target_output_file,
-        "relative_path": os.path.join("cookies", f"{safe_account_name}.json"),
-        "total_cookies": total_cookies_count,
-        "x_cookies_count": x_cookies_count,
-        "has_auth_token": has_auth_token,
-        "has_ct0": has_ct0
-    }
+        return {
+            "is_authenticated": is_authenticated,
+            "detected_account": detected_account_info
+        }
+
+    try:
+        login_result = worker_event_loop.run_until_complete(_async_inner())
+        if not login_result.get("is_authenticated"):
+            return {
+                "success": False,
+                "error": f"Interactive login timed out after {timeout_seconds} seconds without detecting a completed login."
+            }
+
+        all_cookies = []
+        if os.path.exists(target_output_file):
+            try:
+                with open(target_output_file, "r", encoding="utf-8") as f:
+                    storage_data = json.load(f)
+                all_cookies = storage_data.get("cookies", [])
+            except Exception:
+                pass
+
+        x_cookies_count = len([
+            c for c in all_cookies
+            if "x.com" in str(c.get("domain", "")).lower() or "twitter.com" in str(c.get("domain", "")).lower()
+        ])
+
+        return {
+            "success": True,
+            "account_name": safe_account_name,
+            "file_name": f"{safe_account_name}.json",
+            "file_path": target_output_file,
+            "relative_path": os.path.join("cookies", f"{safe_account_name}.json"),
+            "detected_account": login_result.get("detected_account", ""),
+            "total_cookies": len(all_cookies),
+            "x_cookies_count": x_cookies_count,
+            "has_auth_token": any(c.get("name") == "auth_token" for c in all_cookies),
+            "has_ct0": any(c.get("name") == "ct0" for c in all_cookies)
+        }
+    except Exception as login_err:
+        return {
+            "success": False,
+            "error": str(login_err)
+        }
+    finally:
+        worker_event_loop.close()
+
+
+async def capture_interactive_login_session(
+    raw_account_name: str,
+    timeout_seconds: int = 180
+) -> Dict[str, Any]:
+    # Launches interactive login browser in a dedicated thread
+    import asyncio
+    return await asyncio.to_thread(_sync_interactive_login_worker, raw_account_name, timeout_seconds)
 
 
 def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
@@ -270,34 +479,103 @@ def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
     async def _async_inner():
         clean_browser_arguments = {
             "headless": True,
-            "storage_state": target_cookie_path
+            "storage_state": target_cookie_path,
+            "user_data_dir": None
         }
         browser_instance = Browser(**clean_browser_arguments)
         is_authenticated = False
+        detected_account_info = ""
+        detected_handle = ""
+        detected_display_name = ""
+
         try:
             await browser_instance.start()
             page = await browser_instance.get_current_page()
             await page.goto("https://x.com/home")
-            await asyncio.sleep(4)
-            is_authenticated = await trends.check_is_x_logged_in(browser_instance)
+
+            # Dynamically poll up to 14 seconds for the authenticated page DOM to render
+            for second_tick in range(14):
+                await asyncio.sleep(1)
+                is_authenticated = await trends.check_is_x_logged_in(browser_instance)
+                if is_authenticated:
+                    # Give the DOM a brief moment to populate profile elements and retry up to 3 times
+                    for profile_attempt in range(3):
+                        try:
+                            account_dom = await page.evaluate("""
+                                () => {
+                                    const profile_link = document.querySelector('[data-testid="AppTabBar_Profile_Link"]');
+                                    const href = profile_link ? profile_link.getAttribute('href') : '';
+                                    const switcher = document.querySelector('[data-testid="SideNav_AccountSwitcher_Button"]');
+                                    const text = switcher ? switcher.innerText : '';
+                                    return { href: href, text: text };
+                                }
+                            """)
+                            if isinstance(account_dom, dict):
+                                raw_href = str(account_dom.get("href", "")).strip().lstrip("/")
+                                raw_text = str(account_dom.get("text", "")).strip().replace("\n", " ")
+                                if raw_href:
+                                    detected_handle = f"@{raw_href}"
+                                if raw_text:
+                                    detected_display_name = raw_text
+                                if detected_handle:
+                                    detected_account_info = detected_handle
+                                    if detected_display_name and raw_href.lower() not in detected_display_name.lower():
+                                        detected_account_info = f"{detected_display_name} ({detected_handle})"
+                                    break
+                                elif detected_display_name:
+                                    detected_account_info = detected_display_name
+                                    break
+                        except Exception:
+                            pass
+                        await asyncio.sleep(1)
+                    break
+
+            # If authenticated but handle wasn't in DOM, extract twid from cookie file as fallback
+            if is_authenticated and not detected_account_info and os.path.exists(target_cookie_path):
+                try:
+                    with open(target_cookie_path, "r", encoding="utf-8") as f:
+                        cookie_file_data = json.load(f)
+                    cookie_items_list = cookie_file_data.get("cookies", []) if isinstance(cookie_file_data, dict) else cookie_file_data
+                    for c_item in cookie_items_list:
+                        if isinstance(c_item, dict) and c_item.get("name") == "twid":
+                            twid_raw = str(c_item.get("value", ""))
+                            # Decode u%3D123456 -> User ID 123456
+                            twid_clean = twid_raw.replace("u%3D", "").replace("u=", "").strip()
+                            if twid_clean:
+                                detected_account_info = f"User ID: {twid_clean}"
+                                break
+                except Exception:
+                    pass
         finally:
             try:
                 await browser_instance.close()
             except Exception:
                 pass
-        return is_authenticated
+
+        return {
+            "is_authenticated": is_authenticated,
+            "detected_account": detected_account_info,
+            "detected_handle": detected_handle,
+            "detected_display_name": detected_display_name
+        }
 
     try:
-        auth_status = worker_event_loop.run_until_complete(_async_inner())
+        verification_result = worker_event_loop.run_until_complete(_async_inner())
         return {
             "success": True,
-            "is_authenticated": auth_status,
+            "is_authenticated": verification_result.get("is_authenticated", False),
+            "detected_account": verification_result.get("detected_account", ""),
+            "detected_handle": verification_result.get("detected_handle", ""),
+            "detected_display_name": verification_result.get("detected_display_name", ""),
             "file_path": target_cookie_path
         }
     except Exception as verification_error:
         return {
             "success": False,
             "is_authenticated": False,
+            "detected_account": "",
+            "detected_handle": "",
+            "detected_display_name": "",
             "error": str(verification_error),
             "file_path": target_cookie_path
         }
@@ -314,8 +592,10 @@ async def verify_cookie_session_authenticity(cookie_file_path: str) -> Dict[str,
         return {
             "success": False,
             "is_authenticated": False,
+            "detected_account": "",
             "error": f"Cookie file not found at: {cookie_file_path}"
         }
 
     # Execute in a dedicated thread with its own ProactorEventLoop so Uvicorn's event loop is not blocked
     return await asyncio.to_thread(_sync_verify_worker, cookie_file_path)
+

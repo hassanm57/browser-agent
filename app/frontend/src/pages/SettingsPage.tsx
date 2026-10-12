@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import type { ApplicationSettings, CookieAccount } from "../types";
+import type { ApplicationSettings, CookieAccount, CookieVerificationResult } from "../types";
 import {
   Save,
   Check,
@@ -17,7 +17,8 @@ import {
   CheckCircle2,
   AlertCircle,
   RefreshCw,
-  X
+  X,
+  LogIn
 } from "lucide-react";
 
 interface SettingsPageProps {
@@ -39,7 +40,7 @@ export function SettingsPage(props: SettingsPageProps) {
 
   // Verification status state: maps account_name to status object
   const [verificationStatusMap, setVerificationStatusMap] = useState<
-    Record<string, { isVerifying: boolean; result?: { success: boolean; is_authenticated: boolean; error?: string } }>
+    Record<string, { isVerifying: boolean; result?: CookieVerificationResult }>
   >({});
 
   // Export modal state
@@ -54,6 +55,12 @@ export function SettingsPage(props: SettingsPageProps) {
   const [importJsonContentInput, setImportJsonContentInput] = useState("");
   const [isImportingCookies, setIsImportingCookies] = useState(false);
   const [importFeedbackMessage, setImportFeedbackMessage] = useState<string | null>(null);
+
+  // Interactive browser login state
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [loginAccountNameInput, setLoginAccountNameInput] = useState("account_2");
+  const [isLoggingInViaBrowser, setIsLoggingInViaBrowser] = useState(false);
+  const [loginFeedbackMessage, setLoginFeedbackMessage] = useState<string | null>(null);
 
   const apiBaseUrl = props.backendApiBaseUrl || "http://localhost:8083";
 
@@ -270,6 +277,58 @@ export function SettingsPage(props: SettingsPageProps) {
       });
   }
 
+  function handleInteractiveLoginSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setIsLoggingInViaBrowser(true);
+    setLoginFeedbackMessage("Browser window opened! Please log in to your X.com account in the browser window...");
+
+    fetch(apiBaseUrl + "/api/cookies/interactive-login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        account_name: loginAccountNameInput.trim() || "account_2",
+        timeout_seconds: 120
+      })
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        setIsLoggingInViaBrowser(false);
+        if (data && data.result && data.result.success) {
+          const detectedInfo = data.result.detected_account ? " as " + data.result.detected_account : "";
+          setLoginFeedbackMessage(
+            "Successfully logged in" +
+              detectedInfo +
+              "! Saved " +
+              data.result.total_cookies +
+              " cookies (" +
+              data.result.x_cookies_count +
+              " X.com cookies) to " +
+              data.result.file_name
+          );
+          if (data.settings) {
+            props.onSaveSettings(data.settings);
+          }
+          fetchCookieAccounts();
+          setTimeout(function () {
+            setIsLoginModalOpen(false);
+            setLoginFeedbackMessage(null);
+          }, 2500);
+        } else {
+          const failureDetail =
+            (data && data.detail) ||
+            (data && data.result && data.result.error) ||
+            "Interactive login was not completed before the timeout.";
+          setLoginFeedbackMessage("Interactive login failed: " + failureDetail);
+        }
+      })
+      .catch(function (error) {
+        setIsLoggingInViaBrowser(false);
+        setLoginFeedbackMessage("Error during interactive login: " + String(error));
+      });
+  }
+
   const isDarkModeActive = props.currentTheme === "dark";
 
   return (
@@ -383,6 +442,20 @@ export function SettingsPage(props: SettingsPageProps) {
             <button
               type="button"
               onClick={function () {
+                setLoginAccountNameInput("account_2");
+                setLoginFeedbackMessage(null);
+                setIsLoginModalOpen(true);
+              }}
+              className="flex items-center gap-1 px-2.5 py-1 rounded bg-purple-600/15 hover:bg-purple-600/25 border border-purple-500/30 text-[11px] font-semibold text-purple-600 dark:text-purple-400 transition-colors cursor-pointer"
+              title="Launch a visible browser to log in directly"
+            >
+              <LogIn className="w-3 h-3" />
+              <span>Log In via Browser</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={function () {
                 setExportAccountNameInput("account_default");
                 setExportFeedbackMessage(null);
                 setIsExportModalOpen(true);
@@ -425,7 +498,7 @@ export function SettingsPage(props: SettingsPageProps) {
               <Shield className="w-6 h-6 mx-auto text-muted-foreground/60" />
               <p className="text-xs font-medium text-foreground">No JSON cookie profiles found in cookies/</p>
               <p className="text-[11px] text-muted-foreground max-w-md mx-auto">
-                Click <strong>"Export from Browser"</strong> to capture cookies from your current Chrome session, or <strong>"Import JSON"</strong> to paste cookies from a browser extension.
+                Click <strong>"Log In via Browser"</strong> to authenticate in a dedicated browser window, <strong>"Export from Browser"</strong> to capture cookies from your current Chrome profile, or <strong>"Import JSON"</strong> to paste cookies.
               </p>
             </div>
           ) : (
@@ -469,6 +542,12 @@ export function SettingsPage(props: SettingsPageProps) {
 
                       <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-3">
                         <span>{accountItem.x_cookies_count} X cookies ({accountItem.total_cookies} total)</span>
+                        {accountItem.user_id && (
+                          <>
+                            <span>•</span>
+                            <span>User ID: <code className="text-[10px] font-mono">{accountItem.user_id}</code></span>
+                          </>
+                        )}
                         <span>•</span>
                         <span>File: <code className="text-[10px] font-mono">{accountItem.relative_path}</code></span>
                         {accountItem.last_modified && (
@@ -483,14 +562,21 @@ export function SettingsPage(props: SettingsPageProps) {
                       {verifyState && verifyState.result && (
                         <div className="pt-1">
                           {verifyState.result.is_authenticated ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              Session Live & Authenticated on X.com!
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                              <span>
+                                Session Live & Authenticated
+                                {verifyState.result.detected_account
+                                  ? " as " + verifyState.result.detected_account
+                                  : " on X.com!"}
+                              </span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-500 dark:text-red-400">
-                              <AlertCircle className="w-3.5 h-3.5" />
-                              Authentication Check Failed: {verifyState.result.error || "Not signed in"}
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-red-500 dark:text-red-400">
+                              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                              <span>
+                                Authentication Check Failed: {verifyState.result.error || "Not signed in"}
+                              </span>
                             </span>
                           )}
                         </div>
@@ -788,9 +874,19 @@ export function SettingsPage(props: SettingsPageProps) {
             </div>
 
             <p className="text-xs text-muted-foreground">
-              Extracts decrypted session cookies from your active Chrome profile and saves them to{" "}
+              Extracts session cookies and saves them to{" "}
               <code className="text-foreground font-mono font-bold">cookies/{exportAccountNameInput}.json</code>.
             </p>
+
+            <div className="p-3 rounded bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-700 dark:text-amber-400 space-y-1">
+              <p className="font-semibold flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>Notice for Google Chrome users:</span>
+              </p>
+              <p>
+                Windows locks Chrome's cookie files while Google Chrome is open. If exporting from your desktop Chrome profile, please <strong>close Google Chrome</strong> before exporting, or use <strong>"Log In via Browser"</strong> to authenticate in an isolated browser window.
+              </p>
+            </div>
 
             <form onSubmit={handleExportSubmit} className="space-y-4">
               <div>
@@ -935,6 +1031,95 @@ export function SettingsPage(props: SettingsPageProps) {
                     <>
                       <Upload className="w-3.5 h-3.5" />
                       <span>Save & Activate</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Interactive Browser Login Modal */}
+      {isLoginModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in-50">
+          <div className="bg-card border border-border rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <div className="flex items-center gap-2">
+                <LogIn className="w-4 h-4 text-purple-500" />
+                <h4 className="text-sm font-bold text-foreground">Log In via Browser</h4>
+              </div>
+              <button
+                type="button"
+                onClick={function () {
+                  if (!isLoggingInViaBrowser) {
+                    setIsLoginModalOpen(false);
+                  }
+                }}
+                disabled={isLoggingInViaBrowser}
+                className="p-1 rounded text-muted-foreground hover:text-foreground cursor-pointer disabled:opacity-30"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Opens a dedicated, visible Google Chrome window navigated to <strong>https://x.com/login</strong>.
+              Log into your target account (e.g. <code>@Hassan1Mansoor</code>). Once signed in, your session cookies are automatically captured and saved.
+            </p>
+
+            <form onSubmit={handleInteractiveLoginSubmit} className="space-y-4">
+              <div>
+                <label className="block text-[11px] font-medium text-muted-foreground mb-1.5">
+                  Save Account Name As
+                </label>
+                <input
+                  type="text"
+                  value={loginAccountNameInput}
+                  onChange={function (e) {
+                    setLoginAccountNameInput(e.target.value);
+                  }}
+                  placeholder="e.g. account_2 or Hassan1Mansoor"
+                  required
+                  disabled={isLoggingInViaBrowser}
+                  className="w-full px-3 py-2 rounded bg-background border border-border text-xs text-foreground outline-none focus:border-primary transition-colors font-mono disabled:opacity-50"
+                />
+              </div>
+
+              {loginFeedbackMessage && (
+                <div className="p-3 rounded bg-muted/60 border border-border text-xs font-medium text-foreground flex items-center gap-2">
+                  {isLoggingInViaBrowser && (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-purple-500 shrink-0" />
+                  )}
+                  <span>{loginFeedbackMessage}</span>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={function () {
+                    setIsLoginModalOpen(false);
+                  }}
+                  disabled={isLoggingInViaBrowser}
+                  className="px-4 py-2 rounded bg-muted hover:bg-muted/80 text-xs font-medium text-foreground transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isLoggingInViaBrowser}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {isLoggingInViaBrowser ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Waiting for Login...</span>
+                    </>
+                  ) : (
+                    <>
+                      <LogIn className="w-3.5 h-3.5" />
+                      <span>Open Browser Window</span>
                     </>
                   )}
                 </button>

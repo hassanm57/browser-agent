@@ -733,17 +733,22 @@ async def parallel_scraper_worker(
 
     browser_instance = None
     try:
+        app_settings = get_all_settings()
+        configured_cookie_path = app_settings.get("x_cookie_file_path", "")
+
         # Prepare dedicated worker profile so parallel workers never lock against each other
         worker_profile_name = f"worker_profile_{worker_index}"
 
-        # Sync authenticated session from agent_profile into worker profile so worker inherits active login
-        trends.sync_agent_profile_to_worker_profile("agent_profile", worker_profile_name)
+        # If not using storage_state cookies, sync authenticated session from agent_profile
+        if not configured_cookie_path or not os.path.exists(configured_cookie_path):
+            trends.sync_agent_profile_to_worker_profile("agent_profile", worker_profile_name)
 
         # Launch resilient browser session for this worker
         browser_instance = await trends.create_resilient_browser_instance(
             is_headless_mode=is_headless_mode,
             should_use_real_system_profile=False,
             profile_directory_name=worker_profile_name,
+            storage_state_file_path=configured_cookie_path,
             log_callback_function=log_callback
         )
         await browser_instance.start()
@@ -894,10 +899,15 @@ async def run_parallel_twitter_handles_pipeline(
     # Check independently whether X.com is logged in before dispatching parallel scraping workers
     await actual_log("STEP", "Checking X.com authentication status before starting handle scraping...")
 
+    app_settings = get_all_settings()
+    configured_cookie_path = app_settings.get("x_cookie_file_path", "")
+    is_ask_for_login_enabled = (app_settings.get("ask_for_login_enabled", "false").lower() == "true")
+
     auth_check_browser = await trends.create_resilient_browser_instance(
         is_headless_mode=is_headless_mode_enabled,
         should_use_real_system_profile=use_real_chrome_enabled,
         profile_directory_name="agent_profile",
+        storage_state_file_path=configured_cookie_path,
         log_callback_function=actual_log
     )
 
@@ -907,7 +917,8 @@ async def run_parallel_twitter_handles_pipeline(
         is_x_authenticated = await trends.ensure_x_logged_in_or_prompt_user(
             browser_instance=auth_check_browser,
             log_callback_function=actual_log,
-            cancellation_event=cancellation_event
+            cancellation_event=cancellation_event,
+            ask_for_login_enabled=is_ask_for_login_enabled
         )
     finally:
         try:

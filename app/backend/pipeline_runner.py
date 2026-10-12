@@ -514,21 +514,28 @@ async def run_single_country_pipeline(
     browser_mode_string = "Headless Background" if is_headless else "Headful Visible Window"
     await log_and_record("BROWSER", f"Launching Chrome ({browser_mode_string}, RealProfile: {use_real_chrome})...")
 
+    # Retrieve persistent application settings from database for cookies and login prompting
+    application_settings = database.get_all_settings()
+    configured_cookie_file_path = application_settings.get("x_cookie_file_path", "")
+    is_ask_for_login_enabled = (application_settings.get("ask_for_login_enabled", "false").lower() == "true")
+
     browser_instance = await trends.create_resilient_browser_instance(
         is_headless_mode=is_headless,
         should_use_real_system_profile=use_real_chrome,
         profile_directory_name="agent_profile",
+        storage_state_file_path=configured_cookie_file_path,
         log_callback_function=log_and_record
     )
 
     try:
         await browser_instance.start()
 
-        # Check independently whether X.com is logged in; if not, prompt user in open window and wait
+        # Check independently whether X.com is logged in
         is_x_authenticated = await trends.ensure_x_logged_in_or_prompt_user(
             browser_instance=browser_instance,
             log_callback_function=log_and_record,
-            cancellation_event=cancellation_event
+            cancellation_event=cancellation_event,
+            ask_for_login_enabled=is_ask_for_login_enabled
         )
 
         if not is_x_authenticated and cancellation_event.is_set():

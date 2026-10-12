@@ -738,7 +738,7 @@ export function SettingsPage(props: SettingsPageProps) {
                   </span>
                 </div>
                 <span className="text-[10px] text-muted-foreground">
-                  When enabled, pops up a visible Chrome window and pauses for manual login if unauthenticated. Leave <strong>DISABLED (default)</strong> on headless servers to avoid blocking runs.
+                  When X is not signed in, automatically pops up an "Add Account" window on your screen to prompt for login and save your session.
                 </span>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">

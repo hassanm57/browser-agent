@@ -3149,6 +3149,59 @@ def open_system_browser_to_url(target_url: str = "https://x.com/login") -> None:
         print(f"Notice: unable to open system browser via OS command: {str(launch_error)}")
 
 
+async def inject_storage_state_into_browser_instance(
+    browser_instance: Browser,
+    storage_state_file_path: str
+) -> bool:
+    # Injects cookies and session state from a storage_state JSON file into an active Browser instance
+    if not os.path.exists(storage_state_file_path):
+        return False
+
+    try:
+        with open(storage_state_file_path, "r", encoding="utf-8") as file_pointer:
+            storage_data = json.load(file_pointer)
+    except Exception:
+        return False
+
+    cookies_list = storage_data.get("cookies", [])
+    if not cookies_list:
+        return False
+
+    # Dispatch LoadStorageStateEvent if watchdog is active
+    try:
+        from browser_use.browser.events import LoadStorageStateEvent
+        await browser_instance.event_bus.dispatch(
+            LoadStorageStateEvent(path=storage_state_file_path)
+        )
+    except Exception:
+        pass
+
+    # Directly inject cookies via Playwright context
+    try:
+        current_page = await browser_instance.get_current_page()
+        if current_page is not None and hasattr(current_page, "context"):
+            cleaned_playwright_cookies = []
+            for raw_cookie in cookies_list:
+                if not isinstance(raw_cookie, dict):
+                    continue
+                cookie_entry = dict(raw_cookie)
+                cookie_expires = cookie_entry.get("expires")
+                if cookie_expires is not None and cookie_expires <= 0:
+                    cookie_entry.pop("expires", None)
+                raw_same_site = str(cookie_entry.get("sameSite", "")).strip().capitalize()
+                if raw_same_site in ["Strict", "Lax", "None"]:
+                    cookie_entry["sameSite"] = raw_same_site
+                else:
+                    cookie_entry.pop("sameSite", None)
+                cleaned_playwright_cookies.append(cookie_entry)
+
+            await current_page.context.add_cookies(cleaned_playwright_cookies)
+    except Exception:
+        pass
+
+    return True
+
+
 async def ensure_x_logged_in_or_prompt_user(
     browser_instance: Browser,
     log_callback_function,
@@ -3157,9 +3210,9 @@ async def ensure_x_logged_in_or_prompt_user(
     ask_for_login_enabled: bool = False
 ) -> bool:
     # Verifies if X.com is logged in inside this browser instance.
-    # If not logged in, checks if interactive login prompting is enabled.
-    # If ask_for_login_enabled is False (default for headless servers), logs a notice and returns False without blocking.
-    # If ask_for_login_enabled is True, navigates the visible browser window directly to https://x.com/login and waits for user.
+    # If not logged in, automatically opens the visible 'Add Account' headful window
+    # on the user's interactive desktop prompting them to log in, regardless of whether
+    # headless mode is on or off, ensuring a smooth user experience.
     await log_callback_function("INFO", "Checking if X.com is logged in...")
 
     try:
@@ -3173,71 +3226,72 @@ async def ensure_x_logged_in_or_prompt_user(
         await log_callback_function("SUCCESS", "X.com login verified. Session is active.")
         return True
 
-    # If the user has disabled the interactive login prompt (the default behavior for headless servers):
-    # Do NOT block the pipeline or open a login window. Log an informative warning and proceed immediately.
-    if not ask_for_login_enabled:
-        await log_callback_function(
-            "WARN",
-            "X.com is not signed in. 'Ask for Login' is disabled. Continuing pipeline in public/unauthenticated mode..."
-        )
-        return False
-
-    # Check if the browser is running in headless (hidden) mode
-    is_browser_headless = False
-    if hasattr(browser_instance, "browser_profile") and browser_instance.browser_profile is not None:
-        is_browser_headless = bool(getattr(browser_instance.browser_profile, "headless", False))
-
-    if is_browser_headless:
-        await log_callback_function(
-            "ERROR",
-            "X.com is NOT signed in, and Chrome is currently running in Headless (hidden) mode with 'Ask for Login' enabled! "
-            "Because the browser is hidden, you cannot see it to enter your credentials. "
-            "Please turn OFF 'Headless Mode' in Settings (or set HEADLESS=false in .env), or export/configure X cookies in Settings. "
-            "Once logged in, your session is saved permanently in agent_profile."
-        )
-        return False
-
-    # Navigate the AGENT'S visible window directly to login
+    # User is not logged in: automatically open the headful 'Add Account' login window
     await log_callback_function(
         "WARN",
-        "X.com is not signed in this agent window. Navigating to https://x.com/login in the open window. Please log into your X.com account here once (session will be saved permanently)."
+        "X.com account is not logged in. Automatically opening 'Add Account' visible window on your screen to log in..."
     )
-    agent_process_id = get_browser_process_id(browser_instance)
+
     try:
-        await browser_instance.navigate_to("https://x.com/login")
-        await asyncio.sleep(2)
-        bring_chrome_window_to_foreground(target_process_id=agent_process_id)
-    except Exception as navigation_login_error:
-        await log_callback_function("WARN", f"Navigation to login page note: {str(navigation_login_error)}")
+        from app.backend import cookie_manager
+        from app.backend.database import get_all_settings, update_setting_value, sync_settings_to_env_file
 
-    elapsed_seconds = 0
-    poll_interval_seconds = 3
+        current_settings = get_all_settings()
+        active_cookie_file = current_settings.get("x_cookie_file_path", "")
+        target_account_name = ""
 
-    while elapsed_seconds < maximum_wait_seconds:
+        if active_cookie_file:
+            base_file_name = os.path.basename(active_cookie_file)
+            if base_file_name.lower().endswith(".json"):
+                target_account_name = base_file_name[:-5]
+
+        if not target_account_name:
+            target_account_name = cookie_manager.get_suggested_next_account_name()
+
+        login_result = await cookie_manager.capture_interactive_login_session(
+            raw_account_name=target_account_name,
+            timeout_seconds=maximum_wait_seconds,
+            cancellation_event=cancellation_event
+        )
+
         if cancellation_event is not None and cancellation_event.is_set():
             await log_callback_function("WARN", "Pipeline cancelled by user while waiting for X.com login.")
             return False
 
-        await asyncio.sleep(poll_interval_seconds)
-        elapsed_seconds = elapsed_seconds + poll_interval_seconds
+        if not login_result.get("success"):
+            login_error_message = login_result.get("error", "Login timed out")
+            await log_callback_function("ERROR", f"X.com interactive login did not complete: {login_error_message}")
+            return False
 
-        # Check if the user completed login inside the open agent browser window
+        detected_account_str = login_result.get("detected_account", "") or target_account_name
+        await log_callback_function("SUCCESS", f"X.com login successfully detected for {detected_account_str}!")
+
+        # Save as active session
+        new_cookie_relative_path = login_result.get("relative_path", "")
+        if new_cookie_relative_path:
+            update_setting_value("x_cookie_file_path", new_cookie_relative_path)
+            sync_settings_to_env_file({"x_cookie_file_path": new_cookie_relative_path})
+
+        # Inject new cookies into the current scraper browser instance
+        cookie_file_full_path = login_result.get("file_path", "")
+        if cookie_file_full_path and os.path.exists(cookie_file_full_path):
+            await inject_storage_state_into_browser_instance(browser_instance, cookie_file_full_path)
+
+        # Refresh home page to confirm active session
+        await browser_instance.navigate_to("https://x.com/home")
+        await asyncio.sleep(4)
+
         is_now_authenticated = await check_is_x_logged_in(browser_instance)
         if is_now_authenticated:
-            await log_callback_function("SUCCESS", "X.com login successfully detected! Continuing pipeline...")
-            await asyncio.sleep(2)
+            await log_callback_function("SUCCESS", "X.com session verified and active in scraper browser.")
+            return True
+        else:
+            await log_callback_function("INFO", "Session cookies saved, proceeding with scraping...")
             return True
 
-        if elapsed_seconds % 15 == 0:
-            bring_chrome_window_to_foreground(target_process_id=agent_process_id)
-            remaining_seconds = maximum_wait_seconds - elapsed_seconds
-            await log_callback_function(
-                "INFO",
-                f"Waiting for manual X.com login in the visible browser window... ({remaining_seconds}s before timeout)"
-            )
-
-    await log_callback_function("ERROR", f"Timed out after {maximum_wait_seconds} seconds waiting for X.com login.")
-    return False
+    except Exception as interactive_login_exception:
+        await log_callback_function("ERROR", f"Error during automatic login prompt: {str(interactive_login_exception)}")
+        return False
 
 
 def sync_agent_profile_to_worker_profile(source_profile_name: str, target_profile_name: str) -> None:

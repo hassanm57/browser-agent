@@ -30,12 +30,15 @@ from browser_use.llm import ChatOpenAI, UserMessage
 import trends
 from app.backend.database import (
     get_all_settings,
+    update_setting_value,
+    sync_settings_to_env_file,
     create_new_pipeline_run,
     update_pipeline_run_status,
     complete_pipeline_run_with_data,
     record_and_check_articles_history,
     get_latest_completed_run_topics
 )
+from app.backend import cookie_manager
 
 # File paths where output artifacts are persisted on disk
 SOURCES_FILE_PATH = os.path.join(PROJECT_ROOT_DIRECTORY, "sources.json")
@@ -524,6 +527,41 @@ async def run_single_country_pipeline(
     application_settings = get_all_settings()
     configured_cookie_file_path = application_settings.get("x_cookie_file_path", "")
     is_ask_for_login_enabled = (application_settings.get("ask_for_login_enabled", "false").lower() == "true")
+
+    # Check if a valid cookie file exists before creating the scraper browser
+    is_cookie_file_present = False
+    if configured_cookie_file_path and os.path.exists(configured_cookie_file_path):
+        is_cookie_file_present = True
+    elif os.path.exists(os.path.join("cookies", "account_default.json")):
+        is_cookie_file_present = True
+
+    # If no cookie file exists at all on this machine, prompt user immediately before creating scraper instance
+    if not is_cookie_file_present:
+        await log_and_record(
+            "WARN",
+            "No X.com session cookies found on this system. Automatically opening 'Add Account' visible window to prompt for login..."
+        )
+        suggested_account_name = cookie_manager.get_suggested_next_account_name()
+        login_result = await cookie_manager.capture_interactive_login_session(
+            raw_account_name=suggested_account_name,
+            timeout_seconds=300,
+            cancellation_event=cancellation_event
+        )
+
+        if cancellation_event.is_set():
+            await log_and_record("WARN", "Pipeline execution cancelled by user during X.com authentication.")
+            update_pipeline_run_status(run_identifier, "cancelled", "Cancelled by user during login")
+            return None
+
+        if login_result.get("success"):
+            new_cookie_relative_path = login_result.get("relative_path", "")
+            update_setting_value("x_cookie_file_path", new_cookie_relative_path)
+            sync_settings_to_env_file({"x_cookie_file_path": new_cookie_relative_path})
+            configured_cookie_file_path = new_cookie_relative_path
+            detected_label = login_result.get("detected_account", "") or suggested_account_name
+            await log_and_record("SUCCESS", f"X.com login completed! Saved authenticated session for {detected_label}.")
+        else:
+            await log_and_record("WARN", f"Interactive login note: {login_result.get('error', 'Timed out')}")
 
     browser_instance = await trends.create_resilient_browser_instance(
         is_headless_mode=is_headless,

@@ -312,9 +312,28 @@ async def export_cookies_from_browser_profile(
     return await asyncio.to_thread(_sync_export_worker, raw_account_name, source_type)
 
 
+def get_suggested_next_account_name() -> str:
+    # Returns the next suggested account name like account_1, account_2, etc.
+    existing_accounts = list_all_cookie_accounts()
+    if len(existing_accounts) == 0:
+        return "account_1"
+
+    existing_names = set()
+    for account_record in existing_accounts:
+        existing_names.add(account_record.get("account_name", ""))
+
+    for account_index in range(1, 100):
+        candidate_name = f"account_{account_index}"
+        if candidate_name not in existing_names:
+            return candidate_name
+
+    return "account_new"
+
+
 def _sync_interactive_login_worker(
     raw_account_name: str,
-    timeout_seconds: int = 180
+    timeout_seconds: int = 180,
+    cancellation_checker = None
 ) -> Dict[str, Any]:
     # Opens a visible Chrome window to https://x.com/login on the user's interactive desktop.
     # The user logs in directly, and this worker polls until login is confirmed,
@@ -368,6 +387,8 @@ def _sync_interactive_login_worker(
 
             # Poll for successful login
             for second_tick in range(timeout_seconds):
+                if cancellation_checker is not None and cancellation_checker():
+                    break
                 await asyncio.sleep(2)
                 is_authenticated = await trends.check_is_x_logged_in(browser_instance)
                 if is_authenticated:
@@ -470,11 +491,18 @@ def _sync_interactive_login_worker(
 
 async def capture_interactive_login_session(
     raw_account_name: str,
-    timeout_seconds: int = 180
+    timeout_seconds: int = 180,
+    cancellation_event = None
 ) -> Dict[str, Any]:
     # Launches interactive login browser in a dedicated thread
     import asyncio
-    return await asyncio.to_thread(_sync_interactive_login_worker, raw_account_name, timeout_seconds)
+
+    def check_if_cancelled() -> bool:
+        if cancellation_event is not None and cancellation_event.is_set():
+            return True
+        return False
+
+    return await asyncio.to_thread(_sync_interactive_login_worker, raw_account_name, timeout_seconds, check_if_cancelled)
 
 
 def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:

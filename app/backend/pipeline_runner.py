@@ -515,7 +515,7 @@ async def run_single_country_pipeline(
     await log_and_record("BROWSER", f"Launching Chrome ({browser_mode_string}, RealProfile: {use_real_chrome})...")
 
     # Retrieve persistent application settings from database for cookies and login prompting
-    application_settings = database.get_all_settings()
+    application_settings = get_all_settings()
     configured_cookie_file_path = application_settings.get("x_cookie_file_path", "")
     is_ask_for_login_enabled = (application_settings.get("ask_for_login_enabled", "false").lower() == "true")
 

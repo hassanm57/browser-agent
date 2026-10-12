@@ -2108,7 +2108,9 @@ async def create_resilient_browser_instance(
     }
 
     # When using JSON cookies on a headless server:
-    # Use storage_state without user_data_dir to run clean, isolated instances without profile locking
+    # Use storage_state without user_data_dir to run clean, isolated instances without profile locking.
+    # In headful mode (when the user wants to see the browser window), attach the dedicated profile directory
+    # so Chrome starts as an independent, fully rendered desktop window.
     if resolved_storage_state_path:
         browser_configuration_parameters["storage_state"] = resolved_storage_state_path
         if log_callback_function is not None:
@@ -2116,7 +2118,7 @@ async def create_resilient_browser_instance(
                 await log_callback_function("INFO", f"Injected authenticated X.com session cookies from: {resolved_storage_state_path}")
             except Exception:
                 pass
-        if not is_headless_mode and should_use_real_system_profile:
+        if not is_headless_mode or should_use_real_system_profile:
             browser_configuration_parameters["user_data_dir"] = dedicated_profile_path
     else:
         browser_configuration_parameters["user_data_dir"] = dedicated_profile_path

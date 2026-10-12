@@ -359,6 +359,12 @@ async def run_single_country_pipeline(
     await log_and_record("STEP", "Starting intelligence pipeline...")
     await progress_callback_function("init", 1, 5, "Initializing intelligence pipeline...", "")
 
+    is_headless_mode = (settings_dictionary.get("headless_mode", "true").lower() == "true")
+    if not is_headless_mode:
+        await log_and_record("INFO", "Headful Mode Active: Google Chrome will visibly open on your screen at Phase 2 (after Phase 1 ground truth news ingestion finishes in ~15-20s).")
+    else:
+        await log_and_record("INFO", "Headless Mode Active: Chrome will run quietly in the background.")
+
     # Check for user cancellation
     if cancellation_event.is_set():
         await log_and_record("WARN", "Pipeline execution cancelled by user.")
@@ -529,6 +535,8 @@ async def run_single_country_pipeline(
 
     try:
         await browser_instance.start()
+        if not is_headless:
+            trends.bring_chrome_window_to_foreground()
 
         # Check independently whether X.com is logged in
         is_x_authenticated = await trends.ensure_x_logged_in_or_prompt_user(
@@ -937,6 +945,9 @@ async def run_single_country_pipeline(
 
         await log_and_record("STEP", f"[4/4] Mining {len(queries_to_mine_list)} news-derived Boolean queries on X.com (Top category)...")
         await progress_callback_function("x_mining", 4, 5, f"Mining live tweets for Boolean queries for {target_country_name}...", target_country_name)
+
+        if not is_headless:
+            trends.bring_chrome_window_to_foreground()
 
         for query_index in range(len(queries_to_mine_list)):
             if cancellation_event.is_set():

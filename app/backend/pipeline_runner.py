@@ -44,11 +44,14 @@ RAW_SOURCES_FILE_PATH = os.path.join(PROJECT_ROOT_DIRECTORY, "raw_sources.json")
 KEYWORDS_FILE_PATH = os.path.join(PROJECT_ROOT_DIRECTORY, "keywords.json")
 
 
-async def extract_tweets_from_browser_dom_fallback(browser_instance: Browser, max_days_window: int = 35) -> List[str]:
+async def extract_tweets_from_browser_dom_fallback(browser_instance_or_page, max_days_window: int = 35) -> List[str]:
     # Procedural fallback that extracts tweets directly from the live DOM via CDP evaluate.
     # Solves cases where get_state_as_text() serializer collapses tags or omits article boundaries.
     try:
-        current_page = await browser_instance.get_current_page()
+        if hasattr(browser_instance_or_page, "evaluate"):
+            current_page = browser_instance_or_page
+        else:
+            current_page = await browser_instance_or_page.get_current_page()
         if not current_page:
             return []
 
@@ -533,6 +536,12 @@ async def run_single_country_pipeline(
             update_pipeline_run_status(run_identifier, "cancelled", "Cancelled by user during login")
             return None
 
+        # Enable high-speed CDP resource interception (blocks images, video blobs, web fonts, trackers)
+        await trends.enable_browser_resource_interception(
+            browser_instance=browser_instance,
+            log_callback_function=log_and_record
+        )
+
         # Step 3A: Scrape latest 10-15 tweets from configured X correspondent & OSINT accounts
         configured_x_sources_list = []
         for source_item in configured_sources_list:
@@ -560,43 +569,29 @@ async def run_single_country_pipeline(
 
                 try:
                     await browser_instance.navigate_to(account_url)
-                    await asyncio.sleep(4)
+                    active_page = await browser_instance.get_current_page()
 
-                    for hydration_attempt in range(5):
-                        page_state_text = await browser_instance.get_state_as_text()
-                        if len(page_state_text) > 400 and not page_state_text.strip().startswith("<svg"):
-                            break
-                        await asyncio.sleep(2)
+                    # Reactively wait up to 6 seconds for tweet articles to render in DOM
+                    await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=6000)
 
                     collected_account_tweets: List[str] = []
                     for scroll_round in range(5):
                         if cancellation_event.is_set():
                             break
 
-                        page_state_text = await browser_instance.get_state_as_text()
-                        # Use 35-day window for specialized correspondent profiles
-                        fresh_account_tweets = trends.extract_tweets_from_article_chunks(page_state_text, max_days_window=35)
-
+                        # Extract fresh tweets directly from DOM with 35-day window
+                        fresh_account_tweets = await extract_tweets_from_browser_dom_fallback(active_page, max_days_window=35)
                         for tweet_str in fresh_account_tweets:
                             if tweet_str not in collected_account_tweets:
                                 collected_account_tweets.append(tweet_str)
-
-                        # DOM evaluate fallback if chunk parsing returned 0
-                        if len(collected_account_tweets) == 0:
-                            dom_fallback_tweets = await extract_tweets_from_browser_dom_fallback(browser_instance, max_days_window=35)
-                            for dom_tweet_str in dom_fallback_tweets:
-                                if dom_tweet_str not in collected_account_tweets:
-                                    collected_account_tweets.append(dom_tweet_str)
 
                         if len(collected_account_tweets) >= 15:
                             break
 
                         try:
-                            scroll_action = browser_instance.event_bus.dispatch(
-                                ScrollEvent(direction="down", amount=1200)
-                            )
-                            await scroll_action
-                            await asyncio.sleep(2)
+                            if active_page:
+                                await active_page.evaluate("() => { window.scrollBy(0, 1500); return window.scrollY; }")
+                                await asyncio.sleep(0.4)
                         except Exception:
                             break
 
@@ -609,33 +604,43 @@ async def run_single_country_pipeline(
         # Step 3B: Navigate to X Explore trending to observe active trends
         await log_and_record("BROWSER", "Navigating to https://x.com/explore/tabs/trending to observe active trends...")
         await browser_instance.navigate_to("https://x.com/explore/tabs/trending")
-        await asyncio.sleep(4)
+        active_page = await browser_instance.get_current_page()
+        if active_page:
+            await active_page.evaluate("""
+                () => new Promise((resolve) => {
+                    const starting_timestamp = Date.now();
+                    const check_explore_elements = () => {
+                        const matching_elements = document.querySelectorAll('[data-testid="trend"], [data-testid="cellInnerDiv"]');
+                        if (matching_elements.length > 0) {
+                            resolve(true);
+                            return;
+                        }
+                        if (Date.now() - starting_timestamp > 5000) {
+                            resolve(false);
+                            return;
+                        }
+                        setTimeout(check_explore_elements, 100);
+                    };
+                    check_explore_elements();
+                })
+            """)
 
         trending_page_state_text = await browser_instance.get_state_as_text()
-        for hydration_attempt in range(5):
-            if len(trending_page_state_text) > 400 and not trending_page_state_text.strip().startswith("<svg"):
-                break
-            await asyncio.sleep(2)
-            trending_page_state_text = await browser_instance.get_state_as_text()
 
         if len(trending_page_state_text) < 400 or trending_page_state_text.strip().startswith("<svg"):
             search_seed = "defense" if target_country_name.strip().lower() in ["worldwide", "global"] else target_country_name
             await browser_instance.navigate_to(f"https://x.com/search?q={urllib.parse.quote(search_seed)}")
-            await asyncio.sleep(3)
+            active_page = await browser_instance.get_current_page()
+            await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=4000)
             await browser_instance.navigate_to("https://x.com/explore/tabs/trending")
-            for hydration_attempt in range(5):
-                trending_page_state_text = await browser_instance.get_state_as_text()
-                if len(trending_page_state_text) > 400 and not trending_page_state_text.strip().startswith("<svg"):
-                    break
-                await asyncio.sleep(2)
+            active_page = await browser_instance.get_current_page()
+            trending_page_state_text = await browser_instance.get_state_as_text()
 
         for scroll_index in range(2):
             try:
-                scroll_event_action = browser_instance.event_bus.dispatch(
-                    ScrollEvent(direction="down", amount=1200)
-                )
-                await scroll_event_action
-                await asyncio.sleep(2)
+                if active_page:
+                    await active_page.evaluate("() => { window.scrollBy(0, 1200); return window.scrollY; }")
+                    await asyncio.sleep(0.4)
                 state_chunk_text = await browser_instance.get_state_as_text()
                 trending_page_state_text = trending_page_state_text + "\n" + state_chunk_text
             except Exception:
@@ -653,13 +658,28 @@ async def run_single_country_pipeline(
         await log_and_record("BROWSER", "Navigating to https://x.com/explore/tabs/news to extract live curated news topics...")
         try:
             await browser_instance.navigate_to("https://x.com/explore/tabs/news")
-            await asyncio.sleep(4)
+            active_page = await browser_instance.get_current_page()
+            if active_page:
+                await active_page.evaluate("""
+                    () => new Promise((resolve) => {
+                        const starting_timestamp = Date.now();
+                        const check_news_elements = () => {
+                            const matching_elements = document.querySelectorAll('[data-testid="cellInnerDiv"]');
+                            if (matching_elements.length > 0) {
+                                resolve(true);
+                                return;
+                            }
+                            if (Date.now() - starting_timestamp > 5000) {
+                                resolve(false);
+                                return;
+                            }
+                            setTimeout(check_news_elements, 100);
+                        };
+                        check_news_elements();
+                    })
+                """)
 
-            for hydration_attempt in range(5):
-                news_page_state_text = await browser_instance.get_state_as_text()
-                if len(news_page_state_text) > 400 and not news_page_state_text.strip().startswith("<svg"):
-                    break
-                await asyncio.sleep(2)
+            news_page_state_text = await browser_instance.get_state_as_text()
 
             raw_news_lines_list = news_page_state_text.split("\n")
             extracted_x_news_topics: List[str] = []
@@ -717,40 +737,26 @@ async def run_single_country_pipeline(
             await log_and_record("BROWSER", f"[X Trend {trend_index + 1}/{len(relevant_x_trends_to_mine)}] Mining Top tweets for: {current_trend_topic}")
             try:
                 await browser_instance.navigate_to(trend_search_url)
-                await asyncio.sleep(4)
-                for hydration_attempt in range(5):
-                    page_state_text = await browser_instance.get_state_as_text()
-                    if len(page_state_text) > 400 and not page_state_text.strip().startswith("<svg"):
-                        break
-                    await asyncio.sleep(2)
+                active_page = await browser_instance.get_current_page()
+                await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=6000)
 
                 collected_tweets_for_trend: List[str] = []
                 for scroll_round in range(max_scroll_rounds):
                     if cancellation_event.is_set():
                         break
 
-                    page_state_text = await browser_instance.get_state_as_text()
-                    fresh_batch_tweets = trends.extract_tweets_from_article_chunks(page_state_text, max_days_window=10)
-
+                    fresh_batch_tweets = await extract_tweets_from_browser_dom_fallback(active_page, max_days_window=10)
                     for tweet_text in fresh_batch_tweets:
                         if tweet_text not in collected_tweets_for_trend:
                             collected_tweets_for_trend.append(tweet_text)
-
-                    if len(collected_tweets_for_trend) == 0:
-                        dom_fallback_tweets = await extract_tweets_from_browser_dom_fallback(browser_instance, max_days_window=10)
-                        for dom_tweet_str in dom_fallback_tweets:
-                            if dom_tweet_str not in collected_tweets_for_trend:
-                                collected_tweets_for_trend.append(dom_tweet_str)
 
                     if len(collected_tweets_for_trend) >= max_tweets_target:
                         break
 
                     try:
-                        scroll_event_action = browser_instance.event_bus.dispatch(
-                            ScrollEvent(direction="down", amount=1200)
-                        )
-                        await scroll_event_action
-                        await asyncio.sleep(2)
+                        if active_page:
+                            await active_page.evaluate("() => { window.scrollBy(0, 1500); return window.scrollY; }")
+                            await asyncio.sleep(0.4)
                     except Exception:
                         break
 
@@ -936,41 +942,26 @@ async def run_single_country_pipeline(
             await log_and_record("BROWSER", f"[Query {query_index + 1}/{len(queries_to_mine_list)}] Mining Top tweets for: {current_mining_query}")
             try:
                 await browser_instance.navigate_to(search_url)
-                await asyncio.sleep(4)
-
-                for hydration_attempt in range(5):
-                    page_state_text = await browser_instance.get_state_as_text()
-                    if len(page_state_text) > 400 and not page_state_text.strip().startswith("<svg"):
-                        break
-                    await asyncio.sleep(2)
+                active_page = await browser_instance.get_current_page()
+                await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=6000)
 
                 collected_tweets_for_query: List[str] = []
                 for scroll_round in range(max_scroll_rounds):
                     if cancellation_event.is_set():
                         break
 
-                    page_state_text = await browser_instance.get_state_as_text()
-                    fresh_batch_tweets = trends.extract_tweets_from_article_chunks(page_state_text, max_days_window=10)
-
+                    fresh_batch_tweets = await extract_tweets_from_browser_dom_fallback(active_page, max_days_window=10)
                     for tweet_text in fresh_batch_tweets:
                         if tweet_text not in collected_tweets_for_query:
                             collected_tweets_for_query.append(tweet_text)
-
-                    if len(collected_tweets_for_query) == 0:
-                        dom_fallback_tweets = await extract_tweets_from_browser_dom_fallback(browser_instance, max_days_window=10)
-                        for dom_tweet_str in dom_fallback_tweets:
-                            if dom_tweet_str not in collected_tweets_for_query:
-                                collected_tweets_for_query.append(dom_tweet_str)
 
                     if len(collected_tweets_for_query) >= max_tweets_target:
                         break
 
                     try:
-                        scroll_event_action = browser_instance.event_bus.dispatch(
-                            ScrollEvent(direction="down", amount=1200)
-                        )
-                        await scroll_event_action
-                        await asyncio.sleep(2)
+                        if active_page:
+                            await active_page.evaluate("() => { window.scrollBy(0, 1500); return window.scrollY; }")
+                            await asyncio.sleep(0.4)
                     except Exception:
                         break
 
@@ -979,18 +970,13 @@ async def run_single_country_pipeline(
                     try:
                         latest_search_url = f"{search_url}&f=live"
                         await browser_instance.navigate_to(latest_search_url)
-                        await asyncio.sleep(4)
-                        latest_page_text = await browser_instance.get_state_as_text()
-                        latest_tweets = trends.extract_tweets_from_article_chunks(latest_page_text, max_days_window=10)
+                        active_page = await browser_instance.get_current_page()
+                        await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=5000)
+
+                        latest_tweets = await extract_tweets_from_browser_dom_fallback(active_page, max_days_window=10)
                         for tweet_text in latest_tweets:
                             if tweet_text not in collected_tweets_for_query:
                                 collected_tweets_for_query.append(tweet_text)
-
-                        if len(collected_tweets_for_query) == 0:
-                            dom_fallback_tweets = await extract_tweets_from_browser_dom_fallback(browser_instance, max_days_window=10)
-                            for dom_tweet_str in dom_fallback_tweets:
-                                if dom_tweet_str not in collected_tweets_for_query:
-                                    collected_tweets_for_query.append(dom_tweet_str)
                     except Exception:
                         pass
 

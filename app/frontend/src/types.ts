@@ -252,4 +252,21 @@ export interface ApplicationSettings {
   maximum_tweets_per_trend: string;
   maximum_scroll_rounds: string;
   number_of_trends_to_mine: string;
+  x_cookie_file_path?: string;
+  ask_for_login_enabled?: string;
 }
+
+export interface CookieAccount {
+  account_name: string;
+  file_name: string;
+  file_path: string;
+  relative_path: string;
+  is_active: boolean;
+  total_cookies: number;
+  x_cookies_count: number;
+  has_auth_token: boolean;
+  has_ct0: boolean;
+  file_size_bytes: number;
+  last_modified: string;
+}
+

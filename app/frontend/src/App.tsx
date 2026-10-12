@@ -1085,6 +1085,7 @@ export default function App() {
                 onSaveSettings={handleSaveSettings}
                 currentTheme={currentTheme}
                 onToggleTheme={handleToggleTheme}
+                backendApiBaseUrl={BACKEND_API_BASE_URL}
               />
             )}
           </div>

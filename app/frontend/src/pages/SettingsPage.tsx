@@ -1,22 +1,90 @@
 import { useState, useEffect } from "react";
-import type { ApplicationSettings } from "../types";
-import { Save, Check, Cpu, Globe, Sliders, Palette, Sun, Moon } from "lucide-react";
+import type { ApplicationSettings, CookieAccount } from "../types";
+import {
+  Save,
+  Check,
+  Cpu,
+  Globe,
+  Sliders,
+  Palette,
+  Sun,
+  Moon,
+  Key,
+  Shield,
+  Download,
+  Upload,
+  Trash2,
+  CheckCircle2,
+  AlertCircle,
+  RefreshCw,
+  X
+} from "lucide-react";
 
 interface SettingsPageProps {
   currentSettings: ApplicationSettings;
   onSaveSettings: (updatedSettings: ApplicationSettings) => void;
   currentTheme?: "dark" | "light";
   onToggleTheme?: () => void;
+  backendApiBaseUrl?: string;
 }
 
 export function SettingsPage(props: SettingsPageProps) {
   const [formState, setFormState] = useState<ApplicationSettings>(props.currentSettings);
   const [saveSuccessMessage, setSaveSuccessMessage] = useState(false);
 
+  // Cookie accounts state
+  const [cookieAccountsList, setCookieAccountsList] = useState<CookieAccount[]>([]);
+  const [activeCookieFilePath, setActiveCookieFilePath] = useState<string>("");
+  const [isLoadingCookieAccounts, setIsLoadingCookieAccounts] = useState(false);
+
+  // Verification status state: maps account_name to status object
+  const [verificationStatusMap, setVerificationStatusMap] = useState<
+    Record<string, { isVerifying: boolean; result?: { success: boolean; is_authenticated: boolean; error?: string } }>
+  >({});
+
+  // Export modal state
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [exportAccountNameInput, setExportAccountNameInput] = useState("account_default");
+  const [isExportingCookies, setIsExportingCookies] = useState(false);
+  const [exportFeedbackMessage, setExportFeedbackMessage] = useState<string | null>(null);
+
+  // Import modal state
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [importAccountNameInput, setImportAccountNameInput] = useState("");
+  const [importJsonContentInput, setImportJsonContentInput] = useState("");
+  const [isImportingCookies, setIsImportingCookies] = useState(false);
+  const [importFeedbackMessage, setImportFeedbackMessage] = useState<string | null>(null);
+
+  const apiBaseUrl = props.backendApiBaseUrl || "http://localhost:8083";
+
   // Sync form state if props change
   useEffect(function () {
     setFormState(props.currentSettings);
   }, [props.currentSettings]);
+
+  // Load cookie accounts from backend on component mount
+  useEffect(function () {
+    fetchCookieAccounts();
+  }, []);
+
+  function fetchCookieAccounts() {
+    setIsLoadingCookieAccounts(true);
+    fetch(apiBaseUrl + "/api/cookies/accounts")
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        if (data && data.accounts) {
+          setCookieAccountsList(data.accounts);
+          setActiveCookieFilePath(data.active_cookie_file_path || "");
+        }
+        setIsLoadingCookieAccounts(false);
+      })
+      .catch(function (error) {
+        console.error("Failed to fetch cookie accounts:", error);
+        setIsLoadingCookieAccounts(false);
+      });
+  }
 
   function handleFieldChange(fieldKey: keyof ApplicationSettings, fieldValue: string) {
     const updatedFormState = { ...formState };
@@ -33,10 +101,179 @@ export function SettingsPage(props: SettingsPageProps) {
     }, 2500);
   }
 
+  function handleSelectActiveAccount(targetAccountName: string) {
+    fetch(apiBaseUrl + "/api/cookies/select", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ account_name: targetAccountName })
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        if (data && data.settings) {
+          props.onSaveSettings(data.settings);
+        }
+        fetchCookieAccounts();
+      })
+      .catch(function (error) {
+        console.error("Failed to select active cookie account:", error);
+      });
+  }
+
+  function handleDeleteAccount(targetAccountName: string) {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete the cookie file for '" + targetAccountName + "'?"
+    );
+    if (!confirmed) {
+      return;
+    }
+
+    fetch(apiBaseUrl + "/api/cookies/" + encodeURIComponent(targetAccountName), {
+      method: "DELETE"
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        if (data && data.settings) {
+          props.onSaveSettings(data.settings);
+        }
+        fetchCookieAccounts();
+      })
+      .catch(function (error) {
+        console.error("Failed to delete cookie account:", error);
+      });
+  }
+
+  function handleVerifyAccount(targetAccountName: string) {
+    const updatedMap = { ...verificationStatusMap };
+    updatedMap[targetAccountName] = { isVerifying: true };
+    setVerificationStatusMap(updatedMap);
+
+    fetch(apiBaseUrl + "/api/cookies/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ account_name: targetAccountName })
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        const nextMap = { ...verificationStatusMap };
+        nextMap[targetAccountName] = { isVerifying: false, result: data };
+        setVerificationStatusMap(nextMap);
+      })
+      .catch(function (error) {
+        const nextMap = { ...verificationStatusMap };
+        nextMap[targetAccountName] = {
+          isVerifying: false,
+          result: { success: false, is_authenticated: false, error: String(error) }
+        };
+        setVerificationStatusMap(nextMap);
+      });
+  }
+
+  function handleExportSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setIsExportingCookies(true);
+    setExportFeedbackMessage(null);
+
+    fetch(apiBaseUrl + "/api/cookies/export", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ account_name: exportAccountNameInput.trim() })
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        setIsExportingCookies(false);
+        if (data && data.result && data.result.success) {
+          setExportFeedbackMessage(
+            "Successfully exported " +
+              data.result.total_cookies +
+              " cookies (" +
+              data.result.x_cookies_count +
+              " X.com cookies)!"
+          );
+          if (data.settings) {
+            props.onSaveSettings(data.settings);
+          }
+          fetchCookieAccounts();
+          setTimeout(function () {
+            setIsExportModalOpen(false);
+            setExportFeedbackMessage(null);
+          }, 1800);
+        } else {
+          setExportFeedbackMessage("Export failed: " + (data.detail || "Unknown error"));
+        }
+      })
+      .catch(function (error) {
+        setIsExportingCookies(false);
+        setExportFeedbackMessage("Error during export: " + String(error));
+      });
+  }
+
+  function handleImportSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setIsImportingCookies(true);
+    setImportFeedbackMessage(null);
+
+    let parsedPayload = null;
+    try {
+      parsedPayload = JSON.parse(importJsonContentInput.trim());
+    } catch (parseError) {
+      setIsImportingCookies(false);
+      setImportFeedbackMessage("Invalid JSON format. Please paste valid JSON cookies.");
+      return;
+    }
+
+    fetch(apiBaseUrl + "/api/cookies/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        account_name: importAccountNameInput.trim() || "imported_account",
+        cookies_data: parsedPayload
+      })
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        setIsImportingCookies(false);
+        if (data && data.result && data.result.success) {
+          setImportFeedbackMessage(
+            "Successfully imported " +
+              data.result.total_cookies +
+              " cookies (" +
+              data.result.x_cookies_count +
+              " X.com cookies)!"
+          );
+          if (data.settings) {
+            props.onSaveSettings(data.settings);
+          }
+          fetchCookieAccounts();
+          setTimeout(function () {
+            setIsImportModalOpen(false);
+            setImportFeedbackMessage(null);
+            setImportJsonContentInput("");
+            setImportAccountNameInput("");
+          }, 1800);
+        } else {
+          setImportFeedbackMessage("Import failed: " + (data.detail || "Unknown error"));
+        }
+      })
+      .catch(function (error) {
+        setIsImportingCookies(false);
+        setImportFeedbackMessage("Error during import: " + String(error));
+      });
+  }
+
   const isDarkModeActive = props.currentTheme === "dark";
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-4xl pb-12">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-border">
         <div>
@@ -44,7 +281,7 @@ export function SettingsPage(props: SettingsPageProps) {
             System & AI Settings
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Configure appearance theme, AI model endpoint parameters, browser behaviors, and mining thresholds.
+            Configure appearance theme, AI inference endpoint, X.com cookie authentication, and mining thresholds.
           </p>
         </div>
 
@@ -71,7 +308,7 @@ export function SettingsPage(props: SettingsPageProps) {
               Theme Mode
             </span>
             <span className="text-[11px] text-muted-foreground mt-0.5 block">
-              Toggle between Crisp Light Mode and Deep Intelligence Dark Mode. Preference is saved automatically.
+              Toggle between Crisp Light Mode and Deep Intelligence Dark Mode.
             </span>
           </div>
 
@@ -112,6 +349,195 @@ export function SettingsPage(props: SettingsPageProps) {
               <span>Dark</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* X (Twitter) Session & Headless Cookies Card */}
+      <div className="p-5 rounded-lg bg-card border border-border space-y-4 shadow-xs">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <div className="flex items-center gap-2">
+            <Key className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+            <div>
+              <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                X (Twitter) Session & Cookie Authentication
+              </h3>
+              {activeCookieFilePath && (
+                <span className="text-[10px] text-muted-foreground block">
+                  Active file: <code className="font-mono text-foreground font-semibold">{activeCookieFilePath}</code>
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={fetchCookieAccounts}
+              disabled={isLoadingCookieAccounts}
+              className="flex items-center gap-1 px-2.5 py-1 rounded bg-muted hover:bg-muted/80 text-[11px] font-medium text-foreground transition-colors cursor-pointer"
+            >
+              <RefreshCw className={"w-3 h-3 " + (isLoadingCookieAccounts ? "animate-spin" : "")} />
+              <span>Refresh</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={function () {
+                setExportAccountNameInput("account_default");
+                setExportFeedbackMessage(null);
+                setIsExportModalOpen(true);
+              }}
+              className="flex items-center gap-1 px-2.5 py-1 rounded bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-[11px] font-semibold text-blue-600 dark:text-blue-400 transition-colors cursor-pointer"
+            >
+              <Download className="w-3 h-3" />
+              <span>Export from Browser</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={function () {
+                setImportAccountNameInput("");
+                setImportJsonContentInput("");
+                setImportFeedbackMessage(null);
+                setIsImportModalOpen(true);
+              }}
+              className="flex items-center gap-1 px-2.5 py-1 rounded bg-muted hover:bg-muted/80 border border-border text-[11px] font-semibold text-foreground transition-colors cursor-pointer"
+            >
+              <Upload className="w-3 h-3" />
+              <span>Import JSON</span>
+            </button>
+          </div>
+        </div>
+
+        <p className="text-[11px] text-muted-foreground leading-relaxed">
+          For headless servers without a GUI display, the scraper injects authenticated cookies automatically from a JSON file.
+          This preserves your signed-in X.com session without prompting for login or opening Chrome windows.
+        </p>
+
+        {/* Available Accounts Table */}
+        <div className="space-y-2">
+          <div className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+            Available Cookie Accounts ({cookieAccountsList.length})
+          </div>
+
+          {cookieAccountsList.length === 0 ? (
+            <div className="p-4 rounded-lg bg-muted/30 border border-dashed border-border text-center space-y-2">
+              <Shield className="w-6 h-6 mx-auto text-muted-foreground/60" />
+              <p className="text-xs font-medium text-foreground">No JSON cookie profiles found in cookies/</p>
+              <p className="text-[11px] text-muted-foreground max-w-md mx-auto">
+                Click <strong>"Export from Browser"</strong> to capture cookies from your current Chrome session, or <strong>"Import JSON"</strong> to paste cookies from a browser extension.
+              </p>
+            </div>
+          ) : (
+            <div className="border border-border rounded-lg overflow-hidden divide-y divide-border">
+              {cookieAccountsList.map(function (accountItem) {
+                const isThisAccountActive = accountItem.is_active;
+                const verifyState = verificationStatusMap[accountItem.account_name];
+
+                return (
+                  <div
+                    key={accountItem.account_name}
+                    className={
+                      "p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 transition-colors " +
+                      (isThisAccountActive ? "bg-blue-500/5 dark:bg-blue-500/10" : "bg-card hover:bg-muted/20")
+                    }
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-foreground">
+                          {accountItem.account_name}
+                        </span>
+
+                        {isThisAccountActive && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+                            ACTIVE
+                          </span>
+                        )}
+
+                        {accountItem.has_auth_token ? (
+                          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                            <CheckCircle2 className="w-3 h-3" />
+                            <span>auth_token verified</span>
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                            <AlertCircle className="w-3 h-3" />
+                            <span>no auth_token</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="text-[11px] text-muted-foreground flex flex-wrap items-center gap-3">
+                        <span>{accountItem.x_cookies_count} X cookies ({accountItem.total_cookies} total)</span>
+                        <span>•</span>
+                        <span>File: <code className="text-[10px] font-mono">{accountItem.relative_path}</code></span>
+                        {accountItem.last_modified && (
+                          <>
+                            <span>•</span>
+                            <span>Updated: {accountItem.last_modified.replace("T", " ").substring(0, 19)}</span>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Verification feedback badge */}
+                      {verifyState && verifyState.result && (
+                        <div className="pt-1">
+                          {verifyState.result.is_authenticated ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              Session Live & Authenticated on X.com!
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-500 dark:text-red-400">
+                              <AlertCircle className="w-3.5 h-3.5" />
+                              Authentication Check Failed: {verifyState.result.error || "Not signed in"}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {!isThisAccountActive && (
+                        <button
+                          type="button"
+                          onClick={function () {
+                            handleSelectActiveAccount(accountItem.account_name);
+                          }}
+                          className="px-2.5 py-1 rounded bg-muted hover:bg-muted/80 text-[11px] font-semibold text-foreground border border-border transition-colors cursor-pointer"
+                        >
+                          Use This Account
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={function () {
+                          handleVerifyAccount(accountItem.account_name);
+                        }}
+                        disabled={verifyState && verifyState.isVerifying}
+                        className="flex items-center gap-1 px-2.5 py-1 rounded bg-muted hover:bg-muted/80 text-[11px] font-medium text-foreground border border-border transition-colors cursor-pointer"
+                      >
+                        <RefreshCw className={"w-3 h-3 " + (verifyState && verifyState.isVerifying ? "animate-spin" : "")} />
+                        <span>{verifyState && verifyState.isVerifying ? "Testing..." : "Test Auth"}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={function () {
+                          handleDeleteAccount(accountItem.account_name);
+                        }}
+                        className="p-1 rounded text-muted-foreground hover:text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                        title="Delete cookie file"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
@@ -203,6 +629,7 @@ export function SettingsPage(props: SettingsPageProps) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Headless Mode Toggle */}
             <div className="flex items-center justify-between p-3 rounded bg-muted/40 border border-border">
               <div>
                 <span className="text-xs font-medium text-foreground block">Headless Browser</span>
@@ -223,11 +650,12 @@ export function SettingsPage(props: SettingsPageProps) {
               </label>
             </div>
 
+            {/* Real Chrome Profile Toggle */}
             <div className="flex items-center justify-between p-3 rounded bg-muted/40 border border-border">
               <div>
                 <span className="text-xs font-medium text-foreground block">Use Real Chrome Profile</span>
                 <span className="text-[10px] text-muted-foreground">
-                  Clones default profile to retain logged-in X.com session
+                  Clones local default profile when running on desktop
                 </span>
               </div>
               <label className="relative inline-flex items-center cursor-pointer">
@@ -236,6 +664,34 @@ export function SettingsPage(props: SettingsPageProps) {
                   checked={formState.use_real_chrome === "true"}
                   onChange={function (e) {
                     handleFieldChange("use_real_chrome", e.target.checked ? "true" : "false");
+                  }}
+                  className="sr-only peer"
+                />
+                <div className="w-9 h-5 bg-muted-foreground/30 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+              </label>
+            </div>
+
+            {/* Ask for Login Feature Toggle (User-requested: disabled by default) */}
+            <div className="flex items-center justify-between p-3 rounded bg-muted/40 border border-border md:col-span-2">
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-medium text-foreground block">
+                    Interactive "Ask for Login" Prompt
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-muted text-muted-foreground border border-border">
+                    OPTIONAL
+                  </span>
+                </div>
+                <span className="text-[10px] text-muted-foreground">
+                  When enabled, pops up a visible Chrome window and pauses for manual login if unauthenticated. Leave <strong>DISABLED (default)</strong> on headless servers to avoid blocking runs.
+                </span>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formState.ask_for_login_enabled === "true"}
+                  onChange={function (e) {
+                    handleFieldChange("ask_for_login_enabled", e.target.checked ? "true" : "false");
                   }}
                   className="sr-only peer"
                 />
@@ -310,6 +766,183 @@ export function SettingsPage(props: SettingsPageProps) {
           </button>
         </div>
       </form>
+
+      {/* Export Cookies Modal */}
+      {isExportModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in-50">
+          <div className="bg-card border border-border rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <div className="flex items-center gap-2">
+                <Download className="w-4 h-4 text-blue-500" />
+                <h4 className="text-sm font-bold text-foreground">Export Cookies from Browser</h4>
+              </div>
+              <button
+                type="button"
+                onClick={function () {
+                  setIsExportModalOpen(false);
+                }}
+                className="p-1 rounded text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              Extracts decrypted session cookies from your active Chrome profile and saves them to{" "}
+              <code className="text-foreground font-mono font-bold">cookies/{exportAccountNameInput}.json</code>.
+            </p>
+
+            <form onSubmit={handleExportSubmit} className="space-y-4">
+              <div>
+                <label className="block text-[11px] font-medium text-muted-foreground mb-1.5">
+                  Account Identifier / Label
+                </label>
+                <input
+                  type="text"
+                  value={exportAccountNameInput}
+                  onChange={function (e) {
+                    setExportAccountNameInput(e.target.value);
+                  }}
+                  placeholder="e.g. account_default or x_osint_account"
+                  required
+                  className="w-full px-3 py-2 rounded bg-background border border-border text-xs text-foreground outline-none focus:border-primary transition-colors font-mono"
+                />
+              </div>
+
+              {exportFeedbackMessage && (
+                <div className="p-3 rounded bg-muted/50 border border-border text-xs font-medium text-foreground">
+                  {exportFeedbackMessage}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={function () {
+                    setIsExportModalOpen(false);
+                  }}
+                  className="px-4 py-2 rounded bg-muted hover:bg-muted/80 text-xs font-medium text-foreground transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isExportingCookies}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {isExportingCookies ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Exporting...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Start Export</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Import Cookies Modal */}
+      {isImportModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in-50">
+          <div className="bg-card border border-border rounded-xl shadow-2xl max-w-lg w-full p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <div className="flex items-center gap-2">
+                <Upload className="w-4 h-4 text-emerald-500" />
+                <h4 className="text-sm font-bold text-foreground">Import Cookie JSON</h4>
+              </div>
+              <button
+                type="button"
+                onClick={function () {
+                  setIsImportModalOpen(false);
+                }}
+                className="p-1 rounded text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              Paste cookies exported from browser extensions (e.g. <em>Cookie-Editor</em>) or another machine. Both flat cookie arrays and standard storage_state format are accepted.
+            </p>
+
+            <form onSubmit={handleImportSubmit} className="space-y-4">
+              <div>
+                <label className="block text-[11px] font-medium text-muted-foreground mb-1.5">
+                  Account Name
+                </label>
+                <input
+                  type="text"
+                  value={importAccountNameInput}
+                  onChange={function (e) {
+                    setImportAccountNameInput(e.target.value);
+                  }}
+                  placeholder="e.g. account_secondary"
+                  required
+                  className="w-full px-3 py-2 rounded bg-background border border-border text-xs text-foreground outline-none focus:border-primary transition-colors font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-medium text-muted-foreground mb-1.5">
+                  Paste JSON Cookies
+                </label>
+                <textarea
+                  rows={7}
+                  value={importJsonContentInput}
+                  onChange={function (e) {
+                    setImportJsonContentInput(e.target.value);
+                  }}
+                  placeholder="[ { &quot;name&quot;: &quot;auth_token&quot;, &quot;value&quot;: &quot;...&quot;, &quot;domain&quot;: &quot;.x.com&quot; }, ... ]"
+                  required
+                  className="w-full px-3 py-2 rounded bg-background border border-border text-xs text-foreground outline-none focus:border-primary transition-colors font-mono text-[11px]"
+                />
+              </div>
+
+              {importFeedbackMessage && (
+                <div className="p-3 rounded bg-muted/50 border border-border text-xs font-medium text-foreground">
+                  {importFeedbackMessage}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={function () {
+                    setIsImportModalOpen(false);
+                  }}
+                  className="px-4 py-2 rounded bg-muted hover:bg-muted/80 text-xs font-medium text-foreground transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isImportingCookies}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {isImportingCookies ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Importing...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Save & Activate</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

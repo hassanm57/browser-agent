@@ -17,7 +17,8 @@ import {
   AlertCircle,
   RefreshCw,
   X,
-  Plus
+  Plus,
+  Download
 } from "lucide-react";
 
 interface SettingsPageProps {
@@ -172,6 +173,32 @@ export function SettingsPage(props: SettingsPageProps) {
       .catch(function (error) {
         console.error("Failed to delete cookie account:", error);
       });
+  }
+
+  function handleDownloadCookies(targetAccountName?: string) {
+    let accountToDownload = targetAccountName;
+    if (!accountToDownload) {
+      // If no explicit account is specified, download the currently active/selected account
+      for (let index = 0; index < cookieAccountsList.length; index++) {
+        if (cookieAccountsList[index].is_active) {
+          accountToDownload = cookieAccountsList[index].account_name;
+          break;
+        }
+      }
+    }
+
+    let downloadUrl = apiBaseUrl + "/api/cookies/download";
+    if (accountToDownload) {
+      downloadUrl = apiBaseUrl + "/api/cookies/" + encodeURIComponent(accountToDownload) + "/download";
+    }
+
+    // Trigger browser download by creating and clicking a temporary anchor link
+    const temporaryAnchorElement = document.createElement("a");
+    temporaryAnchorElement.href = downloadUrl;
+    temporaryAnchorElement.setAttribute("download", "");
+    document.body.appendChild(temporaryAnchorElement);
+    temporaryAnchorElement.click();
+    document.body.removeChild(temporaryAnchorElement);
   }
 
   function handleVerifyAccount(targetAccountName: string) {
@@ -446,6 +473,19 @@ export function SettingsPage(props: SettingsPageProps) {
               <Upload className="w-3.5 h-3.5" />
               <span>Import JSON</span>
             </button>
+
+            <button
+              type="button"
+              onClick={function () {
+                handleDownloadCookies();
+              }}
+              disabled={cookieAccountsList.length === 0}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-muted hover:bg-muted/80 border border-border text-xs font-semibold text-foreground transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Download cookies and backup files (.json & .bak) as a ZIP for the selected account"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Download Cookies</span>
+            </button>
           </div>
         </div>
 
@@ -575,6 +615,17 @@ export function SettingsPage(props: SettingsPageProps) {
                       >
                         <RefreshCw className={"w-3 h-3 " + (verifyState && verifyState.isVerifying ? "animate-spin" : "")} />
                         <span>{verifyState && verifyState.isVerifying ? "Checking..." : "Test Auth"}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={function () {
+                          handleDownloadCookies(accountItem.account_name);
+                        }}
+                        className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                        title={"Download " + accountItem.account_name + " (.json and .bak) as ZIP"}
+                      >
+                        <Download className="w-3.5 h-3.5" />
                       </button>
 
                       <button

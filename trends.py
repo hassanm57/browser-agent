@@ -90,20 +90,32 @@ def get_sentence_transformer_model():
     global global_sentence_transformer_model_instance
     global global_sentence_transformer_attempted
 
-    if global_sentence_transformer_attempted:
+    if global_sentence_transformer_model_instance is not None:
         return global_sentence_transformer_model_instance
 
-    global_sentence_transformer_attempted = True
-
-    if not SENTENCE_TRANSFORMERS_AVAILABLE:
+    if global_sentence_transformer_attempted:
         return None
 
+    if not SENTENCE_TRANSFORMERS_AVAILABLE:
+        global_sentence_transformer_attempted = True
+        return None
+
+    # Step 1: Attempt to load from offline local cache first (instant & reliable)
+    try:
+        loaded_model = SentenceTransformer("all-MiniLM-L6-v2", local_files_only=True)
+        global_sentence_transformer_model_instance = loaded_model
+        return global_sentence_transformer_model_instance
+    except Exception:
+        pass
+
+    # Step 2: Fall back to online loading if offline cache is not found
     try:
         loaded_model = SentenceTransformer("all-MiniLM-L6-v2")
         global_sentence_transformer_model_instance = loaded_model
         return global_sentence_transformer_model_instance
     except Exception as model_load_error:
         print("Warning: Failed to load SentenceTransformer model:", model_load_error)
+        global_sentence_transformer_attempted = True
         global_sentence_transformer_model_instance = None
         return None
 
@@ -9485,188 +9497,8 @@ def run_country_hot_news_pipeline():
         print("")
 
 
-def compute_procedural_2d_semantic_projections(
-    document_texts_list: List[str],
-    canvas_minimum_x: float = 70.0,
-    canvas_maximum_x: float = 930.0,
-    canvas_minimum_y: float = 70.0,
-    canvas_maximum_y: float = 630.0
-) -> Tuple[List[Tuple[float, float]], List[Tuple[float, float]]]:
-    # Projects text documents into 2D coordinates (PCA and t-SNE/Manifold)
-    # using pure numpy SVD and force-directed graph relaxation.
-    # Runs entirely in procedural Python/numpy without depending on scikit-learn or scipy.
-    import re
-    import math
-
-    total_document_count = len(document_texts_list)
-    if total_document_count == 0:
-        return [], []
-
-    if total_document_count == 1:
-        center_x = round((canvas_minimum_x + canvas_maximum_x) / 2.0, 2)
-        center_y = round((canvas_minimum_y + canvas_maximum_y) / 2.0, 2)
-        return [(center_x, center_y)], [(center_x, center_y)]
-
-    if total_document_count == 2:
-        center_y = round((canvas_minimum_y + canvas_maximum_y) / 2.0, 2)
-        p1 = (round(canvas_minimum_x + 120.0, 2), center_y)
-        p2 = (round(canvas_maximum_x - 120.0, 2), center_y)
-        return [p1, p2], [p1, p2]
-
-    # Tokenize each document into lowercase alphabetic words of length >= 3
-    tokenized_documents_list = []
-    word_document_frequency_map = {}
-
-    for doc_index in range(total_document_count):
-        raw_text = str(document_texts_list[doc_index]).lower()
-        words_found = re.findall(r"\b[a-zA-Z]{3,}\b", raw_text)
-        tokenized_documents_list.append(words_found)
-
-        unique_words_in_doc = set(words_found)
-        for single_word in unique_words_in_doc:
-            if single_word not in word_document_frequency_map:
-                word_document_frequency_map[single_word] = 0
-            word_document_frequency_map[single_word] = word_document_frequency_map[single_word] + 1
-
-    # Filter vocabulary: words appearing in at least 2 documents and under 85% of documents
-    minimum_doc_frequency = 2 if total_document_count >= 10 else 1
-    max_doc_frequency_threshold = int(total_document_count * 0.85)
-    feature_vocabulary_list = []
-    feature_word_to_index_map = {}
-
-    for word_token in word_document_frequency_map:
-        doc_count = word_document_frequency_map[word_token]
-        if doc_count >= minimum_doc_frequency and doc_count < max_doc_frequency_threshold:
-            feature_word_to_index_map[word_token] = len(feature_vocabulary_list)
-            feature_vocabulary_list.append(word_token)
-
-    total_features_count = len(feature_vocabulary_list)
-    if total_features_count < 2:
-        feature_vocabulary_list = []
-        feature_word_to_index_map = {}
-        for word_token in word_document_frequency_map:
-            feature_word_to_index_map[word_token] = len(feature_vocabulary_list)
-            feature_vocabulary_list.append(word_token)
-        total_features_count = len(feature_vocabulary_list)
-
-    if total_features_count == 0:
-        # Fallback to deterministic organic sunflower spiral if vocabulary is empty
-        sunflower_points = []
-        for doc_index in range(total_document_count):
-            angle = (doc_index * 137.508) * (math.pi / 180.0)
-            radius = math.sqrt(float(doc_index + 1)) / math.sqrt(float(total_document_count))
-            px = 500.0 + (380.0 * radius * math.cos(angle))
-            py = 350.0 + (250.0 * radius * math.sin(angle))
-            sunflower_points.append((round(px, 2), round(py, 2)))
-        return sunflower_points, sunflower_points
-
-    # Construct TF-IDF matrix
-    tfidf_feature_matrix = np.zeros((total_document_count, total_features_count), dtype=np.float32)
-    idf_weights_array = np.zeros(total_features_count, dtype=np.float32)
-
-    for feature_index in range(total_features_count):
-        feature_word = feature_vocabulary_list[feature_index]
-        doc_freq = word_document_frequency_map[feature_word]
-        idf_weights_array[feature_index] = math.log((float(total_document_count) + 1.0) / (float(doc_freq) + 1.0)) + 1.0
-
-    for doc_index in range(total_document_count):
-        word_counts = {}
-        words_in_doc = tokenized_documents_list[doc_index]
-        for single_word in words_in_doc:
-            if single_word in feature_word_to_index_map:
-                if single_word not in word_counts:
-                    word_counts[single_word] = 0
-                word_counts[single_word] = word_counts[single_word] + 1
-
-        for single_word in word_counts:
-            col_index = feature_word_to_index_map[single_word]
-            raw_tf = float(word_counts[single_word])
-            sublinear_tf = 1.0 + math.log(raw_tf)
-            tfidf_feature_matrix[doc_index, col_index] = sublinear_tf * idf_weights_array[col_index]
-
-    # Normalize rows to unit Euclidean length
-    row_norms = np.linalg.norm(tfidf_feature_matrix, axis=1, keepdims=True)
-    row_norms[row_norms == 0.0] = 1.0
-    normalized_tfidf_matrix = tfidf_feature_matrix / row_norms
-
-    # PCA 2D Projection: center matrix and extract top 2 singular vectors
-    mean_feature_vector = np.mean(normalized_tfidf_matrix, axis=0)
-    centered_tfidf_matrix = normalized_tfidf_matrix - mean_feature_vector
-
-    pca_coordinates_2d = np.zeros((total_document_count, 2), dtype=np.float64)
-    try:
-        left_u, singular_s, right_vt = np.linalg.svd(centered_tfidf_matrix, full_matrices=False)
-        if right_vt.shape[0] >= 2:
-            pca_coordinates_2d = centered_tfidf_matrix @ right_vt[:2, :].T
-        elif right_vt.shape[0] == 1:
-            pca_coordinates_2d[:, 0] = (centered_tfidf_matrix @ right_vt[0:1, :].T).flatten()
-            pca_coordinates_2d[:, 1] = np.random.uniform(-0.1, 0.1, total_document_count)
-    except Exception:
-        for doc_index in range(total_document_count):
-            angle = (doc_index * 137.508) * (math.pi / 180.0)
-            radius = math.sqrt(float(doc_index + 1))
-            pca_coordinates_2d[doc_index, 0] = radius * math.cos(angle)
-            pca_coordinates_2d[doc_index, 1] = radius * math.sin(angle)
-
-    # Manifold / t-SNE Non-Linear Projection:
-    # Initialize from PCA coordinates and run force-directed semantic relaxation
-    manifold_coordinates_2d = np.copy(pca_coordinates_2d)
-    pca_std = np.std(pca_coordinates_2d, axis=0)
-    if pca_std[0] < 1e-4 or pca_std[1] < 1e-4:
-        for doc_index in range(total_document_count):
-            angle = (doc_index * 137.508) * (math.pi / 180.0)
-            radius = math.sqrt(float(doc_index + 1)) * 0.1
-            manifold_coordinates_2d[doc_index, 0] = radius * math.cos(angle)
-            manifold_coordinates_2d[doc_index, 1] = radius * math.sin(angle)
-
-    # Pairwise semantic cosine similarity matrix
-    similarity_matrix = normalized_tfidf_matrix @ normalized_tfidf_matrix.T
-    similarity_matrix = np.clip(similarity_matrix, 0.0, 1.0)
-    np.fill_diagonal(similarity_matrix, 0.0)
-
-    # 35 iterations of vectorized force-directed relaxation
-    for iteration_step in range(35):
-        coord_differences = manifold_coordinates_2d[:, np.newaxis, :] - manifold_coordinates_2d[np.newaxis, :, :]
-        squared_distances = np.sum(coord_differences ** 2, axis=-1) + 1e-4
-        euclidean_distances = np.sqrt(squared_distances)
-
-        # Repulsion force: keeps nodes separated
-        repulsion_weights = 1.0 / (squared_distances + 0.01)
-        np.fill_diagonal(repulsion_weights, 0.0)
-        repulsion_forces = np.sum(coord_differences * repulsion_weights[:, :, np.newaxis], axis=1)
-
-        # Attraction force: draws semantically related topics closer
-        attraction_weights = similarity_matrix * euclidean_distances
-        attraction_forces = np.sum(-coord_differences * attraction_weights[:, :, np.newaxis], axis=1)
-
-        net_forces = (0.28 * repulsion_forces) + (0.72 * attraction_forces)
-        max_step_limit = 0.15 * (1.0 - (float(iteration_step) / 35.0))
-        net_forces = np.clip(net_forces * 0.06, -max_step_limit, max_step_limit)
-        manifold_coordinates_2d = manifold_coordinates_2d + net_forces
-
-    # Scale coordinates to the canvas viewport
-    def scale_coordinates_to_canvas(coords_array):
-        x_col = coords_array[:, 0]
-        y_col = coords_array[:, 1]
-        x_min, x_max = float(np.min(x_col)), float(np.max(x_col))
-        y_min, y_max = float(np.min(y_col)), float(np.max(y_col))
-        spread_x = x_max - x_min if (x_max - x_min) > 1e-6 else 1.0
-        spread_y = y_max - y_min if (y_max - y_min) > 1e-6 else 1.0
-
-        scaled_list = []
-        for row_index in range(len(coords_array)):
-            scaled_x = canvas_minimum_x + ((coords_array[row_index, 0] - x_min) / spread_x) * (canvas_maximum_x - canvas_minimum_x)
-            scaled_y = canvas_minimum_y + ((coords_array[row_index, 1] - y_min) / spread_y) * (canvas_maximum_y - canvas_minimum_y)
-            scaled_list.append((round(float(scaled_x), 2), round(float(scaled_y), 2)))
-        return scaled_list
-
-    final_pca_points = scale_coordinates_to_canvas(pca_coordinates_2d)
-    final_manifold_points = scale_coordinates_to_canvas(manifold_coordinates_2d)
-    return final_pca_points, final_manifold_points
-
-
 def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_sources_dictionary=None):
-    # Processes story clusters from raw sources into 2D coordinates for interactive visualization
+    # This function processes story clusters from raw sources into 2D coordinates for interactive visualization
     if raw_sources_dictionary is None:
         target_file_path = raw_sources_file_path
         if target_file_path is None:
@@ -9726,35 +9558,9 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
     # Build headline to metadata mapping
     headline_sources_metadata_map = raw_sources_dictionary.get("headline_sources_metadata", {})
 
-    # Build text descriptions for each cluster for semantic spatial projection
-    cluster_texts_for_projection = []
-    for cluster_item in story_clusters_list:
-        rep_headline = cluster_item.get("representative_headline", "")
-        entities_dict = cluster_item.get("extracted_entities", {})
-        entity_token_list = []
-        for entity_key in ["countries", "organizations", "persons", "hardware_and_pacts", "cities"]:
-            for single_token in entities_dict.get(entity_key, []):
-                entity_token_list.append(str(single_token))
-        combined_text = rep_headline
-        if len(entity_token_list) > 0:
-            combined_text = combined_text + " " + " ".join(entity_token_list)
-        cluster_texts_for_projection.append(combined_text)
-
-    # Compute 2D semantic coordinates for all clusters across the canvas
-    cluster_pca_points, cluster_manifold_points = compute_procedural_2d_semantic_projections(
-        document_texts_list=cluster_texts_for_projection,
-        canvas_minimum_x=70.0,
-        canvas_maximum_x=930.0,
-        canvas_minimum_y=70.0,
-        canvas_maximum_y=630.0
-    )
-
+    # Flatten all articles across all story clusters
     flat_articles_list = []
     source_article_counts = {}
-    output_clusters_list = []
-    multi_source_clusters_counter = 0
-
-    import math
 
     for cluster_index in range(len(story_clusters_list)):
         current_cluster_item = story_clusters_list[cluster_index]
@@ -9762,22 +9568,12 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
         representative_headline_text = current_cluster_item.get("representative_headline", "")
         is_multi_source_cluster = current_cluster_item.get("multi_source", False)
         articles_in_current_cluster = current_cluster_item.get("articles", [])
-        number_of_member_articles = len(articles_in_current_cluster)
 
-        # Retrieve projected cluster centroid coordinates
-        cluster_pca_x = cluster_pca_points[cluster_index][0]
-        cluster_pca_y = cluster_pca_points[cluster_index][1]
-        cluster_tsne_x = cluster_manifold_points[cluster_index][0]
-        cluster_tsne_y = cluster_manifold_points[cluster_index][1]
-
-        # Assign a distinct color using golden ratio hue distribution
+        # Assign a distinct color to each cluster using the golden ratio hue distribution
         calculated_hue_value = (int(cluster_identifier) * 137.508) % 360
         cluster_color_string = f"hsl({calculated_hue_value:.1f}, 75%, 55%)"
 
-        unique_sources_in_cluster = []
-        cluster_article_records = []
-
-        for article_index in range(number_of_member_articles):
+        for article_index in range(len(articles_in_current_cluster)):
             raw_article_dictionary = articles_in_current_cluster[article_index]
             article_headline_string = raw_article_dictionary.get("headline", "").strip()
             if not article_headline_string:
@@ -9808,13 +9604,12 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
                 if source_key_lower in sources_url_lookup_map:
                     article_url_string = sources_url_lookup_map[source_key_lower]
 
+            # Track source article counts
             if article_source_name not in source_article_counts:
                 source_article_counts[article_source_name] = 0
             source_article_counts[article_source_name] = source_article_counts[article_source_name] + 1
 
-            if article_source_name not in unique_sources_in_cluster:
-                unique_sources_in_cluster.append(article_source_name)
-
+            # Attach extracted entities if available from raw article
             article_extracted_entities = raw_article_dictionary.get("extracted_entities", {
                 "cities": [],
                 "countries": [],
@@ -9823,22 +9618,7 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
                 "hardware_and_pacts": []
             })
 
-            # Calculate individual article coordinates:
-            # Single-article clusters sit at centroid; multi-article clusters form an organic satellite orbit
-            if number_of_member_articles == 1:
-                art_pca_x = cluster_pca_x
-                art_pca_y = cluster_pca_y
-                art_tsne_x = cluster_tsne_x
-                art_tsne_y = cluster_tsne_y
-            else:
-                orbit_angle = (2.0 * math.pi * float(article_index)) / float(number_of_member_articles)
-                orbit_radius = 16.0 + (float(article_index % 3) * 4.0)
-                art_pca_x = round(cluster_pca_x + orbit_radius * math.cos(orbit_angle), 2)
-                art_pca_y = round(cluster_pca_y + orbit_radius * math.sin(orbit_angle), 2)
-                art_tsne_x = round(cluster_tsne_x + orbit_radius * math.cos(orbit_angle), 2)
-                art_tsne_y = round(cluster_tsne_y + orbit_radius * math.sin(orbit_angle), 2)
-
-            article_entry = {
+            flat_articles_list.append({
                 "article_id": f"cluster_{cluster_identifier}_article_{article_index}",
                 "headline": article_headline_string,
                 "source_name": article_source_name,
@@ -9848,25 +9628,265 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
                 "representative_headline": representative_headline_text,
                 "cluster_color": cluster_color_string,
                 "multi_source": is_multi_source_cluster,
-                "extracted_entities": article_extracted_entities,
-                "pca_x": art_pca_x,
-                "pca_y": art_pca_y,
-                "tsne_x": art_tsne_x,
-                "tsne_y": art_tsne_y,
-                "x": art_tsne_x,
-                "y": art_tsne_y
-            }
-            cluster_article_records.append(article_entry)
-            flat_articles_list.append(article_entry)
+                "extracted_entities": article_extracted_entities
+            })
 
-        if len(cluster_article_records) == 0:
+    total_articles_count = len(flat_articles_list)
+    if total_articles_count == 0:
+        return {
+            "total_clusters": 0,
+            "total_articles": 0,
+            "multi_source_clusters_count": 0,
+            "clusters": [],
+            "articles": [],
+            "sources_summary": []
+        }
+
+    # Extract all headline text strings for vectorization and projection
+    headline_texts_for_projection = []
+    for article_item in flat_articles_list:
+        text_entry = article_item["headline"]
+        if article_item.get("summary") and len(article_item["summary"].strip()) > 15:
+            text_entry = text_entry + ". " + article_item["summary"].strip()[:150]
+        headline_texts_for_projection.append(text_entry)
+
+    # Compute 2D projections via SentenceTransformer dense embeddings and t-SNE / PCA
+    raw_pca_coordinates = []
+    raw_tsne_coordinates = []
+
+    sentence_model = get_sentence_transformer_model()
+    use_dense_projection = sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE and total_articles_count >= 3
+
+    if use_dense_projection:
+        try:
+            dense_semantic_vectors = sentence_model.encode(
+                headline_texts_for_projection,
+                normalize_embeddings=True,
+                show_progress_bar=False
+            )
+
+            # Compute PCA coordinates from dense semantic vectors
+            pca_model = PCA(n_components=2, random_state=42)
+            raw_pca_coordinates = pca_model.fit_transform(dense_semantic_vectors)
+
+            # Compute t-SNE coordinates from dense semantic vectors
+            perplexity_setting = min(30, max(5, total_articles_count // 10))
+            tsne_model = TSNE(
+                n_components=2,
+                perplexity=perplexity_setting,
+                random_state=42,
+                init="pca",
+                learning_rate="auto"
+            )
+            raw_tsne_coordinates = tsne_model.fit_transform(dense_semantic_vectors)
+        except Exception as dense_error:
+            print("Notice: Dense projection calculation failed, falling back to TF-IDF:", dense_error)
+            use_dense_projection = False
+
+    if not use_dense_projection and SKLEARN_AVAILABLE and total_articles_count >= 3:
+        try:
+            tfidf_vectorizer = TfidfVectorizer(stop_words="english", min_df=1, ngram_range=(1, 2))
+            tfidf_matrix = tfidf_vectorizer.fit_transform(headline_texts_for_projection)
+
+            pca_model = PCA(n_components=2, random_state=42)
+            dense_tfidf_matrix = tfidf_matrix.toarray()
+            raw_pca_coordinates = pca_model.fit_transform(dense_tfidf_matrix)
+
+            max_components = min(30, tfidf_matrix.shape[1] - 1)
+            if max_components >= 2:
+                truncated_svd_model = TruncatedSVD(n_components=max_components, random_state=42)
+                reduced_feature_matrix = truncated_svd_model.fit_transform(tfidf_matrix)
+            else:
+                reduced_feature_matrix = dense_tfidf_matrix
+
+            perplexity_setting = min(30, max(5, total_articles_count // 10))
+            tsne_model = TSNE(
+                n_components=2,
+                perplexity=perplexity_setting,
+                random_state=42,
+                init="pca",
+                learning_rate="auto"
+            )
+            raw_tsne_coordinates = tsne_model.fit_transform(reduced_feature_matrix)
+        except Exception as error_message:
+            print("Error during fallback projection calculation:", error_message)
+            raw_pca_coordinates = []
+            raw_tsne_coordinates = []
+
+    # Pure numpy SVD fallback if both dense model and scikit-learn fail
+    if (len(raw_pca_coordinates) == 0 or len(raw_tsne_coordinates) == 0) and total_articles_count >= 2:
+        try:
+            import math
+            import re
+            tokenized_words_list = []
+            vocabulary_dictionary = {}
+            for single_headline in headline_texts_for_projection:
+                tokens = re.findall(r"\b[a-zA-Z]{3,}\b", single_headline.lower())
+                tokenized_words_list.append(tokens)
+                for t in set(tokens):
+                    vocabulary_dictionary[t] = vocabulary_dictionary.get(t, 0) + 1
+
+            filtered_vocab = [w for w in vocabulary_dictionary if vocabulary_dictionary[w] >= 1]
+            vocab_index = {w: idx for idx, w in enumerate(filtered_vocab)}
+            feature_count = len(filtered_vocab)
+
+            if feature_count >= 2:
+                tfidf_arr = np.zeros((total_articles_count, feature_count), dtype=np.float32)
+                for doc_idx, tokens in enumerate(tokenized_words_list):
+                    for t in tokens:
+                        if t in vocab_index:
+                            col = vocab_index[t]
+                            tfidf_arr[doc_idx, col] = tfidf_arr[doc_idx, col] + 1.0
+
+                row_sums = np.linalg.norm(tfidf_arr, axis=1, keepdims=True)
+                row_sums[row_sums == 0] = 1.0
+                tfidf_arr = tfidf_arr / row_sums
+
+                centered = tfidf_arr - np.mean(tfidf_arr, axis=0)
+                u_mat, s_vals, vt_mat = np.linalg.svd(centered, full_matrices=False)
+                if vt_mat.shape[0] >= 2:
+                    raw_pca_coordinates = centered @ vt_mat[:2, :].T
+                    raw_tsne_coordinates = np.copy(raw_pca_coordinates)
+        except Exception:
+            pass
+
+    # Helper function to normalize 2D coordinates to canvas boundaries
+    def normalize_coordinates_array(coordinates_array, canvas_minimum_x=70.0, canvas_maximum_x=930.0, canvas_minimum_y=70.0, canvas_maximum_y=630.0):
+        if len(coordinates_array) == 0:
+            return []
+
+        minimum_x_value = float(coordinates_array[0][0])
+        maximum_x_value = float(coordinates_array[0][0])
+        minimum_y_value = float(coordinates_array[0][1])
+        maximum_y_value = float(coordinates_array[0][1])
+
+        for row_index in range(len(coordinates_array)):
+            current_x = float(coordinates_array[row_index][0])
+            current_y = float(coordinates_array[row_index][1])
+            if current_x < minimum_x_value:
+                minimum_x_value = current_x
+            if current_x > maximum_x_value:
+                maximum_x_value = current_x
+            if current_y < minimum_y_value:
+                minimum_y_value = current_y
+            if current_y > maximum_y_value:
+                maximum_y_value = current_y
+
+        spread_x = maximum_x_value - minimum_x_value
+        if spread_x == 0:
+            spread_x = 1.0
+
+        spread_y = maximum_y_value - minimum_y_value
+        if spread_y == 0:
+            spread_y = 1.0
+
+        normalized_result_list = []
+        for row_index in range(len(coordinates_array)):
+            current_x = float(coordinates_array[row_index][0])
+            current_y = float(coordinates_array[row_index][1])
+            scaled_x = canvas_minimum_x + ((current_x - minimum_x_value) / spread_x) * (canvas_maximum_x - canvas_minimum_x)
+            scaled_y = canvas_minimum_y + ((current_y - minimum_y_value) / spread_y) * (canvas_maximum_y - canvas_minimum_y)
+            normalized_result_list.append((round(scaled_x, 2), round(scaled_y, 2)))
+
+        return normalized_result_list
+
+    normalized_pca_points = normalize_coordinates_array(raw_pca_coordinates)
+    normalized_tsne_points = normalize_coordinates_array(raw_tsne_coordinates)
+
+    # Attach coordinates to articles
+    for article_index in range(total_articles_count):
+        article_data = flat_articles_list[article_index]
+
+        if len(normalized_pca_points) > article_index:
+            article_data["pca_x"] = normalized_pca_points[article_index][0]
+            article_data["pca_y"] = normalized_pca_points[article_index][1]
+        else:
+            # Deterministic organic sunflower spiral fallback (never a rigid rectangle)
+            import math
+            angle = (article_index * 137.508) * (math.pi / 180.0)
+            radius = (math.sqrt(float(article_index + 1)) / math.sqrt(float(total_articles_count))) * 350.0
+            article_data["pca_x"] = round(500.0 + radius * math.cos(angle), 2)
+            article_data["pca_y"] = round(350.0 + radius * math.sin(angle), 2)
+
+        if len(normalized_tsne_points) > article_index:
+            article_data["tsne_x"] = normalized_tsne_points[article_index][0]
+            article_data["tsne_y"] = normalized_tsne_points[article_index][1]
+        else:
+            article_data["tsne_x"] = article_data["pca_x"]
+            article_data["tsne_y"] = article_data["pca_y"]
+
+        # Default x and y coordinates set to t-SNE projection
+        article_data["x"] = article_data["tsne_x"]
+        article_data["y"] = article_data["tsne_y"]
+
+    # Group articles by cluster to compute cluster centroids and summary objects
+    articles_grouped_by_cluster_id = {}
+    for article_record in flat_articles_list:
+        cluster_id_value = article_record["cluster_id"]
+        if cluster_id_value not in articles_grouped_by_cluster_id:
+            articles_grouped_by_cluster_id[cluster_id_value] = []
+        articles_grouped_by_cluster_id[cluster_id_value].append(article_record)
+
+    # Subtle micro-offset for identical coordinates within the same cluster so they don't completely eclipse each other in All Articles view
+    for cluster_id_key in articles_grouped_by_cluster_id:
+        member_articles = articles_grouped_by_cluster_id[cluster_id_key]
+        if len(member_articles) > 1:
+            for member_idx in range(len(member_articles)):
+                if member_idx > 0:
+                    import math
+                    jitter_angle = (2.0 * math.pi * float(member_idx)) / float(len(member_articles))
+                    jitter_dist = 4.0
+                    member_articles[member_idx]["tsne_x"] = round(member_articles[member_idx]["tsne_x"] + jitter_dist * math.cos(jitter_angle), 2)
+                    member_articles[member_idx]["tsne_y"] = round(member_articles[member_idx]["tsne_y"] + jitter_dist * math.sin(jitter_angle), 2)
+                    member_articles[member_idx]["pca_x"] = round(member_articles[member_idx]["pca_x"] + jitter_dist * math.cos(jitter_angle), 2)
+                    member_articles[member_idx]["pca_y"] = round(member_articles[member_idx]["pca_y"] + jitter_dist * math.sin(jitter_angle), 2)
+                    member_articles[member_idx]["x"] = member_articles[member_idx]["tsne_x"]
+                    member_articles[member_idx]["y"] = member_articles[member_idx]["tsne_y"]
+
+    output_clusters_list = []
+    multi_source_clusters_counter = 0
+
+    for cluster_index in range(len(story_clusters_list)):
+        raw_cluster_item = story_clusters_list[cluster_index]
+        cluster_id_key = raw_cluster_item.get("cluster_id", cluster_index)
+        representative_headline_string = raw_cluster_item.get("representative_headline", "")
+        articles_belonging_to_cluster = articles_grouped_by_cluster_id.get(cluster_id_key, [])
+
+        if len(articles_belonging_to_cluster) == 0:
             continue
 
-        is_multi_source = (len(unique_sources_in_cluster) >= 2 or len(cluster_article_records) >= 2)
+        cluster_color = articles_belonging_to_cluster[0]["cluster_color"]
+
+        # Collect unique sources in this cluster
+        unique_sources_in_cluster = []
+        for single_article in articles_belonging_to_cluster:
+            source_name_item = single_article["source_name"]
+            if source_name_item not in unique_sources_in_cluster:
+                unique_sources_in_cluster.append(source_name_item)
+
+        is_multi_source = (len(unique_sources_in_cluster) >= 2 or len(articles_belonging_to_cluster) >= 2)
         if is_multi_source:
             multi_source_clusters_counter = multi_source_clusters_counter + 1
 
-        cluster_extracted_entities = current_cluster_item.get("extracted_entities", {
+        # Calculate cluster centroid coordinates by averaging member coordinates
+        accumulated_pca_x = 0.0
+        accumulated_pca_y = 0.0
+        accumulated_tsne_x = 0.0
+        accumulated_tsne_y = 0.0
+
+        for single_article in articles_belonging_to_cluster:
+            accumulated_pca_x = accumulated_pca_x + single_article["pca_x"]
+            accumulated_pca_y = accumulated_pca_y + single_article["pca_y"]
+            accumulated_tsne_x = accumulated_tsne_x + single_article["tsne_x"]
+            accumulated_tsne_y = accumulated_tsne_y + single_article["tsne_y"]
+
+        number_of_member_articles = len(articles_belonging_to_cluster)
+        centroid_pca_x = round(accumulated_pca_x / float(number_of_member_articles), 2)
+        centroid_pca_y = round(accumulated_pca_y / float(number_of_member_articles), 2)
+        centroid_tsne_x = round(accumulated_tsne_x / float(number_of_member_articles), 2)
+        centroid_tsne_y = round(accumulated_tsne_y / float(number_of_member_articles), 2)
+
+        cluster_extracted_entities = raw_cluster_item.get("extracted_entities", {
             "cities": [],
             "countries": [],
             "persons": [],
@@ -9875,19 +9895,19 @@ def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_s
         })
 
         output_clusters_list.append({
-            "cluster_id": cluster_identifier,
-            "representative_headline": representative_headline_text,
-            "headline_count": len(cluster_article_records),
+            "cluster_id": cluster_id_key,
+            "representative_headline": representative_headline_string,
+            "headline_count": number_of_member_articles,
             "multi_source": is_multi_source,
             "source_names": unique_sources_in_cluster,
-            "color": cluster_color_string,
-            "pca_x": cluster_pca_x,
-            "pca_y": cluster_pca_y,
-            "tsne_x": cluster_tsne_x,
-            "tsne_y": cluster_tsne_y,
-            "x": cluster_tsne_x,
-            "y": cluster_tsne_y,
-            "articles": cluster_article_records,
+            "color": cluster_color,
+            "pca_x": centroid_pca_x,
+            "pca_y": centroid_pca_y,
+            "tsne_x": centroid_tsne_x,
+            "tsne_y": centroid_tsne_y,
+            "x": centroid_tsne_x,
+            "y": centroid_tsne_y,
+            "articles": articles_belonging_to_cluster,
             "extracted_entities": cluster_extracted_entities
         })
 

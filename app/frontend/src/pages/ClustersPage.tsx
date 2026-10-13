@@ -35,9 +35,9 @@ export function ClustersPage(props: ClustersPageProps) {
   // Projection algorithm: PCA vs t-SNE
   const [currentProjectionAlgorithm, setCurrentProjectionAlgorithm] = useState<"tsne" | "pca">("tsne");
 
-  // Filtering state - default to multi-source news stories so page is not cluttered with single articles
+  // Filtering state - all clusters displayed in space by default
   const [searchFilterQuery, setSearchFilterQuery] = useState<string>("");
-  const [isMultiSourceOnlyFilterActive, setIsMultiSourceOnlyFilterActive] = useState<boolean>(true);
+  const [isMultiSourceOnlyFilterActive, setIsMultiSourceOnlyFilterActive] = useState<boolean>(false);
   const [selectedSourceFilterName, setSelectedSourceFilterName] = useState<string>("");
 
   // Interactive selection state

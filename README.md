@@ -24,131 +24,131 @@ Quick REST reference to monitor pipeline status, trigger/cancel runs, retrieve c
   - **Query parameters**: `limit` (integer, default: `10`, range: 1–50)
   - **Description**: Returns curated top news stories categorized across Defense & Military, International / Regional, and Global Intel.
   ```bash
-  curl http://localhost:8000/api/trends
-  curl "http://localhost:8000/api/trends?limit=5"
+  curl http://localhost:8083/api/trends
+  curl "http://localhost:8083/api/trends?limit=5"
   ```
 
 ### 2. Synthesized Keywords
 - **`GET /api/keywords`** (alias: `/api/pipeline/keywords`)
   - **Description**: Returns full structured JSON containing synthesized topics, boolean queries, category tags, terms, and sample tweets:
     ```bash
-    curl http://localhost:8000/api/keywords
+    curl http://localhost:8083/api/keywords
     ```
 - **`GET /api/keywords?flat=true`**
   - **Description**: Returns a clean flat array containing all unique keyword strings for simplified ingestion:
     ```bash
-    curl "http://localhost:8000/api/keywords?flat=true"
+    curl "http://localhost:8083/api/keywords?flat=true"
     ```
 - **`GET /api/keywords/csv`**
   - **Description**: Direct CSV export formatted as `Topic Label,Category,Keyword Term` for spreadsheets:
     ```bash
-    curl http://localhost:8000/api/keywords/csv -o keywords.csv
+    curl http://localhost:8083/api/keywords/csv -o keywords.csv
     ```
 
 ### 3. Pipeline Orchestration & Status
 - **`GET /api/pipeline/status`** (alias: `/api/status`)
   - **Description**: Check whether the pipeline is currently running, current phase/step, progress percentage, and latest run record:
     ```bash
-    curl http://localhost:8000/api/pipeline/status
+    curl http://localhost:8083/api/pipeline/status
     ```
 - **`POST /api/pipeline/start`**
   - **Description**: Trigger the intelligence gathering pipeline. Accepts an empty POST request or optional payload:
     ```bash
-    curl -X POST http://localhost:8000/api/pipeline/start
+    curl -X POST http://localhost:8083/api/pipeline/start
     ```
 - **`POST /api/pipeline/cancel`**
   - **Description**: Abort and cancel active pipeline execution:
     ```bash
-    curl -X POST http://localhost:8000/api/pipeline/cancel
+    curl -X POST http://localhost:8083/api/pipeline/cancel
     ```
 
 ### 4. Twitter Scraper (Multi-Browser Parallel Engine)
 - **`GET /api/twitter/scrape/status`**
   - **Description**: Inspect active multi-browser worker state, current handle assignments, progress counts, and completion status:
     ```bash
-    curl http://localhost:8000/api/twitter/scrape/status
+    curl http://localhost:8083/api/twitter/scrape/status
     ```
 - **`POST /api/twitter/scrape/start`**
   - **Description**: Launch parallel headless Chrome instances (default: 6 browsers, max: 8) to scrape recent posts across all configured handles or an explicit list:
     ```bash
     # Start with default 6 parallel browsers across all active handles
-    curl -X POST http://localhost:8000/api/twitter/scrape/start
+    curl -X POST http://localhost:8083/api/twitter/scrape/start
 
     # Or specify custom concurrency and targeted handles
-    curl -X POST http://localhost:8000/api/twitter/scrape/start \
+    curl -X POST http://localhost:8083/api/twitter/scrape/start \
       -H "Content-Type: application/json" \
       -d '{"concurrency_level": 6, "handles": ["CSIS", "orfonline", "ISSIslamabad"]}'
     ```
 - **`POST /api/twitter/scrape/cancel`**
   - **Description**: Abort active parallel browser scraping and cleanly terminate headless Chrome instances:
     ```bash
-    curl -X POST http://localhost:8000/api/twitter/scrape/cancel
+    curl -X POST http://localhost:8083/api/twitter/scrape/cancel
     ```
 - **`GET /api/twitter/schedule/status`**
   - **Description**: Check recurring scraper schedule status, remaining countdown seconds until next run, interval, and completed cycle count:
     ```bash
-    curl http://localhost:8000/api/twitter/schedule/status
+    curl http://localhost:8083/api/twitter/schedule/status
     ```
 - **`POST /api/twitter/schedule/start`**
   - **Description**: Start an automated recurring scrape schedule. Chrome browser instances launch, scrape fresh posts, and cleanly terminate upon finishing. During the waiting interval, 0 browser processes run while an asyncio timer counts down until the next cycle:
     ```bash
     # Start recurring schedule with default 15-minute interval
-    curl -X POST http://localhost:8000/api/twitter/schedule/start
+    curl -X POST http://localhost:8083/api/twitter/schedule/start
 
     # Or specify custom interval in minutes and concurrency
-    curl -X POST http://localhost:8000/api/twitter/schedule/start \
+    curl -X POST http://localhost:8083/api/twitter/schedule/start \
       -H "Content-Type: application/json" \
       -d '{"interval_minutes": 30, "concurrency_level": 6}'
     ```
 - **`POST /api/twitter/schedule/stop`**
   - **Description**: Halt the recurring schedule immediately and cancel any active scrape or idle countdown:
     ```bash
-    curl -X POST http://localhost:8000/api/twitter/schedule/stop
+    curl -X POST http://localhost:8083/api/twitter/schedule/stop
     ```
 - **`GET /api/twitter/tweets`**
   - **Query parameters**: `handle`, `category`, `within_24h_only` (boolean, default: `true`), `sort_by` (`views` | `time` | `likes` | `reposts` | `replies`, default: `views`), `search`
   - **Description**: Retrieve harvested tweets with engagement metrics (likes, reposts, replies, views, bookmarks) and filtering (defaults to posts from the past 24 hours sorted by most views):
     ```bash
     # Get scraped tweets from the past 24 hours sorted by highest views (default)
-    curl "http://localhost:8000/api/twitter/tweets"
+    curl "http://localhost:8083/api/twitter/tweets"
 
     # Sort by newest timestamp first
-    curl "http://localhost:8000/api/twitter/tweets?sort_by=time"
+    curl "http://localhost:8083/api/twitter/tweets?sort_by=time"
 
     # Fetch all scraped tweets regardless of 24h window
-    curl "http://localhost:8000/api/twitter/tweets?within_24h_only=false"
+    curl "http://localhost:8083/api/twitter/tweets?within_24h_only=false"
 
     # Filter by category and sort by highest likes
-    curl "http://localhost:8000/api/twitter/tweets?category=Pakistan&sort_by=likes"
+    curl "http://localhost:8083/api/twitter/tweets?category=Pakistan&sort_by=likes"
     ```
 - **`DELETE /api/twitter/tweets`**
   - **Description**: Clear all scraped tweets from the database and reset tweet counts:
     ```bash
-    curl -X DELETE http://localhost:8000/api/twitter/tweets
+    curl -X DELETE http://localhost:8083/api/twitter/tweets
     ```
 - **`GET /api/twitter/handles`**
   - **Description**: Fetch all configured Twitter handles categorized across Pakistan, India Think Tanks, and Global Think Tanks:
     ```bash
-    curl http://localhost:8000/api/twitter/handles
+    curl http://localhost:8083/api/twitter/handles
     ```
 - **`POST /api/twitter/handles`**
   - **Description**: Dynamically register a new Twitter handle:
     ```bash
-    curl -X POST http://localhost:8000/api/twitter/handles \
+    curl -X POST http://localhost:8083/api/twitter/handles \
       -H "Content-Type: application/json" \
       -d '{"handle": "RANDCorporation", "display_name": "RAND Corporation", "category": "Global Think Tanks"}'
     ```
 - **`PUT /api/twitter/handles/{id}`**
   - **Description**: Update handle metadata or toggle active status:
     ```bash
-    curl -X PUT http://localhost:8000/api/twitter/handles/1 \
+    curl -X PUT http://localhost:8083/api/twitter/handles/1 \
       -H "Content-Type: application/json" \
       -d '{"is_active": false}'
     ```
 - **`DELETE /api/twitter/handles/{id}`**
   - **Description**: Remove a handle from the tracking list:
     ```bash
-    curl -X DELETE http://localhost:8000/api/twitter/handles/1
+    curl -X DELETE http://localhost:8083/api/twitter/handles/1
     ```
 
 ### 5. X.com Cookie & Session Management (Headless Authentication)
@@ -157,13 +157,13 @@ Designed for headless production servers or automated environments where interac
 - **`GET /api/cookies/accounts`**
   - **Description**: Returns all saved cookie account JSON files from `cookies/`, indicating which account is currently active, total cookies, X cookies count, whether `auth_token` is present, user ID, and the authenticated Twitter handle (e.g. `@target_user`):
     ```bash
-    curl http://localhost:8000/api/cookies/accounts
+    curl http://localhost:8083/api/cookies/accounts
     ```
 
 - **`POST /api/cookies/select`**
   - **Description**: Sets the specified cookie profile as the active session for the scraping pipeline:
     ```bash
-    curl -X POST http://localhost:8000/api/cookies/select \
+    curl -X POST http://localhost:8083/api/cookies/select \
       -H "Content-Type: application/json" \
       -d '{"account_name": "account_2"}'
     ```
@@ -171,7 +171,7 @@ Designed for headless production servers or automated environments where interac
 - **`POST /api/cookies/interactive-login`**
   - **Description**: Launches a dedicated, isolated Chrome browser window directly to `https://x.com/login`. Once you complete login in the window, it automatically captures all session cookies, extracts your authenticated handle, and saves the session to `cookies/{account_name}.json`:
     ```bash
-    curl -X POST http://localhost:8000/api/cookies/interactive-login \
+    curl -X POST http://localhost:8083/api/cookies/interactive-login \
       -H "Content-Type: application/json" \
       -d '{"account_name": "account_2", "timeout_seconds": 180}'
     ```
@@ -179,7 +179,7 @@ Designed for headless production servers or automated environments where interac
 - **`POST /api/cookies/import`**
   - **Description**: Imports cookies from a JSON array or Playwright `storageState` format (e.g. exported from Chrome extensions like Cookie-Editor) and saves them as a standardized session profile:
     ```bash
-    curl -X POST http://localhost:8000/api/cookies/import \
+    curl -X POST http://localhost:8083/api/cookies/import \
       -H "Content-Type: application/json" \
       -d '{
         "account_name": "account_2",
@@ -193,7 +193,7 @@ Designed for headless production servers or automated environments where interac
 - **`POST /api/cookies/export`**
   - **Description**: Programmatically exports cookies directly from your system Google Chrome profile into `cookies/{account_name}.json`. *(Note: All Google Chrome windows must be closed before invoking this endpoint so that Windows releases its exclusive SQLite file locks on Chrome profile data)*:
     ```bash
-    curl -X POST http://localhost:8000/api/cookies/export \
+    curl -X POST http://localhost:8083/api/cookies/export \
       -H "Content-Type: application/json" \
       -d '{"account_name": "account_2"}'
     ```
@@ -202,12 +202,12 @@ Designed for headless production servers or automated environments where interac
   - **Description**: Launches an isolated headless browser with the account's cookies, navigates to `https://x.com/home`, verifies whether the session is live and authenticated, and returns the confirmed user handle:
     ```bash
     # Verify the currently active account
-    curl -X POST http://localhost:8000/api/cookies/verify \
+    curl -X POST http://localhost:8083/api/cookies/verify \
       -H "Content-Type: application/json" \
       -d '{}'
 
     # Or verify a specific account by name
-    curl -X POST http://localhost:8000/api/cookies/verify \
+    curl -X POST http://localhost:8083/api/cookies/verify \
       -H "Content-Type: application/json" \
       -d '{"account_name": "account_2"}'
     ```
@@ -216,29 +216,29 @@ Designed for headless production servers or automated environments where interac
   - **Description**: Downloads the existing cookie file (`{account_name}.json`) and backup file (`{account_name}.json.bak`) packaged together in a single ZIP archive (`{account_name}_cookies.zip`). If `{account_name}` is omitted, the currently active account is downloaded by default:
     ```bash
     # Download ZIP for the currently selected active account
-    curl -OJ http://localhost:8000/api/cookies/download
+    curl -OJ http://localhost:8083/api/cookies/download
 
     # Or download ZIP for a specific account
-    curl -OJ http://localhost:8000/api/cookies/account_2/download
+    curl -OJ http://localhost:8083/api/cookies/account_2/download
     ```
 
 - **`DELETE /api/cookies/{account_name}`**
   - **Description**: Permanently deletes a saved cookie account JSON file from `cookies/`:
     ```bash
-    curl -X DELETE http://localhost:8000/api/cookies/account_2
+    curl -X DELETE http://localhost:8083/api/cookies/account_2
     ```
 
 ### 6. Automated Pipeline Scheduler
 - **`GET /api/pipeline/schedule/status`**
   - **Description**: Returns status of the recurring multi-country pipeline schedule, countdown timer, target countries, and quiet hours configuration:
     ```bash
-    curl http://localhost:8000/api/pipeline/schedule/status
+    curl http://localhost:8083/api/pipeline/schedule/status
     ```
 
 - **`POST /api/pipeline/schedule/start`**
   - **Description**: Starts an automated recurring intelligence pipeline schedule:
     ```bash
-    curl -X POST http://localhost:8000/api/pipeline/schedule/start \
+    curl -X POST http://localhost:8083/api/pipeline/schedule/start \
       -H "Content-Type: application/json" \
       -d '{
         "interval_minutes": 30,
@@ -250,7 +250,7 @@ Designed for headless production servers or automated environments where interac
 - **`POST /api/pipeline/schedule/stop`**
   - **Description**: Stops the recurring pipeline scheduler and resets countdown:
     ```bash
-    curl -X POST http://localhost:8000/api/pipeline/schedule/stop
+    curl -X POST http://localhost:8083/api/pipeline/schedule/stop
     ```
 
 ---
@@ -458,8 +458,8 @@ run.bat
 
 Once launched, open your web browser:
 - **Web Dashboard**: [`http://localhost:5173`](http://localhost:5173) (or `http://<your-ip>:5173` from any device on your local network)
-- **FastAPI Backend**: [`http://localhost:8000`](http://localhost:8000)
-- **Interactive API Documentation**: [`http://localhost:8000/docs`](http://localhost:8000/docs)
+- **FastAPI Backend**: [`http://localhost:8083`](http://localhost:8083)
+- **Interactive API Documentation**: [`http://localhost:8083/docs`](http://localhost:8083/docs)
 
 To stop all running services:
 - On **macOS / Linux**: Press `Ctrl+C` in your terminal window.
@@ -568,9 +568,9 @@ If you prefer to run the backend and frontend in separate terminals manually:
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 
 # Launch uvicorn server
-python -m uvicorn app.backend.main:app --host 0.0.0.0 --port 8000 --reload
+python -m uvicorn app.backend.main:app --host 0.0.0.0 --port 8083 --reload
 ```
-*Backend runs on `http://localhost:8000` (API Docs at `http://localhost:8000/docs`).*
+*Backend runs on `http://localhost:8083` (API Docs at `http://localhost:8083/docs`).*
 
 #### Terminal 2 — Vite Frontend:
 ```bash
@@ -644,11 +644,13 @@ The engine executes a **fail-safe hybrid workflow**:
 | `POST` | `/api/cookies/import` | Import cookies from JSON payload or browser extension export |
 | `POST` | `/api/cookies/export` | Programmatic cookie export from system Chrome via API |
 | `POST` | `/api/cookies/verify` | Headless verification of cookie authentication on X.com |
+| `GET` | `/api/cookies/download` | Download selected account cookie & backup files as a ZIP |
+| `GET` | `/api/cookies/{account_name}/download` | Download specific account cookie & backup files as a ZIP |
 | `DELETE` | `/api/cookies/{account_name}` | Delete a cookie profile from `cookies/` |
 
-### WebSocket Protocol (`ws://localhost:8000/ws/pipeline`)
+### WebSocket Protocol (`ws://localhost:8083/ws/pipeline`)
 
-Connect to `ws://localhost:8000/ws/pipeline` for live bidirectional orchestration:
+Connect to `ws://localhost:8083/ws/pipeline` for live bidirectional orchestration:
 
 #### Client-to-Server Commands:
 ```json

@@ -212,6 +212,16 @@ Designed for headless production servers or automated environments where interac
       -d '{"account_name": "account_2"}'
     ```
 
+- **`GET /api/cookies/download`** (and **`GET /api/cookies/{account_name}/download`**)
+  - **Description**: Downloads the existing cookie file (`{account_name}.json`) and backup file (`{account_name}.json.bak`) packaged together in a single ZIP archive (`{account_name}_cookies.zip`). If `{account_name}` is omitted, the currently active account is downloaded by default:
+    ```bash
+    # Download ZIP for the currently selected active account
+    curl -OJ http://localhost:8000/api/cookies/download
+
+    # Or download ZIP for a specific account
+    curl -OJ http://localhost:8000/api/cookies/account_2/download
+    ```
+
 - **`DELETE /api/cookies/{account_name}`**
   - **Description**: Permanently deletes a saved cookie account JSON file from `cookies/`:
     ```bash

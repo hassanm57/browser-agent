@@ -510,6 +510,17 @@ def clear_all_pipeline_runs():
     connection.commit()
     connection.close()
 
+def clear_all_pipeline_caches():
+    # Clears incremental headline embeddings, articles history, and synthesized topics
+    connection = get_database_connection()
+    cursor = connection.cursor()
+    cursor.execute("DELETE FROM articles_history")
+    cursor.execute("DELETE FROM headline_embeddings_cache")
+    cursor.execute("DELETE FROM synthesized_topics_cache")
+    connection.commit()
+    connection.close()
+
+
 
 # ==============================================================================
 # TWITTER / X HANDLES & SCRAPED TWEETS DATABASE FUNCTIONS

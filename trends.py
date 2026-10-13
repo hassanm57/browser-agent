@@ -5559,6 +5559,22 @@ def compute_procedural_cosine_similarity(matrix):
     return np.clip(sim, 0.0, 1.0)
 
 def run_procedural_agglomerative_clustering(distance_matrix, distance_threshold=0.60, linkage="complete"):
+    # If scikit-learn is available, use its optimized agglomerative clustering
+    # to avoid O(N^3) Python loop overhead on larger headline matrices
+    if SKLEARN_AVAILABLE:
+        try:
+            from sklearn.cluster import AgglomerativeClustering
+            sklearn_clustering_model = AgglomerativeClustering(
+                n_clusters=None,
+                distance_threshold=float(distance_threshold),
+                metric="precomputed",
+                linkage=linkage
+            )
+            clustering_labels_array = sklearn_clustering_model.fit_predict(distance_matrix)
+            return clustering_labels_array
+        except Exception as sklearn_clustering_error:
+            print("    Notice: Accelerated agglomerative clustering failed, falling back to procedural loop:", sklearn_clustering_error)
+
     n = distance_matrix.shape[0]
     clusters = {i: [i] for i in range(n)}
     active_clusters = list(range(n))
@@ -5739,7 +5755,7 @@ def check_key_entity_match_boost(entity_record_one, entity_record_two):
 
 def group_headlines_into_story_clusters(
     news_sources_intel_dictionary,
-    similarity_threshold=0.48,
+    similarity_threshold=0.44,
     minimum_cluster_size=2,
     maximum_cluster_size=15,
     headline_sources_metadata_map=None
@@ -5840,7 +5856,7 @@ def group_headlines_into_story_clusters(
         headline_entity_records_list.append(extract_entities_from_headline(hl_text))
 
     # Step 3: Compute base semantic similarity matrix
-    # Try retrieving 384-d dense vectors from SQLite cache first
+    # We retrieve 384-dimensional dense vectors from SQLite cache, and encode any uncached items
     all_text_hashes_list = []
     for text_to_encode in all_clustering_texts_list:
         text_hash_value = compute_headline_text_hash(text_to_encode)
@@ -5853,13 +5869,55 @@ def group_headlines_into_story_clusters(
         except Exception:
             cached_embeddings_by_hash = {}
 
-    has_full_dense_cache = (len(cached_embeddings_by_hash) >= total_headline_count)
+    dense_embeddings_list = []
+    missing_texts_to_encode = []
+    missing_indices_list = []
 
-    if has_full_dense_cache:
-        print("    Using 100% cached dense semantic vectors from SQLite...")
-        dense_embeddings_list = []
-        for text_hash_value in all_text_hashes_list:
+    for item_index in range(total_headline_count):
+        text_hash_value = all_text_hashes_list[item_index]
+        if text_hash_value in cached_embeddings_by_hash:
             dense_embeddings_list.append(cached_embeddings_by_hash[text_hash_value])
+        else:
+            dense_embeddings_list.append(None)
+            missing_texts_to_encode.append(all_clustering_texts_list[item_index])
+            missing_indices_list.append(item_index)
+
+    # If any headlines are missing from SQLite cache, encode them using the local SentenceTransformer
+    sentence_model = get_sentence_transformer_model()
+    if len(missing_texts_to_encode) > 0 and sentence_model is not None and SENTENCE_TRANSFORMERS_AVAILABLE:
+        try:
+            print(f"    Computing dense embeddings for {len(missing_texts_to_encode)} uncached headlines using SentenceTransformer...")
+            computed_vectors_array = sentence_model.encode(
+                missing_texts_to_encode,
+                normalize_embeddings=True,
+                show_progress_bar=False,
+                batch_size=64
+            )
+            new_embeddings_to_cache_dict = {}
+            for missing_pos in range(len(missing_indices_list)):
+                global_index = missing_indices_list[missing_pos]
+                vector_value = computed_vectors_array[missing_pos]
+                dense_embeddings_list[global_index] = vector_value
+                hash_key = all_text_hashes_list[global_index]
+                new_embeddings_to_cache_dict[hash_key] = vector_value
+
+            if backend_database is not None and len(new_embeddings_to_cache_dict) > 0:
+                try:
+                    backend_database.save_cached_embeddings_batch(new_embeddings_to_cache_dict)
+                except Exception as save_err:
+                    print("    Notice: Could not persist embeddings to database cache:", save_err)
+        except Exception as encode_err:
+            print(f"    Notice: SentenceTransformer encoding error: {encode_err}")
+
+    # Check if we have 100% dense embeddings available
+    has_full_dense_vectors = True
+    for vector_entry in dense_embeddings_list:
+        if vector_entry is None:
+            has_full_dense_vectors = False
+            break
+
+    if has_full_dense_vectors and len(dense_embeddings_list) == total_headline_count:
+        print("    Using 100% dense semantic vectors (SentenceTransformer + SQLite)...")
         dense_embeddings = np.array(dense_embeddings_list, dtype=np.float32)
         semantic_similarity_matrix = np.dot(dense_embeddings, dense_embeddings.T)
         semantic_similarity_matrix = np.clip(semantic_similarity_matrix, 0.0, 1.0)
@@ -5874,6 +5932,13 @@ def group_headlines_into_story_clusters(
 
     for first_idx in range(total_headline_count):
         ent_first = headline_entity_records_list[first_idx]
+        # Specific named entities exclude broad country names so generic countries do not inflate similarity
+        spec_first = set()
+        spec_first.update(ent_first["cities"])
+        spec_first.update(ent_first["organizations"])
+        spec_first.update(ent_first["persons"])
+        spec_first.update(ent_first["hardware_and_pacts"])
+        spec_first.update(ent_first["proper_nouns"])
 
         for second_idx in range(first_idx, total_headline_count):
             if first_idx == second_idx:
@@ -5882,9 +5947,16 @@ def group_headlines_into_story_clusters(
                 continue
 
             ent_second = headline_entity_records_list[second_idx]
+            spec_second = set()
+            spec_second.update(ent_second["cities"])
+            spec_second.update(ent_second["organizations"])
+            spec_second.update(ent_second["persons"])
+            spec_second.update(ent_second["hardware_and_pacts"])
+            spec_second.update(ent_second["proper_nouns"])
+
             base_sem_sim = float(semantic_similarity_matrix[first_idx, second_idx])
 
-            # 4a. Hard Locality Conflict (Quetta != Karachi -> distance 1.0)
+            # 4a. Hard Locality Conflict (e.g. Quetta vs Karachi -> distance 1.0)
             if check_location_conflict(ent_first, ent_second):
                 hybrid_distance_matrix[first_idx, second_idx] = 1.0
                 hybrid_distance_matrix[second_idx, first_idx] = 1.0
@@ -5904,18 +5976,27 @@ def group_headlines_into_story_clusters(
                     hybrid_similarity_matrix[second_idx, first_idx] = 0.0
                     continue
 
-            # 4c. Entity Jaccard Overlap
+            # 4c. Specific Entity Jaccard Overlap (excluding broad country names)
             entity_jaccard_score = compute_entity_jaccard_similarity(
-                ent_first["all_tokens"],
-                ent_second["all_tokens"]
+                spec_first,
+                spec_second
             )
 
-            # 4d. Key Entity Match Boost
-            entity_boost_score = check_key_entity_match_boost(ent_first, ent_second)
+            # 4d. Specific Key Entity Match Boost
+            shared_specific_tokens = spec_first.intersection(spec_second)
+            entity_boost_score = 0.0
+            if len(shared_specific_tokens) >= 2:
+                entity_boost_score = 0.18
+            elif len(shared_specific_tokens) == 1:
+                single_item = list(shared_specific_tokens)[0]
+                if single_item in GAZETTEER_KEY_PERSONS or single_item in GAZETTEER_HARDWARE_AND_PACTS or single_item in ent_first["proper_nouns"] or single_item in ent_first["organizations"]:
+                    entity_boost_score = 0.12
+                else:
+                    entity_boost_score = 0.06
 
-            # 4e. Weighted Hybrid Formulation: Dominant Semantic Embeddings (85%) + Entity Support (15%) + Boost
+            # 4e. Weighted Hybrid Formulation: Dominant Semantic Embeddings (85%) + Specific Entity Support (15%) + Boost
             # Crucial: Semantic similarity is primary. Lack of entity overlap must never penalize or pull down strong semantic similarity.
-            if len(ent_first["all_tokens"]) > 0 and len(ent_second["all_tokens"]) > 0:
+            if len(spec_first) > 0 and len(spec_second) > 0:
                 weighted_base = (0.85 * base_sem_sim) + (0.15 * entity_jaccard_score)
                 hybrid_sim = max(base_sem_sim, weighted_base) + entity_boost_score
             else:
@@ -5930,8 +6011,8 @@ def group_headlines_into_story_clusters(
             hybrid_similarity_matrix[second_idx, first_idx] = hybrid_sim
 
     # Step 5: Execute Procedural Agglomerative Clustering
-    # A distance threshold of 0.52 requires at least 48% (0.48) hybrid similarity across cluster pairs.
-    clustering_dist_threshold = 0.52
+    # A distance threshold of 0.56 requires at least 44% (0.44) hybrid similarity across cluster pairs.
+    clustering_dist_threshold = 0.56
     if similarity_threshold is not None:
         try:
             user_threshold = float(similarity_threshold)
@@ -5939,10 +6020,9 @@ def group_headlines_into_story_clusters(
                 if user_threshold >= 0.30:
                     clustering_dist_threshold = round(1.0 - user_threshold, 2)
                 else:
-                    # Guardrail: Prevent inverted legacy threshold trap (e.g. 0.25 was falsely used as distance 0.25)
-                    clustering_dist_threshold = 0.52
+                    clustering_dist_threshold = 0.56
         except Exception:
-            clustering_dist_threshold = 0.52
+            clustering_dist_threshold = 0.56
 
     print(f"    Running Procedural Complete-Linkage Clustering (distance_threshold={clustering_dist_threshold})...")
     raw_cluster_labels = run_procedural_agglomerative_clustering(
@@ -6847,6 +6927,17 @@ def generate_extended_topics_from_remaining_clusters(
     # Generates Tier 2 topics procedurally from all remaining headline clusters
     # that were not already covered by Tier 1 LLM-synthesized topics.
     print(f"    Evaluating {len(story_clusters_list)} headline clusters for Tier 2 extended topics...")
+
+    # Pre-resolve Google News URLs in parallel so all subsequent lookups are instantaneous cache hits
+    if headline_sources_metadata_map is not None:
+        urls_to_pre_resolve_list = []
+        for single_meta_item in headline_sources_metadata_map.values():
+            if isinstance(single_meta_item, dict):
+                article_url_to_check = single_meta_item.get("url")
+                if article_url_to_check and "news.google.com" in article_url_to_check:
+                    urls_to_pre_resolve_list.append(article_url_to_check)
+        if len(urls_to_pre_resolve_list) > 0:
+            batch_resolve_canonical_article_urls(urls_to_pre_resolve_list, max_workers=16, timeout_seconds=3.0)
 
     # Collect labels and keywords from existing Tier 1 topics to prevent duplicates
     existing_topic_labels_list = []
@@ -8856,7 +8947,7 @@ def synthesize_topics_from_news_and_trends(
     if len(news_sources_intel_dictionary) > 0:
         story_clusters_list = group_headlines_into_story_clusters(
             news_sources_intel_dictionary,
-            similarity_threshold=0.48,
+            similarity_threshold=0.44,
             headline_sources_metadata_map=headline_sources_metadata_map
         )
 

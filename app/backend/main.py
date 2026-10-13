@@ -37,6 +37,7 @@ from app.backend.database import (
     get_pipeline_run_details,
     delete_pipeline_run_by_id,
     clear_all_pipeline_runs,
+    clear_all_pipeline_caches,
     update_run_keywords_data,
     mark_active_runs_cancelled,
     get_all_twitter_handles,
@@ -565,8 +566,9 @@ def clear_entire_database_and_all_intelligence():
     cached_clusters_visualization_result = {}
     cached_clusters_visualization_key = None
 
-    # Clears all run records in the SQLite database
+    # Clears all run records and embedding/articles caches in the SQLite database
     clear_all_pipeline_runs()
+    clear_all_pipeline_caches()
 
     # Reset on-disk JSON cache files to empty structures
     empty_raw_sources_dictionary = {

@@ -1101,7 +1101,7 @@ async def run_single_country_pipeline(
     if len(news_sources_intel_dictionary) > 0:
         raw_story_clusters = trends.group_headlines_into_story_clusters(
             news_sources_intel_dictionary,
-            similarity_threshold=0.48,
+            similarity_threshold=0.44,
             headline_sources_metadata_map=headline_sources_metadata_map
         )
         for cluster_entry in raw_story_clusters:

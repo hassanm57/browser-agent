@@ -3,8 +3,10 @@ import sys
 import json
 import re
 import datetime
+import io
+import zipfile
 from pathlib import Path
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any, Optional, Tuple
 
 # Locate the root project directory where the cookies folder lives
 BACKEND_DIRECTORY = os.path.dirname(os.path.abspath(__file__))
@@ -205,6 +207,43 @@ def delete_cookie_account(account_name: str) -> bool:
         except Exception:
             return False
     return False
+
+
+def create_cookies_zip_archive_bytes(account_name: str) -> Optional[Tuple[bytes, List[str]]]:
+    # Packages the existing cookie JSON and backup JSON (.bak) for the account into an in-memory zip archive
+    safe_account_name = sanitize_account_name_for_filename(account_name)
+    cookies_folder_path = get_cookies_directory_path()
+
+    primary_json_filename = safe_account_name + ".json"
+    backup_json_filename = safe_account_name + ".json.bak"
+
+    primary_json_file_path = os.path.join(cookies_folder_path, primary_json_filename)
+    backup_json_file_path = os.path.join(cookies_folder_path, backup_json_filename)
+
+    files_to_pack_list = []
+    if os.path.exists(primary_json_file_path):
+        files_to_pack_list.append((primary_json_file_path, primary_json_filename))
+
+    if os.path.exists(backup_json_file_path):
+        files_to_pack_list.append((backup_json_file_path, backup_json_filename))
+
+    # If neither file exists on disk, we cannot create a zip archive
+    if len(files_to_pack_list) == 0:
+        return None
+
+    in_memory_zip_buffer = io.BytesIO()
+    with zipfile.ZipFile(in_memory_zip_buffer, mode="w", compression=zipfile.ZIP_DEFLATED) as zip_file_writer:
+        for source_file_path, archive_entry_name in files_to_pack_list:
+            zip_file_writer.write(source_file_path, arcname=archive_entry_name)
+
+    in_memory_zip_buffer.seek(0)
+    zip_bytes_data = in_memory_zip_buffer.getvalue()
+
+    included_file_names = []
+    for _, archive_entry_name in files_to_pack_list:
+        included_file_names.append(archive_entry_name)
+
+    return (zip_bytes_data, included_file_names)
 
 
 def _sync_export_worker(

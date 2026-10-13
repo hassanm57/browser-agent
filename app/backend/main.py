@@ -18,7 +18,7 @@ from datetime import datetime
 from typing import List, Dict, Any, Optional
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, Response
 from pydantic import BaseModel
 
 # We ensure project root is in sys.path so we can import modules cleanly
@@ -378,6 +378,66 @@ def delete_cookie_account_endpoint(account_name: str):
         "message": f"Deleted cookie account '{account_name}'",
         "settings": get_all_settings()
     }
+
+@app.get("/api/cookies/download")
+def download_active_cookie_account_zip(account_name: Optional[str] = Query(None)):
+    # Downloads a zip archive containing the cookie JSON and .bak backup files for the specified or active account
+    target_account_name = account_name
+    if not target_account_name:
+        current_settings = get_all_settings()
+        active_path = current_settings.get("x_cookie_file_path", "")
+        if active_path:
+            # Extract account name from file path, e.g. "cookies/account_2.json" -> "account_2"
+            base_filename = os.path.basename(active_path)
+            if base_filename.lower().endswith(".json"):
+                target_account_name = base_filename[:-5]
+            else:
+                target_account_name = base_filename
+        else:
+            target_account_name = "account_default"
+
+    safe_account_name = cookie_manager.sanitize_account_name_for_filename(target_account_name)
+    zip_result = cookie_manager.create_cookies_zip_archive_bytes(safe_account_name)
+
+    if zip_result is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No cookie files found on disk for account: '{safe_account_name}'"
+        )
+
+    zip_bytes_data, included_filenames_list = zip_result
+    download_filename = f"{safe_account_name}_cookies.zip"
+
+    return Response(
+        content=zip_bytes_data,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{download_filename}"'
+        }
+    )
+
+@app.get("/api/cookies/{account_name}/download")
+def download_specific_cookie_account_zip(account_name: str):
+    # Downloads a zip archive containing the cookie JSON and .bak backup files for a specific account
+    safe_account_name = cookie_manager.sanitize_account_name_for_filename(account_name)
+    zip_result = cookie_manager.create_cookies_zip_archive_bytes(safe_account_name)
+
+    if zip_result is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No cookie files found on disk for account: '{safe_account_name}'"
+        )
+
+    zip_bytes_data, included_filenames_list = zip_result
+    download_filename = f"{safe_account_name}_cookies.zip"
+
+    return Response(
+        content=zip_bytes_data,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{download_filename}"'
+        }
+    )
 
 @app.post("/api/cookies/verify")
 async def verify_cookie_account(request_payload: CookieVerifyRequest):

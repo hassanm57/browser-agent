@@ -6624,13 +6624,18 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
 
     print("    Running topic-level semantic deduplication...")
 
-    # Build text representation for each topic: label and terms
+    # Build text representation for each topic using only the topic label and representative headline
+    # We do NOT include synthetic template terms here, because topics in the same category
+    # share generic boilerplate phrases (e.g., 'economic growth forecast update') which causes artificial similarity
     topic_text_representations = []
     for topic_item in topics_list:
         topic_label = str(topic_item.get("label", ""))
-        topic_terms = " ".join([str(t) for t in topic_item.get("terms", [])])
-        combined_text = f"{topic_label}. {topic_terms}"
-        cleaned_rep = clean_headline_text_for_similarity(combined_text)
+        rep_headline = str(topic_item.get("source_headline", ""))
+        if rep_headline and rep_headline.lower() != topic_label.lower():
+            combined_label_text = f"{topic_label}. {rep_headline}"
+        else:
+            combined_label_text = topic_label
+        cleaned_rep = clean_headline_text_for_similarity(combined_label_text)
         topic_text_representations.append(cleaned_rep)
 
     sentence_model = get_sentence_transformer_model()

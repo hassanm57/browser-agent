@@ -7906,33 +7906,56 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                 if cand_u and cand_u not in globally_claimed_source_urls and cand_t not in globally_claimed_source_titles:
                     primary_candidate = cand_entry
                     break
-            if primary_candidate is None:
-                primary_candidate = scored_candidates_list[0]
+            primary_title = ""
+            if primary_candidate is not None:
+                # Check that primary_candidate is genuinely relevant to this topic before attaching it
+                cand_sim = primary_candidate.get("embedding_similarity", 0.0)
+                cand_tokens = primary_candidate.get("matched_specific_tokens", 0)
+                cand_action = primary_candidate.get("has_action_bigram", False)
+                cand_title_lower = str(primary_candidate.get("title", "")).strip().lower()
+                topic_label_lower = str(topic_item.get("label", "")).strip().lower()
+                topic_headline_lower = str(topic_item.get("source_headline", "")).strip().lower()
 
-            primary_title = str(primary_candidate["title"]).strip()
-            raw_primary_url = str(primary_candidate["url"]).strip()
-            primary_url = resolve_canonical_article_url(raw_primary_url)
-            primary_publisher = get_canonical_publisher_display_name(
-                primary_candidate["source_name"],
-                primary_title,
-                primary_url
-            )
+                # An exact match between topic label/source_headline and candidate headline is always valid
+                is_exact_headline_match = (cand_title_lower == topic_label_lower or cand_title_lower == topic_headline_lower)
+                # Strong semantic similarity indicates the same news event
+                is_high_similarity = (cand_sim >= 0.48)
+                # Moderate similarity requires at least 2 specific event words in common
+                is_moderate_similarity_with_tokens = (cand_sim >= 0.40 and cand_tokens >= 2)
+                # Action bigram match with at least 1 specific token
+                is_action_bigram_with_tokens = (cand_action and cand_tokens >= 1 and cand_sim >= 0.40)
 
-            # Always add the primary candidate as the topic's primary source
-            final_matched_sources_list.append({
-                "title": primary_title,
-                "source_name": primary_publisher,
-                "url": primary_url
-            })
-            seen_source_urls_set.add(primary_url)
-            seen_source_titles_set.add(primary_title.lower())
-            seen_source_publishers_set.add(primary_publisher.lower())
-            if primary_url:
-                globally_claimed_source_urls.add(primary_url)
-            globally_claimed_source_titles.add(primary_title.lower())
+                primary_candidate_is_valid = (
+                    is_exact_headline_match or is_high_similarity or is_moderate_similarity_with_tokens or is_action_bigram_with_tokens
+                )
 
-            # If the primary headline belongs to a story cluster, pull in its verified member headlines
-            primary_cluster = headline_to_story_cluster_map.get(primary_title, None)
+                if primary_candidate_is_valid:
+                    primary_title = str(primary_candidate["title"]).strip()
+                    raw_primary_url = str(primary_candidate["url"]).strip()
+                    primary_url = resolve_canonical_article_url(raw_primary_url)
+                    primary_publisher = get_canonical_publisher_display_name(
+                        primary_candidate["source_name"],
+                        primary_title,
+                        primary_url
+                    )
+
+                    final_matched_sources_list.append({
+                        "title": primary_title,
+                        "source_name": primary_publisher,
+                        "url": primary_url
+                    })
+                    seen_source_urls_set.add(primary_url)
+                    seen_source_titles_set.add(primary_title.lower())
+                    seen_source_publishers_set.add(primary_publisher.lower())
+                    if primary_url:
+                        globally_claimed_source_urls.add(primary_url)
+                    globally_claimed_source_titles.add(primary_title.lower())
+
+            # If the verified primary headline belongs to a story cluster, pull in its verified member headlines
+            if primary_title:
+                primary_cluster = headline_to_story_cluster_map.get(primary_title, None)
+            else:
+                primary_cluster = None
             if primary_cluster is not None:
                 cluster_headlines_to_check = primary_cluster.get("headlines", [])
                 if len(cluster_headlines_to_check) == 0:

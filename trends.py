@@ -7965,10 +7965,15 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     candidate_action_bigram = additional_candidate.get("has_action_bigram", False)
 
                     # Strict relevance requirement to guarantee 100% authentic relevance
-                    candidate_is_relevant = (
-                        (candidate_specific_tokens >= 2 and candidate_similarity >= 0.42)
-                        or candidate_similarity >= 0.52
-                        or (candidate_action_bigram and candidate_similarity >= 0.38 and candidate_specific_tokens >= 1)
+                    # Additional candidate sources must have genuine similarity and event token overlap
+                    candidate_has_token_overlap = True
+                    if len(specific_event_keywords_list) > 0 and candidate_specific_tokens == 0:
+                        candidate_has_token_overlap = False
+
+                    candidate_is_relevant = candidate_has_token_overlap and (
+                        (candidate_specific_tokens >= 2 and candidate_similarity >= 0.50)
+                        or candidate_similarity >= 0.58
+                        or (candidate_action_bigram and candidate_similarity >= 0.48 and candidate_specific_tokens >= 1)
                     )
 
                     if candidate_is_relevant:

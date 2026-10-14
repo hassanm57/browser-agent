@@ -6777,13 +6777,29 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                         primary_terms.append(clean_cand)
                         primary_terms_lower.append(clean_cand.lower())
 
-                # Merge sources from duplicate into primary if already attached
+                # Merge sources from duplicate into primary ONLY if they are genuinely relevant to the primary topic
                 primary_sources = primary_topic.get("sources", [])
                 existing_urls = [s.get("url") for s in primary_sources if isinstance(s, dict)]
                 for src in duplicate_topic.get("sources", []):
                     if isinstance(src, dict) and src.get("url") not in existing_urls:
-                        primary_sources.append(src)
-                        existing_urls.append(src.get("url"))
+                        src_title = str(src.get("title", "")).strip()
+                        src_sim = compute_similarity_score_for_correlation(
+                            primary_topic.get("label", ""),
+                            src_title
+                        )
+                        # Verify country actor compatibility
+                        src_countries = extract_country_actors_from_text(src_title)
+                        if len(prim_countries) > 0 and len(src_countries) > 0:
+                            if len(prim_countries - src_countries) > 0 and len(src_countries - prim_countries) > 0:
+                                continue
+                        # Verify locality compatibility
+                        src_localities = extract_specific_localities_from_text(src_title)
+                        if len(prim_localities) > 0 and len(src_localities) > 0:
+                            if len(prim_localities.intersection(src_localities)) == 0:
+                                continue
+                        if src_sim >= 0.45:
+                            primary_sources.append(src)
+                            existing_urls.append(src.get("url"))
 
                 duplicate_indices_set.add(inner_idx)
 

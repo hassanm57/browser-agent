@@ -8027,8 +8027,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         has_specific_token_overlap = False
 
                     cluster_member_passes = has_specific_token_overlap and (
-                        cluster_embedding_similarity >= 0.48
-                        or (matched_cluster_specific_tokens >= 2 and cluster_embedding_similarity >= 0.42)
+                        cluster_embedding_similarity >= 0.52
+                        or (matched_cluster_specific_tokens >= 2 and cluster_embedding_similarity >= 0.48)
                     )
                     if cluster_member_passes:
                         seen_source_urls_set.add(cluster_url)
@@ -8101,10 +8101,11 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if len(specific_event_keywords_list) > 0 and candidate_specific_tokens == 0:
                         candidate_has_token_overlap = False
 
+                    # Additional sources must be genuinely relevant to the specific event
+                    # We require strong semantic similarity (>= 0.60) or at least 2 specific tokens with >= 0.52 similarity
                     candidate_is_relevant = candidate_has_token_overlap and (
-                        (candidate_specific_tokens >= 2 and candidate_similarity >= 0.50)
-                        or candidate_similarity >= 0.58
-                        or (candidate_action_bigram and candidate_similarity >= 0.48 and candidate_specific_tokens >= 1)
+                        (candidate_specific_tokens >= 2 and candidate_similarity >= 0.52)
+                        or candidate_similarity >= 0.60
                     )
 
                     if candidate_is_relevant:

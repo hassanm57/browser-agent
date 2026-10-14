@@ -4042,10 +4042,12 @@ def extract_country_actors_from_text(input_text_string):
 SPECIFIC_LOCALITIES_GAZETTEER = [
     "bannu", "peshawar", "quetta", "gwadar", "karachi", "lahore", "islamabad",
     "rawalpindi", "kurram", "kohat", "waziristan", "bajaur", "swat", "turbat",
-    "chaman", "kech", "panjgur", "srinagar", "jammu", "ladakh", "imphal",
-    "manipur", "gaza", "rafah", "khan younis", "beirut", "damascus", "tehran",
-    "isfahan", "baghdad", "aden", "hodeidah", "sanaa", "aleppo", "tel aviv",
-    "jerusalem", "kyiv", "kharkiv", "odessa", "kursk", "taipei"
+    "chaman", "kech", "panjgur", "washuk", "balochistan", "kp", "kpk",
+    "khyber pakhtunkhwa", "sindh", "punjab", "gilgit", "baltistan", "azad kashmir",
+    "srinagar", "jammu", "ladakh", "imphal", "manipur", "gaza", "rafah",
+    "khan younis", "west bank", "beirut", "damascus", "tehran", "isfahan",
+    "baghdad", "aden", "hodeidah", "sanaa", "aleppo", "tel aviv", "jerusalem",
+    "kyiv", "kharkiv", "odessa", "kursk", "crimea", "donbas", "taipei"
 ]
 
 

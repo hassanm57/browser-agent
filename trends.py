@@ -4029,6 +4029,37 @@ def extract_country_actors_from_text(input_text_string):
     return detected_countries_set
 
 
+SPECIFIC_LOCALITIES_GAZETTEER = [
+    "bannu", "peshawar", "quetta", "gwadar", "karachi", "lahore", "islamabad",
+    "rawalpindi", "kurram", "kohat", "waziristan", "bajaur", "swat", "turbat",
+    "chaman", "kech", "panjgur", "srinagar", "jammu", "ladakh", "imphal",
+    "manipur", "gaza", "rafah", "khan younis", "beirut", "damascus", "tehran",
+    "isfahan", "baghdad", "aden", "hodeidah", "sanaa", "aleppo", "tel aviv",
+    "jerusalem", "kyiv", "kharkiv", "odessa", "kursk", "taipei"
+]
+
+
+def extract_specific_localities_from_text(input_text_string):
+    """
+    Procedurally extracts distinct local cities or sub-regions from a headline or topic string.
+    This prevents attaching events from one city or province to another city's topic.
+    """
+    clean_text = str(input_text_string or "").lower()
+    clean_text = re.sub(r'[^a-z0-9\s]', ' ', clean_text)
+    words_in_text_set = set(clean_text.split())
+    found_localities_set = set()
+
+    for locality_item in SPECIFIC_LOCALITIES_GAZETTEER:
+        if " " in locality_item:
+            if locality_item in clean_text:
+                found_localities_set.add(locality_item)
+        else:
+            if locality_item in words_in_text_set:
+                found_localities_set.add(locality_item)
+
+    return found_localities_set
+
+
 def extract_high_action_words_for_query(label_text_string, candidate_query_string="", terms_list=None, primary_headline_string=""):
     # Procedurally extracts only high-action, high-salience words from the news topic,
     # stripping away all fluff, filler, attribution verbs, prepositions, and date stamps.
@@ -7502,6 +7533,13 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if len(unshared_in_primary) > 0 and len(unshared_in_member) > 0:
                         continue
 
+                    # Verify locality compatibility between primary headline and candidate member
+                    primary_localities = extract_specific_localities_from_text(primary_tier_2_headline)
+                    member_localities = extract_specific_localities_from_text(clean_member_headline_text)
+                    if len(primary_localities) > 0 and len(member_localities) > 0:
+                        if len(primary_localities.intersection(member_localities)) == 0:
+                            continue
+
                     member_metadata = headline_sources_metadata_map.get(clean_member_headline_text, {}) if headline_sources_metadata_map is not None else {}
                     raw_member_url = str(member_metadata.get("url", "")).strip()
                     canonical_member_url = resolve_canonical_article_url(raw_member_url)
@@ -7598,6 +7636,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
         # Extract country actors from topic label for actor compatibility filtering
         topic_country_actors_set = extract_country_actors_from_text(topic_label_string)
+        topic_localities_set = extract_specific_localities_from_text(topic_label_string)
 
         scored_candidates_list = []
         seen_article_urls_set = set()
@@ -7638,6 +7677,13 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             unshared_in_headline = headline_country_actors_set - topic_country_actors_set
             if len(unshared_in_topic) > 0 and len(unshared_in_headline) > 0:
                 continue
+
+            # Locality compatibility check:
+            # If both topic and headline mention specific cities or localities, they cannot conflict
+            headline_localities_set = extract_specific_localities_from_text(headline_text)
+            if len(topic_localities_set) > 0 and len(headline_localities_set) > 0:
+                if len(topic_localities_set.intersection(headline_localities_set)) == 0:
+                    continue
 
             # Match all label keywords against headline words using stem prefix check
             matched_label_tokens_count = 0
@@ -7880,6 +7926,12 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if len(cluster_countries) >= 2 and len(topic_country_actors_set) < 2 and len(unshared_in_cluster) > 0:
                         continue
 
+                    # Verify locality compatibility with topic
+                    cluster_localities = extract_specific_localities_from_text(cluster_headline)
+                    if len(topic_localities_set) > 0 and len(cluster_localities) > 0:
+                        if len(topic_localities_set.intersection(cluster_localities)) == 0:
+                            continue
+
                     # Check direct semantic similarity and specific event tokens to avoid chaining noise
                     cluster_embedding_similarity = compute_similarity_score_for_correlation(
                         topic_label_string,
@@ -7959,6 +8011,12 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         continue
                     if len(candidate_countries) >= 2 and len(topic_country_actors_set) < 2 and len(unshared_in_candidate) > 0:
                         continue
+
+                    # Verify locality compatibility with topic
+                    candidate_localities = extract_specific_localities_from_text(candidate_title_string)
+                    if len(topic_localities_set) > 0 and len(candidate_localities) > 0:
+                        if len(topic_localities_set.intersection(candidate_localities)) == 0:
+                            continue
 
                     candidate_similarity = additional_candidate.get("embedding_similarity", 0.0)
                     candidate_specific_tokens = additional_candidate.get("matched_specific_tokens", 0)

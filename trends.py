@@ -7570,7 +7570,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         primary_tier_2_headline,
                         clean_member_headline_text
                     )
-                    if similarity_with_primary_tier_2 < 0.45:
+                    # Stories in the same war or domain often have similarity around 0.45-0.49
+                    # Requiring 0.52 ensures we only correlate genuine multi-source coverage of the same event
+                    if similarity_with_primary_tier_2 < 0.52:
                         continue
 
                     # Verify country actor compatibility between primary headline and candidate member

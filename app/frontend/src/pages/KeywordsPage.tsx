@@ -760,7 +760,7 @@ export function KeywordsPage(props: KeywordsPageProps) {
 
         {/* Search Input */}
         <div className="relative flex-1 sm:max-w-xs">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           <input
             type="text"
             placeholder="Search topics, keywords..."
@@ -768,7 +768,7 @@ export function KeywordsPage(props: KeywordsPageProps) {
             onChange={function (e) {
               setSearchQuery(e.target.value);
             }}
-            className="w-full pl-8.5 pr-8 py-1.5 rounded-lg bg-muted/40 border border-border/80 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500 transition-colors"
+            className="w-full pl-9 pr-8 py-1.5 rounded-lg bg-muted/40 border border-border/80 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500 transition-colors"
           />
           {searchQuery.length > 0 ? (
             <button

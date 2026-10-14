@@ -3857,7 +3857,10 @@ GENERIC_DOMAIN_WORDS_SET = {
     "expand", "expands", "expanding", "expanded", "relations", "relationship",
     "pivotal", "historic", "hold", "holds", "holding", "held", "summit", "forum",
     "enhance", "enhances", "enhancing", "enhanced", "increasing", "increases",
-    "develop", "develops", "development", "collaborate", "collaboration", "focus"
+    "develop", "develops", "development", "collaborate", "collaboration", "focus",
+    "cabinet", "approves", "approved", "approval", "bureau", "circular", "notification",
+    "delegation", "delegations", "committee", "panel", "briefing", "session",
+    "commission", "commissions", "department", "secretariat"
 }
 
 BANNED_QUERY_FLUFF_WORDS = {

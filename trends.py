@@ -4014,7 +4014,20 @@ COUNTRY_ALIASES_MAP = {
     "qatar": ["qatar", "qatari", "doha"],
     "uae": ["uae", "emirates", "emirati", "abu dhabi", "dubai"],
     "yemen": ["yemen", "yemeni", "houthi", "houthis", "sanaa"],
-    "uk": ["uk", "british", "britain", "london"]
+    "uk": ["uk", "british", "britain", "london"],
+    "afghanistan": ["afghanistan", "afghan", "afghans", "kabul", "taliban"],
+    "syria": ["syria", "syrian", "damascus", "assad"],
+    "iraq": ["iraq", "iraqi", "baghdad"],
+    "somalia": ["somalia", "somali", "mogadishu", "al-shabaab"],
+    "sudan": ["sudan", "sudanese", "khartoum"],
+    "taiwan": ["taiwan", "taiwanese", "taipei"],
+    "north korea": ["north korea", "dprk", "pyongyang", "kim jong un"],
+    "south korea": ["south korea", "rok", "seoul"],
+    "australia": ["australia", "australian", "canberra", "sydney", "melbourne"],
+    "new zealand": ["new zealand", "wellington", "auckland"],
+    "poland": ["poland", "polish", "warsaw"],
+    "italy": ["italy", "italian", "rome"],
+    "spain": ["spain", "spanish", "madrid"]
 }
 
 
@@ -6738,7 +6751,7 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                         sequence_ratio = float(seq_matcher.ratio())
                         composite_score = (jaccard_ratio * 0.30) + (containment_ratio * 0.40) + (sequence_ratio * 0.30)
 
-                        if composite_score >= 0.50 or containment_ratio >= 0.70 or sequence_ratio >= 0.65:
+                        if composite_score >= 0.60 or containment_ratio >= 0.80 or sequence_ratio >= 0.75:
                             is_duplicate_pair = True
                             similarity_score = composite_score
 
@@ -7906,6 +7919,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                 if cand_u and cand_u not in globally_claimed_source_urls and cand_t not in globally_claimed_source_titles:
                     primary_candidate = cand_entry
                     break
+
             primary_title = ""
             if primary_candidate is not None:
                 # Check that primary_candidate is genuinely relevant to this topic before attaching it

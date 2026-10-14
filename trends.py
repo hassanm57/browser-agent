@@ -3987,7 +3987,12 @@ BUZZWORD_COUNTRY_NORMALIZATION_MAP = {
 
 COUNTRY_ALIASES_MAP = {
     "india": ["india", "indian", "indias", "indians", "new delhi", "modi", "rajnath", "jaishankar", "bsf", "iaf", "drdo", "punjab"],
-    "pakistan": ["pakistan", "pakistani", "pakistans", "islamabad", "munir", "ispr", "shehbaz", "paf", "balochistan", "kohat", "kurram", "kpk"],
+    "pakistan": [
+        "pakistan", "pakistani", "pakistans", "islamabad", "munir", "ispr",
+        "shehbaz", "paf", "balochistan", "kohat", "kurram", "kpk", "kp", "k p",
+        "khyber pakhtunkhwa", "peshawar", "karachi", "lahore", "rawalpindi",
+        "quetta", "gwadar", "washuk", "sindh", "tarar"
+    ],
     "us": ["us", "u.s.", "usa", "america", "american", "washington", "biden", "trump", "united states", "witkoff", "kushner", "hegseth"],
     "china": ["china", "chinese", "beijing"],
     "russia": ["russia", "russian", "moscow", "putin"],
@@ -4025,7 +4030,7 @@ COUNTRY_ALIASES_MAP = {
     "south korea": ["south korea", "rok", "seoul"],
     "australia": ["australia", "australian", "canberra", "sydney", "melbourne"],
     "new zealand": ["new zealand", "wellington", "auckland"],
-    "poland": ["poland", "polish", "warsaw"],
+    "poland": ["poland", "polish", "warsaw", "tusk"],
     "italy": ["italy", "italian", "rome"],
     "spain": ["spain", "spanish", "madrid"]
 }

@@ -8211,10 +8211,16 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             deduplicated_final_sources.append(fallback_source)
 
         topic_item["sources"] = deduplicated_final_sources
-        primary_source_headline = str(deduplicated_final_sources[0]["title"]).strip()
-        topic_item["source_headline"] = primary_source_headline
-        topic_item["source_name"] = deduplicated_final_sources[0]["source_name"]
-        topic_item["source_url"] = deduplicated_final_sources[0]["url"]
+        if len(deduplicated_final_sources) > 0:
+            primary_source_headline = str(deduplicated_final_sources[0]["title"]).strip()
+            topic_item["source_headline"] = primary_source_headline
+            topic_item["source_name"] = deduplicated_final_sources[0]["source_name"]
+            topic_item["source_url"] = deduplicated_final_sources[0]["url"]
+        else:
+            primary_source_headline = str(topic_item.get("label", "")).strip()
+            topic_item["source_headline"] = primary_source_headline
+            topic_item["source_name"] = topic_item.get("source_name", "Curated Intelligence")
+            topic_item["source_url"] = topic_item.get("source_url", "")
 
         fresh_sources_count = 0
         for final_src in deduplicated_final_sources:

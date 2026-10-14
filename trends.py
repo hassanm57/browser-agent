@@ -6663,9 +6663,9 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                 show_progress_bar=False
             )
             sim_matrix = cosine_similarity(dense_topic_embeddings)
-            # For dense embeddings, 0.78 reliably identifies duplicate coverage of the same event
-            # while preventing completely different stories from being falsely merged
-            active_dedup_threshold = 0.78
+            # For dense embeddings, 0.68 reliably merges duplicate coverage of the same event
+            # into unified multi-source clusters while preventing cross-story false merges
+            active_dedup_threshold = 0.68
         except Exception as dense_error:
             print(f"    Notice: Dense topic deduplication error ({dense_error}), falling back to TF-IDF...")
             sim_matrix = None
@@ -6751,7 +6751,7 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                         sequence_ratio = float(seq_matcher.ratio())
                         composite_score = (jaccard_ratio * 0.30) + (containment_ratio * 0.40) + (sequence_ratio * 0.30)
 
-                        if composite_score >= 0.60 or containment_ratio >= 0.80 or sequence_ratio >= 0.75:
+                        if composite_score >= 0.52 or containment_ratio >= 0.72 or sequence_ratio >= 0.68:
                             is_duplicate_pair = True
                             similarity_score = composite_score
 
@@ -6810,7 +6810,7 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                         if len(prim_localities) > 0 and len(src_localities) > 0:
                             if len(prim_localities.intersection(src_localities)) == 0:
                                 continue
-                        if src_sim >= 0.45:
+                        if src_sim >= 0.40:
                             primary_sources.append(src)
                             existing_urls.append(src.get("url"))
 
@@ -7583,9 +7583,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         primary_tier_2_headline,
                         clean_member_headline_text
                     )
-                    # Stories in the same war or domain often have similarity around 0.45-0.49
-                    # Requiring 0.52 ensures we only correlate genuine multi-source coverage of the same event
-                    if similarity_with_primary_tier_2 < 0.52:
+                    # Genuine multi-source coverage of the same event with matching actors typically scores >= 0.47
+                    if similarity_with_primary_tier_2 < 0.47:
                         continue
 
                     # Verify country actor compatibility between primary headline and candidate member
@@ -7933,11 +7932,11 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                 # An exact match between topic label/source_headline and candidate headline is always valid
                 is_exact_headline_match = (cand_title_lower == topic_label_lower or cand_title_lower == topic_headline_lower)
                 # Strong semantic similarity indicates the same news event
-                is_high_similarity = (cand_sim >= 0.48)
-                # Moderate similarity requires at least 2 specific event words in common
-                is_moderate_similarity_with_tokens = (cand_sim >= 0.40 and cand_tokens >= 2)
+                is_high_similarity = (cand_sim >= 0.44)
+                # Moderate similarity requires at least 1 specific event word in common
+                is_moderate_similarity_with_tokens = (cand_sim >= 0.38 and cand_tokens >= 1)
                 # Action bigram match with at least 1 specific token
-                is_action_bigram_with_tokens = (cand_action and cand_tokens >= 1 and cand_sim >= 0.40)
+                is_action_bigram_with_tokens = (cand_action and cand_tokens >= 1 and cand_sim >= 0.36)
 
                 primary_candidate_is_valid = (
                     is_exact_headline_match or is_high_similarity or is_moderate_similarity_with_tokens or is_action_bigram_with_tokens
@@ -8041,8 +8040,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         has_specific_token_overlap = False
 
                     cluster_member_passes = has_specific_token_overlap and (
-                        cluster_embedding_similarity >= 0.52
-                        or (matched_cluster_specific_tokens >= 2 and cluster_embedding_similarity >= 0.48)
+                        cluster_embedding_similarity >= 0.47
+                        or (matched_cluster_specific_tokens >= 1 and cluster_embedding_similarity >= 0.42)
                     )
                     if cluster_member_passes:
                         seen_source_urls_set.add(cluster_url)
@@ -8116,10 +8115,11 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         candidate_has_token_overlap = False
 
                     # Additional sources must be genuinely relevant to the specific event
-                    # We require strong semantic similarity (>= 0.60) or at least 2 specific tokens with >= 0.52 similarity
+                    # Require moderate similarity with token overlap (>= 0.46) or strong similarity (>= 0.56)
                     candidate_is_relevant = candidate_has_token_overlap and (
-                        (candidate_specific_tokens >= 2 and candidate_similarity >= 0.52)
-                        or candidate_similarity >= 0.60
+                        (candidate_specific_tokens >= 2 and candidate_similarity >= 0.46)
+                        or (candidate_specific_tokens >= 1 and candidate_similarity >= 0.50)
+                        or candidate_similarity >= 0.56
                     )
 
                     if candidate_is_relevant:

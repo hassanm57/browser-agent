@@ -7223,16 +7223,29 @@ def generate_extended_topics_from_remaining_clusters(
 
         # Ensure representative headline is always first so it becomes the primary source
         cluster_headlines_to_use = [representative_headline]
-        for candidate_h in cluster_data.get("headlines", []):
-            cand_str = str(candidate_h).strip()
-            if cand_str != representative_headline and cand_str not in cluster_headlines_to_use:
-                cluster_headlines_to_use.append(cand_str)
+        for candidate_headline_item in cluster_data.get("headlines", []):
+            candidate_headline_string = str(candidate_headline_item).strip()
+            if candidate_headline_string != representative_headline and candidate_headline_string not in cluster_headlines_to_use:
+                # We verify that the fellow cluster headline is genuinely about the same story
+                # This prevents noisy headlines from loose clustering being attached to the topic
+                similarity_with_primary = compute_similarity_score_for_correlation(
+                    representative_headline,
+                    candidate_headline_string
+                )
+                if similarity_with_primary >= 0.45:
+                    cluster_headlines_to_use.append(candidate_headline_string)
+
         if len(cluster_headlines_to_use) == 1:
-            for article_dict in cluster_data.get("articles", []):
-                if isinstance(article_dict, dict) and "headline" in article_dict:
-                    art_hl = str(article_dict["headline"]).strip()
-                    if art_hl != representative_headline and art_hl not in cluster_headlines_to_use:
-                        cluster_headlines_to_use.append(art_hl)
+            for article_record_item in cluster_data.get("articles", []):
+                if isinstance(article_record_item, dict) and "headline" in article_record_item:
+                    article_headline_string = str(article_record_item["headline"]).strip()
+                    if article_headline_string != representative_headline and article_headline_string not in cluster_headlines_to_use:
+                        similarity_with_primary = compute_similarity_score_for_correlation(
+                            representative_headline,
+                            article_headline_string
+                        )
+                        if similarity_with_primary >= 0.45:
+                            cluster_headlines_to_use.append(article_headline_string)
 
         cluster_fresh_sources_count = 0
         for headline_in_cluster in cluster_headlines_to_use:

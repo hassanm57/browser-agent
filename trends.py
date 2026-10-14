@@ -7486,6 +7486,22 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if norm_member_text in all_other_topic_labels_normalized_set and norm_member_text != clean_headline_text_for_similarity(primary_tier_2_headline):
                         continue
 
+                    # Verify semantic relevance between primary headline and candidate cluster member
+                    similarity_with_primary_tier_2 = compute_similarity_score_for_correlation(
+                        primary_tier_2_headline,
+                        clean_member_headline_text
+                    )
+                    if similarity_with_primary_tier_2 < 0.45:
+                        continue
+
+                    # Verify country actor compatibility between primary headline and candidate member
+                    primary_countries = extract_country_actors_from_text(primary_tier_2_headline)
+                    member_countries = extract_country_actors_from_text(clean_member_headline_text)
+                    unshared_in_primary = primary_countries - member_countries
+                    unshared_in_member = member_countries - primary_countries
+                    if len(unshared_in_primary) > 0 and len(unshared_in_member) > 0:
+                        continue
+
                     member_metadata = headline_sources_metadata_map.get(clean_member_headline_text, {}) if headline_sources_metadata_map is not None else {}
                     raw_member_url = str(member_metadata.get("url", "")).strip()
                     canonical_member_url = resolve_canonical_article_url(raw_member_url)

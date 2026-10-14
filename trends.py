@@ -1168,7 +1168,14 @@ ENTERTAINMENT_SPORTS_NOISE = [
     "wedding", "married", "marriage", "surrogate", "fatherhood", "motherhood",
     "baby bump", "pregnancy", "pregnant", "ponzi scheme", "scam", "scammed",
     "viral video", "tiktok", "instagram", "fans who want", "secret connection",
-    "lottery", "jackpot"
+    "lottery", "jackpot",
+
+    # Ceremonial sports, recruitment, marathons & administrative PR
+    "marathon", "half marathon", "half-marathon", "cyclothon", "walkathon", "10k run",
+    "sports meet", "annual sports", "recruitment rally", "recruitment notification",
+    "admit card", "hall ticket", "exam result", "job vacancy", "vacancies",
+    "swachhata", "swachh bharat", "pakhwada", "yoga day", "flower show",
+    "dog show", "band concert", "cultural fest"
 ]
 
 

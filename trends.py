@@ -6650,9 +6650,9 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                 show_progress_bar=False
             )
             sim_matrix = cosine_similarity(dense_topic_embeddings)
-            # For dense embeddings, 0.60 reliably identifies duplicate coverage of the same event
-            # ensuring identical news headlines are merged into a single topic
-            active_dedup_threshold = 0.60
+            # For dense embeddings, 0.78 reliably identifies duplicate coverage of the same event
+            # while preventing completely different stories from being falsely merged
+            active_dedup_threshold = 0.78
         except Exception as dense_error:
             print(f"    Notice: Dense topic deduplication error ({dense_error}), falling back to TF-IDF...")
             sim_matrix = None
@@ -6667,7 +6667,7 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
             )
             tfidf_matrix = vectorizer.fit_transform(topic_text_representations)
             sim_matrix = cosine_similarity(tfidf_matrix)
-            active_dedup_threshold = max(similarity_threshold, 0.42)
+            active_dedup_threshold = max(similarity_threshold, 0.55)
         except Exception as err:
             print(f"    Notice: Topic deduplication similarity calculation skipped: {err}")
             sim_matrix = None

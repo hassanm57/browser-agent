@@ -5461,6 +5461,23 @@ GAZETTEER_HARDWARE_AND_PACTS = [
     "staff-level agreement", "bailout package", "imf tranche", "loan tranche"
 ]
 
+GAZETTEER_NEWS_OUTLETS_AND_WIRES_TO_EXCLUDE = {
+    "al jazeera", "the nation", "press information bureau", "times of india",
+    "the times of india", "the hindu", "the indian express", "indian express",
+    "the new indian express", "hindustan times", "the week", "daily times",
+    "dawn", "the express tribune", "express tribune", "the news international",
+    "the news", "pakistan today", "profit by pakistan today", "profit",
+    "reuters", "ap news", "associated press", "bbc news", "bbc", "cnn",
+    "firstpost", "deutsche welle", "arab news", "middle east monitor",
+    "defense news", "defense one", "breaking defense", "idrw", "livefist defence",
+    "livefist", "usni news", "war on the rocks", "atlantic council", "ani news",
+    "ani", "press trust of india", "pti news", "pti", "pib india", "pib",
+    "alpha defense", "defencexp", "air space forces magazine", "naval news",
+    "business recorder", "radio free europe", "south china morning post",
+    "council on foreign relations", "gis reports", "beyond the horizon",
+    "ministry of external affairs", "ministry of defence", "drdo india"
+}
+
 ENGLISH_STOP_WORDS_SET = {
     "a", "about", "above", "after", "again", "against", "all", "am", "an", "and",
     "any", "are", "aren't", "as", "at", "be", "because", "been", "before", "being",
@@ -5686,7 +5703,8 @@ def extract_entities_from_headline(headline_text):
     for m in raw_proper_matches:
         m_lower = m.lower().strip()
         if len(m_lower) > 4 and m_lower not in {"what russia", "security and", "the department", "central and"}:
-            proper_nouns.add(m_lower)
+            if m_lower not in GAZETTEER_NEWS_OUTLETS_AND_WIRES_TO_EXCLUDE:
+                proper_nouns.add(m_lower)
 
     all_tokens = set()
     all_tokens.update(detected_cities)

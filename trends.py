@@ -7895,10 +7895,15 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                                 matched_cluster_specific_tokens = matched_cluster_specific_tokens + 1
                                 break
 
-                    # Confirm baseline topic relevance for cluster member
-                    cluster_member_passes = (
-                        cluster_embedding_similarity >= 0.38
-                        or (matched_cluster_specific_tokens >= 2 and cluster_embedding_similarity >= 0.30)
+                    # Confirm high topic relevance for cluster member
+                    # Cluster members must have genuine semantic alignment and match specific event tokens
+                    has_specific_token_overlap = True
+                    if len(specific_event_keywords_list) > 0 and matched_cluster_specific_tokens == 0:
+                        has_specific_token_overlap = False
+
+                    cluster_member_passes = has_specific_token_overlap and (
+                        cluster_embedding_similarity >= 0.48
+                        or (matched_cluster_specific_tokens >= 2 and cluster_embedding_similarity >= 0.42)
                     )
                     if cluster_member_passes:
                         seen_source_urls_set.add(cluster_url)

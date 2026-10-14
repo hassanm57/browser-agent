@@ -6698,6 +6698,21 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
             if inner_idx in duplicate_indices_set:
                 continue
 
+            # Country actor compatibility check: topics covering different nations must never be merged
+            prim_countries = extract_country_actors_from_text(topics_list[outer_idx].get("label", ""))
+            dup_countries = extract_country_actors_from_text(topics_list[inner_idx].get("label", ""))
+            unshared_prim = prim_countries - dup_countries
+            unshared_dup = dup_countries - prim_countries
+            if len(unshared_prim) > 0 and len(unshared_dup) > 0:
+                continue
+
+            # Locality compatibility check: topics covering different cities or provinces must never be merged
+            prim_localities = extract_specific_localities_from_text(topics_list[outer_idx].get("label", ""))
+            dup_localities = extract_specific_localities_from_text(topics_list[inner_idx].get("label", ""))
+            if len(prim_localities) > 0 and len(dup_localities) > 0:
+                if len(prim_localities.intersection(dup_localities)) == 0:
+                    continue
+
             is_duplicate_pair = False
             similarity_score = 0.0
 

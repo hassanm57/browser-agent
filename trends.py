@@ -5456,7 +5456,8 @@ GAZETTEER_KEY_PERSONS = [
 GAZETTEER_HARDWARE_AND_PACTS = [
     "f-16", "f-35", "f-22", "jf-17", "su-30", "su-35", "su-57", "s-400", "s-300",
     "brahmos", "shaheen", "babur", "cpec", "makkah pact", "mecca pact",
-    "defense pact", "defence pact", "security pact", "drone", "drones",
+    "defense pact", "defence pact", "security pact", "kamikaze drone",
+    "loitering munition", "shahed", "bayraktar", "mq-9b",
     "ballistic missile", "hypersonic", "aircraft carrier", "submarine",
     "staff-level agreement", "bailout package", "imf tranche", "loan tranche"
 ]

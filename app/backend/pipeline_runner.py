@@ -1191,19 +1191,19 @@ async def run_single_country_pipeline(
             for uncovered_topic_item in extended_uncovered_topics:
                 synthesized_topics_list.append(uncovered_topic_item)
 
-            # Re-correlate all topics with sources and direct URLs
-            trends.correlate_topics_with_sources(
-                synthesized_topics_list,
-                headline_sources_metadata_map,
-                curated_x_sources_tweets,
-                raw_story_clusters
-            )
-
-        # Execute final comprehensive end-to-end topic deduplication
-        # Merges duplicate topics covering the same news event and unifies their sources
+        # Execute comprehensive topic deduplication before source attachment
+        # Merges duplicate topics covering the same news event before correlating sources
         synthesized_topics_list = trends.deduplicate_synthesized_topics_using_cosine_similarity(
             synthesized_topics_list,
             similarity_threshold=0.20
+        )
+
+        # Re-correlate all topics with sources and direct article URLs
+        trends.correlate_topics_with_sources(
+            synthesized_topics_list,
+            headline_sources_metadata_map,
+            curated_x_sources_tweets,
+            raw_story_clusters
         )
 
     # Final Strict Placement: Topic Number 2 (index 1) must ALWAYS be the Geo TV Front Page news

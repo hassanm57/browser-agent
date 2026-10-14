@@ -8125,26 +8125,16 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         })
 
         # Fallback if no candidate passed the cutoff
+        # Retain existing verified sources if present, otherwise avoid fabricating noise
         if len(final_matched_sources_list) == 0:
-            if len(scored_candidates_list) > 0:
-                raw_cand_url = str(scored_candidates_list[0]["url"]).strip()
-                cand_url = resolve_canonical_article_url(raw_cand_url)
-                cand_title = str(scored_candidates_list[0]["title"]).strip()
-                cand_pub = get_canonical_publisher_display_name(
-                    scored_candidates_list[0]["source_name"],
-                    cand_title,
-                    cand_url
-                )
+            existing_topic_sources = topic_item.get("sources", [])
+            if len(existing_topic_sources) > 0:
+                final_matched_sources_list = existing_topic_sources
+            elif topic_item.get("source_headline") and topic_item.get("source_url"):
                 final_matched_sources_list.append({
-                    "title": cand_title,
-                    "source_name": cand_pub,
-                    "url": cand_url
-                })
-            else:
-                final_matched_sources_list.append({
-                    "title": topic_item.get("label", "Defense Intelligence Event"),
-                    "source_name": "Global Defense Intelligence Wire",
-                    "url": "https://www.defensenews.com/"
+                    "title": topic_item.get("source_headline"),
+                    "source_name": topic_item.get("source_name", "News Wire"),
+                    "url": topic_item.get("source_url")
                 })
 
         # For the dedicated Geo TV Front Page topic, preserve all its liveblog and sub-article sources

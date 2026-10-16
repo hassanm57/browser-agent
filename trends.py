@@ -6,6 +6,17 @@ import math
 import os
 import re
 import sys
+
+# Force UTF-8 encoding on Windows console so non-ASCII characters (e.g. ₹ rupee symbol) do not crash prints
+if sys.platform == "win32":
+    try:
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        if hasattr(sys.stderr, "reconfigure"):
+            sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 import hashlib
 import shutil
 import sqlite3
@@ -9890,10 +9901,20 @@ def run_country_hot_news_pipeline():
         topic_boolean_query = current_topic_item.get("boolean_query", "")
         topic_terms = current_topic_item.get("terms", [])
 
-        print(f"{topic_index + 1}. [{topic_category.upper()}] {topic_label} ({len(topic_terms)} keywords)")
-        print(f"   Query: {topic_boolean_query}")
-        print(f"   Keywords: {', '.join(topic_terms[:8])}...")
-        print("")
+        try:
+            print(f"{topic_index + 1}. [{topic_category.upper()}] {topic_label} ({len(topic_terms)} keywords)")
+            print(f"   Query: {topic_boolean_query}")
+            print(f"   Keywords: {', '.join(topic_terms[:8])}...")
+            print("")
+        except UnicodeEncodeError:
+            safe_label = topic_label.encode("ascii", errors="replace").decode("ascii")
+            safe_terms_list = []
+            for term_item in topic_terms[:8]:
+                safe_terms_list.append(term_item.encode("ascii", errors="replace").decode("ascii"))
+            print(f"{topic_index + 1}. [{topic_category.upper()}] {safe_label} ({len(topic_terms)} keywords)")
+            print(f"   Query: {topic_boolean_query}")
+            print(f"   Keywords: {', '.join(safe_terms_list)}...")
+            print("")
 
 
 def generate_story_clusters_visualization_data(raw_sources_file_path=None, raw_sources_dictionary=None):

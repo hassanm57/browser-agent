@@ -6,10 +6,9 @@ import datetime
 import urllib.parse
 from typing import Dict, Any, Optional, Callable
 import httpx
-from pydantic import SecretStr
-from langchain_openai import ChatOpenAI
 from browser_use import Agent, Browser
 from browser_use.browser.profile import ProxySettings
+from browser_use.llm import ChatOpenAI
 
 import trends
 import app.backend.cookie_manager as cookie_manager
@@ -163,7 +162,7 @@ def _sync_autonomous_login_worker(
         vllm_model_name = os.getenv("VLLM_MODEL_NAME", "Qwen/Qwen2.5-VL-7B-Instruct")
         vllm_api_key = os.getenv("VLLM_API_KEY", "EMPTY")
 
-        httpx_client_for_llm = httpx.Client(
+        httpx_client_for_llm = httpx.AsyncClient(
             trust_env=False,
             timeout=180.0
         )
@@ -171,10 +170,12 @@ def _sync_autonomous_login_worker(
         language_model_client = ChatOpenAI(
             model=vllm_model_name,
             base_url=vllm_base_url,
-            api_key=SecretStr(vllm_api_key),
+            api_key=vllm_api_key,
             http_client=httpx_client_for_llm,
             temperature=0.1
         )
+        if not hasattr(language_model_client, "provider"):
+            setattr(language_model_client, "provider", "openai")
 
         # 4. Configure sensitive credentials using browser-use's sensitive_data feature
         # This guarantees credentials are never visible to the LLM in plain text

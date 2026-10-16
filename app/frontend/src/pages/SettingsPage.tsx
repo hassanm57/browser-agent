@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
-import type { ApplicationSettings, CookieAccount, CookieVerificationResult } from "../types";
+import type {
+  ApplicationSettings,
+  CookieAccount,
+  CookieVerificationResult,
+  ProxyTestResult
+} from "../types";
 import {
   Save,
   Check,
@@ -18,7 +23,11 @@ import {
   RefreshCw,
   X,
   Plus,
-  Download
+  Download,
+  Network,
+  Info,
+  ShieldCheck,
+  HelpCircle
 } from "lucide-react";
 
 interface SettingsPageProps {
@@ -57,12 +66,46 @@ export function SettingsPage(props: SettingsPageProps) {
   const [isLoggingInViaBrowser, setIsLoggingInViaBrowser] = useState(false);
   const [loginFeedbackMessage, setLoginFeedbackMessage] = useState<string | null>(null);
 
+  // Proxy connectivity test state
+  const [proxyTestTargetUrl, setProxyTestTargetUrl] = useState("https://www.google.com");
+  const [isTestingProxy, setIsTestingProxy] = useState(false);
+  const [proxyTestResult, setProxyTestResult] = useState<ProxyTestResult | null>(null);
+
   const apiBaseUrl = props.backendApiBaseUrl || "http://localhost:8083";
 
   // Sync form state if props change
   useEffect(function () {
     setFormState(props.currentSettings);
   }, [props.currentSettings]);
+
+  function handleTestProxyConnection() {
+    setIsTestingProxy(true);
+    setProxyTestResult(null);
+
+    fetch(apiBaseUrl + "/api/proxy/test", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        target_url: proxyTestTargetUrl.trim() || "https://www.google.com"
+      })
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data: ProxyTestResult) {
+        setIsTestingProxy(false);
+        setProxyTestResult(data);
+      })
+      .catch(function (error) {
+        setIsTestingProxy(false);
+        setProxyTestResult({
+          success: false,
+          target_url: proxyTestTargetUrl,
+          used_proxy: formState.use_proxy === "true",
+          error: "Network request failed: " + String(error)
+        });
+      });
+  }
 
   // Load cookie accounts from backend on component mount
   useEffect(function () {
@@ -803,6 +846,239 @@ export function SettingsPage(props: SettingsPageProps) {
                 />
                 <div className="w-9 h-5 bg-muted-foreground/30 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
               </label>
+            </div>
+          </div>
+        </div>
+
+        {/* Proxy & Geo-Unblocking Configuration Card */}
+        <div className="p-5 rounded-lg bg-card border border-border space-y-4 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3">
+            <div className="flex items-center gap-2">
+              <Network className="w-4 h-4 text-cyan-500 dark:text-cyan-400" />
+              <div>
+                <h3 className="text-xs font-bold text-foreground uppercase tracking-wider">
+                  Proxy Routing & Geo-Unblocking
+                </h3>
+                <span className="text-[10px] text-muted-foreground block">
+                  Route browser scraper traffic through a local SOCKS5/HTTP proxy to unblock geo-restricted websites while preserving local LLM access.
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {formState.use_proxy === "true" ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30">
+                  <CheckCircle2 className="w-3 h-3 stroke-[2.5]" />
+                  <span>PROXY ACTIVE</span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-muted text-muted-foreground border border-border">
+                  <span>DIRECT CONNECT</span>
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Context & Usage Instructions Box */}
+          <div className="p-4 rounded-lg bg-muted/30 border border-border space-y-3">
+            <div className="flex items-start gap-2.5">
+              <Info className="w-4 h-4 text-blue-500 dark:text-blue-400 shrink-0 mt-0.5" />
+              <div className="space-y-2 text-xs">
+                <span className="font-semibold text-foreground block">
+                  How & When to Use Proxy Routing
+                </span>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  Several major Indian publications (such as <strong>Indian Express</strong>, <strong>Hindustan Times</strong>, <strong>Times of India</strong>, <strong>The Telegraph India</strong>, and <strong>Firstpost</strong>) block traffic from certain countries or cloud data centers.
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+                  <div className="p-2.5 rounded bg-card border border-border/70 space-y-1">
+                    <span className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>Desktop / Local PC (Cloudflare WARP Mode)</span>
+                    </span>
+                    <p className="text-[10px] text-muted-foreground leading-normal">
+                      Turn on <strong>Cloudflare WARP in Proxy Mode</strong> (run <code className="font-mono text-foreground font-semibold">warp-cli mode proxy</code> or select <em>1.1.1.1 with WARP &gt; Mode &gt; Proxy</em>). Leave proxy server as <code className="font-mono text-cyan-600 dark:text-cyan-400 font-semibold">socks5://127.0.0.1:40000</code>. Only the browser traffic routes through the proxy, keeping your local LLM (<code className="font-mono text-foreground">10.13.11.x</code> or <code className="font-mono text-foreground">127.0.0.1</code>) 100% connected.
+                    </p>
+                  </div>
+
+                  <div className="p-2.5 rounded bg-card border border-border/70 space-y-1">
+                    <span className="text-[11px] font-bold text-foreground flex items-center gap-1.5">
+                      <Globe className="w-3.5 h-3.5 text-blue-500" />
+                      <span>Headless Cloud Server with System VPN</span>
+                    </span>
+                    <p className="text-[10px] text-muted-foreground leading-normal">
+                      If running on a remote headless cloud server that has a system-wide VPN (e.g. WireGuard/OpenVPN) active, or is hosted in an unrestricted region, simply toggle Proxy Routing <strong>OFF</strong>. All scraper and LLM traffic will communicate directly without an intermediary SOCKS proxy.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-2 rounded bg-amber-500/10 border border-amber-500/20 text-[10px] text-amber-700 dark:text-amber-300 flex items-center gap-2">
+                  <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    <strong>Local LLM Protection:</strong> Addresses in <em>Proxy Bypass</em> (e.g. <code className="font-mono font-semibold">localhost, 127.0.0.1, 10.*, 192.168.*</code>) bypass the proxy automatically so local vLLM inference is never affected.
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Form Controls */}
+          <div className="space-y-4">
+            {/* Enable Proxy Toggle */}
+            <div className="flex items-center justify-between p-3.5 rounded bg-muted/40 border border-border">
+              <div>
+                <span className="text-xs font-semibold text-foreground block">
+                  Enable Proxy Routing (<code className="font-mono text-[10px]">USE_PROXY</code>)
+                </span>
+                <span className="text-[10px] text-muted-foreground">
+                  When enabled, all HTTP requests and browser-use sessions route through the configured proxy server.
+                </span>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formState.use_proxy === "true"}
+                  onChange={function (e) {
+                    handleFieldChange("use_proxy", e.target.checked ? "true" : "false");
+                  }}
+                  className="sr-only peer"
+                />
+                <div className="w-9 h-5 bg-muted-foreground/30 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-600"></div>
+              </label>
+            </div>
+
+            {/* Proxy Inputs Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-[11px] font-medium text-muted-foreground mb-1.5">
+                  Proxy Server URL (<code className="font-mono text-[10px]">PROXY_SERVER</code>)
+                </label>
+                <input
+                  type="text"
+                  value={formState.proxy_server || ""}
+                  placeholder="socks5://127.0.0.1:40000"
+                  onChange={function (e) {
+                    handleFieldChange("proxy_server", e.target.value);
+                  }}
+                  className="w-full px-3 py-2 rounded bg-background border border-border text-xs text-foreground font-mono outline-none focus:border-cyan-500 transition-colors"
+                />
+                <span className="text-[10px] text-muted-foreground mt-1 block">
+                  Default: <code className="font-mono font-semibold">socks5://127.0.0.1:40000</code> (Cloudflare WARP proxy mode)
+                </span>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-medium text-muted-foreground mb-1.5">
+                  Proxy Bypass Rules (<code className="font-mono text-[10px]">PROXY_BYPASS</code>)
+                </label>
+                <input
+                  type="text"
+                  value={formState.proxy_bypass || ""}
+                  placeholder="localhost,127.0.0.1,10.*,192.168.*"
+                  onChange={function (e) {
+                    handleFieldChange("proxy_bypass", e.target.value);
+                  }}
+                  className="w-full px-3 py-2 rounded bg-background border border-border text-xs text-foreground font-mono outline-none focus:border-cyan-500 transition-colors"
+                />
+                <span className="text-[10px] text-muted-foreground mt-1 block">
+                  Comma-separated hostnames/CIDR wildcards to bypass (preserves local LLM connectivity)
+                </span>
+              </div>
+            </div>
+
+            {/* Test Connectivity Subsection */}
+            <div className="p-3.5 rounded bg-muted/20 border border-border/80 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span className="text-xs font-semibold text-foreground block">
+                    Test Proxy Connectivity
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">
+                    Send a test HTTP GET request through the currently configured proxy server to verify connectivity and measure latency.
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleTestProxyConnection}
+                  disabled={isTestingProxy}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
+                >
+                  <RefreshCw className={"w-3.5 h-3.5 " + (isTestingProxy ? "animate-spin" : "")} />
+                  <span>{isTestingProxy ? "Testing..." : "Test Connection"}</span>
+                </button>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <input
+                  type="text"
+                  value={proxyTestTargetUrl}
+                  onChange={function (e) {
+                    setProxyTestTargetUrl(e.target.value);
+                  }}
+                  placeholder="https://www.google.com"
+                  className="flex-1 px-3 py-1.5 rounded bg-background border border-border text-xs text-foreground font-mono outline-none focus:border-cyan-500 transition-colors"
+                />
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={function () {
+                      setProxyTestTargetUrl("https://indianexpress.com");
+                    }}
+                    className="px-2 py-1 rounded bg-muted hover:bg-muted/80 border border-border text-[10px] font-medium text-foreground transition-colors cursor-pointer"
+                  >
+                    Indian Express
+                  </button>
+                  <button
+                    type="button"
+                    onClick={function () {
+                      setProxyTestTargetUrl("https://www.google.com");
+                    }}
+                    className="px-2 py-1 rounded bg-muted hover:bg-muted/80 border border-border text-[10px] font-medium text-foreground transition-colors cursor-pointer"
+                  >
+                    Google
+                  </button>
+                </div>
+              </div>
+
+              {/* Test Result Feedback */}
+              {proxyTestResult && (
+                <div
+                  className={
+                    "p-2.5 rounded border text-xs flex items-start gap-2 " +
+                    (proxyTestResult.success
+                      ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300"
+                      : "bg-red-500/10 border-red-500/30 text-red-800 dark:text-red-300")
+                  }
+                >
+                  {proxyTestResult.success ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  ) : (
+                    <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                  )}
+                  <div className="space-y-0.5 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold">
+                        {proxyTestResult.success ? "Connection Succeeded" : "Connection Failed"}
+                      </span>
+                      {proxyTestResult.latency_ms !== undefined && (
+                        <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-background/50 border border-current">
+                          {proxyTestResult.latency_ms} ms
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] leading-relaxed">
+                      {proxyTestResult.message || proxyTestResult.error}
+                    </p>
+                    <div className="text-[10px] opacity-80 pt-0.5">
+                      Target: <code className="font-mono">{proxyTestResult.target_url}</code>
+                      {proxyTestResult.used_proxy && proxyTestResult.proxy_server && (
+                        <span> • Via Proxy: <code className="font-mono">{proxyTestResult.proxy_server}</code></span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

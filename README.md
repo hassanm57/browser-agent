@@ -253,6 +253,26 @@ Designed for headless production servers or automated environments where interac
     curl -X POST http://localhost:8083/api/pipeline/schedule/stop
     ```
 
+### 7. Proxy & Network Geo-Unblocking
+- **`GET /api/proxy/status`**
+  - **Description**: Returns the current proxy configuration status, server URL, bypass rules, and verifies whether the local LLM endpoint is excluded from proxy routing:
+    ```bash
+    curl http://localhost:8083/api/proxy/status
+    ```
+- **`POST /api/proxy/test`**
+  - **Description**: Sends a test HTTP request through the configured proxy to verify connectivity and measure latency:
+    ```bash
+    # Test connection to Google (default)
+    curl -X POST http://localhost:8083/api/proxy/test \
+      -H "Content-Type: application/json" \
+      -d '{"target_url": "https://www.google.com"}'
+
+    # Or test connection to an Indian news outlet
+    curl -X POST http://localhost:8083/api/proxy/test \
+      -H "Content-Type: application/json" \
+      -d '{"target_url": "https://indianexpress.com"}'
+    ```
+
 ---
 
 ## 📑 Table of Contents
@@ -266,6 +286,7 @@ Designed for headless production servers or automated environments where interac
 - [Running the CLI Pipeline](#-running-the-cli-pipeline)
 - [Running the Full-Stack Web Application](#-running-the-full-stack-web-application)
 - [Scraping Engine & Fallback Logic](#-scraping-engine--fallback-logic)
+- [Proxy Configuration & Geo-Unblocking](#-proxy-configuration--geo-unblocking-indian-websites--local-llm-protection)
 - [API & WebSocket Protocol](#-api--websocket-protocol)
 - [Configuration Reference](#-configuration-reference)
 - [Codebase Guidelines](#-codebase-guidelines)
@@ -512,6 +533,11 @@ LLM_MODEL=qwen3-14b
 HEADLESS=false          # Set to true to run Chrome silently in the background
 USE_REAL_CHROME=true    # Attach to system Chrome profile to reuse existing sessions
 
+# Proxy & Geo-Unblocking (Cloudflare WARP proxy mode)
+USE_PROXY=false                                      # Set to true to route browser scraping through proxy
+PROXY_SERVER=socks5://127.0.0.1:40000                # Local SOCKS5 or HTTP proxy URL
+PROXY_BYPASS=localhost,127.0.0.1,10.*,192.168.*      # Bypass rules to preserve local LLM access
+
 # Telemetry
 ANONYMIZED_TELEMETRY=false
 ```
@@ -597,6 +623,50 @@ The engine executes a **fail-safe hybrid workflow**:
 
 ---
 
+## 🌐 Proxy Configuration & Geo-Unblocking (Indian Websites & Local LLM Protection)
+
+### The Challenge: Regional Geo-Blocking vs. Local LLM Connectivity
+Several prominent Indian news publications block traffic originating from specific geographic regions, cloud providers, or data centers:
+- **Indian Express** (`https://indianexpress.com/`)
+- **Hindustan Times** (`https://www.hindustantimes.com/`)
+- **The Times of India** (`https://timesofindia.indiatimes.com/`)
+- **The Telegraph India** (`https://www.telegraphindia.com/`)
+- **Firstpost** (`https://www.firstpost.com/`)
+
+When scraping from restricted regions, turning on a **system-wide VPN** (OpenVPN, WireGuard, or commercial VPN clients) usually routes *all* network interfaces through the VPN tunnel. This immediately severs communication with your local LLM server (`http://10.13.11.x:8000` or `http://localhost:8000`) because local LAN subnets become unreachable.
+
+### The Dual-Mode Solution:
+Trendline provides two native operating modes:
+
+#### 1. Local PC / Workstation: Cloudflare WARP in Proxy Mode (Recommended)
+- Cloudflare WARP offers free, high-speed, unrestricted global routing.
+- Instead of running WARP in full-tunnel VPN mode, switch WARP into **Local SOCKS5 Proxy Mode**:
+  ```bash
+  # Switch WARP to proxy mode (listens on localhost:40000)
+  warp-cli mode proxy
+  warp-cli connect
+  ```
+  *(Or in the Cloudflare WARP GUI desktop app: Settings > Preferences > Advanced > Connection > Mode > Proxy).*
+- In Trendline (via the UI Settings Page or `.env`), enable Proxy Routing:
+  ```env
+  USE_PROXY=true
+  PROXY_SERVER=socks5://127.0.0.1:40000
+  PROXY_BYPASS=localhost,127.0.0.1,10.*,192.168.*
+  ```
+- **How it works**: Only the news scraper and `browser-use` Chromium sessions route through `socks5://127.0.0.1:40000` to unblock Indian publications. All requests to your local LLM server (`10.*`, `127.0.0.1`, `localhost`) match the bypass rule and connect directly with zero interference!
+
+#### 2. Headless Cloud Servers with System-Wide VPN
+- If deploying Trendline to a headless Linux cloud server where you prefer running an OS-level VPN (e.g. OpenVPN/WireGuard), or if your server is already located in an unrestricted region:
+- Simply keep `USE_PROXY=false` (default).
+- In this mode, no local proxy is required; all requests connect directly through the server's default network routing table.
+
+### Live Testing in the Dashboard:
+- Go to **System & AI Settings** in the web dashboard.
+- Find the **Proxy Routing & Geo-Unblocking** card.
+- Enter a target URL (e.g. `https://indianexpress.com` or `https://www.google.com`) and click **Test Connection** to measure round-trip latency and confirm proxy connectivity in real-time.
+
+---
+
 ## 📡 API & WebSocket Protocol
 
 ### REST Endpoints
@@ -647,6 +717,8 @@ The engine executes a **fail-safe hybrid workflow**:
 | `GET` | `/api/cookies/download` | Download selected account cookie & backup files as a ZIP |
 | `GET` | `/api/cookies/{account_name}/download` | Download specific account cookie & backup files as a ZIP |
 | `DELETE` | `/api/cookies/{account_name}` | Delete a cookie profile from `cookies/` |
+| `GET` | `/api/proxy/status` | Current proxy routing configuration and LLM bypass status |
+| `POST` | `/api/proxy/test` | Test HTTP request connectivity and measure latency through proxy |
 
 ### WebSocket Protocol (`ws://localhost:8083/ws/pipeline`)
 
@@ -705,6 +777,9 @@ Settings can be modified either via `.env` or in real-time from the **Settings P
 | `MAX_TWEETS_PER_TREND` | `20` | Minimum genuine tweets to extract before moving to next topic |
 | `MAX_SCROLL_ROUNDS` | `12` | Maximum progressive scroll rounds per search timeline |
 | `TRENDS_TO_MINE` | `5` | Number of top trending topics to mine tweets for |
+| `USE_PROXY` | `false` | Enable SOCKS5/HTTP proxy routing for browser scraper & requests |
+| `PROXY_SERVER` | `socks5://127.0.0.1:40000` | Address of local SOCKS5 or HTTP proxy server (e.g. WARP) |
+| `PROXY_BYPASS` | `localhost,127.0.0.1,10.*,192.168.*` | Comma-separated hosts/wildcards to bypass proxy (preserves LLM) |
 
 ---
 

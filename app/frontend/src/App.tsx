@@ -131,7 +131,10 @@ export default function App() {
     use_real_chrome: "true",
     maximum_tweets_per_trend: "20",
     maximum_scroll_rounds: "12",
-    number_of_trends_to_mine: "5"
+    number_of_trends_to_mine: "5",
+    use_proxy: "false",
+    proxy_server: "socks5://127.0.0.1:40000",
+    proxy_bypass: "localhost,127.0.0.1,10.*,192.168.*"
   });
 
   // Pipeline Execution States

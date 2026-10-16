@@ -13,6 +13,8 @@ if sys.platform == "win32":
     except Exception:
         pass
 
+import time
+import requests
 import urllib.parse
 from datetime import datetime
 from typing import List, Dict, Any, Optional
@@ -87,6 +89,9 @@ class SourceToggleModel(BaseModel):
 
 class SettingsUpdateModel(BaseModel):
     settings: Dict[str, str]
+
+class ProxyTestRequestModel(BaseModel):
+    target_url: Optional[str] = "https://www.google.com"
 
 class KeywordsUpdateModel(BaseModel):
     keywords_data: Dict[str, Any]
@@ -253,6 +258,122 @@ def update_multiple_settings(update_payload: SettingsUpdateModel):
     sync_settings_to_env_file(sanitized_settings_dictionary)
 
     return {"message": "Settings updated successfully", "settings": get_all_settings()}
+
+# ----------------- PROXY CONFIGURATION & TEST API -----------------
+
+@app.get("/api/proxy/status")
+def get_proxy_status_endpoint():
+    # Read currently configured application settings
+    all_current_settings = get_all_settings()
+
+    use_proxy_setting_string = all_current_settings.get("use_proxy", os.getenv("USE_PROXY", "false"))
+    is_proxy_enabled_boolean = use_proxy_setting_string.strip().lower() == "true"
+
+    proxy_server_url_string = all_current_settings.get("proxy_server", os.getenv("PROXY_SERVER", "socks5://127.0.0.1:40000")).strip()
+    proxy_bypass_rules_string = all_current_settings.get("proxy_bypass", os.getenv("PROXY_BYPASS", "localhost,127.0.0.1,10.*,192.168.*")).strip()
+
+    vllm_base_url_string = all_current_settings.get("vllm_base_url", os.getenv("VLLM_BASE_URL", "http://10.13.11.214:8000/v1"))
+
+    # We verify whether local LLM network traffic is safely excluded from proxy routing
+    is_vllm_bypassed_boolean = True
+    bypass_rules_list = []
+    for single_rule_token in proxy_bypass_rules_string.split(","):
+        cleaned_token = single_rule_token.strip().lower()
+        if len(cleaned_token) > 0:
+            bypass_rules_list.append(cleaned_token)
+
+    parsed_vllm_url = urllib.parse.urlparse(vllm_base_url_string)
+    vllm_hostname_string = (parsed_vllm_url.hostname or "").lower()
+
+    # Check if any bypass rule matches the LLM hostname or prefix
+    has_matching_bypass_rule = False
+    for rule_index in range(len(bypass_rules_list)):
+        single_rule = bypass_rules_list[rule_index]
+        if single_rule == vllm_hostname_string:
+            has_matching_bypass_rule = True
+            break
+        if single_rule.endswith("*"):
+            prefix_pattern = single_rule[:-1]
+            if vllm_hostname_string.startswith(prefix_pattern):
+                has_matching_bypass_rule = True
+                break
+
+    if is_proxy_enabled_boolean and not has_matching_bypass_rule:
+        is_vllm_bypassed_boolean = False
+    else:
+        is_vllm_bypassed_boolean = True
+
+    return {
+        "use_proxy": is_proxy_enabled_boolean,
+        "proxy_server": proxy_server_url_string,
+        "proxy_bypass": proxy_bypass_rules_string,
+        "vllm_base_url": vllm_base_url_string,
+        "vllm_bypassed": is_vllm_bypassed_boolean
+    }
+
+
+@app.post("/api/proxy/test")
+def test_proxy_connectivity_endpoint(payload: ProxyTestRequestModel):
+    # Tests outbound connection through the currently configured proxy server
+    all_current_settings = get_all_settings()
+
+    use_proxy_setting_string = all_current_settings.get("use_proxy", os.getenv("USE_PROXY", "false"))
+    is_proxy_enabled_boolean = use_proxy_setting_string.strip().lower() == "true"
+    proxy_server_url_string = all_current_settings.get("proxy_server", os.getenv("PROXY_SERVER", "socks5://127.0.0.1:40000")).strip()
+
+    target_url_string = payload.target_url or "https://www.google.com"
+
+    request_headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+    }
+
+    proxies_dictionary = None
+    if is_proxy_enabled_boolean:
+        proxies_dictionary = {
+            "http": proxy_server_url_string,
+            "https": proxy_server_url_string
+        }
+
+    start_time_seconds = time.time()
+    try:
+        http_response = requests.get(
+            target_url_string,
+            headers=request_headers,
+            proxies=proxies_dictionary,
+            timeout=10
+        )
+        elapsed_time_seconds = time.time() - start_time_seconds
+        latency_milliseconds = round(elapsed_time_seconds * 1000, 2)
+
+        return {
+            "success": True,
+            "target_url": target_url_string,
+            "status_code": http_response.status_code,
+            "latency_ms": latency_milliseconds,
+            "used_proxy": is_proxy_enabled_boolean,
+            "proxy_server": proxy_server_url_string if is_proxy_enabled_boolean else None,
+            "message": f"Successfully connected to {target_url_string} ({latency_milliseconds}ms)"
+        }
+    except requests.exceptions.ProxyError as proxy_connection_error:
+        elapsed_time_seconds = time.time() - start_time_seconds
+        return {
+            "success": False,
+            "target_url": target_url_string,
+            "latency_ms": round(elapsed_time_seconds * 1000, 2),
+            "used_proxy": is_proxy_enabled_boolean,
+            "proxy_server": proxy_server_url_string,
+            "error": f"Proxy connection failed: {str(proxy_connection_error)}. If using Cloudflare WARP, ensure it is running in proxy mode (socks5://127.0.0.1:40000)."
+        }
+    except Exception as generic_network_error:
+        elapsed_time_seconds = time.time() - start_time_seconds
+        return {
+            "success": False,
+            "target_url": target_url_string,
+            "latency_ms": round(elapsed_time_seconds * 1000, 2),
+            "used_proxy": is_proxy_enabled_boolean,
+            "proxy_server": proxy_server_url_string if is_proxy_enabled_boolean else None,
+            "error": f"Connection failed: {str(generic_network_error)}"
+        }
 
 # ----------------- COOKIE AUTHENTICATION API -----------------
 

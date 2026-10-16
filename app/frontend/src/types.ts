@@ -254,6 +254,28 @@ export interface ApplicationSettings {
   number_of_trends_to_mine: string;
   x_cookie_file_path?: string;
   ask_for_login_enabled?: string;
+  use_proxy?: string;
+  proxy_server?: string;
+  proxy_bypass?: string;
+}
+
+export interface ProxyStatusResult {
+  use_proxy: boolean;
+  proxy_server: string;
+  proxy_bypass: string;
+  vllm_base_url: string;
+  vllm_bypassed: boolean;
+}
+
+export interface ProxyTestResult {
+  success: boolean;
+  target_url: string;
+  status_code?: number;
+  latency_ms?: number;
+  used_proxy: boolean;
+  proxy_server?: string | null;
+  error?: string;
+  message?: string;
 }
 
 export interface CookieAccount {

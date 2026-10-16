@@ -177,7 +177,10 @@ def initialize_database():
         ("pipeline_schedule_quiet_hours_start", "01:00"),
         ("pipeline_schedule_quiet_hours_end", "06:00"),
         ("x_cookie_file_path", os.getenv("X_COOKIE_FILE_PATH", "cookies/account_default.json")),
-        ("ask_for_login_enabled", os.getenv("ASK_FOR_LOGIN_ENABLED", "false"))
+        ("ask_for_login_enabled", os.getenv("ASK_FOR_LOGIN_ENABLED", "false")),
+        ("use_proxy", os.getenv("USE_PROXY", "false")),
+        ("proxy_server", os.getenv("PROXY_SERVER", "socks5://127.0.0.1:40000")),
+        ("proxy_bypass", os.getenv("PROXY_BYPASS", "localhost,127.0.0.1,10.*,192.168.*"))
     ]
 
     for setting_tuple in default_settings_list:

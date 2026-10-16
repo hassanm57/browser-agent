@@ -19,7 +19,8 @@ import {
   AtSign,
   Sun,
   Moon,
-  Network
+  Network,
+  LogIn
 } from "lucide-react";
 import type {
   NavigationTabType,
@@ -36,6 +37,7 @@ import { SidebarNav, type NavGroupData, type NavItemData } from "./components/ui
 import { LogPanel } from "./components/LogPanel";
 import { DashboardPage } from "./pages/DashboardPage";
 import { PipelinePage } from "./pages/PipelinePage";
+import { SignInPage } from "./pages/SignInPage";
 import { TrendsPage } from "./pages/TrendsPage";
 import { HeadlinesPage } from "./pages/HeadlinesPage";
 import { ClustersPage } from "./pages/ClustersPage";
@@ -732,6 +734,7 @@ export default function App() {
   // Title dictionary for clean breadcrumb
   const tabTitlesDictionary: Record<NavigationTabType, string> = {
     dashboard: "Dashboard",
+    signin: "Sign-In",
     pipeline: "Run Pipeline",
     trends: "Trending Topics",
     headlines: "News Headlines",
@@ -758,6 +761,11 @@ export default function App() {
           icon: PlayCircle,
           badge: pipelineStatus === "running" ? "RUNNING" : undefined,
           badgeClassName: "bg-rose-500/15 text-rose-400 font-semibold animate-pulse"
+        },
+        {
+          id: "signin",
+          title: "Sign-In",
+          icon: LogIn,
         },
       ]
     },
@@ -837,6 +845,7 @@ export default function App() {
   const searchablePages = [
     { id: "dashboard", label: "Dashboard", desc: "Overview stats and recent pipeline runs" },
     { id: "pipeline", label: "Run Pipeline", desc: "Trigger autonomous intelligence pipeline" },
+    { id: "signin", label: "X Account Sign-In", desc: "Autonomous browser-agent sign-in and credentials management" },
     { id: "trends", label: "Trending Topics", desc: "Hot news headlines and X.com explore trends" },
     { id: "headlines", label: "News Headlines", desc: "Ingested news headlines across all configured sources" },
     { id: "clusters", label: "Visualise Clusters", desc: "Interactive 2D graph of story clusters across news outlets" },
@@ -1007,6 +1016,15 @@ export default function App() {
                 isPipelineActive={isPipelineActive}
                 onNavigateTab={function (tab) {
                   setCurrentActiveTab(tab);
+                }}
+              />
+            )}
+
+            {currentActiveTab === "signin" && (
+              <SignInPage
+                backendApiBaseUrl={BACKEND_API_BASE_URL}
+                onSelectTab={function (selectedTab) {
+                  setCurrentActiveTab(selectedTab);
                 }}
               />
             )}

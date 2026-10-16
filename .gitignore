@@ -48,3 +48,8 @@ scratch/
 
 # Planning document
 UI_PLAN.md
+
+# Secure credentials
+*x_credentials.json
+credentials/
+

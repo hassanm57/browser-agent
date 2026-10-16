@@ -11,7 +11,8 @@ import {
   Settings,
   Terminal,
   TrendingUp,
-  AtSign
+  AtSign,
+  LogIn
 } from "lucide-react";
 
 interface SidebarProps {
@@ -30,6 +31,7 @@ export function Sidebar(props: SidebarProps) {
       items: [
         { id: "dashboard" as NavigationTabType, label: "Dashboard", icon: LayoutDashboard },
         { id: "pipeline" as NavigationTabType, label: "Run Pipeline", icon: PlayCircle },
+        { id: "signin" as NavigationTabType, label: "Sign-In", icon: LogIn },
       ]
     },
     {

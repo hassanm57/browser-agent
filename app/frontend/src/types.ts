@@ -3,6 +3,7 @@
 export type NavigationTabType =
   | "dashboard"
   | "pipeline"
+  | "signin"
   | "trends"
   | "headlines"
   | "clusters"
@@ -12,6 +13,19 @@ export type NavigationTabType =
   | "sources"
   | "history"
   | "settings";
+
+export interface XAccountCredentials {
+  username_or_email: string;
+  password?: string;
+  totp_secret?: string;
+  account_name: string;
+  is_authenticated: boolean;
+  detected_handle: string;
+  detected_display_name: string;
+  last_verified_at: string;
+  active_cookie_file: string;
+  updated_at?: string;
+}
 
 export interface ExtractedEntities {
   cities?: string[];

@@ -55,6 +55,7 @@ from app.backend.database import (
 from app.backend.twitter_handles_runner import run_parallel_twitter_handles_pipeline
 import trends
 from app.backend import cookie_manager
+from app.backend import x_auth_agent
 
 # Initialize the SQLite tables on startup
 initialize_database()
@@ -130,6 +131,19 @@ class CookieVerifyRequest(BaseModel):
 
 class CookieInteractiveLoginRequest(BaseModel):
     account_name: Optional[str] = "account_default"
+
+class XCredentialsSaveRequest(BaseModel):
+    username_or_email: str
+    password: str
+    totp_secret: Optional[str] = ""
+    account_name: Optional[str] = "account_default"
+
+class XAgentLoginRequest(BaseModel):
+    username_or_email: Optional[str] = None
+    password: Optional[str] = None
+    totp_secret: Optional[str] = None
+    account_name: Optional[str] = "account_default"
+    headless: Optional[bool] = False
 
 # Active WebSocket connections list to broadcast live logs to the UI
 active_websocket_connections: List[WebSocket] = []
@@ -582,6 +596,116 @@ async def verify_cookie_account(request_payload: CookieVerifyRequest):
 
     result = await cookie_manager.verify_cookie_session_authenticity(target_path)
     return result
+
+# ----------------- X AUTONOMOUS SIGN-IN API -----------------
+
+@app.get("/api/auth/x-credentials")
+def get_x_credentials_endpoint():
+    credentials = x_auth_agent.load_x_credentials()
+    current_settings = get_all_settings()
+    active_cookie_file = current_settings.get("x_cookie_file_path", "")
+    if active_cookie_file and not credentials.get("active_cookie_file"):
+        credentials["active_cookie_file"] = active_cookie_file
+
+    return {
+        "success": True,
+        "credentials": credentials
+    }
+
+@app.post("/api/auth/x-credentials")
+def save_x_credentials_endpoint(request_payload: XCredentialsSaveRequest):
+    updated = x_auth_agent.save_x_credentials({
+        "username_or_email": request_payload.username_or_email,
+        "password": request_payload.password,
+        "totp_secret": request_payload.totp_secret or "",
+        "account_name": request_payload.account_name or "account_default"
+    })
+    return {
+        "success": True,
+        "message": "X.com credentials saved securely.",
+        "credentials": updated
+    }
+
+@app.post("/api/auth/x-agent-login")
+async def start_autonomous_x_agent_login_endpoint(request_payload: XAgentLoginRequest):
+    stored_creds = x_auth_agent.load_x_credentials()
+    username = request_payload.username_or_email or stored_creds.get("username_or_email", "")
+    password = request_payload.password or stored_creds.get("password", "")
+    totp = request_payload.totp_secret if request_payload.totp_secret is not None else stored_creds.get("totp_secret", "")
+    account_name = request_payload.account_name or stored_creds.get("account_name", "account_default")
+    is_headless = request_payload.headless if request_payload.headless is not None else False
+
+    if not username.strip() or not password.strip():
+        raise HTTPException(status_code=400, detail="Username/Email and Password are required to sign into X.")
+
+    # Broadcast initial progress to WebSocket
+    async def progress_broadcaster(phase: str, text: str):
+        await broadcast_websocket_message({
+            "type": "x_auth_progress",
+            "phase": phase,
+            "message": text,
+            "timestamp": datetime.now().strftime("%H:%M:%S")
+        })
+
+    def sync_progress_callback(phase: str, text: str):
+        try:
+            asyncio.create_task(progress_broadcaster(phase, text))
+        except Exception:
+            pass
+
+    login_result = await x_auth_agent.run_autonomous_x_agent_login(
+        account_name=account_name,
+        username_or_email=username,
+        password=password,
+        totp_secret=totp,
+        is_headless=is_headless,
+        progress_callback=sync_progress_callback
+    )
+
+    if login_result.get("is_authenticated"):
+        relative_path = login_result.get("relative_path", f"cookies/{account_name}.json")
+        update_setting_value("x_cookie_file_path", relative_path)
+        sync_settings_to_env_file({"x_cookie_file_path": relative_path})
+
+        await broadcast_websocket_message({
+            "type": "x_auth_status",
+            "status": "authenticated",
+            "detected_account": login_result.get("detected_handle", ""),
+            "detected_display_name": login_result.get("detected_display_name", "")
+        })
+
+        return {
+            "success": True,
+            "message": login_result.get("message", "Successfully signed into X!"),
+            "result": login_result,
+            "credentials": x_auth_agent.load_x_credentials(),
+            "settings": get_all_settings()
+        }
+    else:
+        await broadcast_websocket_message({
+            "type": "x_auth_status",
+            "status": "failed",
+            "error": login_result.get("error", "Sign-in failed")
+        })
+        raise HTTPException(status_code=400, detail=login_result.get("error", "Sign-in failed to reach authenticated state."))
+
+@app.post("/api/auth/x-verify")
+async def verify_stored_x_session_endpoint():
+    result = await x_auth_agent.verify_stored_x_session()
+    return {
+        "success": True,
+        "result": result,
+        "credentials": x_auth_agent.load_x_credentials()
+    }
+
+@app.post("/api/auth/x-signout")
+def signout_x_session_endpoint():
+    cleared = x_auth_agent.clear_x_credentials()
+    return {
+        "success": True,
+        "message": "Signed out. Session credentials and active authentication state cleared.",
+        "credentials": cleared
+    }
 
 # ----------------- RUNS & HISTORY API -----------------
 

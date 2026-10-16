@@ -902,9 +902,34 @@ def get_configured_proxy_settings():
     # Returns proxy configuration for requests and browser-use based on .env settings
     # When USE_PROXY=false (such as on a server with a system-wide VPN active), traffic connects directly
     use_proxy_value = os.getenv("USE_PROXY", "false").strip().lower()
+
+    # We dynamically extract the exact hostname or IP of the local LLM from VLLM_BASE_URL
+    # to guarantee that the LLM is ALWAYS bypassed, even if the user forgets to list it in PROXY_BYPASS
+    vllm_endpoint_string = os.getenv("VLLM_BASE_URL", "")
+    parsed_vllm_url = urllib.parse.urlparse(vllm_endpoint_string)
+    llm_hostname_string = (parsed_vllm_url.hostname or "").strip()
+
     if use_proxy_value == "true":
         proxy_server_url = os.getenv("PROXY_SERVER", "socks5://127.0.0.1:40000").strip()
-        proxy_bypass_rules = os.getenv("PROXY_BYPASS", "localhost,127.0.0.1,10.*,192.168.*").strip()
+        configured_bypass_string = os.getenv("PROXY_BYPASS", "localhost,127.0.0.1,10.*,192.168.*").strip()
+
+        # Build list of bypass rules
+        bypass_rules_list = []
+        for single_token in configured_bypass_string.split(","):
+            cleaned_token = single_token.strip()
+            if len(cleaned_token) > 0 and cleaned_token not in bypass_rules_list:
+                bypass_rules_list.append(cleaned_token)
+
+        # Forcefully append the local LLM IP/hostname so it is always bypassed in code
+        if llm_hostname_string and llm_hostname_string not in bypass_rules_list:
+            bypass_rules_list.append(llm_hostname_string)
+
+        effective_bypass_rules_string = ",".join(bypass_rules_list)
+
+        # Update NO_PROXY in os.environ so all Python HTTP libraries bypass proxy for the LLM
+        os.environ["NO_PROXY"] = effective_bypass_rules_string
+        os.environ["no_proxy"] = effective_bypass_rules_string
+
         requests_proxies_dictionary = {
             "http": proxy_server_url,
             "https": proxy_server_url
@@ -912,14 +937,22 @@ def get_configured_proxy_settings():
         return {
             "is_enabled": True,
             "proxy_server": proxy_server_url,
-            "proxy_bypass": proxy_bypass_rules,
-            "requests_proxies": requests_proxies_dictionary
+            "proxy_bypass": effective_bypass_rules_string,
+            "requests_proxies": requests_proxies_dictionary,
+            "llm_hostname": llm_hostname_string
         }
+
+    # When USE_PROXY is false, also ensure NO_PROXY covers local LLM
+    if llm_hostname_string:
+        os.environ["NO_PROXY"] = f"localhost,127.0.0.1,{llm_hostname_string}"
+        os.environ["no_proxy"] = f"localhost,127.0.0.1,{llm_hostname_string}"
+
     return {
         "is_enabled": False,
         "proxy_server": None,
         "proxy_bypass": None,
-        "requests_proxies": None
+        "requests_proxies": None,
+        "llm_hostname": llm_hostname_string
     }
 
 
@@ -9114,6 +9147,7 @@ Respond ONLY with a valid JSON array of objects starting with [ and ending with 
             chat_completions_url,
             json=request_payload_dictionary,
             headers=request_headers_dictionary,
+            proxies={"http": None, "https": None},
             timeout=timeout_seconds_override
         )
         if http_response_object.status_code == 200:
@@ -9510,6 +9544,7 @@ Remember: Respond ONLY with a valid, clean JSON array of 13 objects starting dir
             chat_completions_url,
             json=request_payload_dictionary,
             headers=request_headers_dictionary,
+            proxies={"http": None, "https": None},
             timeout=timeout_seconds_override
         )
         if http_response_object.status_code == 200:

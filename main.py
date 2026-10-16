@@ -1,6 +1,8 @@
 import asyncio
 import os
 import sys
+import urllib.parse
+import httpx
 from dotenv import load_dotenv
 from browser_use import Agent, Browser
 from browser_use.browser.profile import ProxySettings
@@ -31,10 +33,33 @@ else:
 # Check whether proxy routing is enabled for geo-blocked websites
 # When USE_PROXY=false (such as on a server with a system VPN), traffic connects directly
 use_proxy_environment_setting = os.getenv("USE_PROXY", "false")
+
+# Automatically extract local LLM hostname/IP to guarantee it is always bypassed in code
+parsed_vllm_url = urllib.parse.urlparse(vllm_base_url_string or "")
+llm_hostname_string = (parsed_vllm_url.hostname or "").strip()
+
 if use_proxy_environment_setting.strip().lower() == "true":
     is_proxy_mode_enabled = True
     proxy_server_address_string = os.getenv("PROXY_SERVER", "socks5://127.0.0.1:40000")
-    proxy_bypass_rules_string = os.getenv("PROXY_BYPASS", "localhost,127.0.0.1,10.*,192.168.*")
+    configured_bypass_string = os.getenv("PROXY_BYPASS", "localhost,127.0.0.1,10.*,192.168.*")
+
+    # Build list of bypass rules
+    bypass_rules_list = []
+    for single_token in configured_bypass_string.split(","):
+        cleaned_token = single_token.strip()
+        if len(cleaned_token) > 0 and cleaned_token not in bypass_rules_list:
+            bypass_rules_list.append(cleaned_token)
+
+    # Forcefully append LLM hostname to bypass rules so it is never proxied
+    if llm_hostname_string and llm_hostname_string not in bypass_rules_list:
+        bypass_rules_list.append(llm_hostname_string)
+
+    proxy_bypass_rules_string = ",".join(bypass_rules_list)
+
+    # Set NO_PROXY so all Python HTTP libraries obey this bypass
+    os.environ["NO_PROXY"] = proxy_bypass_rules_string
+    os.environ["no_proxy"] = proxy_bypass_rules_string
+
     configured_browser_proxy_settings = ProxySettings(
         server=proxy_server_address_string,
         bypass=proxy_bypass_rules_string,
@@ -42,6 +67,9 @@ if use_proxy_environment_setting.strip().lower() == "true":
 else:
     is_proxy_mode_enabled = False
     configured_browser_proxy_settings = None
+    if llm_hostname_string:
+        os.environ["NO_PROXY"] = f"localhost,127.0.0.1,{llm_hostname_string}"
+        os.environ["no_proxy"] = f"localhost,127.0.0.1,{llm_hostname_string}"
 
 # Pre-saved tasks dictionary for easy command line shortcuts
 PRESET_TASKS_DICTIONARY = {
@@ -101,6 +129,10 @@ async def run_browser_task():
     print(sanitized_task_description)
     print("")
 
+    # Initialize an isolated direct HTTP client with trust_env=False so the local LLM
+    # is NEVER routed through any proxy under any circumstances
+    direct_llm_http_client = httpx.Client(trust_env=False, timeout=180.0)
+
     # Initialize the local LLM client using ChatOpenAI
     # Max completion tokens is set to 8192 to prevent structured output truncation
     # Timeout is set to 180 seconds to allow local GPUs sufficient generation time
@@ -110,6 +142,7 @@ async def run_browser_task():
         api_key=vllm_api_key_string,
         max_completion_tokens=8192,
         timeout=180,
+        http_client=direct_llm_http_client,
     )
 
     # Initialize the browser

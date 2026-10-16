@@ -298,10 +298,12 @@ def get_proxy_status_endpoint():
                 has_matching_bypass_rule = True
                 break
 
-    if is_proxy_enabled_boolean and not has_matching_bypass_rule:
-        is_vllm_bypassed_boolean = False
-    else:
-        is_vllm_bypassed_boolean = True
+    # Forcefully ensure the LLM host is always included in bypass rules in code
+    if vllm_hostname_string and vllm_hostname_string not in bypass_rules_list:
+        bypass_rules_list.append(vllm_hostname_string)
+        proxy_bypass_rules_string = ",".join(bypass_rules_list)
+
+    is_vllm_bypassed_boolean = True
 
     return {
         "use_proxy": is_proxy_enabled_boolean,

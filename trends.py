@@ -17,6 +17,7 @@ from dotenv import load_dotenv
 import numpy as np
 import requests
 from browser_use import Browser
+from browser_use.browser.profile import ProxySettings
 from browser_use.browser.events import ScrollEvent
 from browser_use.llm import ChatOpenAI, UserMessage, SystemMessage
 
@@ -886,11 +887,39 @@ def extract_reuters_headlines_and_articles(reuters_target_url="https://www.reute
     return extracted_reuters_records_list
 
 
+def get_configured_proxy_settings():
+    # Returns proxy configuration for requests and browser-use based on .env settings
+    # When USE_PROXY=false (such as on a server with a system-wide VPN active), traffic connects directly
+    use_proxy_value = os.getenv("USE_PROXY", "false").strip().lower()
+    if use_proxy_value == "true":
+        proxy_server_url = os.getenv("PROXY_SERVER", "socks5://127.0.0.1:40000").strip()
+        proxy_bypass_rules = os.getenv("PROXY_BYPASS", "localhost,127.0.0.1,10.*,192.168.*").strip()
+        requests_proxies_dictionary = {
+            "http": proxy_server_url,
+            "https": proxy_server_url
+        }
+        return {
+            "is_enabled": True,
+            "proxy_server": proxy_server_url,
+            "proxy_bypass": proxy_bypass_rules,
+            "requests_proxies": requests_proxies_dictionary
+        }
+    return {
+        "is_enabled": False,
+        "proxy_server": None,
+        "proxy_bypass": None,
+        "requests_proxies": None
+    }
+
+
 def fetch_headlines_from_configured_sources(sources_list):
     # This function processes each source defined in sources.json dynamically
     # It supports both 'rss' feed parsing and 'web' HTML scraping
     print("[2] Ingesting Headlines Dynamically from sources.json...")
     aggregated_sources_intel_dictionary = {}
+    active_proxy_configuration = get_configured_proxy_settings()
+    if active_proxy_configuration["is_enabled"]:
+        print(f"    Notice: Routing headline crawler traffic through proxy ({active_proxy_configuration['proxy_server']})")
 
     request_headers_dictionary = {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
@@ -923,7 +952,12 @@ def fetch_headlines_from_configured_sources(sources_list):
                         extracted_headlines_list.append(single_headline)
             elif source_type == "rss":
                 # Parse RSS XML feed
-                http_response_object = requests.get(source_url, headers=request_headers_dictionary, timeout=12)
+                http_response_object = requests.get(
+                    source_url,
+                    headers=request_headers_dictionary,
+                    proxies=active_proxy_configuration["requests_proxies"],
+                    timeout=12
+                )
                 xml_root_element = ElementTree.fromstring(http_response_object.content)
                 channel_element = xml_root_element.find("channel")
                 if channel_element is not None:
@@ -945,7 +979,12 @@ def fetch_headlines_from_configured_sources(sources_list):
                                     extracted_headlines_list.append(cleaned_headline)
             else:
                 # Parse HTML web page
-                http_response_object = requests.get(source_url, headers=request_headers_dictionary, timeout=12)
+                http_response_object = requests.get(
+                    source_url,
+                    headers=request_headers_dictionary,
+                    proxies=active_proxy_configuration["requests_proxies"],
+                    timeout=12
+                )
                 http_response_object.encoding = "utf-8"
                 html_soup_parser = BeautifulSoup(http_response_object.text, "html.parser")
 
@@ -1019,7 +1058,12 @@ def fetch_headlines_from_configured_sources(sources_list):
         if len(extracted_headlines_list) == 0 and "dawn.com" in source_url:
             print("        -> Dawn News web blocked or empty. Attempting Dawn official RSS feed fallback (https://www.dawn.com/feed)...")
             try:
-                dawn_rss_response = requests.get("https://www.dawn.com/feed", headers=request_headers_dictionary, timeout=12)
+                dawn_rss_response = requests.get(
+                    "https://www.dawn.com/feed",
+                    headers=request_headers_dictionary,
+                    proxies=active_proxy_configuration["requests_proxies"],
+                    timeout=12
+                )
                 dawn_xml_root = ElementTree.fromstring(dawn_rss_response.content)
                 dawn_channel = dawn_xml_root.find("channel")
                 if dawn_channel is not None:
@@ -1036,6 +1080,47 @@ def fetch_headlines_from_configured_sources(sources_list):
                         print(f"        -> [Dawn RSS Fallback SUCCESS] Harvested {len(extracted_headlines_list)} clean headlines.")
             except Exception as dawn_rss_error:
                 print(f"        -> [Dawn RSS Fallback Notice] Could not fetch Dawn RSS: {dawn_rss_error}")
+
+        # Fallback 3: If zero headlines were extracted and this is an Indian news domain, use verified Google News RSS feed
+        if len(extracted_headlines_list) == 0:
+            indian_fallback_domain = None
+            if "telegraphindia.com" in source_url.lower():
+                indian_fallback_domain = "telegraphindia.com"
+            elif "firstpost.com" in source_url.lower():
+                indian_fallback_domain = "firstpost.com"
+            elif "indianexpress.com" in source_url.lower():
+                indian_fallback_domain = "indianexpress.com"
+            elif "hindustantimes.com" in source_url.lower():
+                indian_fallback_domain = "hindustantimes.com"
+            elif "timesofindia.indiatimes.com" in source_url.lower() or "indiatimes.com" in source_url.lower():
+                indian_fallback_domain = "timesofindia.indiatimes.com"
+
+            if indian_fallback_domain is not None:
+                print(f"        -> {source_name} direct web blocked or empty. Attempting Google News RSS fallback for {indian_fallback_domain}...")
+                try:
+                    google_news_rss_url = f"https://news.google.com/rss/search?q=site:{indian_fallback_domain}&hl=en-IN&gl=IN&ceid=IN:en"
+                    rss_fallback_response = requests.get(
+                        google_news_rss_url,
+                        headers=request_headers_dictionary,
+                        proxies=active_proxy_configuration["requests_proxies"],
+                        timeout=12
+                    )
+                    rss_xml_root = ElementTree.fromstring(rss_fallback_response.content)
+                    rss_channel = rss_xml_root.find("channel")
+                    if rss_channel is not None:
+                        rss_items = rss_channel.findall("item")
+                        for rss_item_index in range(len(rss_items)):
+                            rss_item = rss_items[rss_item_index]
+                            title_elem = rss_item.find("title")
+                            if title_elem is not None and title_elem.text:
+                                clean_rss_headline = clean_and_sanitize_raw_headline(title_elem.text)
+                                if len(clean_rss_headline) >= 20 and not is_bot_challenge_text(clean_rss_headline):
+                                    if clean_rss_headline not in extracted_headlines_list and len(extracted_headlines_list) < 25:
+                                        extracted_headlines_list.append(clean_rss_headline)
+                    if len(extracted_headlines_list) > 0:
+                        print(f"        -> [{indian_fallback_domain} RSS Fallback SUCCESS] Harvested {len(extracted_headlines_list)} clean headlines.")
+                except Exception as rss_error:
+                    print(f"        -> [{indian_fallback_domain} RSS Fallback Notice] Could not fetch RSS: {rss_error}")
 
         # Fallback to headless browser agent if HTTP or RSS returned 0 headlines
         if len(extracted_headlines_list) == 0:
@@ -1534,7 +1619,14 @@ def derive_web_homepage_url(source_url):
 async def scrape_source_via_browser_fallback(target_web_url, source_name):
     # Launches a headless browser to visit dynamic websites when HTTP/RSS feeds fail or return 0 items
     extracted_headlines = []
-    browser_instance = Browser(headless=True)
+    active_proxy_configuration = get_configured_proxy_settings()
+    configured_browser_proxy = None
+    if active_proxy_configuration["is_enabled"]:
+        configured_browser_proxy = ProxySettings(
+            server=active_proxy_configuration["proxy_server"],
+            bypass=active_proxy_configuration["proxy_bypass"],
+        )
+    browser_instance = Browser(headless=True, proxy=configured_browser_proxy)
     try:
         await browser_instance.start()
         await browser_instance.navigate_to(target_web_url)
@@ -2328,6 +2420,14 @@ async def create_resilient_browser_instance(
 
     if sys.platform == "darwin":
         browser_configuration_parameters["device_scale_factor"] = 1.0
+
+    # Configure proxy routing if USE_PROXY=true in environment
+    active_proxy_configuration = get_configured_proxy_settings()
+    if active_proxy_configuration["is_enabled"]:
+        browser_configuration_parameters["proxy"] = ProxySettings(
+            server=active_proxy_configuration["proxy_server"],
+            bypass=active_proxy_configuration["proxy_bypass"],
+        )
 
     browser_instance = Browser(**browser_configuration_parameters)
     return browser_instance

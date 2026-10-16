@@ -3,6 +3,7 @@ import os
 import sys
 from dotenv import load_dotenv
 from browser_use import Agent, Browser
+from browser_use.browser.profile import ProxySettings
 from browser_use.llm import ChatOpenAI
 
 # Load environment configuration from .env file
@@ -26,6 +27,21 @@ if use_real_chrome_setting == "false":
     is_real_chrome_enabled = False
 else:
     is_real_chrome_enabled = True
+
+# Check whether proxy routing is enabled for geo-blocked websites
+# When USE_PROXY=false (such as on a server with a system VPN), traffic connects directly
+use_proxy_environment_setting = os.getenv("USE_PROXY", "false")
+if use_proxy_environment_setting.strip().lower() == "true":
+    is_proxy_mode_enabled = True
+    proxy_server_address_string = os.getenv("PROXY_SERVER", "socks5://127.0.0.1:40000")
+    proxy_bypass_rules_string = os.getenv("PROXY_BYPASS", "localhost,127.0.0.1,10.*,192.168.*")
+    configured_browser_proxy_settings = ProxySettings(
+        server=proxy_server_address_string,
+        bypass=proxy_bypass_rules_string,
+    )
+else:
+    is_proxy_mode_enabled = False
+    configured_browser_proxy_settings = None
 
 # Pre-saved tasks dictionary for easy command line shortcuts
 PRESET_TASKS_DICTIONARY = {
@@ -102,11 +118,13 @@ async def run_browser_task():
         print("Using real system Chrome browser with your active profile and logins.")
         browser_instance = Browser.from_system_chrome(
             headless=is_headless_mode_enabled,
+            proxy=configured_browser_proxy_settings,
         )
     else:
         print("Using isolated clean browser session.")
         browser_instance = Browser(
             headless=is_headless_mode_enabled,
+            proxy=configured_browser_proxy_settings,
         )
 
     # Restrict agent file writes to a dedicated outputs directory instead of the project root

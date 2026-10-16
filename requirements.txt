@@ -12,6 +12,7 @@ pydantic>=2.7.0
 # Web scraping, RSS parsing, and HTTP requests
 requests>=2.31.0
 beautifulsoup4>=4.12.0
+PySocks>=1.7.1
 
 # Headline similarity grouping and semantic story clustering
 scikit-learn>=1.4.0

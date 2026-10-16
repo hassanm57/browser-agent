@@ -43,7 +43,10 @@ def sync_settings_to_env_file(settings_dictionary):
         "headless_mode": "HEADLESS",
         "use_real_chrome": "USE_REAL_CHROME",
         "x_cookie_file_path": "X_COOKIE_FILE_PATH",
-        "ask_for_login_enabled": "ASK_FOR_LOGIN_ENABLED"
+        "ask_for_login_enabled": "ASK_FOR_LOGIN_ENABLED",
+        "use_proxy": "USE_PROXY",
+        "proxy_server": "PROXY_SERVER",
+        "proxy_bypass": "PROXY_BYPASS"
     }
 
     environment_updates_dictionary = {}

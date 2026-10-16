@@ -160,6 +160,8 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
     source_url = source_entry.get("url", "")
     source_type = source_entry.get("type", "web")
 
+    active_proxy_configuration = trends.get_configured_proxy_settings()
+
     headlines_for_source = []
     headline_metadata_map = {}
     log_messages = []
@@ -179,7 +181,12 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
                         "url": r_url
                     }
         elif source_type == "rss":
-            response = trends.requests.get(source_url, timeout=12, headers=desktop_browser_headers)
+            response = trends.requests.get(
+                source_url,
+                timeout=12,
+                headers=desktop_browser_headers,
+                proxies=active_proxy_configuration["requests_proxies"]
+            )
             if response.status_code == 200:
                 xml_root = trends.ElementTree.fromstring(response.content)
                 channel_element = xml_root.find("channel")
@@ -213,7 +220,12 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
                                         "summary": summary_snippet_text
                                     }
         else:
-            response = trends.requests.get(source_url, timeout=12, headers=desktop_browser_headers)
+            response = trends.requests.get(
+                source_url,
+                timeout=12,
+                headers=desktop_browser_headers,
+                proxies=active_proxy_configuration["requests_proxies"]
+            )
             if response.status_code == 200:
                 html_soup = trends.BeautifulSoup(response.text, "html.parser")
                 for unwanted_tag in html_soup.find_all(["footer", "nav", "aside", "header", "script", "style"]):
@@ -315,6 +327,53 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
                                     }
             except Exception:
                 pass
+
+        # Fallback 3: Indian news domain fallback if zero extracted
+        if len(headlines_for_source) == 0:
+            indian_fallback_domain = None
+            if "telegraphindia.com" in source_url.lower():
+                indian_fallback_domain = "telegraphindia.com"
+            elif "firstpost.com" in source_url.lower():
+                indian_fallback_domain = "firstpost.com"
+            elif "indianexpress.com" in source_url.lower():
+                indian_fallback_domain = "indianexpress.com"
+            elif "hindustantimes.com" in source_url.lower():
+                indian_fallback_domain = "hindustantimes.com"
+            elif "timesofindia.indiatimes.com" in source_url.lower() or "indiatimes.com" in source_url.lower():
+                indian_fallback_domain = "timesofindia.indiatimes.com"
+
+            if indian_fallback_domain is not None:
+                try:
+                    google_news_rss_url = f"https://news.google.com/rss/search?q=site:{indian_fallback_domain}&hl=en-IN&gl=IN&ceid=IN:en"
+                    rss_fallback_response = trends.requests.get(
+                        google_news_rss_url,
+                        timeout=12,
+                        headers=desktop_browser_headers,
+                        proxies=active_proxy_configuration["requests_proxies"]
+                    )
+                    if rss_fallback_response.status_code == 200:
+                        rss_xml_root = trends.ElementTree.fromstring(rss_fallback_response.content)
+                        for rss_item in rss_xml_root.findall(".//item"):
+                            title_elem = rss_item.find("title")
+                            link_elem = rss_item.find("link")
+                            desc_elem = rss_item.find("description")
+                            if title_elem is not None and title_elem.text:
+                                clean_rss_title = trends.clean_and_sanitize_raw_headline(title_elem.text)
+                                if len(clean_rss_title) >= 20 and not trends.is_bot_challenge_text(clean_rss_title):
+                                    if clean_rss_title not in headlines_for_source and len(headlines_for_source) < 25:
+                                        headlines_for_source.append(clean_rss_title)
+                                        rss_article_link = link_elem.text.strip() if (link_elem is not None and link_elem.text) else source_url
+                                        summary_text = ""
+                                        if desc_elem is not None and desc_elem.text:
+                                            summary_text = trends.clean_dom_tags_and_markdown(desc_elem.text)
+                                        headline_metadata_map[clean_rss_title] = {
+                                            "source_name": source_name,
+                                            "headline": clean_rss_title,
+                                            "url": rss_article_link,
+                                            "summary": summary_text
+                                        }
+                except Exception:
+                    pass
 
     except Exception as fetch_error:
         log_messages.append(f"Timeout or error fetching {source_name}: {str(fetch_error)}")

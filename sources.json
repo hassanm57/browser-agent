@@ -478,22 +478,36 @@
   {
     "name": "The Indian Express",
     "category": "national_regional",
-    "type": "rss",
-    "url": "https://news.google.com/rss/search?q=site:indianexpress.com&hl=en-IN&gl=IN&ceid=IN:en",
+    "type": "web",
+    "url": "https://indianexpress.com/",
     "enabled": true
   },
   {
     "name": "Hindustan Times",
     "category": "national_regional",
-    "type": "rss",
-    "url": "https://news.google.com/rss/search?q=site:hindustantimes.com&hl=en-IN&gl=IN&ceid=IN:en",
+    "type": "web",
+    "url": "https://www.hindustantimes.com/",
     "enabled": true
   },
   {
-    "name": "Times of India General",
+    "name": "The Times of India",
     "category": "national_regional",
-    "type": "rss",
-    "url": "https://news.google.com/rss/search?q=site:timesofindia.indiatimes.com&hl=en-IN&gl=IN&ceid=IN:en",
+    "type": "web",
+    "url": "https://timesofindia.indiatimes.com/",
+    "enabled": true
+  },
+  {
+    "name": "The Telegraph India",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://www.telegraphindia.com/",
+    "enabled": true
+  },
+  {
+    "name": "Firstpost",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://www.firstpost.com/",
     "enabled": true
   },
   {

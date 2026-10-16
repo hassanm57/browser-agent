@@ -303,7 +303,12 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
         # Fallback 2: Dawn fallback if zero extracted
         if len(headlines_for_source) == 0 and "dawn.com" in source_url:
             try:
-                dawn_rss_response = trends.requests.get("https://www.dawn.com/feed", timeout=12, headers=desktop_browser_headers)
+                dawn_rss_response = trends.requests.get(
+                    "https://www.dawn.com/feed",
+                    timeout=12,
+                    headers=desktop_browser_headers,
+                    proxies=active_proxy_configuration["requests_proxies"]
+                )
                 if dawn_rss_response.status_code == 200:
                     dawn_xml_root = trends.ElementTree.fromstring(dawn_rss_response.content)
                     for dawn_item in dawn_xml_root.findall(".//item"):
@@ -328,23 +333,14 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
             except Exception:
                 pass
 
-        # Fallback 3: Indian news domain fallback if zero extracted
+        # Fallback 3: Universal RSS search fallback for ANY source domain that returned zero headlines
         if len(headlines_for_source) == 0:
-            indian_fallback_domain = None
-            if "telegraphindia.com" in source_url.lower():
-                indian_fallback_domain = "telegraphindia.com"
-            elif "firstpost.com" in source_url.lower():
-                indian_fallback_domain = "firstpost.com"
-            elif "indianexpress.com" in source_url.lower():
-                indian_fallback_domain = "indianexpress.com"
-            elif "hindustantimes.com" in source_url.lower():
-                indian_fallback_domain = "hindustantimes.com"
-            elif "timesofindia.indiatimes.com" in source_url.lower() or "indiatimes.com" in source_url.lower():
-                indian_fallback_domain = "timesofindia.indiatimes.com"
+            parsed_source_url = trends.urllib.parse.urlparse(source_url)
+            fallback_target_domain = parsed_source_url.netloc.lower().replace("www.", "").strip()
 
-            if indian_fallback_domain is not None:
+            if len(fallback_target_domain) > 3 and "." in fallback_target_domain:
                 try:
-                    google_news_rss_url = f"https://news.google.com/rss/search?q=site:{indian_fallback_domain}&hl=en-IN&gl=IN&ceid=IN:en"
+                    google_news_rss_url = f"https://news.google.com/rss/search?q=site:{fallback_target_domain}&hl=en&gl=US&ceid=US:en"
                     rss_fallback_response = trends.requests.get(
                         google_news_rss_url,
                         timeout=12,

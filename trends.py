@@ -213,6 +213,64 @@ def load_sources_configuration_file():
     return parsed_sources_list
 
 
+def get_configured_proxy_settings():
+    # Returns proxy configuration for requests and browser-use based on .env settings
+    # When USE_PROXY=false (such as on a server with a system-wide VPN active), traffic connects directly
+    use_proxy_value = os.getenv("USE_PROXY", "false").strip().lower()
+
+    # We dynamically extract the exact hostname or IP of the local LLM from VLLM_BASE_URL
+    # to guarantee that the LLM is ALWAYS bypassed, even if the user forgets to list it in PROXY_BYPASS
+    vllm_endpoint_string = os.getenv("VLLM_BASE_URL", "")
+    parsed_vllm_url = urllib.parse.urlparse(vllm_endpoint_string)
+    llm_hostname_string = (parsed_vllm_url.hostname or "").strip()
+
+    if use_proxy_value == "true":
+        proxy_server_url = os.getenv("PROXY_SERVER", "socks5://127.0.0.1:40000").strip()
+        configured_bypass_string = os.getenv("PROXY_BYPASS", "localhost,127.0.0.1,10.*,192.168.*").strip()
+
+        # Build list of bypass rules
+        bypass_rules_list = []
+        for single_token in configured_bypass_string.split(","):
+            cleaned_token = single_token.strip()
+            if len(cleaned_token) > 0 and cleaned_token not in bypass_rules_list:
+                bypass_rules_list.append(cleaned_token)
+
+        # Forcefully append the local LLM IP/hostname so it is always bypassed in code
+        if llm_hostname_string and llm_hostname_string not in bypass_rules_list:
+            bypass_rules_list.append(llm_hostname_string)
+
+        effective_bypass_rules_string = ",".join(bypass_rules_list)
+
+        # Update NO_PROXY in os.environ so all Python HTTP libraries bypass proxy for the LLM
+        os.environ["NO_PROXY"] = effective_bypass_rules_string
+        os.environ["no_proxy"] = effective_bypass_rules_string
+
+        requests_proxies_dictionary = {
+            "http": proxy_server_url,
+            "https": proxy_server_url
+        }
+        return {
+            "is_enabled": True,
+            "proxy_server": proxy_server_url,
+            "proxy_bypass": effective_bypass_rules_string,
+            "requests_proxies": requests_proxies_dictionary,
+            "llm_hostname": llm_hostname_string
+        }
+
+    # When USE_PROXY is false, also ensure NO_PROXY covers local LLM
+    if llm_hostname_string:
+        os.environ["NO_PROXY"] = f"localhost,127.0.0.1,{llm_hostname_string}"
+        os.environ["no_proxy"] = f"localhost,127.0.0.1,{llm_hostname_string}"
+
+    return {
+        "is_enabled": False,
+        "proxy_server": None,
+        "proxy_bypass": None,
+        "requests_proxies": None,
+        "llm_hostname": llm_hostname_string
+    }
+
+
 def fetch_trends24_topics(target_country_slug):
     # We fetch country or worldwide trending hashtags from trends24 with cache-busting to ensure 100% fresh data
     cache_buster_timestamp = int(datetime.datetime.now().timestamp())
@@ -230,8 +288,15 @@ def fetch_trends24_topics(target_country_slug):
         "Expires": "0"
     }
 
+    active_proxy_configuration = get_configured_proxy_settings()
+
     try:
-        http_response_object = requests.get(target_webpage_url, headers=request_headers_dictionary, timeout=15)
+        http_response_object = requests.get(
+            target_webpage_url,
+            headers=request_headers_dictionary,
+            proxies=active_proxy_configuration["requests_proxies"],
+            timeout=15
+        )
         http_response_object.encoding = "utf-8"
 
         html_soup_parser = BeautifulSoup(http_response_object.text, "html.parser")
@@ -692,6 +757,8 @@ def extract_reuters_headlines_and_articles(reuters_target_url="https://www.reute
     extracted_reuters_records_list = []
     seen_reuters_headlines_set = set()
 
+    active_proxy_configuration = get_configured_proxy_settings()
+
     request_headers = {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
@@ -700,7 +767,12 @@ def extract_reuters_headlines_and_articles(reuters_target_url="https://www.reute
     # Step 1: Query official Reuters Arc publishing news sitemap for real-time breaking articles
     arc_sitemap_url = "https://www.reuters.com/arc/outboundfeeds/news-sitemap/?outputType=xml"
     try:
-        sitemap_response = requests.get(arc_sitemap_url, headers=request_headers, timeout=12)
+        sitemap_response = requests.get(
+            arc_sitemap_url,
+            headers=request_headers,
+            proxies=active_proxy_configuration["requests_proxies"],
+            timeout=12
+        )
         if sitemap_response.status_code == 200:
             xml_namespaces = {
                 "sitemap": "http://www.sitemaps.org/schemas/sitemap/0.9",
@@ -865,7 +937,12 @@ def extract_reuters_headlines_and_articles(reuters_target_url="https://www.reute
         for feed_index in range(len(fallback_search_feeds)):
             single_feed_url = fallback_search_feeds[feed_index]
             try:
-                feed_response = requests.get(single_feed_url, headers=request_headers, timeout=12)
+                feed_response = requests.get(
+                    single_feed_url,
+                    headers=request_headers,
+                    proxies=active_proxy_configuration["requests_proxies"],
+                    timeout=12
+                )
                 if feed_response.status_code == 200:
                     feed_xml_root = ElementTree.fromstring(feed_response.content)
                     feed_items_list = feed_xml_root.findall(".//item")
@@ -896,64 +973,6 @@ def extract_reuters_headlines_and_articles(reuters_target_url="https://www.reute
                 print(f"        -> [Reuters Search Feed Notice] Could not fetch fallback feed: {feed_error}")
 
     return extracted_reuters_records_list
-
-
-def get_configured_proxy_settings():
-    # Returns proxy configuration for requests and browser-use based on .env settings
-    # When USE_PROXY=false (such as on a server with a system-wide VPN active), traffic connects directly
-    use_proxy_value = os.getenv("USE_PROXY", "false").strip().lower()
-
-    # We dynamically extract the exact hostname or IP of the local LLM from VLLM_BASE_URL
-    # to guarantee that the LLM is ALWAYS bypassed, even if the user forgets to list it in PROXY_BYPASS
-    vllm_endpoint_string = os.getenv("VLLM_BASE_URL", "")
-    parsed_vllm_url = urllib.parse.urlparse(vllm_endpoint_string)
-    llm_hostname_string = (parsed_vllm_url.hostname or "").strip()
-
-    if use_proxy_value == "true":
-        proxy_server_url = os.getenv("PROXY_SERVER", "socks5://127.0.0.1:40000").strip()
-        configured_bypass_string = os.getenv("PROXY_BYPASS", "localhost,127.0.0.1,10.*,192.168.*").strip()
-
-        # Build list of bypass rules
-        bypass_rules_list = []
-        for single_token in configured_bypass_string.split(","):
-            cleaned_token = single_token.strip()
-            if len(cleaned_token) > 0 and cleaned_token not in bypass_rules_list:
-                bypass_rules_list.append(cleaned_token)
-
-        # Forcefully append the local LLM IP/hostname so it is always bypassed in code
-        if llm_hostname_string and llm_hostname_string not in bypass_rules_list:
-            bypass_rules_list.append(llm_hostname_string)
-
-        effective_bypass_rules_string = ",".join(bypass_rules_list)
-
-        # Update NO_PROXY in os.environ so all Python HTTP libraries bypass proxy for the LLM
-        os.environ["NO_PROXY"] = effective_bypass_rules_string
-        os.environ["no_proxy"] = effective_bypass_rules_string
-
-        requests_proxies_dictionary = {
-            "http": proxy_server_url,
-            "https": proxy_server_url
-        }
-        return {
-            "is_enabled": True,
-            "proxy_server": proxy_server_url,
-            "proxy_bypass": effective_bypass_rules_string,
-            "requests_proxies": requests_proxies_dictionary,
-            "llm_hostname": llm_hostname_string
-        }
-
-    # When USE_PROXY is false, also ensure NO_PROXY covers local LLM
-    if llm_hostname_string:
-        os.environ["NO_PROXY"] = f"localhost,127.0.0.1,{llm_hostname_string}"
-        os.environ["no_proxy"] = f"localhost,127.0.0.1,{llm_hostname_string}"
-
-    return {
-        "is_enabled": False,
-        "proxy_server": None,
-        "proxy_bypass": None,
-        "requests_proxies": None,
-        "llm_hostname": llm_hostname_string
-    }
 
 
 def fetch_headlines_from_configured_sources(sources_list):
@@ -1125,24 +1144,16 @@ def fetch_headlines_from_configured_sources(sources_list):
             except Exception as dawn_rss_error:
                 print(f"        -> [Dawn RSS Fallback Notice] Could not fetch Dawn RSS: {dawn_rss_error}")
 
-        # Fallback 3: If zero headlines were extracted and this is an Indian news domain, use verified Google News RSS feed
+        # Fallback 3: Universal RSS search fallback for ANY source domain that failed direct scraping or was blocked
         if len(extracted_headlines_list) == 0:
-            indian_fallback_domain = None
-            if "telegraphindia.com" in source_url.lower():
-                indian_fallback_domain = "telegraphindia.com"
-            elif "firstpost.com" in source_url.lower():
-                indian_fallback_domain = "firstpost.com"
-            elif "indianexpress.com" in source_url.lower():
-                indian_fallback_domain = "indianexpress.com"
-            elif "hindustantimes.com" in source_url.lower():
-                indian_fallback_domain = "hindustantimes.com"
-            elif "timesofindia.indiatimes.com" in source_url.lower() or "indiatimes.com" in source_url.lower():
-                indian_fallback_domain = "timesofindia.indiatimes.com"
+            parsed_source_url = urllib.parse.urlparse(source_url)
+            fallback_target_domain = parsed_source_url.netloc.lower().replace("www.", "").strip()
 
-            if indian_fallback_domain is not None:
-                print(f"        -> {source_name} direct web blocked or empty. Attempting Google News RSS fallback for {indian_fallback_domain}...")
+            # Ensure we have a valid domain before querying Google News RSS
+            if len(fallback_target_domain) > 3 and "." in fallback_target_domain:
+                print(f"        -> {source_name} direct web returned 0 headlines. Attempting universal Google News RSS fallback for {fallback_target_domain}...")
                 try:
-                    google_news_rss_url = f"https://news.google.com/rss/search?q=site:{indian_fallback_domain}&hl=en-IN&gl=IN&ceid=IN:en"
+                    google_news_rss_url = f"https://news.google.com/rss/search?q=site:{fallback_target_domain}&hl=en&gl=US&ceid=US:en"
                     rss_fallback_response = requests.get(
                         google_news_rss_url,
                         headers=request_headers_dictionary,
@@ -1162,9 +1173,9 @@ def fetch_headlines_from_configured_sources(sources_list):
                                     if clean_rss_headline not in extracted_headlines_list and len(extracted_headlines_list) < 25:
                                         extracted_headlines_list.append(clean_rss_headline)
                     if len(extracted_headlines_list) > 0:
-                        print(f"        -> [{indian_fallback_domain} RSS Fallback SUCCESS] Harvested {len(extracted_headlines_list)} clean headlines.")
+                        print(f"        -> [{fallback_target_domain} RSS Fallback SUCCESS] Harvested {len(extracted_headlines_list)} clean headlines.")
                 except Exception as rss_error:
-                    print(f"        -> [{indian_fallback_domain} RSS Fallback Notice] Could not fetch RSS: {rss_error}")
+                    print(f"        -> [{fallback_target_domain} RSS Fallback Notice] Could not fetch RSS: {rss_error}")
 
         # Fallback to headless browser agent if HTTP or RSS returned 0 headlines
         if len(extracted_headlines_list) == 0:
@@ -2629,10 +2640,12 @@ def resolve_google_destination_url(raw_href_string):
             http_headers = {
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
             }
+            active_proxy_configuration = get_configured_proxy_settings()
             # Issue a stream GET request with allow_redirects=False to catch the 302 Location header immediately
             http_response = requests.get(
                 full_goto_url,
                 headers=http_headers,
+                proxies=active_proxy_configuration["requests_proxies"],
                 stream=True,
                 allow_redirects=False,
                 timeout=4
@@ -2685,9 +2698,11 @@ def resolve_canonical_article_url(raw_article_url_string, timeout_seconds=6.0):
         browser_headers = {
             "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
         }
+        active_proxy_configuration = get_configured_proxy_settings()
         stream_response = requests.get(
             cleaned_url_string,
             headers=browser_headers,
+            proxies=active_proxy_configuration["requests_proxies"],
             stream=True,
             allow_redirects=False,
             timeout=timeout_seconds
@@ -2769,8 +2784,14 @@ async def extract_google_news_sources(
             await log_callback_function("INFO", f"Fetching Google News feed for {display_name}...")
 
         category_headlines_list = []
+        active_proxy_configuration = get_configured_proxy_settings()
         try:
-            http_response = requests.get(rss_url, headers=desktop_headers, timeout=12)
+            http_response = requests.get(
+                rss_url,
+                headers=desktop_headers,
+                proxies=active_proxy_configuration["requests_proxies"],
+                timeout=12
+            )
             if http_response.status_code == 200:
                 xml_root = ElementTree.fromstring(http_response.content)
                 item_elements_list = xml_root.findall(".//item")
@@ -2970,7 +2991,13 @@ async def extract_geo_live_breaking_banner_and_liveblog(
             headers = {
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
             }
-            resp = requests.get("https://www.geo.tv", headers=headers, timeout=12)
+            active_proxy_configuration = get_configured_proxy_settings()
+            resp = requests.get(
+                "https://www.geo.tv",
+                headers=headers,
+                proxies=active_proxy_configuration["requests_proxies"],
+                timeout=12
+            )
             resp.encoding = "utf-8"
             soup = BeautifulSoup(resp.text, "html.parser")
 
@@ -2997,7 +3024,12 @@ async def extract_geo_live_breaking_banner_and_liveblog(
                         break
 
             if extracted_url and extracted_url != "https://www.geo.tv":
-                blog_resp = requests.get(extracted_url, headers=headers, timeout=12)
+                blog_resp = requests.get(
+                    extracted_url,
+                    headers=headers,
+                    proxies=active_proxy_configuration["requests_proxies"],
+                    timeout=12
+                )
                 blog_resp.encoding = "utf-8"
                 blog_soup = BeautifulSoup(blog_resp.text, "html.parser")
                 h1_el = blog_soup.find("h1")
@@ -3066,7 +3098,13 @@ def create_geo_frontpage_topic_record(geo_live_banner_info=None):
             request_headers = {
                 "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
             }
-            geo_response = requests.get("https://www.geo.tv", headers=request_headers, timeout=10)
+            active_proxy_configuration = get_configured_proxy_settings()
+            geo_response = requests.get(
+                "https://www.geo.tv",
+                headers=request_headers,
+                proxies=active_proxy_configuration["requests_proxies"],
+                timeout=10
+            )
             geo_response.encoding = "utf-8"
             geo_soup = BeautifulSoup(geo_response.text, "html.parser")
             live_headline = ""
@@ -3094,7 +3132,12 @@ def create_geo_frontpage_topic_record(geo_live_banner_info=None):
                 sub_articles = []
                 if live_url and live_url != "https://www.geo.tv":
                     try:
-                        blog_resp = requests.get(live_url, headers=request_headers, timeout=10)
+                        blog_resp = requests.get(
+                            live_url,
+                            headers=request_headers,
+                            proxies=active_proxy_configuration["requests_proxies"],
+                            timeout=10
+                        )
                         blog_resp.encoding = "utf-8"
                         blog_soup = BeautifulSoup(blog_resp.text, "html.parser")
                         timeline = blog_soup.find("div", class_="timeline_right") or blog_soup.find("div", class_="timeline_list")

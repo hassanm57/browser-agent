@@ -190,20 +190,24 @@ def _sync_autonomous_login_worker(
             sensitive_data_dictionary["bu_2fa_code"] = totp_secret.strip()
             has_totp_code = True
 
-        # 5. Formulate precise, step-by-step instructions for logging into X.com
+        # 5. Formulate precise, step-by-step instructions for logging into X.com directly from https://x.com
         step_directives = [
-            "1. Navigate to https://x.com/i/flow/login",
-            "2. In the username, email, or phone input field, enter the username x_user and click Next.",
-            "3. If prompted with an additional security check asking for your username or phone number to confirm your identity, enter x_user and click Next.",
-            "4. In the password input field, enter password x_pass and click the Log in button.",
+            "1. You are starting on https://x.com directly. If you are already logged in and see the home feed or navigation, you are done.",
+            "2. If not logged in, find and click the 'Sign in' or 'Log in' button on https://x.com to open the login dialog.",
+            "3. In the 'Phone, email, or username' input field, enter x_user and click the 'Next' button.",
+            "4. CRITICAL RULES FOR PASSWORD:",
+            "   - If X shows an intermediate screen asking for 'Phone or username' to confirm your identity, type x_user (NOT the password) and click Next.",
+            "   - NEVER enter x_pass into any field asking for username, email, or phone number.",
+            "   - ONLY enter x_pass when you see the actual PASSWORD input field (labeled 'Password' or type='password').",
+            "   - Enter x_pass into the Password field and click the 'Log in' button.",
         ]
 
         if has_totp_code:
-            step_directives.append("5. If prompted for a 2-factor authentication code or confirmation code, enter bu_2fa_code.")
+            step_directives.append("5. If prompted for a 2-factor authentication code or confirmation code, enter bu_2fa_code and click Next.")
         else:
             step_directives.append("5. If prompted for a verification code sent to your email or SMS, wait briefly for confirmation.")
 
-        step_directives.append("6. Confirm that you have successfully reached the X home feed (https://x.com/home) and see the main navigation menu.")
+        step_directives.append("6. Confirm that you have successfully reached the X home feed (https://x.com/home) and see the navigation menu.")
 
         login_task_instructions = "\n".join(step_directives)
 
@@ -219,6 +223,9 @@ def _sync_autonomous_login_worker(
             browser=browser_instance,
             llm=language_model_client,
             sensitive_data=sensitive_data_dictionary,
+            initial_actions=[
+                {"navigate": {"url": "https://x.com"}}
+            ],
             use_vision=False,
             use_thinking=False,
             max_history_items=6,
@@ -228,8 +235,17 @@ def _sync_autonomous_login_worker(
             max_clickable_elements_length=8000,
             extend_system_message=(
                 "You are an automated authentication specialist. Your ONLY mission is to log into X.com "
-                "using the provided credentials (x_user, x_pass) and reach the authenticated home feed. "
-                "Never click external links, advertisements, or non-login buttons."
+                "using the provided credentials (x_user, x_pass) and reach the authenticated home feed.\n"
+                "STRICT RULES:\n"
+                "1. Always start at https://x.com directly. Never navigate to /i/flow/login directly.\n"
+                "2. Click the 'Sign in' button on https://x.com to open the login dialog.\n"
+                "3. In the first input, enter x_user and click Next.\n"
+                "4. CRITICAL: DO NOT enter x_pass into any email, phone, or username bar! "
+                "If X asks for 'Phone or username' or identity confirmation, enter x_user and click Next. "
+                "ONLY enter x_pass when you see the actual PASSWORD field (type='password' or label='Password').\n"
+                "5. In the password field, enter x_pass and click 'Log in'.\n"
+                "6. If 2FA is prompted, enter bu_2fa_code.\n"
+                "7. Once on https://x.com/home, you are done."
             )
         )
 

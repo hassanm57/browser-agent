@@ -281,101 +281,100 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
                                 "headline": clean_title,
                                 "url": article_link
                             }
+    except Exception as primary_fetch_error:
+        log_messages.append(f"Notice fetching {source_name}: {str(primary_fetch_error)}")
 
-        # Fallback 1: Reuters fallback if zero extracted
-        if len(headlines_for_source) == 0 and ("reuters.com" in source_url.lower() or "reuters" in source_name.lower()):
-            try:
-                reuters_records_list = trends.extract_reuters_headlines_and_articles(source_url)
-                for r_record_index in range(len(reuters_records_list)):
-                    single_record = reuters_records_list[r_record_index]
-                    r_headline = single_record.get("headline", "")
-                    r_url = single_record.get("url", source_url)
-                    if r_headline and r_headline not in headlines_for_source and len(headlines_for_source) < 20:
-                        headlines_for_source.append(r_headline)
-                        headline_metadata_map[r_headline] = {
-                            "source_name": "Reuters World News",
-                            "headline": r_headline,
-                            "url": r_url
-                        }
-            except Exception:
-                pass
+    # Fallback 1: Reuters fallback if zero extracted
+    if len(headlines_for_source) == 0 and ("reuters.com" in source_url.lower() or "reuters" in source_name.lower()):
+        try:
+            reuters_records_list = trends.extract_reuters_headlines_and_articles(source_url)
+            for r_record_index in range(len(reuters_records_list)):
+                single_record = reuters_records_list[r_record_index]
+                r_headline = single_record.get("headline", "")
+                r_url = single_record.get("url", source_url)
+                if r_headline and r_headline not in headlines_for_source and len(headlines_for_source) < 20:
+                    headlines_for_source.append(r_headline)
+                    headline_metadata_map[r_headline] = {
+                        "source_name": "Reuters World News",
+                        "headline": r_headline,
+                        "url": r_url
+                    }
+        except Exception:
+            pass
 
-        # Fallback 2: Dawn fallback if zero extracted
-        if len(headlines_for_source) == 0 and "dawn.com" in source_url:
+    # Fallback 2: Dawn fallback if zero extracted
+    if len(headlines_for_source) == 0 and "dawn.com" in source_url:
+        try:
+            dawn_rss_response = trends.requests.get(
+                "https://www.dawn.com/feed",
+                timeout=12,
+                headers=desktop_browser_headers,
+                proxies=active_proxy_configuration["requests_proxies"]
+            )
+            if dawn_rss_response.status_code == 200:
+                dawn_xml_root = trends.ElementTree.fromstring(dawn_rss_response.content)
+                for dawn_item in dawn_xml_root.findall(".//item"):
+                    dawn_title = dawn_item.find("title")
+                    dawn_link = dawn_item.find("link")
+                    dawn_desc = dawn_item.find("description")
+                    if dawn_title is not None and dawn_title.text:
+                        dawn_clean_title = trends.clean_dom_tags_and_markdown(dawn_title.text)
+                        if len(dawn_clean_title) > 15 and not trends.is_bot_challenge_text(dawn_clean_title):
+                            if dawn_clean_title not in headlines_for_source:
+                                headlines_for_source.append(dawn_clean_title)
+                                d_url = dawn_link.text.strip() if (dawn_link is not None and dawn_link.text) else source_url
+                                dawn_summary_text = ""
+                                if dawn_desc is not None and dawn_desc.text:
+                                    dawn_summary_text = trends.clean_dom_tags_and_markdown(dawn_desc.text)
+                                headline_metadata_map[dawn_clean_title] = {
+                                    "source_name": "Dawn News",
+                                    "headline": dawn_clean_title,
+                                    "url": d_url,
+                                    "summary": dawn_summary_text
+                                }
+        except Exception:
+            pass
+
+    # Fallback 3: Universal RSS search fallback for ANY source domain that returned fewer than 5 headlines
+    if len(headlines_for_source) < 5:
+        parsed_source_url = trends.urllib.parse.urlparse(source_url)
+        fallback_target_domain = parsed_source_url.netloc.lower().replace("www.", "").strip()
+
+        if len(fallback_target_domain) > 3 and "." in fallback_target_domain:
             try:
-                dawn_rss_response = trends.requests.get(
-                    "https://www.dawn.com/feed",
+                if fallback_target_domain.endswith(".in") or "india" in fallback_target_domain:
+                    google_news_rss_url = f"https://news.google.com/rss/search?q=site:{fallback_target_domain}&hl=en-IN&gl=IN&ceid=IN:en"
+                else:
+                    google_news_rss_url = f"https://news.google.com/rss/search?q=site:{fallback_target_domain}&hl=en&gl=US&ceid=US:en"
+                rss_fallback_response = trends.requests.get(
+                    google_news_rss_url,
                     timeout=12,
                     headers=desktop_browser_headers,
                     proxies=active_proxy_configuration["requests_proxies"]
                 )
-                if dawn_rss_response.status_code == 200:
-                    dawn_xml_root = trends.ElementTree.fromstring(dawn_rss_response.content)
-                    for dawn_item in dawn_xml_root.findall(".//item"):
-                        dawn_title = dawn_item.find("title")
-                        dawn_link = dawn_item.find("link")
-                        dawn_desc = dawn_item.find("description")
-                        if dawn_title is not None and dawn_title.text:
-                            dawn_clean_title = trends.clean_dom_tags_and_markdown(dawn_title.text)
-                            if len(dawn_clean_title) > 15 and not trends.is_bot_challenge_text(dawn_clean_title):
-                                if dawn_clean_title not in headlines_for_source:
-                                    headlines_for_source.append(dawn_clean_title)
-                                    d_url = dawn_link.text.strip() if (dawn_link is not None and dawn_link.text) else source_url
-                                    dawn_summary_text = ""
-                                    if dawn_desc is not None and dawn_desc.text:
-                                        dawn_summary_text = trends.clean_dom_tags_and_markdown(dawn_desc.text)
-                                    headline_metadata_map[dawn_clean_title] = {
-                                        "source_name": "Dawn News",
-                                        "headline": dawn_clean_title,
-                                        "url": d_url,
-                                        "summary": dawn_summary_text
+                if rss_fallback_response.status_code == 200:
+                    rss_xml_root = trends.ElementTree.fromstring(rss_fallback_response.content)
+                    for rss_item in rss_xml_root.findall(".//item"):
+                        title_elem = rss_item.find("title")
+                        link_elem = rss_item.find("link")
+                        desc_elem = rss_item.find("description")
+                        if title_elem is not None and title_elem.text:
+                            clean_rss_title = trends.clean_and_sanitize_raw_headline(title_elem.text)
+                            if len(clean_rss_title) >= 20 and not trends.is_bot_challenge_text(clean_rss_title):
+                                if clean_rss_title not in headlines_for_source and len(headlines_for_source) < 25:
+                                    headlines_for_source.append(clean_rss_title)
+                                    rss_article_link = link_elem.text.strip() if (link_elem is not None and link_elem.text) else source_url
+                                    summary_text = ""
+                                    if desc_elem is not None and desc_elem.text:
+                                        summary_text = trends.clean_dom_tags_and_markdown(desc_elem.text)
+                                    headline_metadata_map[clean_rss_title] = {
+                                        "source_name": source_name,
+                                        "headline": clean_rss_title,
+                                        "url": rss_article_link,
+                                        "summary": summary_text
                                     }
             except Exception:
                 pass
-
-        # Fallback 3: Universal RSS search fallback for ANY source domain that returned fewer than 5 headlines
-        if len(headlines_for_source) < 5:
-            parsed_source_url = trends.urllib.parse.urlparse(source_url)
-            fallback_target_domain = parsed_source_url.netloc.lower().replace("www.", "").strip()
-
-            if len(fallback_target_domain) > 3 and "." in fallback_target_domain:
-                try:
-                    if fallback_target_domain.endswith(".in") or "india" in fallback_target_domain:
-                        google_news_rss_url = f"https://news.google.com/rss/search?q=site:{fallback_target_domain}&hl=en-IN&gl=IN&ceid=IN:en"
-                    else:
-                        google_news_rss_url = f"https://news.google.com/rss/search?q=site:{fallback_target_domain}&hl=en&gl=US&ceid=US:en"
-                    rss_fallback_response = trends.requests.get(
-                        google_news_rss_url,
-                        timeout=12,
-                        headers=desktop_browser_headers,
-                        proxies=active_proxy_configuration["requests_proxies"]
-                    )
-                    if rss_fallback_response.status_code == 200:
-                        rss_xml_root = trends.ElementTree.fromstring(rss_fallback_response.content)
-                        for rss_item in rss_xml_root.findall(".//item"):
-                            title_elem = rss_item.find("title")
-                            link_elem = rss_item.find("link")
-                            desc_elem = rss_item.find("description")
-                            if title_elem is not None and title_elem.text:
-                                clean_rss_title = trends.clean_and_sanitize_raw_headline(title_elem.text)
-                                if len(clean_rss_title) >= 20 and not trends.is_bot_challenge_text(clean_rss_title):
-                                    if clean_rss_title not in headlines_for_source and len(headlines_for_source) < 25:
-                                        headlines_for_source.append(clean_rss_title)
-                                        rss_article_link = link_elem.text.strip() if (link_elem is not None and link_elem.text) else source_url
-                                        summary_text = ""
-                                        if desc_elem is not None and desc_elem.text:
-                                            summary_text = trends.clean_dom_tags_and_markdown(desc_elem.text)
-                                        headline_metadata_map[clean_rss_title] = {
-                                            "source_name": source_name,
-                                            "headline": clean_rss_title,
-                                            "url": rss_article_link,
-                                            "summary": summary_text
-                                        }
-                except Exception:
-                    pass
-
-    except Exception as fetch_error:
-        log_messages.append(f"Timeout or error fetching {source_name}: {str(fetch_error)}")
 
     return {
         "source_name": source_name,

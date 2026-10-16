@@ -193,27 +193,28 @@ def _sync_autonomous_login_worker(
         # 5. Formulate precise, step-by-step instructions for logging into X.com directly from https://x.com
         step_directives = [
             "1. You are starting on https://x.com directly. If already logged in and on the home feed, call done.",
-            "2. FIRST ACTION - WRITE THE EMAIL/USERNAME FIRST:",
-            "   - Look for the text input box (with placeholder 'Phone, email, or username' or labeled 'Email' or 'Username').",
-            "   - Type x_user directly into this input box.",
-            "   - If you see a 'Sign in' button and no input box yet, click 'Sign in' to open the dialog, then immediately type x_user into the input box.",
-            "   - CRITICAL: DO NOT click 'Continue with Phone Number', 'Sign in with Apple', or 'Sign in with Google'! You must type x_user into the email input box.",
-            "3. After typing x_user into the input box, click the 'Next' button.",
-            "4. AFTER ENTERING EMAIL/USERNAME:",
-            "   - If the modal asks for 2FA, a verification code, or phone number, look at the top right of the modal for the 'Use password' button and CLICK IT to reveal the password input.",
-            "   - If X asks to confirm your identity by re-entering your username or phone, type x_user and click Next.",
-            "5. ENTERING PASSWORD & LOGGING IN:",
-            "   - Once the PASSWORD field appears (labeled 'Password' or type='password'), enter x_pass into it.",
-            "   - Click the primary 'Log in' (or 'Sign in') button to submit.",
-            "   - CRITICAL: DO NOT CLICK 'Forgot password?' or 'Forgot password'.",
+            "2. STEP 1 - ENTER EMAIL:",
+            "   - Find the input box for email/username (labeled 'Phone, email, or username' or 'Email').",
+            "   - If you see a 'Sign in' button first, click it to open the dialog.",
+            "   - Type x_user into this input field.",
+            "3. STEP 2 - CLICK CONTINUE:",
+            "   - Immediately after typing x_user, click the 'Continue' (or 'Next') button right below the input.",
+            "4. STEP 3 - CLICK 'USE PASSWORD':",
+            "   - On the next screen, find and click the 'Use Password' button (or 'Use password' button, located near the top right of the modal).",
+            "   - Do NOT enter anything until you have clicked 'Use Password'!",
+            "5. STEP 4 - ENTER PASSWORD:",
+            "   - Only after clicking 'Use Password', when the Password field is displayed, enter x_pass into the Password field.",
+            "6. STEP 5 - SUBMIT LOGIN:",
+            "   - Click the 'Log in' or 'Continue' button to submit.",
+            "   - CRITICAL: DO NOT click 'Forgot password?' or 'Forgot password'.",
         ]
 
         if has_totp_code:
-            step_directives.append("6. If prompted for a 2-factor authentication code or confirmation code after password, enter bu_2fa_code and click Next.")
+            step_directives.append("7. If 2FA is prompted after submitting password, enter bu_2fa_code and click Continue.")
         else:
-            step_directives.append("6. If prompted for a verification code sent to your email or SMS, wait briefly for confirmation.")
+            step_directives.append("7. If a verification code sent to your email or SMS is requested, wait briefly for confirmation.")
 
-        step_directives.append("7. Confirm that you have successfully reached the X home feed (https://x.com/home) and see the navigation menu.")
+        step_directives.append("8. Confirm that you have successfully reached the X home feed (https://x.com/home) and see the navigation menu.")
 
         login_task_instructions = "\n".join(step_directives)
 
@@ -242,18 +243,16 @@ def _sync_autonomous_login_worker(
             extend_system_message=(
                 "You are an automated authentication specialist. Your ONLY mission is to log into X.com "
                 "using the provided credentials (x_user, x_pass) and reach the authenticated home feed.\n"
-                "STRICT RULES:\n"
+                "FOLLOW THIS EXACT SEQUENCE STEP-BY-STEP:\n"
                 "1. Always start at https://x.com directly.\n"
-                "2. FIRST ACTION: WRITE THE EMAIL/USERNAME FIRST (x_user). "
-                "DO NOT CLICK 'Continue with Phone Number' or any 'Continue with...' buttons! "
-                "Type x_user directly into the text input box, then click 'Next'.\n"
-                "3. After clicking Next, if asked for phone number, 2FA, or confirmation, look for the 'Use password' button "
-                "(usually at the top right of the modal) and CLICK 'Use password' to switch to password input.\n"
-                "4. Only enter x_pass into the field when it is specifically a PASSWORD field (type='password' or labeled 'Password').\n"
-                "5. After entering x_pass, click the primary 'Log in' or 'Sign in' button. "
-                "DO NOT MISCLICK 'Forgot password?' or 'Forgot password' under any circumstances!\n"
-                "6. If 2FA is prompted after password, enter bu_2fa_code.\n"
-                "7. Once on https://x.com/home, you are done."
+                "2. First, type x_user into the email/username input box.\n"
+                "3. Click on the 'Continue' (or 'Next') button first.\n"
+                "4. Then look for the 'Use Password' button (at the top right of the modal) and click it.\n"
+                "5. ONLY THEN enter x_pass into the Password input field.\n"
+                "6. After entering x_pass, click the 'Log in' or 'Continue' button. "
+                "DO NOT MISCLICK 'Forgot password?' under any circumstances!\n"
+                "7. If 2FA is prompted after password, enter bu_2fa_code.\n"
+                "8. Once on https://x.com/home, you are done."
             )
         )
 

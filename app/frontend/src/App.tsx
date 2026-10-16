@@ -19,7 +19,9 @@ import {
   AtSign,
   Sun,
   Moon,
-  Network
+  Network,
+  User,
+  LogOut
 } from "lucide-react";
 import type {
   NavigationTabType,
@@ -34,6 +36,7 @@ import type {
 } from "./types";
 import { SidebarNav, type NavGroupData, type NavItemData } from "./components/ui/dashboard-sidebar";
 import { LogPanel } from "./components/LogPanel";
+import { AppLoginGate } from "./components/AppLoginGate";
 import { DashboardPage } from "./pages/DashboardPage";
 import { PipelinePage } from "./pages/PipelinePage";
 import { TrendsPage } from "./pages/TrendsPage";
@@ -62,6 +65,72 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isLogPanelOpen, setIsLogPanelOpen] = useState(false);
+
+  // User Authentication State
+  const [isAuthenticatedUser, setIsAuthenticatedUser] = useState<boolean>(false);
+  const [authenticatedUsername, setAuthenticatedUsername] = useState<string>("");
+  const [isAuthVerifying, setIsAuthVerifying] = useState<boolean>(true);
+
+  // Validate saved session token on startup
+  useEffect(function () {
+    const savedSessionToken = localStorage.getItem("app_auth_token");
+    if (!savedSessionToken) {
+      setIsAuthenticatedUser(false);
+      setIsAuthVerifying(false);
+      return;
+    }
+
+    const verifyEndpointUrl = BACKEND_API_BASE_URL + "/api/auth/app-verify";
+    fetch(verifyEndpointUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: savedSessionToken })
+    })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error("Invalid session");
+        }
+        return response.json();
+      })
+      .then(function (payload) {
+        if (payload && payload.is_authenticated && payload.username) {
+          setIsAuthenticatedUser(true);
+          setAuthenticatedUsername(payload.username);
+        } else {
+          localStorage.removeItem("app_auth_token");
+          setIsAuthenticatedUser(false);
+        }
+        setIsAuthVerifying(false);
+      })
+      .catch(function () {
+        localStorage.removeItem("app_auth_token");
+        setIsAuthenticatedUser(false);
+        setIsAuthVerifying(false);
+      });
+  }, []);
+
+  function handleLoginSuccessful(loggedInUsername: string, sessionToken: string) {
+    localStorage.setItem("app_auth_token", sessionToken);
+    setAuthenticatedUsername(loggedInUsername);
+    setIsAuthenticatedUser(true);
+  }
+
+  function handleUserLogOut() {
+    const savedSessionToken = localStorage.getItem("app_auth_token");
+    if (savedSessionToken) {
+      const logoutEndpointUrl = BACKEND_API_BASE_URL + "/api/auth/app-logout";
+      fetch(logoutEndpointUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: savedSessionToken })
+      }).catch(function () {
+        // Ignore network errors on logout
+      });
+    }
+    localStorage.removeItem("app_auth_token");
+    setIsAuthenticatedUser(false);
+    setAuthenticatedUsername("");
+  }
 
   // Theme state: "dark" or "light"
   const [currentTheme, setCurrentTheme] = useState<"dark" | "light">(function () {
@@ -860,6 +929,26 @@ export default function App() {
     }
   }
 
+  if (isAuthVerifying) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
+          <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+          <span>Verifying session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticatedUser) {
+    return (
+      <AppLoginGate
+        backendApiBaseUrl={BACKEND_API_BASE_URL}
+        onLoginSuccessful={handleLoginSuccessful}
+      />
+    );
+  }
+
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground font-sans">
       {/* shadcn Collapsible Sidebar Container */}
@@ -986,6 +1075,22 @@ export default function App() {
                 {currentTheme === "dark" ? "Light" : "Dark"}
               </span>
             </button>
+
+            {/* User Account & Log Out Button */}
+            <div className="flex items-center gap-1.5 pl-2 border-l border-border/80">
+              <span className="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-mono text-muted-foreground bg-muted/60 border border-border/40">
+                <User className="w-3 h-3 text-blue-500" />
+                <span>{authenticatedUsername || "admin"}</span>
+              </span>
+              <button
+                onClick={handleUserLogOut}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                title="Log Out of Application"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Log Out</span>
+              </button>
+            </div>
           </div>
         </div>
 

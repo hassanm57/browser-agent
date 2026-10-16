@@ -55,9 +55,11 @@ from app.backend.database import (
 from app.backend.twitter_handles_runner import run_parallel_twitter_handles_pipeline
 import trends
 from app.backend import cookie_manager
+import app.backend.app_auth as app_auth
 
 # Initialize the SQLite tables on startup
 initialize_database()
+app_auth.initialize_authentication_tables()
 
 app = FastAPI(title="Browser Agent Intelligence API", version="1.0.0")
 
@@ -130,6 +132,22 @@ class CookieVerifyRequest(BaseModel):
 
 class CookieInteractiveLoginRequest(BaseModel):
     account_name: Optional[str] = "account_default"
+
+class AppLoginRequest(BaseModel):
+    username: str
+    password: str
+
+class AppVerifyRequest(BaseModel):
+    token: str
+
+class AppLogoutRequest(BaseModel):
+    token: str
+
+class AppRecoveryRequest(BaseModel):
+    recovery_pin: str
+    action: str  # "list_users" or "reset_password"
+    target_username: Optional[str] = None
+    new_password: Optional[str] = None
 
 # Active WebSocket connections list to broadcast live logs to the UI
 active_websocket_connections: List[WebSocket] = []
@@ -582,6 +600,74 @@ async def verify_cookie_account(request_payload: CookieVerifyRequest):
 
     result = await cookie_manager.verify_cookie_session_authenticity(target_path)
     return result
+
+# ----------------- APPLICATION AUTHENTICATION API -----------------
+
+@app.post("/api/auth/app-login")
+def login_application_user_endpoint(request_payload: AppLoginRequest):
+    session_token = app_auth.authenticate_user_credentials(
+        username_input=request_payload.username,
+        password_input=request_payload.password
+    )
+    if not session_token:
+        raise HTTPException(status_code=401, detail="Invalid username or password.")
+
+    return {
+        "success": True,
+        "token": session_token,
+        "username": request_payload.username.strip()
+    }
+
+@app.post("/api/auth/app-verify")
+def verify_application_session_endpoint(request_payload: AppVerifyRequest):
+    username = app_auth.validate_session_token_string(request_payload.token)
+    if not username:
+        raise HTTPException(status_code=401, detail="Session expired or invalid.")
+
+    return {
+        "success": True,
+        "is_authenticated": True,
+        "username": username
+    }
+
+@app.post("/api/auth/app-logout")
+def logout_application_user_endpoint(request_payload: AppLogoutRequest):
+    app_auth.revoke_session_token_string(request_payload.token)
+    return {
+        "success": True,
+        "message": "Logged out successfully."
+    }
+
+@app.post("/api/auth/app-recovery")
+def recover_application_credentials_endpoint(request_payload: AppRecoveryRequest):
+    is_authorized = app_auth.verify_master_recovery_pin(request_payload.recovery_pin)
+    if not is_authorized:
+        raise HTTPException(status_code=403, detail="Invalid Master Recovery PIN.")
+
+    if request_payload.action == "list_users":
+        usernames_list = app_auth.list_all_system_usernames_for_recovery(request_payload.recovery_pin)
+        return {
+            "success": True,
+            "usernames": usernames_list or []
+        }
+    elif request_payload.action == "reset_password":
+        if not request_payload.target_username or not request_payload.new_password:
+            raise HTTPException(status_code=400, detail="Target username and new password are required for password reset.")
+
+        reset_success = app_auth.reset_user_password_with_recovery_pin(
+            recovery_pin_attempt=request_payload.recovery_pin,
+            target_username_string=request_payload.target_username,
+            new_password_string=request_payload.new_password
+        )
+        if not reset_success:
+            raise HTTPException(status_code=400, detail="Failed to reset password.")
+
+        return {
+            "success": True,
+            "message": f"Password for user '{request_payload.target_username}' has been successfully reset."
+        }
+    else:
+        raise HTTPException(status_code=400, detail="Unknown recovery action.")
 
 # ----------------- RUNS & HISTORY API -----------------
 

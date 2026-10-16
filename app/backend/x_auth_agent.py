@@ -195,19 +195,21 @@ def _sync_autonomous_login_worker(
             "1. You are starting on https://x.com directly. If you are already logged in and see the home feed or navigation, you are done.",
             "2. If not logged in, find and click the 'Sign in' or 'Log in' button on https://x.com to open the login dialog.",
             "3. In the 'Phone, email, or username' input field, enter x_user and click the 'Next' button.",
-            "4. CRITICAL RULES FOR PASSWORD:",
-            "   - If X shows an intermediate screen asking for 'Phone or username' to confirm your identity, type x_user (NOT the password) and click Next.",
-            "   - NEVER enter x_pass into any field asking for username, email, or phone number.",
-            "   - ONLY enter x_pass when you see the actual PASSWORD input field (labeled 'Password' or type='password').",
-            "   - Enter x_pass into the Password field and click the 'Log in' button.",
+            "4. AFTER ENTERING EMAIL/USERNAME:",
+            "   - If the modal asks for a verification code, 2FA, or phone number, look at the top right of the modal (or within the dialog) for the 'Use password' button and CLICK IT to reveal the password input.",
+            "   - If X shows an intermediate screen asking for 'Phone or username' to confirm your identity, type x_user and click Next.",
+            "5. ENTERING PASSWORD & LOGGING IN:",
+            "   - Once the PASSWORD field appears (labeled 'Password' or type='password'), enter x_pass into it.",
+            "   - Click the 'Log in' (or 'Sign in') button to submit.",
+            "   - CRITICAL: DO NOT CLICK 'Forgot password?' or 'Forgot password'. Make sure to click the 'Log in' button.",
         ]
 
         if has_totp_code:
-            step_directives.append("5. If prompted for a 2-factor authentication code or confirmation code, enter bu_2fa_code and click Next.")
+            step_directives.append("6. If prompted for a 2-factor authentication code or confirmation code after password, enter bu_2fa_code and click Next.")
         else:
-            step_directives.append("5. If prompted for a verification code sent to your email or SMS, wait briefly for confirmation.")
+            step_directives.append("6. If prompted for a verification code sent to your email or SMS, wait briefly for confirmation.")
 
-        step_directives.append("6. Confirm that you have successfully reached the X home feed (https://x.com/home) and see the navigation menu.")
+        step_directives.append("7. Confirm that you have successfully reached the X home feed (https://x.com/home) and see the navigation menu.")
 
         login_task_instructions = "\n".join(step_directives)
 
@@ -240,12 +242,13 @@ def _sync_autonomous_login_worker(
                 "1. Always start at https://x.com directly. Never navigate to /i/flow/login directly.\n"
                 "2. Click the 'Sign in' button on https://x.com to open the login dialog.\n"
                 "3. In the first input, enter x_user and click Next.\n"
-                "4. CRITICAL: DO NOT enter x_pass into any email, phone, or username bar! "
-                "If X asks for 'Phone or username' or identity confirmation, enter x_user and click Next. "
-                "ONLY enter x_pass when you see the actual PASSWORD field (type='password' or label='Password').\n"
-                "5. In the password field, enter x_pass and click 'Log in'.\n"
-                "6. If 2FA is prompted, enter bu_2fa_code.\n"
-                "7. Once on https://x.com/home, you are done."
+                "4. After clicking Next, if asked for phone number, 2FA, or confirmation, look for the 'Use password' button "
+                "(usually at the top right of the modal) and CLICK 'Use password' to switch to password input.\n"
+                "5. Only enter x_pass into the field when it is specifically a PASSWORD field (type='password' or labeled 'Password').\n"
+                "6. After entering x_pass, click the primary 'Log in' or 'Sign in' button. "
+                "DO NOT MISCLICK 'Forgot password?' or 'Forgot password' under any circumstances!\n"
+                "7. If 2FA is prompted after password, enter bu_2fa_code.\n"
+                "8. Once on https://x.com/home, you are done."
             )
         )
 

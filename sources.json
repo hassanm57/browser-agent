@@ -548,15 +548,15 @@
   {
     "name": "Press Information Bureau India",
     "category": "national_regional",
-    "type": "rss",
-    "url": "https://news.google.com/rss/search?q=site:pib.gov.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "type": "web",
+    "url": "https://pib.gov.in/",
     "enabled": true
   },
   {
     "name": "Ministry of Defence India",
     "category": "defense_military",
-    "type": "rss",
-    "url": "https://news.google.com/rss/search?q=site:mod.gov.in+OR+(%22Ministry+of+Defence%22+site:pib.gov.in)&hl=en-IN&gl=IN&ceid=IN:en",
+    "type": "web",
+    "url": "https://mod.gov.in/",
     "enabled": true
   },
   {
@@ -569,8 +569,8 @@
   {
     "name": "Indian Army",
     "category": "defense_military",
-    "type": "rss",
-    "url": "https://news.google.com/rss/search?q=(%22Indian+Army%22+site:pib.gov.in)+OR+site:indianarmy.nic.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "type": "web",
+    "url": "https://indianarmy.nic.in/",
     "enabled": true
   },
   {

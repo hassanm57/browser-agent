@@ -1145,15 +1145,18 @@ def fetch_headlines_from_configured_sources(sources_list):
                 print(f"        -> [Dawn RSS Fallback Notice] Could not fetch Dawn RSS: {dawn_rss_error}")
 
         # Fallback 3: Universal RSS search fallback for ANY source domain that failed direct scraping or was blocked
-        if len(extracted_headlines_list) == 0:
+        if len(extracted_headlines_list) < 5:
             parsed_source_url = urllib.parse.urlparse(source_url)
             fallback_target_domain = parsed_source_url.netloc.lower().replace("www.", "").strip()
 
             # Ensure we have a valid domain before querying Google News RSS
             if len(fallback_target_domain) > 3 and "." in fallback_target_domain:
-                print(f"        -> {source_name} direct web returned 0 headlines. Attempting universal Google News RSS fallback for {fallback_target_domain}...")
+                print(f"        -> {source_name} direct web returned fewer than 5 headlines ({len(extracted_headlines_list)}). Attempting universal Google News RSS fallback for {fallback_target_domain}...")
                 try:
-                    google_news_rss_url = f"https://news.google.com/rss/search?q=site:{fallback_target_domain}&hl=en&gl=US&ceid=US:en"
+                    if fallback_target_domain.endswith(".in") or "india" in fallback_target_domain:
+                        google_news_rss_url = f"https://news.google.com/rss/search?q=site:{fallback_target_domain}&hl=en-IN&gl=IN&ceid=IN:en"
+                    else:
+                        google_news_rss_url = f"https://news.google.com/rss/search?q=site:{fallback_target_domain}&hl=en&gl=US&ceid=US:en"
                     rss_fallback_response = requests.get(
                         google_news_rss_url,
                         headers=request_headers_dictionary,

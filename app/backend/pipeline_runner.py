@@ -333,14 +333,17 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
             except Exception:
                 pass
 
-        # Fallback 3: Universal RSS search fallback for ANY source domain that returned zero headlines
-        if len(headlines_for_source) == 0:
+        # Fallback 3: Universal RSS search fallback for ANY source domain that returned fewer than 5 headlines
+        if len(headlines_for_source) < 5:
             parsed_source_url = trends.urllib.parse.urlparse(source_url)
             fallback_target_domain = parsed_source_url.netloc.lower().replace("www.", "").strip()
 
             if len(fallback_target_domain) > 3 and "." in fallback_target_domain:
                 try:
-                    google_news_rss_url = f"https://news.google.com/rss/search?q=site:{fallback_target_domain}&hl=en&gl=US&ceid=US:en"
+                    if fallback_target_domain.endswith(".in") or "india" in fallback_target_domain:
+                        google_news_rss_url = f"https://news.google.com/rss/search?q=site:{fallback_target_domain}&hl=en-IN&gl=IN&ceid=IN:en"
+                    else:
+                        google_news_rss_url = f"https://news.google.com/rss/search?q=site:{fallback_target_domain}&hl=en&gl=US&ceid=US:en"
                     rss_fallback_response = trends.requests.get(
                         google_news_rss_url,
                         timeout=12,

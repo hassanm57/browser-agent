@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import type { KeywordsData, KeywordTopicItem, TopicSourceReference } from "../types";
-import { Tags, Plus, X, Trash2, Download, Check, Copy, ExternalLink, Globe, Newspaper, Flame, Search, Sparkles } from "lucide-react";
+import { Tags, Plus, X, Trash2, Download, Check, Copy, ExternalLink, Globe, Newspaper, Flame, Search, Sparkles, Link as LinkIcon } from "lucide-react";
 
 function XLogoIcon(props: { className?: string }) {
   return (
@@ -19,6 +19,168 @@ function GoogleLogoIcon(props: { className?: string }) {
       <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.35 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z" />
     </svg>
   );
+}
+
+// Map known publishers and defense/regional outlets to canonical root domains
+// This ensures domain-based filtering works seamlessly even when articles come from Google News RSS proxies
+const KNOWN_PUBLISHER_CANONICAL_DOMAIN_MAP: { [publisherName: string]: string } = {
+  "press information bureau": "pib.gov.in",
+  "press information bureau india": "pib.gov.in",
+  "pib": "pib.gov.in",
+  "ministry of defence india": "mod.gov.in",
+  "ministry of defence": "mod.gov.in",
+  "indian army": "indianarmy.nic.in",
+  "indian navy": "indiannavy.nic.in",
+  "indian air force": "indianairforce.nic.in",
+  "drdo india": "drdo.gov.in",
+  "drdo": "drdo.gov.in",
+  "isro india": "isro.gov.in",
+  "isro": "isro.gov.in",
+  "ministry of external affairs india": "mea.gov.in",
+  "mea india": "mea.gov.in",
+  "firstpost": "firstpost.com",
+  "the indian express": "indianexpress.com",
+  "the telegraph india": "telegraphindia.com",
+  "telegraph india": "telegraphindia.com",
+  "the times of india": "timesofindia.indiatimes.com",
+  "times of india": "timesofindia.indiatimes.com",
+  "hindustan times": "hindustantimes.com",
+  "the hindu": "thehindu.com",
+  "the hindu india": "thehindu.com",
+  "the hindu world": "thehindu.com",
+  "the hindu international": "thehindu.com",
+  "dawn": "dawn.com",
+  "dawn news": "dawn.com",
+  "geo tv": "geo.tv",
+  "geo tv front page": "geo.tv",
+  "geo tv world": "geo.tv",
+  "reuters": "reuters.com",
+  "reuters world news": "reuters.com",
+  "al jazeera": "aljazeera.com",
+  "al jazeera english rss": "aljazeera.com",
+  "defense news": "defensenews.com",
+  "defense news rss": "defensenews.com",
+  "breaking defense": "breakingdefense.com",
+  "breaking defense rss": "breakingdefense.com",
+  "defense one": "defenseone.com",
+  "usni news": "news.usni.org",
+  "usni news (u.s. naval institute)": "news.usni.org",
+  "janes": "janes.com",
+  "janes all defence news": "janes.com",
+  "pakistan observer": "pakobserver.net",
+  "daily times": "dailytimes.com.pk",
+  "the nation": "nation.com.pk",
+  "pakistan today": "pakistantoday.com.pk",
+  "business recorder": "brecorder.com",
+  "profit by pakistan today": "profit.pakistantoday.com.pk",
+  "the friday times": "thefridaytimes.com",
+  "indian defence review rss": "indiandefencereview.com",
+  "indian defence news": "indiandefensenews.in",
+  "indian defence news rss": "indiandefensenews.in",
+  "idrw": "idrw.org",
+  "idrw rss feed": "idrw.org",
+  "livefist defence": "livefistdefence.com",
+  "alpha defense": "alphadefense.in",
+  "alpha defense rss": "alphadefense.in",
+  "iadnews indian aerospace & defence rss": "iadnews.in",
+  "defence capital rss": "defencecapital.in",
+  "defence.in": "defence.in",
+  "defence.in forum & news": "defence.in",
+  "iaea news centre": "iaea.org",
+  "quwa defence news": "quwa.org",
+  "us dept of defense official news": "defense.gov",
+  "air & space forces magazine": "airandspaceforces.com",
+  "naval news global": "navalnews.com",
+  "scmp china military": "scmp.com"
+};
+
+// Helper function to extract a clean domain name from a URL string
+function extractCleanDomainFromUrl(rawUrlString: string): string {
+  if (!rawUrlString || rawUrlString.trim().length === 0) {
+    return "";
+  }
+  const trimmedUrl = rawUrlString.trim();
+  try {
+    const parsedUrl = new URL(trimmedUrl);
+    let hostname = parsedUrl.hostname.toLowerCase();
+    if (hostname.startsWith("www.")) {
+      hostname = hostname.substring(4);
+    }
+    return hostname;
+  } catch {
+    let domainCandidate = trimmedUrl;
+    const protocolIndex = domainCandidate.indexOf("://");
+    if (protocolIndex !== -1) {
+      domainCandidate = domainCandidate.substring(protocolIndex + 3);
+    }
+    const slashIndex = domainCandidate.indexOf("/");
+    if (slashIndex !== -1) {
+      domainCandidate = domainCandidate.substring(0, slashIndex);
+    }
+    if (domainCandidate.startsWith("www.")) {
+      domainCandidate = domainCandidate.substring(4);
+    }
+    return domainCandidate.toLowerCase();
+  }
+}
+
+// Helper function to check if a single topic matches a specific source query or URL string
+function checkTopicMatchesSourceQuery(topicItem: KeywordTopicItem, rawQuery: string): boolean {
+  if (!rawQuery || rawQuery.trim().length === 0) {
+    return true;
+  }
+  const cleanQuery = rawQuery.toLowerCase().trim();
+
+  // 1. Check primary source_url directly
+  if (topicItem.source_url && topicItem.source_url.toLowerCase().indexOf(cleanQuery) !== -1) {
+    return true;
+  }
+
+  // 2. Check primary source_name and mapped canonical domain
+  if (topicItem.source_name) {
+    const primaryNameLower = topicItem.source_name.toLowerCase().trim();
+    if (primaryNameLower.indexOf(cleanQuery) !== -1) {
+      return true;
+    }
+    const mappedDomain = KNOWN_PUBLISHER_CANONICAL_DOMAIN_MAP[primaryNameLower];
+    if (mappedDomain && mappedDomain.indexOf(cleanQuery) !== -1) {
+      return true;
+    }
+  }
+
+  // 3. Check all references in topicItem.sources
+  if (topicItem.sources && topicItem.sources.length > 0) {
+    for (let sourceIndex = 0; sourceIndex < topicItem.sources.length; sourceIndex++) {
+      const sourceRef = topicItem.sources[sourceIndex];
+
+      // Check URL string
+      if (sourceRef.url && sourceRef.url.toLowerCase().indexOf(cleanQuery) !== -1) {
+        return true;
+      }
+
+      // Check extracted domain from URL
+      if (sourceRef.url) {
+        const domain = extractCleanDomainFromUrl(sourceRef.url);
+        if (domain.length > 0 && domain.indexOf(cleanQuery) !== -1) {
+          return true;
+        }
+      }
+
+      // Check source_name
+      if (sourceRef.source_name) {
+        const refNameLower = sourceRef.source_name.toLowerCase().trim();
+        if (refNameLower.indexOf(cleanQuery) !== -1) {
+          return true;
+        }
+        const mappedRefDomain = KNOWN_PUBLISHER_CANONICAL_DOMAIN_MAP[refNameLower];
+        if (mappedRefDomain && mappedRefDomain.indexOf(cleanQuery) !== -1) {
+          return true;
+        }
+      }
+    }
+  }
+
+  return false;
 }
 
 interface KeywordsPageProps {
@@ -45,6 +207,10 @@ export function KeywordsPage(props: KeywordsPageProps) {
   // State for searching and filtering topics by tier
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTierFilter, setSelectedTierFilter] = useState<"all" | "tier1" | "tier2">("all");
+
+  // State for filtering topics by source URL or publisher name
+  const [selectedSourceFilter, setSelectedSourceFilter] = useState<string>("all");
+  const [sourceUrlSearchQuery, setSourceUrlSearchQuery] = useState<string>("");
 
   // Function to copy a source URL to clipboard
   function handleCopySourceUrl(urlToCopy: string) {
@@ -284,6 +450,109 @@ export function KeywordsPage(props: KeywordsPageProps) {
     }
   }
 
+  // Collect unique source identifiers and their topic counts for the source dropdown filter
+  interface SourceDropdownOption {
+    value: string;
+    label: string;
+    topicCount: number;
+  }
+
+  const sourceOptionMap: { [key: string]: { label: string; topicCount: number } } = {};
+
+  for (let topicIndex = 0; topicIndex < topicsList.length; topicIndex++) {
+    const topicItem = topicsList[topicIndex];
+    // Track unique sources counted for this specific topic to avoid duplicate increments
+    const countedSourcesForThisTopic: { [key: string]: boolean } = {};
+
+    // 1. Process primary source name and URL
+    if (topicItem.source_name && topicItem.source_name.trim().length > 0) {
+      const cleanName = topicItem.source_name.trim();
+      const domainOrMapped = KNOWN_PUBLISHER_CANONICAL_DOMAIN_MAP[cleanName.toLowerCase()] || extractCleanDomainFromUrl(topicItem.source_url || "");
+      const optionKey = domainOrMapped.length > 0 && domainOrMapped !== "news.google.com" ? domainOrMapped : cleanName;
+
+      if (!countedSourcesForThisTopic[optionKey]) {
+        countedSourcesForThisTopic[optionKey] = true;
+        let displayLabel = cleanName;
+        if (domainOrMapped.length > 0 && domainOrMapped !== "news.google.com" && cleanName.toLowerCase().indexOf(domainOrMapped) === -1) {
+          displayLabel = cleanName + " (" + domainOrMapped + ")";
+        }
+        if (!sourceOptionMap[optionKey]) {
+          sourceOptionMap[optionKey] = { label: displayLabel, topicCount: 0 };
+        }
+        sourceOptionMap[optionKey].topicCount = sourceOptionMap[optionKey].topicCount + 1;
+      }
+    }
+
+    // 2. Process all references in topic.sources
+    const currentSourcesList = topicItem.sources;
+    if (currentSourcesList && currentSourcesList.length > 0) {
+      for (let sIndex = 0; sIndex < currentSourcesList.length; sIndex++) {
+        const sourceRef: TopicSourceReference = currentSourcesList[sIndex];
+        if (sourceRef.source_name && sourceRef.source_name.trim().length > 0) {
+          const cleanRefName: string = sourceRef.source_name.trim();
+          const domainOrMapped: string = KNOWN_PUBLISHER_CANONICAL_DOMAIN_MAP[cleanRefName.toLowerCase()] || extractCleanDomainFromUrl(sourceRef.url || "");
+          const optionKey: string = domainOrMapped.length > 0 && domainOrMapped !== "news.google.com" ? domainOrMapped : cleanRefName;
+
+          if (!countedSourcesForThisTopic[optionKey]) {
+            countedSourcesForThisTopic[optionKey] = true;
+            let displayLabel = cleanRefName;
+            if (domainOrMapped.length > 0 && domainOrMapped !== "news.google.com" && cleanRefName.toLowerCase().indexOf(domainOrMapped) === -1) {
+              displayLabel = cleanRefName + " (" + domainOrMapped + ")";
+            }
+            if (!sourceOptionMap[optionKey]) {
+              sourceOptionMap[optionKey] = { label: displayLabel, topicCount: 0 };
+            }
+            sourceOptionMap[optionKey].topicCount = sourceOptionMap[optionKey].topicCount + 1;
+          }
+        }
+      }
+    }
+  }
+
+  // Convert map into array and sort by topicCount descending
+  const sortedSourceOptions: SourceDropdownOption[] = [];
+  const sourceKeysList = Object.keys(sourceOptionMap);
+  for (let keyIndex = 0; keyIndex < sourceKeysList.length; keyIndex++) {
+    const currentKey = sourceKeysList[keyIndex];
+    sortedSourceOptions.push({
+      value: currentKey,
+      label: sourceOptionMap[currentKey].label,
+      topicCount: sourceOptionMap[currentKey].topicCount
+    });
+  }
+
+  sortedSourceOptions.sort(function (firstItem, secondItem) {
+    if (secondItem.topicCount !== firstItem.topicCount) {
+      return secondItem.topicCount - firstItem.topicCount;
+    }
+    return firstItem.label.localeCompare(secondItem.label);
+  });
+
+  // Render options using traditional for loop for extreme readability
+  const renderedSourceDropdownOptions = [];
+  for (let optionIndex = 0; optionIndex < sortedSourceOptions.length; optionIndex++) {
+    const optionItem = sortedSourceOptions[optionIndex];
+    renderedSourceDropdownOptions.push(
+      <option key={"source_opt_" + optionItem.value} value={optionItem.value}>
+        {optionItem.label} ({optionItem.topicCount})
+      </option>
+    );
+  }
+
+  // Check if any filter is actively applied
+  const hasActiveFilters =
+    selectedTierFilter !== "all" ||
+    selectedSourceFilter !== "all" ||
+    sourceUrlSearchQuery.trim().length > 0 ||
+    searchQuery.trim().length > 0;
+
+  function handleResetAllFilters() {
+    setSelectedTierFilter("all");
+    setSelectedSourceFilter("all");
+    setSourceUrlSearchQuery("");
+    setSearchQuery("");
+  }
+
   // Render topics using traditional for loop
   const renderedTopicCards = [];
   for (let topicIndex = 0; topicIndex < topicsList.length; topicIndex++) {
@@ -299,7 +568,23 @@ export function KeywordsPage(props: KeywordsPageProps) {
       continue;
     }
 
-    // Filter by search query
+    // Filter by selected source dropdown
+    if (selectedSourceFilter !== "all") {
+      const matchesSelectedSource = checkTopicMatchesSourceQuery(topicItem, selectedSourceFilter);
+      if (!matchesSelectedSource) {
+        continue;
+      }
+    }
+
+    // Filter by Source URL search input
+    if (sourceUrlSearchQuery.trim().length > 0) {
+      const matchesSourceUrlSearch = checkTopicMatchesSourceQuery(topicItem, sourceUrlSearchQuery);
+      if (!matchesSourceUrlSearch) {
+        continue;
+      }
+    }
+
+    // Filter by general search query (topic label, boolean query, keyword terms, or source URLs)
     if (searchQuery.trim().length > 0) {
       const queryLower = searchQuery.toLowerCase().trim();
       const labelMatches = topicItem.label.toLowerCase().includes(queryLower);
@@ -311,7 +596,8 @@ export function KeywordsPage(props: KeywordsPageProps) {
           break;
         }
       }
-      if (!labelMatches && !booleanMatches && !termMatches) {
+      const sourceUrlMatches = checkTopicMatchesSourceQuery(topicItem, searchQuery);
+      if (!labelMatches && !booleanMatches && !termMatches && !sourceUrlMatches) {
         continue;
       }
     }
@@ -407,6 +693,23 @@ export function KeywordsPage(props: KeywordsPageProps) {
 
     const isTopTrendingTopic = topicIndex < 3;
 
+    // Determine primary source domain and display label
+    let primaryDomainDisplay = "";
+    if (topicSourcesList.length > 0) {
+      const firstSource = topicSourcesList[0];
+      const directDomain = extractCleanDomainFromUrl(firstSource.url || "");
+      const mappedDomain = KNOWN_PUBLISHER_CANONICAL_DOMAIN_MAP[firstSource.source_name.toLowerCase()] || "";
+      if (mappedDomain.length > 0) {
+        primaryDomainDisplay = mappedDomain;
+      } else if (directDomain.length > 0 && directDomain !== "news.google.com") {
+        primaryDomainDisplay = directDomain;
+      }
+    }
+
+    const isMatchedBySourceFilter =
+      (selectedSourceFilter !== "all" && checkTopicMatchesSourceQuery(topicItem, selectedSourceFilter)) ||
+      (sourceUrlSearchQuery.trim().length > 0 && checkTopicMatchesSourceQuery(topicItem, sourceUrlSearchQuery));
+
     renderedTopicCards.push(
       <div
         key={topicItem.label + "_" + topicIndex}
@@ -452,7 +755,7 @@ export function KeywordsPage(props: KeywordsPageProps) {
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-2 mt-1">
+              <div className="flex items-center gap-2 mt-1 flex-wrap">
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground uppercase font-mono tracking-wider">
                   {topicItem.category}
                 </span>
@@ -460,6 +763,18 @@ export function KeywordsPage(props: KeywordsPageProps) {
                   <span className="text-[10px] text-muted-foreground flex items-center gap-1 truncate max-w-xs">
                     <Newspaper className="w-3 h-3 text-muted-foreground shrink-0" />
                     <span className="truncate">{topicSourcesList[0].source_name}{topicSourcesList.length > 1 ? " +" + (topicSourcesList.length - 1) + " more" : ""}</span>
+                  </span>
+                ) : null}
+                {primaryDomainDisplay.length > 0 ? (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-mono text-blue-600 dark:text-blue-400 bg-blue-500/10 px-1.5 py-0.5 rounded border border-blue-500/20">
+                    <LinkIcon className="w-2.5 h-2.5" />
+                    <span>{primaryDomainDisplay}</span>
+                  </span>
+                ) : null}
+                {isMatchedBySourceFilter ? (
+                  <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded">
+                    <Check className="w-2.5 h-2.5" />
+                    Source Match
                   </span>
                 ) : null}
               </div>
@@ -713,74 +1028,203 @@ export function KeywordsPage(props: KeywordsPageProps) {
         </div>
       </div>
 
-      {/* Search and Tier Filter Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-card border border-border">
-        {/* Tier Filter Tabs */}
-        <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-lg">
-          <button
-            onClick={function () {
-              setSelectedTierFilter("all");
-            }}
-            className={
-              "px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer " +
-              (selectedTierFilter === "all"
-                ? "bg-card text-foreground shadow-xs border border-border/80"
-                : "text-muted-foreground hover:text-foreground")
-            }
-          >
-            All ({topicsList.length})
-          </button>
-          <button
-            onClick={function () {
-              setSelectedTierFilter("tier1");
-            }}
-            className={
-              "px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer " +
-              (selectedTierFilter === "tier1"
-                ? "bg-blue-500/15 text-blue-600 dark:text-blue-400 shadow-xs border border-blue-500/30"
-                : "text-muted-foreground hover:text-foreground")
-            }
-          >
-            Tier 1 Top Stories ({tier1Count})
-          </button>
-          <button
-            onClick={function () {
-              setSelectedTierFilter("tier2");
-            }}
-            className={
-              "px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer " +
-              (selectedTierFilter === "tier2"
-                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shadow-xs border border-emerald-500/30"
-                : "text-muted-foreground hover:text-foreground")
-            }
-          >
-            Tier 2 Extended ({tier2Count})
-          </button>
-        </div>
-
-        {/* Search Input */}
-        <div className="relative flex-1 sm:max-w-xs">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-          <input
-            type="text"
-            placeholder="Search topics, keywords..."
-            value={searchQuery}
-            onChange={function (e) {
-              setSearchQuery(e.target.value);
-            }}
-            className="w-full pl-9 pr-8 py-1.5 rounded-lg bg-muted/40 border border-border/80 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500 transition-colors"
-          />
-          {searchQuery.length > 0 ? (
+      {/* Search and Source URL Filter Controls Panel */}
+      <div className="p-3.5 rounded-xl bg-card border border-border space-y-3">
+        {/* Top Controls Row: Tier Filter Tabs and General Search */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {/* Tier Filter Tabs */}
+          <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-lg shrink-0">
             <button
               onClick={function () {
-                setSearchQuery("");
+                setSelectedTierFilter("all");
               }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              className={
+                "px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer " +
+                (selectedTierFilter === "all"
+                  ? "bg-card text-foreground shadow-xs border border-border/80"
+                  : "text-muted-foreground hover:text-foreground")
+              }
             >
-              <X className="w-3 h-3" />
+              All ({topicsList.length})
+            </button>
+            <button
+              onClick={function () {
+                setSelectedTierFilter("tier1");
+              }}
+              className={
+                "px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer " +
+                (selectedTierFilter === "tier1"
+                  ? "bg-blue-500/15 text-blue-600 dark:text-blue-400 shadow-xs border border-blue-500/30"
+                  : "text-muted-foreground hover:text-foreground")
+              }
+            >
+              Tier 1 Top Stories ({tier1Count})
+            </button>
+            <button
+              onClick={function () {
+                setSelectedTierFilter("tier2");
+              }}
+              className={
+                "px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer " +
+                (selectedTierFilter === "tier2"
+                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shadow-xs border border-emerald-500/30"
+                  : "text-muted-foreground hover:text-foreground")
+              }
+            >
+              Tier 2 Extended ({tier2Count})
+            </button>
+          </div>
+
+          {/* General Keyword Search Input */}
+          <div className="relative flex-1 sm:max-w-xs">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search topics, keywords..."
+              value={searchQuery}
+              onChange={function (e) {
+                setSearchQuery(e.target.value);
+              }}
+              className="w-full pl-9 pr-8 py-1.5 rounded-lg bg-muted/40 border border-border/80 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500 transition-colors"
+            />
+            {searchQuery.length > 0 ? (
+              <button
+                onClick={function () {
+                  setSearchQuery("");
+                }}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                title="Clear topic search"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Bottom Controls Row: Dedicated Source URL Filtering (Dropdown + URL Search Bar) */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-2 border-t border-border/60">
+          {/* Source Dropdown Filter */}
+          <div className="relative flex-1 sm:max-w-xs">
+            <Globe className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+            <select
+              value={selectedSourceFilter}
+              onChange={function (e) {
+                setSelectedSourceFilter(e.target.value);
+              }}
+              className="w-full pl-9 pr-7 py-1.5 rounded-lg bg-muted/40 border border-border/80 text-xs text-foreground outline-none focus:border-blue-500 transition-colors cursor-pointer appearance-none truncate"
+              title="Filter by publisher or source domain"
+            >
+              <option value="all">All Sources & Publishers ({topicsList.length} topics)</option>
+              {renderedSourceDropdownOptions}
+            </select>
+            <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground text-[10px]">
+              ▼
+            </div>
+          </div>
+
+          {/* Source URL Search Bar */}
+          <div className="relative flex-1">
+            <LinkIcon className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Filter by Source URL, domain, or link (e.g. pib.gov.in, dawn, geo.tv)..."
+              value={sourceUrlSearchQuery}
+              onChange={function (e) {
+                setSourceUrlSearchQuery(e.target.value);
+              }}
+              className="w-full pl-9 pr-8 py-1.5 rounded-lg bg-muted/40 border border-border/80 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500 transition-colors"
+            />
+            {sourceUrlSearchQuery.length > 0 ? (
+              <button
+                onClick={function () {
+                  setSourceUrlSearchQuery("");
+                }}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                title="Clear source URL search"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            ) : null}
+          </div>
+
+          {/* Reset All Filters Button */}
+          {hasActiveFilters ? (
+            <button
+              onClick={handleResetAllFilters}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 border border-red-500/25 transition-colors cursor-pointer shrink-0"
+              title="Reset all active filters"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>Reset Filters</span>
             </button>
           ) : null}
         </div>
+
+        {/* Active Filter Pills Bar */}
+        {hasActiveFilters ? (
+          <div className="flex items-center gap-2 flex-wrap pt-1 text-xs">
+            <span className="text-[11px] font-medium text-muted-foreground">Active Filters:</span>
+            {selectedTierFilter !== "all" ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-[11px]">
+                Tier: {selectedTierFilter === "tier1" ? "Tier 1" : "Tier 2"}
+                <button
+                  onClick={function () {
+                    setSelectedTierFilter("all");
+                  }}
+                  className="hover:text-foreground cursor-pointer"
+                  title="Remove tier filter"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ) : null}
+            {selectedSourceFilter !== "all" ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 text-[11px]">
+                Source: {selectedSourceFilter}
+                <button
+                  onClick={function () {
+                    setSelectedSourceFilter("all");
+                  }}
+                  className="hover:text-foreground cursor-pointer"
+                  title="Remove source filter"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ) : null}
+            {sourceUrlSearchQuery.trim().length > 0 ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[11px]">
+                URL: "{sourceUrlSearchQuery}"
+                <button
+                  onClick={function () {
+                    setSourceUrlSearchQuery("");
+                  }}
+                  className="hover:text-foreground cursor-pointer"
+                  title="Remove URL filter"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ) : null}
+            {searchQuery.trim().length > 0 ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[11px]">
+                Keyword: "{searchQuery}"
+                <button
+                  onClick={function () {
+                    setSearchQuery("");
+                  }}
+                  className="hover:text-foreground cursor-pointer"
+                  title="Remove keyword filter"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ) : null}
+            <span className="text-[11px] text-muted-foreground ml-auto">
+              Showing {renderedTopicCards.length} of {topicsList.length} topics
+            </span>
+          </div>
+        ) : null}
       </div>
 
       {/* Topics List */}

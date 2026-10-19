@@ -448,7 +448,7 @@ export function AppLoginGate(props: AppLoginGateProps) {
                       disabled={isCheckingRecovery}
                       className="w-full py-1.5 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer transition-colors shadow-xs"
                     >
-                      Set New Password
+                      {isCheckingRecovery ? "Updating Password..." : "Set New Password"}
                     </button>
                   </div>
                 ) : null}

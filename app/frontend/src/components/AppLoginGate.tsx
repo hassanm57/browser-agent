@@ -397,9 +397,20 @@ export function AppLoginGate(props: AppLoginGateProps) {
 
               {/* Reset Password Form Section */}
               <div className="pt-2 border-t border-border/60 space-y-2">
-                <span className="text-[11px] font-semibold text-foreground block">
-                  Reset Account Password:
-                </span>
+                <button
+                  type="button"
+                  onClick={function () {
+                    setIsResetPasswordSectionOpen(!isResetPasswordSectionOpen);
+                  }}
+                  className="w-full flex items-center justify-between py-1 text-[11px] font-semibold text-foreground hover:text-blue-500 cursor-pointer select-none transition-colors"
+                >
+                  <span>Reset Account Password</span>
+                  {isResetPasswordSectionOpen ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                  )}
+                </button>
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"

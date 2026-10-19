@@ -228,33 +228,12 @@ export function AppLoginGate(props: AppLoginGateProps) {
             />
           </div>
 
-          {/* Password Field with Click to Reveal */}
+          {/* Password Field */}
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-muted-foreground" />
-                <span>Password</span>
-              </label>
-              <button
-                type="button"
-                onClick={function () {
-                  setIsPasswordVisible(!isPasswordVisible);
-                }}
-                className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1 cursor-pointer select-none"
-              >
-                {isPasswordVisible ? (
-                  <>
-                    <EyeOff className="w-3 h-3 text-blue-500" />
-                    <span>Hide</span>
-                  </>
-                ) : (
-                  <>
-                    <Eye className="w-3 h-3" />
-                    <span>Click to reveal</span>
-                  </>
-                )}
-              </button>
-            </div>
+            <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+              <Lock className="w-3.5 h-3.5 text-muted-foreground" />
+              <span>Password</span>
+            </label>
             <div className="relative">
               <input
                 type={isPasswordVisible ? "text" : "password"}

@@ -120,16 +120,22 @@ export function AppLoginGate(props: AppLoginGateProps) {
       .then(function (payload) {
         setIsCheckingRecovery(false);
         if (payload && payload.usernames && payload.usernames.length > 0) {
+          setIsMasterPinVerified(true);
           setRecoveredUsernamesList(payload.usernames);
           setRecoveryIsSuccess(true);
-          setRecoveryFeedbackMessage("Authorized! Configured usernames listed below.");
+          setRecoveryFeedbackMessage("Authorized! Master Recovery PIN verified.");
+          setResetTargetUsername(payload.usernames[0]);
+          setUsernameInput(payload.usernames[0]);
+          setIsResetPasswordSectionOpen(true);
         } else {
+          setIsMasterPinVerified(false);
           setRecoveryFeedbackMessage("No users found.");
           setRecoveryIsSuccess(false);
         }
       })
       .catch(function (error: Error) {
         setIsCheckingRecovery(false);
+        setIsMasterPinVerified(false);
         setRecoveryFeedbackMessage(error.message || "Invalid Recovery PIN.");
         setRecoveryIsSuccess(false);
       });
@@ -353,6 +359,17 @@ export function AppLoginGate(props: AppLoginGateProps) {
                   value={recoveryPinInput}
                   onChange={function (event) {
                     setRecoveryPinInput(event.target.value);
+                    if (isMasterPinVerified) {
+                      setIsMasterPinVerified(false);
+                      setRecoveredUsernamesList([]);
+                      setIsResetPasswordSectionOpen(false);
+                    }
+                  }}
+                  onKeyDown={function (event) {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      handleQueryUsernamesWithPin();
+                    }
                   }}
                   className="w-full px-3 py-1.5 rounded-lg bg-card border border-border text-xs font-mono text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500"
                 />
@@ -385,7 +402,7 @@ export function AppLoginGate(props: AppLoginGateProps) {
                   disabled={isCheckingRecovery}
                   className="flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-semibold bg-muted hover:bg-muted/80 text-foreground border border-border cursor-pointer transition-colors"
                 >
-                  Show Usernames
+                  {isCheckingRecovery ? "Verifying PIN..." : "Verify PIN & Show Accounts"}
                 </button>
               </div>
 

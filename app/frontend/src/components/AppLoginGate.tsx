@@ -10,7 +10,9 @@ import {
   HelpCircle,
   KeyRound,
   LogIn,
-  RefreshCw
+  RefreshCw,
+  ChevronDown,
+  ChevronUp
 } from "lucide-react";
 
 interface AppLoginGateProps {

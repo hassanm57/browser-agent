@@ -196,7 +196,7 @@ export function AppLoginGate(props: AppLoginGateProps) {
             <ShieldCheck className="w-8 h-8" />
           </div>
           <h1 className="text-xl font-bold tracking-tight text-foreground">
-            Browser Agent Platform
+            Sign-In
           </h1>
           <p className="text-xs text-muted-foreground">
             Please authenticate to unlock the intelligence dashboard and pipeline.

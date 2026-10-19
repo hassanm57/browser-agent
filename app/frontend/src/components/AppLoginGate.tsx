@@ -38,6 +38,7 @@ export function AppLoginGate(props: AppLoginGateProps) {
   const [recoveredUsernamesList, setRecoveredUsernamesList] = useState<string[]>([]);
 
   // Password reset fields inside recovery
+  const [isResetPasswordSectionOpen, setIsResetPasswordSectionOpen] = useState<boolean>(false);
   const [resetTargetUsername, setResetTargetUsername] = useState<string>("");
   const [resetNewPassword, setResetNewPassword] = useState<string>("");
 

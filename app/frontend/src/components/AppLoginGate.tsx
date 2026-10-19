@@ -10,9 +10,7 @@ import {
   HelpCircle,
   KeyRound,
   LogIn,
-  RefreshCw,
-  ChevronDown,
-  ChevronUp
+  RefreshCw
 } from "lucide-react";
 
 interface AppLoginGateProps {
@@ -36,11 +34,6 @@ export function AppLoginGate(props: AppLoginGateProps) {
   const [recoveryFeedbackMessage, setRecoveryFeedbackMessage] = useState<string | null>(null);
   const [recoveryIsSuccess, setRecoveryIsSuccess] = useState<boolean>(false);
   const [recoveredUsernamesList, setRecoveredUsernamesList] = useState<string[]>([]);
-
-  // Password reset fields inside recovery
-  const [isResetPasswordSectionOpen, setIsResetPasswordSectionOpen] = useState<boolean>(false);
-  const [resetTargetUsername, setResetTargetUsername] = useState<string>("");
-  const [resetNewPassword, setResetNewPassword] = useState<string>("");
 
   // Handles standard sign-in attempt
   function handleSubmitLogin(event: React.FormEvent) {
@@ -121,9 +114,6 @@ export function AppLoginGate(props: AppLoginGateProps) {
           setRecoveredUsernamesList(payload.usernames);
           setRecoveryIsSuccess(true);
           setRecoveryFeedbackMessage("Authorized! Configured usernames listed below.");
-          if (payload.usernames.length > 0) {
-            setResetTargetUsername(payload.usernames[0]);
-          }
         } else {
           setRecoveryFeedbackMessage("No users found.");
           setRecoveryIsSuccess(false);
@@ -132,59 +122,6 @@ export function AppLoginGate(props: AppLoginGateProps) {
       .catch(function (error: Error) {
         setIsCheckingRecovery(false);
         setRecoveryFeedbackMessage(error.message || "Invalid Recovery PIN.");
-        setRecoveryIsSuccess(false);
-      });
-  }
-
-  // Handles resetting password with master recovery PIN
-  function handleResetPasswordWithPin() {
-    setRecoveryFeedbackMessage(null);
-
-    const cleanPin = recoveryPinInput.trim();
-    const cleanTargetUser = resetTargetUsername.trim();
-    const cleanNewPass = resetNewPassword.trim();
-
-    if (cleanPin.length === 0) {
-      setRecoveryFeedbackMessage("Please enter the Master Recovery PIN.");
-      setRecoveryIsSuccess(false);
-      return;
-    }
-    if (cleanTargetUser.length === 0 || cleanNewPass.length === 0) {
-      setRecoveryFeedbackMessage("Please specify a target username and a new password.");
-      setRecoveryIsSuccess(false);
-      return;
-    }
-
-    setIsCheckingRecovery(true);
-    const recoveryEndpointUrl = props.backendApiBaseUrl + "/api/auth/app-recovery";
-
-    fetch(recoveryEndpointUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        recovery_pin: cleanPin,
-        action: "reset_password",
-        target_username: cleanTargetUser,
-        new_password: cleanNewPass
-      })
-    })
-      .then(function (response) {
-        if (!response.ok) {
-          throw new Error("Failed to reset password. Check your recovery PIN.");
-        }
-        return response.json();
-      })
-      .then(function (payload) {
-        setIsCheckingRecovery(false);
-        setRecoveryIsSuccess(true);
-        setRecoveryFeedbackMessage(payload.message || "Password reset successfully! You may now sign in.");
-        setUsernameInput(cleanTargetUser);
-        setPasswordInput(cleanNewPass);
-        setResetNewPassword("");
-      })
-      .catch(function (error: Error) {
-        setIsCheckingRecovery(false);
-        setRecoveryFeedbackMessage(error.message || "Reset failed.");
         setRecoveryIsSuccess(false);
       });
   }
@@ -292,12 +229,8 @@ export function AppLoginGate(props: AppLoginGateProps) {
           <button
             type="button"
             onClick={function () {
-              const nextIsOpenState = !isRecoverySectionOpen;
-              setIsRecoverySectionOpen(nextIsOpenState);
+              setIsRecoverySectionOpen(!isRecoverySectionOpen);
               setRecoveryFeedbackMessage(null);
-              if (!nextIsOpenState) {
-                setIsResetPasswordSectionOpen(false);
-              }
             }}
             className="w-full text-center text-xs text-muted-foreground hover:text-blue-500 transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer select-none"
           >
@@ -387,9 +320,7 @@ export function AppLoginGate(props: AppLoginGateProps) {
                             key={userItem}
                             type="button"
                             onClick={function () {
-                              setResetTargetUsername(userItem);
                               setUsernameInput(userItem);
-                              setIsResetPasswordSectionOpen(true);
                             }}
                             className="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400 font-mono text-xs cursor-pointer hover:bg-blue-500/25"
                             title="Click to select this username"
@@ -403,56 +334,6 @@ export function AppLoginGate(props: AppLoginGateProps) {
                   </div>
                 </div>
               ) : null}
-
-              {/* Reset Password Form Section */}
-              <div className="pt-2 border-t border-border/60 space-y-2">
-                <button
-                  type="button"
-                  onClick={function () {
-                    setIsResetPasswordSectionOpen(!isResetPasswordSectionOpen);
-                  }}
-                  className="w-full flex items-center justify-between py-1 text-[11px] font-semibold text-foreground hover:text-blue-500 cursor-pointer select-none transition-colors"
-                >
-                  <span>Reset Account Password</span>
-                  {isResetPasswordSectionOpen ? (
-                    <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
-                  ) : (
-                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
-                  )}
-                </button>
-                {isResetPasswordSectionOpen ? (
-                  <div className="space-y-2 pt-1 animate-in fade-in-50 duration-150">
-                    <div className="grid grid-cols-2 gap-2">
-                      <input
-                        type="text"
-                        placeholder="Username"
-                        value={resetTargetUsername}
-                        onChange={function (event) {
-                          setResetTargetUsername(event.target.value);
-                        }}
-                        className="w-full px-2.5 py-1.5 rounded bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground outline-none"
-                      />
-                      <input
-                        type="password"
-                        placeholder="New password"
-                        value={resetNewPassword}
-                        onChange={function (event) {
-                          setResetNewPassword(event.target.value);
-                        }}
-                        className="w-full px-2.5 py-1.5 rounded bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground outline-none"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleResetPasswordWithPin}
-                      disabled={isCheckingRecovery}
-                      className="w-full py-1.5 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer transition-colors shadow-xs"
-                    >
-                      {isCheckingRecovery ? "Updating Password..." : "Set New Password"}
-                    </button>
-                  </div>
-                ) : null}
-              </div>
             </div>
           ) : null}
         </div>

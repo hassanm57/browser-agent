@@ -304,10 +304,6 @@ export function AppLoginGate(props: AppLoginGateProps) {
                 <span>Creator Local Recovery</span>
               </div>
 
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Enter your Master Recovery PIN to inspect accounts or reset a password.
-              </p>
-
               {/* Master Recovery PIN Input */}
               <div className="space-y-1">
                 <div className="flex items-center justify-between">

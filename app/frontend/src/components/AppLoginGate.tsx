@@ -276,7 +276,7 @@ export function AppLoginGate(props: AppLoginGateProps) {
             ) : (
               <>
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Sign In to Unlock</span>
+                <span>Log In</span>
               </>
             )}
           </button>

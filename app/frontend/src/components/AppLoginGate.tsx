@@ -290,8 +290,12 @@ export function AppLoginGate(props: AppLoginGateProps) {
           <button
             type="button"
             onClick={function () {
-              setIsRecoverySectionOpen(!isRecoverySectionOpen);
+              const nextIsOpenState = !isRecoverySectionOpen;
+              setIsRecoverySectionOpen(nextIsOpenState);
               setRecoveryFeedbackMessage(null);
+              if (!nextIsOpenState) {
+                setIsResetPasswordSectionOpen(false);
+              }
             }}
             className="w-full text-center text-xs text-muted-foreground hover:text-blue-500 transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer select-none"
           >

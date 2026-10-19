@@ -134,6 +134,78 @@ export function AppLoginGate(props: AppLoginGateProps) {
       });
   }
 
+  // Handles resetting account password using Master Recovery PIN
+  function handleResetPasswordWithPin() {
+    setRecoveryFeedbackMessage(null);
+
+    const cleanPin = recoveryPinInput.trim();
+    const cleanTargetUser = resetTargetUsername.trim();
+    const cleanNewPassword = resetNewPassword.trim();
+
+    if (cleanPin.length === 0) {
+      setRecoveryFeedbackMessage("Please enter your Master Recovery PIN in the recovery PIN bar above.");
+      setRecoveryIsSuccess(false);
+      return;
+    }
+
+    if (cleanTargetUser.length === 0) {
+      setRecoveryFeedbackMessage("Please enter the target username to reset.");
+      setRecoveryIsSuccess(false);
+      return;
+    }
+
+    if (cleanNewPassword.length === 0) {
+      setRecoveryFeedbackMessage("Please enter a new password.");
+      setRecoveryIsSuccess(false);
+      return;
+    }
+
+    setIsCheckingRecovery(true);
+    const recoveryEndpointUrl = props.backendApiBaseUrl + "/api/auth/app-recovery";
+
+    fetch(recoveryEndpointUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        recovery_pin: cleanPin,
+        action: "reset_password",
+        target_username: cleanTargetUser,
+        new_password: cleanNewPassword
+      })
+    })
+      .then(async function (response) {
+        let responseJsonData = null;
+        try {
+          responseJsonData = await response.json();
+        } catch {
+          responseJsonData = null;
+        }
+
+        if (!response.ok) {
+          const detailMessage = responseJsonData && responseJsonData.detail ? responseJsonData.detail : "Failed to reset password. Check your recovery PIN.";
+          throw new Error(detailMessage);
+        }
+
+        return responseJsonData;
+      })
+      .then(function (payload) {
+        setIsCheckingRecovery(false);
+        setRecoveryIsSuccess(true);
+        const successMessage = payload && payload.message ? payload.message : "Password reset successfully! Credentials filled into login form.";
+        setRecoveryFeedbackMessage(successMessage);
+        // Fill credentials into main login form so the user can immediately log in
+        setUsernameInput(cleanTargetUser);
+        setPasswordInput(cleanNewPassword);
+        setResetNewPassword("");
+        setLoginErrorMessage(null);
+      })
+      .catch(function (error: Error) {
+        setIsCheckingRecovery(false);
+        setRecoveryFeedbackMessage(error.message || "Failed to reset password.");
+        setRecoveryIsSuccess(false);
+      });
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/95 backdrop-blur-md">
       <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-card border border-border shadow-2xl space-y-6 animate-in fade-in-50 zoom-in-95 duration-200">

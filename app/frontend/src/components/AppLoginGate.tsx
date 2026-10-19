@@ -411,34 +411,38 @@ export function AppLoginGate(props: AppLoginGateProps) {
                     <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
                   )}
                 </button>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    placeholder="Username"
-                    value={resetTargetUsername}
-                    onChange={function (event) {
-                      setResetTargetUsername(event.target.value);
-                    }}
-                    className="w-full px-2.5 py-1.5 rounded bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground outline-none"
-                  />
-                  <input
-                    type="password"
-                    placeholder="New password"
-                    value={resetNewPassword}
-                    onChange={function (event) {
-                      setResetNewPassword(event.target.value);
-                    }}
-                    className="w-full px-2.5 py-1.5 rounded bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground outline-none"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={handleResetPasswordWithPin}
-                  disabled={isCheckingRecovery}
-                  className="w-full py-1.5 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer transition-colors shadow-xs"
-                >
-                  Set New Password
-                </button>
+                {isResetPasswordSectionOpen ? (
+                  <div className="space-y-2 pt-1 animate-in fade-in-50 duration-150">
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        placeholder="Username"
+                        value={resetTargetUsername}
+                        onChange={function (event) {
+                          setResetTargetUsername(event.target.value);
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground outline-none"
+                      />
+                      <input
+                        type="password"
+                        placeholder="New password"
+                        value={resetNewPassword}
+                        onChange={function (event) {
+                          setResetNewPassword(event.target.value);
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground outline-none"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleResetPasswordWithPin}
+                      disabled={isCheckingRecovery}
+                      className="w-full py-1.5 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer transition-colors shadow-xs"
+                    >
+                      Set New Password
+                    </button>
+                  </div>
+                ) : null}
               </div>
             </div>
           ) : null}

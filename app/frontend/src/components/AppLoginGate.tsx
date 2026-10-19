@@ -309,8 +309,12 @@ export function AppLoginGate(props: AppLoginGateProps) {
           <button
             type="button"
             onClick={function () {
-              setIsRecoverySectionOpen(!isRecoverySectionOpen);
+              const nextIsOpenState = !isRecoverySectionOpen;
+              setIsRecoverySectionOpen(nextIsOpenState);
               setRecoveryFeedbackMessage(null);
+              if (!nextIsOpenState) {
+                setIsResetPasswordSectionOpen(false);
+              }
             }}
             className="w-full text-center text-xs text-muted-foreground hover:text-blue-500 transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer select-none"
           >
@@ -401,9 +405,11 @@ export function AppLoginGate(props: AppLoginGateProps) {
                             type="button"
                             onClick={function () {
                               setUsernameInput(userItem);
+                              setResetTargetUsername(userItem);
+                              setIsResetPasswordSectionOpen(true);
                             }}
                             className="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400 font-mono text-xs cursor-pointer hover:bg-blue-500/25"
-                            title="Click to select this username"
+                            title="Click to select this username and reset password"
                           >
                             {userItem}
                           </button>
@@ -414,6 +420,97 @@ export function AppLoginGate(props: AppLoginGateProps) {
                   </div>
                 </div>
               ) : null}
+
+              {/* Reset Account Password Collapsible Dropdown Section */}
+              <div className="pt-2 border-t border-border/60 space-y-2">
+                <button
+                  type="button"
+                  onClick={function () {
+                    setIsResetPasswordSectionOpen(!isResetPasswordSectionOpen);
+                  }}
+                  className="w-full flex items-center justify-between py-1 text-[11px] font-semibold text-foreground hover:text-blue-500 cursor-pointer select-none transition-colors"
+                  aria-expanded={isResetPasswordSectionOpen}
+                >
+                  <span className="flex items-center gap-1.5">
+                    <KeyRound className="w-3 h-3 text-amber-500" />
+                    <span>Reset Account Password</span>
+                  </span>
+                  {isResetPasswordSectionOpen ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+                  )}
+                </button>
+
+                {isResetPasswordSectionOpen ? (
+                  <div className="space-y-2 pt-1 animate-in fade-in-50 duration-150">
+                    <div className="space-y-1.5">
+                      <div>
+                        <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider block mb-0.5">
+                          Username
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. admin1"
+                          value={resetTargetUsername}
+                          onChange={function (event) {
+                            setResetTargetUsername(event.target.value);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500"
+                        />
+                      </div>
+
+                      <div>
+                        <div className="flex items-center justify-between mb-0.5">
+                          <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                            New Password
+                          </label>
+                          <button
+                            type="button"
+                            onClick={function () {
+                              setIsResetPasswordVisible(!isResetPasswordVisible);
+                            }}
+                            className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer"
+                            title={isResetPasswordVisible ? "Hide password" : "Show password"}
+                          >
+                            {isResetPasswordVisible ? "Hide" : "Show"}
+                          </button>
+                        </div>
+                        <input
+                          type={isResetPasswordVisible ? "text" : "password"}
+                          placeholder="Enter new password"
+                          value={resetNewPassword}
+                          onChange={function (event) {
+                            setResetNewPassword(event.target.value);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border text-xs font-mono text-foreground placeholder:text-muted-foreground outline-none focus:border-blue-500"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleResetPasswordWithPin}
+                      disabled={isCheckingRecovery}
+                      className={
+                        "w-full py-2 rounded-lg text-[11px] font-bold text-white shadow-xs cursor-pointer transition-all flex items-center justify-center gap-1.5 " +
+                        (isCheckingRecovery
+                          ? "bg-amber-600/70 cursor-not-allowed"
+                          : "bg-amber-600 hover:bg-amber-500 active:scale-[0.99]")
+                      }
+                    >
+                      {isCheckingRecovery ? (
+                        <>
+                          <RefreshCw className="w-3 h-3 animate-spin" />
+                          <span>Updating Password...</span>
+                        </>
+                      ) : (
+                        <span>Update Password</span>
+                      )}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
             </div>
           ) : null}
         </div>

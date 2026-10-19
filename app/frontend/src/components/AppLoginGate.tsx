@@ -320,7 +320,7 @@ export function AppLoginGate(props: AppLoginGateProps) {
                 </div>
                 <input
                   type={isRecoveryPinVisible ? "text" : "password"}
-                  placeholder="Enter recovery PIN"
+                  placeholder=""
                   value={recoveryPinInput}
                   onChange={function (event) {
                     setRecoveryPinInput(event.target.value);

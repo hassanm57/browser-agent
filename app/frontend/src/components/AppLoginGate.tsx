@@ -198,9 +198,6 @@ export function AppLoginGate(props: AppLoginGateProps) {
           <h1 className="text-xl font-bold tracking-tight text-foreground">
             Sign-In
           </h1>
-          <p className="text-xs text-muted-foreground">
-            Please authenticate to unlock the intelligence dashboard and pipeline.
-          </p>
         </div>
 
         {/* Error Notice */}

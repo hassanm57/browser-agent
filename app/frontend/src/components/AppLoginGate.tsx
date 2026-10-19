@@ -36,6 +36,7 @@ export function AppLoginGate(props: AppLoginGateProps) {
   const [recoveryFeedbackMessage, setRecoveryFeedbackMessage] = useState<string | null>(null);
   const [recoveryIsSuccess, setRecoveryIsSuccess] = useState<boolean>(false);
   const [recoveredUsernamesList, setRecoveredUsernamesList] = useState<string[]>([]);
+  const [isMasterPinVerified, setIsMasterPinVerified] = useState<boolean>(false);
 
   // Reset password collapsible dropdown state (initially closed)
   const [isResetPasswordSectionOpen, setIsResetPasswordSectionOpen] = useState<boolean>(false);

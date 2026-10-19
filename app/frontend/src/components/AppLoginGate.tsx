@@ -381,6 +381,7 @@ export function AppLoginGate(props: AppLoginGateProps) {
                             onClick={function () {
                               setResetTargetUsername(userItem);
                               setUsernameInput(userItem);
+                              setIsResetPasswordSectionOpen(true);
                             }}
                             className="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400 font-mono text-xs cursor-pointer hover:bg-blue-500/25"
                             title="Click to select this username"

@@ -323,6 +323,8 @@ export function AppLoginGate(props: AppLoginGateProps) {
                       setIsRecoveryPinVisible(!isRecoveryPinVisible);
                     }}
                     className="text-[10px] text-muted-foreground hover:text-foreground cursor-pointer"
+                    title={isRecoveryPinVisible ? "Hide recovery PIN" : "Reveal recovery PIN"}
+                    aria-label={isRecoveryPinVisible ? "Hide recovery PIN" : "Reveal recovery PIN"}
                   >
                     {isRecoveryPinVisible ? "Hide" : "Reveal"}
                   </button>

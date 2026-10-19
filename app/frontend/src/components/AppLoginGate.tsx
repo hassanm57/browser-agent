@@ -37,6 +37,12 @@ export function AppLoginGate(props: AppLoginGateProps) {
   const [recoveryIsSuccess, setRecoveryIsSuccess] = useState<boolean>(false);
   const [recoveredUsernamesList, setRecoveredUsernamesList] = useState<string[]>([]);
 
+  // Reset password collapsible dropdown state (initially closed)
+  const [isResetPasswordSectionOpen, setIsResetPasswordSectionOpen] = useState<boolean>(false);
+  const [resetTargetUsername, setResetTargetUsername] = useState<string>("");
+  const [resetNewPassword, setResetNewPassword] = useState<string>("");
+  const [isResetPasswordVisible, setIsResetPasswordVisible] = useState<boolean>(false);
+
   // Handles standard sign-in attempt
   function handleSubmitLogin(event: React.FormEvent) {
     event.preventDefault();

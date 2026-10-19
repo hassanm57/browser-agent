@@ -451,7 +451,7 @@ export function AppLoginGate(props: AppLoginGateProps) {
                         </label>
                         <input
                           type="text"
-                          placeholder="e.g. admin1"
+                          placeholder=""
                           value={resetTargetUsername}
                           onChange={function (event) {
                             setResetTargetUsername(event.target.value);
@@ -478,7 +478,7 @@ export function AppLoginGate(props: AppLoginGateProps) {
                         </div>
                         <input
                           type={isResetPasswordVisible ? "text" : "password"}
-                          placeholder="Enter new password"
+                          placeholder=""
                           value={resetNewPassword}
                           onChange={function (event) {
                             setResetNewPassword(event.target.value);

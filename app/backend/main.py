@@ -1998,6 +1998,11 @@ def get_top_trends_endpoint(
 @app.get("/api/pipeline/keywords")
 def get_keywords_endpoint(
     run_id: Optional[int] = Query(default=None, description="Optional pipeline run ID"),
+    source: Optional[str] = Query(default=None, description="Filter topics by news publisher or source domain (e.g. 'Dawn', 'The Hindu', 'pib.gov.in')"),
+    search: Optional[str] = Query(default=None, description="Filter topics by search query (e.g. 'India', 'missile')"),
+    q: Optional[str] = Query(default=None, description="Alias for search query"),
+    tier: Optional[str] = Query(default=None, description="Filter by tier: 'tier1', 'tier2', 'all'"),
+    category: Optional[str] = Query(default=None, description="Filter by category (e.g. 'defence', 'general')"),
     flat: bool = Query(default=False, description="If true, returns a flat list of keywords"),
     format: str = Query(default="json", description="Output format: 'json' or 'csv'"),
     max_terms: Optional[int] = Query(default=None, description="If set, limits how many keyword terms are returned per topic (e.g. max_terms=2)")
@@ -2007,14 +2012,35 @@ def get_keywords_endpoint(
     if not keywords_data:
         raise HTTPException(status_code=404, detail="No keywords data found. Please run the pipeline first.")
 
-    flat_keywords = build_flat_keywords_list(keywords_data)
+    # Resolve combined search parameter
+    effective_search_query = search if search is not None else q
+
+    # Procedural filtering loop
+    all_topics_in_data = keywords_data.get("topics", [])
+    filtered_topics_list = []
+    for topic_index in range(len(all_topics_in_data)):
+        current_topic_item = all_topics_in_data[topic_index]
+        is_topic_match = check_topic_matches_filters(
+            topic_item=current_topic_item,
+            source_filter_string=source,
+            search_filter_string=effective_search_query,
+            tier_filter_string=tier,
+            category_filter_string=category,
+            topic_index=topic_index
+        )
+        if is_topic_match:
+            filtered_topics_list.append(current_topic_item)
+
+    flat_keywords = build_flat_keywords_list({"topics": filtered_topics_list})
 
     if format == "csv":
-        csv_rows = ["Topic Label,Category,Keyword Term"]
-        topics_list = keywords_data.get("topics", [])
-        for topic_item in topics_list:
+        csv_rows = ["Topic Label,Category,Tier,Source Name,Source URL,Keyword Term"]
+        for topic_item in filtered_topics_list:
             topic_label = topic_item.get("label", "").replace('"', '""')
             category_name = topic_item.get("category", "").replace('"', '""')
+            tier_value = str(topic_item.get("tier", 1))
+            primary_source_name = topic_item.get("source_name", "").replace('"', '""')
+            primary_source_url = topic_item.get("source_url", "").replace('"', '""')
             all_terms_for_topic = topic_item.get("terms", [])
 
             # Respect max_terms cap in CSV output too
@@ -2025,27 +2051,45 @@ def get_keywords_endpoint(
 
             for term_string in terms_to_write:
                 escaped_term = term_string.replace('"', '""')
-                csv_rows.append(f'"{topic_label}","{category_name}","{escaped_term}"')
+                csv_rows.append(f'"{topic_label}","{category_name}","{tier_value}","{primary_source_name}","{primary_source_url}","{escaped_term}"')
+
         csv_content = "\n".join(csv_rows)
+
+        # Dynamic filename reflecting active filters
+        export_file_basename = "intelligence_keywords"
+        if effective_search_query:
+            clean_search_for_filename = "".join(c for c in effective_search_query if c.isalnum() or c in ('-', '_')).strip()
+            if clean_search_for_filename:
+                export_file_basename = f"keywords_{clean_search_for_filename}"
+        elif source:
+            clean_source_for_filename = "".join(c for c in source if c.isalnum() or c in ('-', '_')).strip()
+            if clean_source_for_filename:
+                export_file_basename = f"keywords_{clean_source_for_filename}"
+
         return PlainTextResponse(
             content=csv_content,
             media_type="text/csv",
-            headers={"Content-Disposition": "attachment; filename=intelligence_keywords.csv"}
+            headers={"Content-Disposition": f"attachment; filename={export_file_basename}.csv"}
         )
 
     if flat:
         return {
             "run_id": run_identifier,
             "generated_at": keywords_data.get("generated_at", ""),
+            "filter_applied": {
+                "source": source,
+                "search": effective_search_query,
+                "tier": tier,
+                "category": category
+            },
             "total_keywords": len(flat_keywords),
             "keywords": flat_keywords
         }
 
     # Standard detailed JSON output
     formatted_topics = []
-    topics_list = keywords_data.get("topics", [])
     topic_counter = 1
-    for topic_item in topics_list:
+    for topic_item in filtered_topics_list:
         all_terms_for_topic = topic_item.get("terms", [])
 
         # Slice the terms list if the caller only wants a few keywords per topic
@@ -2058,6 +2102,7 @@ def get_keywords_endpoint(
             "topic_id": topic_counter,
             "label": topic_item.get("label", ""),
             "category": topic_item.get("category", ""),
+            "tier": topic_item.get("tier", 1),
             "boolean_query": topic_item.get("boolean_query", ""),
             "terms": terms_to_return,
             "sample_tweets": topic_item.get("sample_tweets", []),
@@ -2071,6 +2116,12 @@ def get_keywords_endpoint(
     return {
         "run_id": run_identifier,
         "generated_at": keywords_data.get("generated_at", ""),
+        "filter_applied": {
+            "source": source,
+            "search": effective_search_query,
+            "tier": tier,
+            "category": category
+        },
         "total_topics": len(formatted_topics),
         "total_keywords": len(flat_keywords),
         "topics": formatted_topics,
@@ -2079,9 +2130,25 @@ def get_keywords_endpoint(
 
 @app.get("/api/keywords/csv")
 def get_keywords_csv_endpoint(
-    run_id: Optional[int] = Query(default=None, description="Optional pipeline run ID")
+    run_id: Optional[int] = Query(default=None, description="Optional pipeline run ID"),
+    source: Optional[str] = Query(default=None, description="Filter by publisher or source domain"),
+    search: Optional[str] = Query(default=None, description="Filter by search query"),
+    q: Optional[str] = Query(default=None, description="Alias for search query"),
+    tier: Optional[str] = Query(default=None, description="Filter by tier"),
+    category: Optional[str] = Query(default=None, description="Filter by category"),
+    max_terms: Optional[int] = Query(default=None, description="Max keyword terms per topic")
 ):
-    return get_keywords_endpoint(run_id=run_id, flat=False, format="csv")
+    return get_keywords_endpoint(
+        run_id=run_id,
+        source=source,
+        search=search,
+        q=q,
+        tier=tier,
+        category=category,
+        flat=False,
+        format="csv",
+        max_terms=max_terms
+    )
 
 from app.backend.pipeline_runner import run_multi_country_pipeline_orchestrator
 

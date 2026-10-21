@@ -3535,6 +3535,30 @@ async def ensure_x_logged_in_or_prompt_user(
         await log_callback_function("SUCCESS", "X.com login verified. Session is active.")
         return True
 
+    # Check if X landed on an onboarding flow or intermediate dialog
+    current_page = await browser_instance.get_current_page()
+    current_url_text = ""
+    if current_page is not None:
+        try:
+            current_url_text = await current_page.evaluate("() => window.location.href")
+        except Exception:
+            current_url_text = ""
+
+    if "onboarding" in current_url_text.lower():
+        await log_callback_function("INFO", "Detected X.com onboarding flow. Attempting to dismiss prompts...")
+        await dismiss_x_onboarding_dialogs(browser_instance, log_callback_function=log_callback_function)
+
+        try:
+            await browser_instance.navigate_to("https://x.com/explore/tabs/trending")
+            await asyncio.sleep(4)
+        except Exception:
+            pass
+
+        is_already_authenticated = await check_is_x_logged_in(browser_instance)
+        if is_already_authenticated:
+            await log_callback_function("SUCCESS", "X.com onboarding dismissed. Session is active.")
+            return True
+
     # User is not logged in: automatically open the headful 'Add Account' login window
     await log_callback_function(
         "WARN",

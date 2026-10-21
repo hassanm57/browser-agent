@@ -3584,6 +3584,36 @@ async def ensure_x_logged_in_or_prompt_user(
                     await log_callback_function("SUCCESS", "X.com phone confirmation approved! Session is active.")
                     return True
 
+        is_cloudflare_challenge = ("security verification" in body_snippet_text.lower() or 
+                                   "just a moment" in body_snippet_text.lower() or
+                                   "cloudflare" in body_snippet_text.lower())
+
+        if is_cloudflare_challenge:
+            await log_callback_function(
+                "INFO",
+                "X.com security verification in progress (Cloudflare challenge). Waiting up to 10 seconds..."
+            )
+            for cloudflare_cycle in range(5):
+                if cancellation_event is not None and cancellation_event.is_set():
+                    break
+                await asyncio.sleep(2)
+                is_already_authenticated = await check_is_x_logged_in(browser_instance)
+                if is_already_authenticated:
+                    await log_callback_function("SUCCESS", "X.com verification resolved! Session is active.")
+                    return True
+
+            # If still on account/access, attempt direct fallback navigation to explore tabs trending
+            try:
+                await log_callback_function("INFO", "Attempting fallback navigation to X trending explore...")
+                await browser_instance.navigate_to("https://x.com/explore/tabs/trending")
+                await asyncio.sleep(4)
+                is_already_authenticated = await check_is_x_logged_in(browser_instance)
+                if is_already_authenticated:
+                    await log_callback_function("SUCCESS", "X.com session active on trending explore.")
+                    return True
+            except Exception:
+                pass
+
     # User is not logged in: automatically open the headful 'Add Account' login window
     await log_callback_function(
         "WARN",

@@ -892,7 +892,13 @@ def update_keywords_for_run(run_identifier: int, payload: KeywordsUpdateModel):
     return {"message": "Keywords updated"}
 
 @app.get("/api/runs/{run_identifier}/export")
-def export_keywords(run_identifier: int, format: str = Query("json", enum=["json", "csv"])):
+def export_keywords(
+    run_identifier: int,
+    format: str = Query("json", enum=["json", "csv"]),
+    source: Optional[str] = Query(default=None, description="Filter exported topics by news source name"),
+    search: Optional[str] = Query(default=None, description="Filter exported topics containing keyword"),
+    q: Optional[str] = Query(default=None, description="Alias for search query")
+):
     record = get_pipeline_run_details(run_identifier)
     keywords_data = None
     if record and record["keywords_json"]:
@@ -900,32 +906,51 @@ def export_keywords(run_identifier: int, format: str = Query("json", enum=["json
             keywords_data = json.loads(record["keywords_json"])
         except Exception:
             pass
-            
+
     if not keywords_data and os.path.exists(KEYWORDS_FILE_PATH):
         with open(KEYWORDS_FILE_PATH, "r", encoding="utf-8") as file_pointer:
             keywords_data = json.load(file_pointer)
-            
+
     if not keywords_data:
         raise HTTPException(status_code=404, detail="No keywords data available to export")
-        
+
+    effective_search = search if search is not None else q
+    raw_topics = keywords_data.get("topics", [])
+    filtered_topics = []
+    for topic_index in range(len(raw_topics)):
+        topic_entry = raw_topics[topic_index]
+        if check_topic_matches_filters(
+            topic_item=topic_entry,
+            source_filter_string=source,
+            search_filter_string=effective_search,
+            topic_index=topic_index
+        ):
+            filtered_topics.append(topic_entry)
+
     if format == "json":
+        export_payload = dict(keywords_data)
+        export_payload["topics"] = filtered_topics
+        export_payload["total_topics"] = len(filtered_topics)
+        export_payload["filter_applied"] = {"source": source, "search": effective_search}
         return PlainTextResponse(
-            content=json.dumps(keywords_data, indent=2),
+            content=json.dumps(export_payload, indent=2),
             media_type="application/json",
             headers={"Content-Disposition": f"attachment; filename=keywords_run_{run_identifier}.json"}
         )
-        
+
     # Build CSV procedural string
-    csv_rows = ["Topic Label,Category,Keyword Term"]
-    topics_list = keywords_data.get("topics", [])
-    for topic_item in topics_list:
+    csv_rows = ["Topic Label,Category,Tier,Source Name,Source URL,Keyword Term"]
+    for topic_item in filtered_topics:
         topic_label = topic_item.get("label", "").replace('"', '""')
         category_name = topic_item.get("category", "").replace('"', '""')
+        tier_val = str(topic_item.get("tier", 1))
+        source_name = topic_item.get("source_name", "").replace('"', '""')
+        source_url = topic_item.get("source_url", "").replace('"', '""')
         terms_list = topic_item.get("terms", [])
         for term_string in terms_list:
             escaped_term = term_string.replace('"', '""')
-            csv_rows.append(f'"{topic_label}","{category_name}","{escaped_term}"')
-            
+            csv_rows.append(f'"{topic_label}","{category_name}","{tier_val}","{source_name}","{source_url}","{escaped_term}"')
+
     csv_output_string = "\n".join(csv_rows)
     return PlainTextResponse(
         content=csv_output_string,

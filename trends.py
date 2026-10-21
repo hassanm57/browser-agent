@@ -3322,6 +3322,66 @@ async def check_is_x_logged_in(browser_instance: Browser) -> bool:
         return False
 
 
+async def dismiss_x_onboarding_dialogs(browser_instance: Browser, log_callback_function=None) -> bool:
+    # Attempts to detect and dismiss post-login onboarding prompts or popups on X.com
+    # such as 'Skip for now', topic selection prompts, or notification dialogs.
+    try:
+        current_page = await browser_instance.get_current_page()
+        if not current_page:
+            return False
+
+        # Find and click any skip or close buttons inside dialogs or onboarding containers
+        click_result = await current_page.evaluate("""
+            () => {
+                const target_labels = [
+                    'skip for now',
+                    'skip',
+                    'not now',
+                    'maybe later',
+                    'dismiss',
+                    'got it',
+                    'close'
+                ];
+
+                // First check for specific close buttons with aria-label
+                const close_button = document.querySelector('button[aria-label="Close"]') || 
+                                     document.querySelector('[data-testid="app-bar-close"]');
+                if (close_button) {
+                    close_button.click();
+                    return "clicked_close_button";
+                }
+
+                // Check all buttons on the page for skip or dismiss text
+                const all_buttons = document.querySelectorAll('button, div[role="button"], a');
+                for (let button_index = 0; button_index < all_buttons.length; button_index++) {
+                    const button_element = all_buttons[button_index];
+                    const button_text = (button_element.innerText || '').trim().toLowerCase();
+                    for (let label_index = 0; label_index < target_labels.length; label_index++) {
+                        if (button_text === target_labels[label_index]) {
+                            button_element.click();
+                            return "clicked_" + target_labels[label_index];
+                        }
+                    }
+                }
+
+                return "none_found";
+            }
+        """)
+
+        if click_result != "none_found":
+            if log_callback_function is not None:
+                try:
+                    await log_callback_function("INFO", f"Dismissed X.com onboarding modal ({click_result}).")
+                except Exception:
+                    pass
+            await asyncio.sleep(2)
+            return True
+
+        return False
+    except Exception:
+        return False
+
+
 def check_sqlite_has_x_auth_token(cookies_sqlite_path: str) -> bool:
     # Directly checks the SQLite database for the auth_token cookie.
     # Handles both direct path to Cookies file or a base directory containing Cookies.

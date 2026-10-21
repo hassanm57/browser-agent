@@ -3259,7 +3259,13 @@ async def check_is_x_logged_in(browser_instance: Browser) -> bool:
                 const tweet_box = document.querySelector('[data-testid="tweetTextarea_0"]');
                 const primary_column = document.querySelector('[data-testid="primaryColumn"]');
                 
-                const is_login_flow = current_url.includes('/login') || current_url.includes('/i/flow');
+                // Check if current URL is a genuine authentication flow (login, signup, password reset).
+                // Notice: We intentionally do NOT treat /i/flow/onboarding as a login flow because onboarding
+                // occurs after a user has already successfully authenticated.
+                const is_login_flow = current_url.includes('/login') || 
+                                      current_url.includes('/i/flow/login') || 
+                                      current_url.includes('/i/flow/signup') || 
+                                      current_url.includes('/i/flow/password_reset');
                 const has_logged_in_nav = !!post_button || !!home_tab || !!account_switcher || !!tweet_box;
                 
                 if (!is_login_flow && has_logged_in_nav) {

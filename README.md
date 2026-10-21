@@ -21,31 +21,96 @@ Quick REST reference to monitor pipeline status, trigger/cancel runs, retrieve c
 
 ### 1. Top Trends
 - **`GET /api/trends`** (aliases: `/api/trends/top`, `/api/pipeline/trends`)
-  - **Query parameters**: `limit` (integer, default: `10`, range: 1–50)
-  - **Description**: Returns curated top news stories categorized across Defense & Military, International / Regional, and Global Intel.
+  - **Query parameters**:
+    - `limit` (integer, default: `10`, range: 1–100): Number of top trends to return.
+    - `source` (string, optional): Filter top trends by news source name (e.g. `Geo TV`, `National Defence`, `IDRW`).
+    - `search` / `q` (string, optional): Filter top trends matching keyword (e.g. `India`, `missile`, `Ukraine`).
+    - `format` (string, default: `json`): Output format (`json` or `csv`).
+  - **Description**: Returns curated breaking and podium news stories categorized across Defense & Military, National / Regional, and Global Intel.
   ```bash
+  # Top 10 trends in JSON
   curl http://localhost:8083/api/trends
-  curl "http://localhost:8083/api/trends?limit=5"
+
+  # Filter top trends mentioning 'India'
+  curl "http://localhost:8083/api/trends?search=India"
+
+  # Filter top trends by specific news outlet
+  curl "http://localhost:8083/api/trends?source=Geo%20TV"
+
+  # Direct CSV export of trends matching search query
+  curl "http://localhost:8083/api/trends/csv?search=India" -o trends_india.csv
   ```
 
-### 2. Synthesized Keywords
+### 2. Synthesized Keywords & Topics
 - **`GET /api/keywords`** (alias: `/api/pipeline/keywords`)
-  - **Description**: Returns full structured JSON containing synthesized topics, boolean queries, category tags, terms, and sample tweets:
-    ```bash
-    curl http://localhost:8083/api/keywords
-    ```
-- **`GET /api/keywords?flat=true`**
-  - **Description**: Returns a clean flat array containing all unique keyword strings for simplified ingestion:
-    ```bash
-    curl "http://localhost:8083/api/keywords?flat=true"
-    ```
-- **`GET /api/keywords/csv`**
-  - **Description**: Direct CSV export formatted as `Topic Label,Category,Keyword Term` for spreadsheets:
-    ```bash
-    curl http://localhost:8083/api/keywords/csv -o keywords.csv
-    ```
+  - **Query parameters**:
+    - `source` (string, optional): Filter topics by publisher name or source domain (e.g. `Dawn`, `The Hindu`, `pib.gov.in`, `defensenews.com`).
+    - `search` / `q` (string, optional): Search across topic labels, boolean queries, keyword terms, and source headlines (e.g. `India`, `Saudi`, `drones`).
+    - `tier` (string, optional): Filter by importance tier (`tier1` or `tier2`).
+    - `category` (string, optional): Filter by category tag (e.g. `defence`, `politics`, `general`).
+    - `max_terms` (integer, optional): Cap the number of keyword terms returned per topic.
+    - `flat` (boolean, default: `false`): If `true`, returns a flat deduplicated array of keyword strings.
+    - `format` (string, default: `json`): Output format (`json` or `csv`).
+  - **Description**: Returns synthesized intelligence topics with boolean queries, extracted sources, and keyword terms.
+  ```bash
+  # All synthesized topics in JSON
+  curl http://localhost:8083/api/keywords
 
-### 3. Pipeline Orchestration & Status
+  # Filter topics and keywords by search term (e.g. 'India')
+  curl "http://localhost:8083/api/keywords?search=India"
+
+  # Filter topics sourced from a specific news outlet (e.g. 'Dawn')
+  curl "http://localhost:8083/api/keywords?source=Dawn"
+
+  # Combine source and search keyword
+  curl "http://localhost:8083/api/keywords?source=The%20Hindu&search=defence"
+
+  # Clean flat list of unique keyword strings matching 'India'
+  curl "http://localhost:8083/api/keywords?search=India&flat=true"
+  ```
+- **`GET /api/keywords/csv`**
+  - **Description**: Instant CSV export with columns `Topic Label,Category,Tier,Source Name,Source URL,Keyword Term` for spreadsheet analysis. Supports all filter parameters (`source`, `search`, `q`, `tier`, `category`, `max_terms`).
+  ```bash
+  # Download all keywords as CSV
+  curl http://localhost:8083/api/keywords/csv -o keywords.csv
+
+  # Download CSV of keywords matching search query 'India'
+  curl "http://localhost:8083/api/keywords/csv?search=India" -o keywords_india.csv
+
+  # Download CSV of keywords sourced from 'Dawn'
+  curl "http://localhost:8083/api/keywords/csv?source=Dawn" -o keywords_dawn.csv
+  ```
+
+### 3. News Headlines Feed (Raw Sources)
+- **`GET /api/headlines`** (alias: `/api/pipeline/headlines`)
+  - **Query parameters**:
+    - `source` (string, optional): Filter headlines by news outlet or publisher name (e.g. `Dawn News`, `The Hindu India`, `Reuters`, `IDRW RSS Feed`).
+    - `search` / `q` (string, optional): Filter headlines containing keyword (e.g. `India`, `defense`, `missile`).
+    - `fresh_only` (boolean, default: `false`): If `true`, returns only brand-new/fresh articles ingested during the latest run.
+    - `limit` (integer, optional): Cap on total headlines returned.
+    - `format` (string, default: `json`): Output format (`json` or `csv`).
+  - **Description**: Queries all ingested news headlines across 60+ regional and defense news outlets.
+  ```bash
+  # Query headlines containing 'India' across all sources
+  curl "http://localhost:8083/api/headlines?search=India"
+
+  # Query headlines from a specific news outlet
+  curl "http://localhost:8083/api/headlines?source=Dawn"
+
+  # Query fresh headlines from Indian defense outlets
+  curl "http://localhost:8083/api/headlines?source=India&fresh_only=true"
+  ```
+- **`GET /api/headlines/csv`**
+  - **Description**: Direct CSV export with columns `Source Name,Headline,First Seen At,Is Fresh` for spreadsheets. Supports `source`, `search`, `q`, `fresh_only`, and `limit`.
+  ```bash
+  # Download CSV of all headlines mentioning 'India'
+  curl "http://localhost:8083/api/headlines/csv?search=India" -o headlines_india.csv
+
+  # Download CSV of headlines from 'Dawn'
+  curl "http://localhost:8083/api/headlines/csv?source=Dawn" -o headlines_dawn.csv
+  ```
+
+### 4. Pipeline Orchestration & Status
 - **`GET /api/pipeline/status`** (alias: `/api/status`)
   - **Description**: Check whether the pipeline is currently running, current phase/step, progress percentage, and latest run record:
     ```bash
@@ -62,7 +127,7 @@ Quick REST reference to monitor pipeline status, trigger/cancel runs, retrieve c
     curl -X POST http://localhost:8083/api/pipeline/cancel
     ```
 
-### 4. Twitter Scraper (Multi-Browser Parallel Engine)
+### 5. Twitter Scraper (Multi-Browser Parallel Engine)
 - **`GET /api/twitter/scrape/status`**
   - **Description**: Inspect active multi-browser worker state, current handle assignments, progress counts, and completion status:
     ```bash
@@ -151,7 +216,7 @@ Quick REST reference to monitor pipeline status, trigger/cancel runs, retrieve c
     curl -X DELETE http://localhost:8083/api/twitter/handles/1
     ```
 
-### 5. X.com Cookie & Session Management (Headless Authentication)
+### 6. X.com Cookie & Session Management (Headless Authentication)
 Designed for headless production servers or automated environments where interactive graphical login prompts cannot be displayed. You can import, select, verify, and manage multiple X.com account cookie sessions:
 
 - **`GET /api/cookies/accounts`**
@@ -228,7 +293,7 @@ Designed for headless production servers or automated environments where interac
     curl -X DELETE http://localhost:8083/api/cookies/account_2
     ```
 
-### 6. Automated Pipeline Scheduler
+### 7. Automated Pipeline Scheduler
 - **`GET /api/pipeline/schedule/status`**
   - **Description**: Returns status of the recurring multi-country pipeline schedule, countdown timer, target countries, and quiet hours configuration:
     ```bash
@@ -253,7 +318,7 @@ Designed for headless production servers or automated environments where interac
     curl -X POST http://localhost:8083/api/pipeline/schedule/stop
     ```
 
-### 7. Proxy & Network Geo-Unblocking
+### 8. Proxy & Network Geo-Unblocking
 - **`GET /api/proxy/status`**
   - **Description**: Returns the current proxy configuration status, server URL, bypass rules, and verifies whether the local LLM endpoint is excluded from proxy routing:
     ```bash

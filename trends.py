@@ -3266,6 +3266,32 @@ async def check_is_x_logged_in(browser_instance: Browser) -> bool:
                                       current_url.includes('/i/flow/login') || 
                                       current_url.includes('/i/flow/signup') || 
                                       current_url.includes('/i/flow/password_reset');
+                // Check if a Log Out button or link exists on the page.
+                // An unauthenticated guest never sees a Log Out button on X.com.
+                const logout_button_by_testid = document.querySelector('[data-testid="LogOut_Button"]');
+                let found_logout_button = false;
+                if (logout_button_by_testid) {
+                    found_logout_button = true;
+                } else {
+                    const all_clickable_elements = document.querySelectorAll('button, a, div[role="button"]');
+                    for (let element_index = 0; element_index < all_clickable_elements.length; element_index++) {
+                        const element_text = (all_clickable_elements[element_index].innerText || '').trim().toLowerCase();
+                        if (element_text === 'log out' || element_text === 'logout') {
+                            found_logout_button = true;
+                            break;
+                        }
+                    }
+                }
+                if (found_logout_button) {
+                    return true;
+                }
+
+                // Check for user profile link on the navigation bar
+                const profile_tab = document.querySelector('[data-testid="AppTabBar_Profile_Link"]');
+                if (profile_tab && !is_login_flow) {
+                    return true;
+                }
+
                 const has_logged_in_nav = !!post_button || !!home_tab || !!account_switcher || !!tweet_box;
                 
                 if (!is_login_flow && has_logged_in_nav) {

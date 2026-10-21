@@ -1939,60 +1939,102 @@ def build_flat_keywords_list(keywords_dictionary: Dict[str, Any]) -> List[str]:
 @app.get("/api/trends/top")
 @app.get("/api/pipeline/trends")
 def get_top_trends_endpoint(
-    limit: int = Query(default=10, ge=1, le=50, description="Number of top trends to return"),
-    run_id: Optional[int] = Query(default=None, description="Optional pipeline run ID")
+    limit: int = Query(default=10, ge=1, le=100, description="Number of top trends to return"),
+    run_id: Optional[int] = Query(default=None, description="Optional pipeline run ID"),
+    source: Optional[str] = Query(default=None, description="Filter top trends by source outlet name (e.g. 'Geo TV', 'Dawn', 'National Defence')"),
+    search: Optional[str] = Query(default=None, description="Filter top trends containing keyword (e.g. 'India', 'missile')"),
+    q: Optional[str] = Query(default=None, description="Alias for search query"),
+    format: str = Query(default="json", description="Output format: 'json' or 'csv'")
 ):
-    raw_intelligence_data = {}
-    actual_run_id = None
-
-    if run_id is not None:
-        run_record = get_pipeline_run_details(run_id)
-        if run_record and run_record.get("raw_sources_json"):
-            try:
-                raw_intelligence_data = json.loads(run_record["raw_sources_json"])
-                actual_run_id = run_id
-            except Exception:
-                pass
-
-    # If no specific run requested, inspect latest run in SQLite
-    if not raw_intelligence_data:
-        all_runs_list = get_all_pipeline_runs()
-        for run_summary in all_runs_list:
-            run_record = get_pipeline_run_details(run_summary["id"])
-            if run_record and run_record.get("raw_sources_json"):
-                try:
-                    candidate_data = json.loads(run_record["raw_sources_json"])
-                    if candidate_data and candidate_data.get("news_sources_intel"):
-                        raw_intelligence_data = candidate_data
-                        actual_run_id = run_summary["id"]
-                        break
-                except Exception:
-                    pass
-
-    # Fallback to raw_sources.json on disk if database is empty
-    if not raw_intelligence_data and os.path.exists(RAW_SOURCES_FILE_PATH):
-        try:
-            with open(RAW_SOURCES_FILE_PATH, "r", encoding="utf-8") as file_pointer:
-                candidate_data = json.load(file_pointer)
-                if candidate_data and candidate_data.get("news_sources_intel"):
-                    raw_intelligence_data = candidate_data
-        except Exception:
-            raw_intelligence_data = {}
+    actual_run_id, raw_intelligence_data = load_latest_raw_sources_dictionary(specific_run_identifier=run_id)
 
     if not raw_intelligence_data or not raw_intelligence_data.get("news_sources_intel"):
         raise HTTPException(status_code=404, detail="No trends data available. Please run the pipeline first.")
 
-    curated_trends = extract_curated_top_trends(raw_intelligence_data, requested_limit=limit)
+    # Request a larger pool of curated trends if filters are active so limit can be satisfied
+    effective_search = search if search is not None else q
+    clean_search = effective_search.strip().lower() if effective_search else ""
+    clean_source = source.strip().lower() if source else ""
+
+    pool_size = max(limit * 3, 50) if (clean_search or clean_source) else limit
+    curated_trends = extract_curated_top_trends(raw_intelligence_data, requested_limit=pool_size)
+
+    # Procedural filtering loop
+    filtered_trends = []
+    for trend_item in curated_trends:
+        trend_source = str(trend_item.get("source_name", "")).lower()
+        trend_title = str(trend_item.get("title", "")).lower()
+
+        if clean_source and clean_source not in trend_source:
+            continue
+        if clean_search and clean_search not in trend_title and clean_search not in trend_source:
+            continue
+
+        filtered_trends.append(trend_item)
+        if len(filtered_trends) >= limit:
+            break
+
     updated_at_timestamp = raw_intelligence_data.get("collected_at", "")
     sources_count = len(raw_intelligence_data.get("news_sources_intel", {}))
 
+    if format == "csv":
+        csv_rows = ["Rank,Source Name,Category,Title,Is Breaking,Source URL"]
+        for rank_index in range(len(filtered_trends)):
+            t_item = filtered_trends[rank_index]
+            escaped_rank = str(rank_index + 1)
+            escaped_source = str(t_item.get("source_name", "")).replace('"', '""')
+            escaped_category = str(t_item.get("category", "")).replace('"', '""')
+            escaped_title = str(t_item.get("title", "")).replace('"', '""')
+            is_breaking = str(t_item.get("is_live_breaking_banner", False))
+            escaped_url = str(t_item.get("url", "")).replace('"', '""')
+            csv_rows.append(f'"{escaped_rank}","{escaped_source}","{escaped_category}","{escaped_title}","{is_breaking}","{escaped_url}"')
+
+        csv_content = "\n".join(csv_rows)
+        export_basename = "top_trends"
+        if effective_search:
+            clean_search_filename = "".join(c for c in effective_search if c.isalnum() or c in ('-', '_')).strip()
+            if clean_search_filename:
+                export_basename = f"trends_{clean_search_filename}"
+        elif source:
+            clean_source_filename = "".join(c for c in source if c.isalnum() or c in ('-', '_')).strip()
+            if clean_source_filename:
+                export_basename = f"trends_{clean_source_filename}"
+
+        return PlainTextResponse(
+            content=csv_content,
+            media_type="text/csv",
+            headers={"Content-Disposition": f"attachment; filename={export_basename}.csv"}
+        )
+
     return {
         "run_id": actual_run_id,
-        "total_trends": len(curated_trends),
+        "total_trends": len(filtered_trends),
         "updated_at": updated_at_timestamp,
         "sources_consulted_count": sources_count,
-        "trends": curated_trends
+        "filter_applied": {
+            "source": source,
+            "search": effective_search,
+            "limit": limit
+        },
+        "trends": filtered_trends
     }
+
+@app.get("/api/trends/csv")
+def get_top_trends_csv_endpoint(
+    limit: int = Query(default=20, ge=1, le=100, description="Number of top trends to return"),
+    run_id: Optional[int] = Query(default=None, description="Optional pipeline run ID"),
+    source: Optional[str] = Query(default=None, description="Filter top trends by source outlet name"),
+    search: Optional[str] = Query(default=None, description="Filter top trends containing keyword"),
+    q: Optional[str] = Query(default=None, description="Alias for search query")
+):
+    return get_top_trends_endpoint(
+        limit=limit,
+        run_id=run_id,
+        source=source,
+        search=search,
+        q=q,
+        format="csv"
+    )
 
 @app.get("/api/headlines")
 @app.get("/api/pipeline/headlines")

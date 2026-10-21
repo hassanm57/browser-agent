@@ -1,14 +1,14 @@
 """
 create_presentation.py
 
-This script generates a professional, minimalist 10-slide PowerPoint presentation
+This script generates a professional, minimalist 11-slide PowerPoint presentation
 for the Trendline project using the python-pptx library.
 
 Presentation Details:
 - Project Name: Trendline
 - Presenter: Hassan Mansoor
 - Date: October 2026
-- Slides: 10 slides covering all user requirements
+- Slides: 11 slides covering all user requirements including dedicated security architecture
 """
 
 import os
@@ -35,9 +35,11 @@ COLOR_ACCENT_BLUE = RGBColor(37, 99, 235)        # Brand blue (Primary action)
 COLOR_ACCENT_NAVY = RGBColor(30, 58, 138)        # Deep navy blue
 COLOR_ACCENT_TEAL = RGBColor(13, 148, 136)       # Teal for metrics and success
 COLOR_ACCENT_AMBER = RGBColor(217, 119, 6)       # Amber for challenges
+COLOR_ACCENT_RED = RGBColor(220, 38, 38)         # Red tone for security / alerts
 
 FONT_TITLE = "Segoe UI"
 FONT_BODY = "Segoe UI"
+TOTAL_SLIDE_COUNT = 11
 
 
 def create_blank_slide(presentation):
@@ -99,7 +101,7 @@ def add_slide_header(slide, category_tag, slide_title, slide_subtitle):
     subtitle_paragraph.font.color.rgb = COLOR_SECONDARY_TEXT
 
 
-def add_slide_footer(slide, current_slide_number, total_slide_count=10):
+def add_slide_footer(slide, current_slide_number, total_slide_count=TOTAL_SLIDE_COUNT):
     """
     Adds a subtle, minimalist footer with project name, presenter, and slide number.
     """
@@ -215,7 +217,7 @@ def build_slide_1(presentation):
     pill_p1.font.color.rgb = COLOR_ACCENT_BLUE
 
     pill_p2 = pill_frame.add_paragraph()
-    pill_p2.text = "Headless Playwright browser automation with CDP session injection and offline local LLM inference (100% data privacy)."
+    pill_p2.text = "Headless Playwright browser automation with CDP session injection, prompt injection defenses, and offline local LLM inference."
     pill_p2.font.name = FONT_BODY
     pill_p2.font.size = Pt(11)
     pill_p2.font.color.rgb = COLOR_PRIMARY_TEXT
@@ -230,7 +232,7 @@ def build_slide_2(presentation):
         slide,
         category_tag="Executive Roadmap",
         slide_title="Presentation Agenda",
-        slide_subtitle="Four key pillars covering the motivation, engineering architecture, implementation, and operational results."
+        slide_subtitle="Four comprehensive pillars covering motivation, architecture, pipeline execution, security, and results."
     )
     add_slide_footer(slide, 2)
 
@@ -238,22 +240,22 @@ def build_slide_2(presentation):
         {
             "num": "01",
             "title": "Problem Statement & Project Objectives",
-            "desc": "Challenges in manual OSINT gathering, information fragmentation across 60+ regional portals, and our 3 core system objectives."
+            "desc": "Challenges in manual OSINT gathering, information fragmentation across 60+ regional portals, and our 3 core system targets."
         },
         {
             "num": "02",
             "title": "System Architecture & Technology Stack",
-            "desc": "End-to-end data flow: React telemetry UI, FastAPI async orchestration, parallel Playwright workers, and local vLLM AI pipeline."
+            "desc": "End-to-end data flow: React telemetry UI, FastAPI async orchestration, parallel Playwright workers, and local vLLM pipeline."
         },
         {
             "num": "03",
-            "title": "Methodology, Pipeline & Tricky Integrations",
-            "desc": "The 4-stage pipeline: automated RSS harvesting, X.com trend mining, statistical TF-IDF clustering, and boolean query generation."
+            "title": "Methodology, Pipeline & Engineering Challenges",
+            "desc": "4-stage pipeline execution: RSS harvesting, X.com trend mining, HDBSCAN clustering, headless cookies, and proxy split-routing."
         },
         {
             "num": "04",
-            "title": "Challenges Solved, Results & Future Roadmap",
-            "desc": "Headless cookie injection system, VPN proxy split-routing workaround, performance metrics, live API, and next milestones."
+            "title": "Security Architecture, Results & Roadmap",
+            "desc": "Prompt injection defenses, token stripping, local data privacy, live metrics (60+ sources, 20-40s runs), and future milestones."
         }
     ]
 
@@ -271,7 +273,6 @@ def build_slide_2(presentation):
         left_pos, top_pos = positions[index]
         add_card_box(slide, left_pos, top_pos, card_width, card_height)
 
-        # Content inside card
         text_box = slide.shapes.add_textbox(Inches(left_pos + 0.3), Inches(top_pos + 0.25), Inches(card_width - 0.6), Inches(card_height - 0.5))
         frame = text_box.text_frame
         frame.word_wrap = True
@@ -312,7 +313,7 @@ def build_slide_3(presentation):
     )
     add_slide_footer(slide, 3)
 
-    # Left Column: The Problem (5.7 inches wide)
+    # Left Column: The Problem
     add_card_box(slide, 0.8, 2.0, 5.7, 4.75)
     left_box = slide.shapes.add_textbox(Inches(1.1), Inches(2.2), Inches(5.1), Inches(4.3))
     left_frame = left_box.text_frame
@@ -323,7 +324,7 @@ def build_slide_3(presentation):
     p_tag1.font.name = FONT_TITLE
     p_tag1.font.size = Pt(11)
     p_tag1.font.bold = True
-    p_tag1.font.color.rgb = RGBColor(220, 38, 38)  # Red alert tone
+    p_tag1.font.color.rgb = COLOR_ACCENT_RED
 
     p_title1 = left_frame.add_paragraph()
     p_title1.text = "Manual OSINT Gathering Is Broken"
@@ -354,7 +355,7 @@ def build_slide_3(presentation):
         p_desc.font.size = Pt(10.5)
         p_desc.font.color.rgb = COLOR_SECONDARY_TEXT
 
-    # Right Column: The Objectives (5.7 inches wide)
+    # Right Column: The Objectives
     add_card_box(slide, 6.8, 2.0, 5.7, 4.75)
     right_box = slide.shapes.add_textbox(Inches(7.1), Inches(2.2), Inches(5.1), Inches(4.3))
     right_frame = right_box.text_frame
@@ -377,7 +378,7 @@ def build_slide_3(presentation):
 
     goals = [
         ("Goal 1: Autonomous Multi-Source Ingest", "Fetch and normalize intelligence from 60+ portals and live social media trends simultaneously in under 60 seconds."),
-        ("Goal 2: Unsupervised Cross-Source Clustering", "Group duplicate and overlapping narratives automatically across outlets using statistical TF-IDF and Cosine Similarity without human intervention."),
+        ("Goal 2: Unsupervised Cross-Source Clustering", "Group duplicate and overlapping narratives automatically across outlets using statistical TF-IDF / HDBSCAN without human intervention."),
         ("Goal 3: Zero-Leakage Boolean Synthesis", "Generate structured boolean query packs and intelligence summaries using a local vision-language model (vLLM) with 100% data privacy.")
     ]
 
@@ -456,7 +457,7 @@ def build_slide_4(presentation):
             "tag": "INTELLIGENCE ENGINE",
             "title": "AI & Export Suite",
             "items": [
-                "Unsupervised TF-IDF Union-Find clustering across all sources.",
+                "Unsupervised density-based clustering across all sources.",
                 "Local vLLM integration (Qwen3-14B) for private query synthesis.",
                 "Live telemetry UI, keyword search, and one-click filtered CSV exports."
             ]
@@ -509,7 +510,6 @@ def build_slide_5(presentation):
     )
     add_slide_footer(slide, 5)
 
-    # 4 Architecture Horizontal Cards showing data flow
     tiers = [
         {
             "tier": "TIER 1: PRESENTATION & CONTROL",
@@ -547,9 +547,9 @@ def build_slide_5(presentation):
         {
             "tier": "TIER 4: INTELLIGENCE & SYNTHESIS",
             "title": "Clustering & Local Vision-Language Model",
-            "tech": "Scikit-Learn (TF-IDF) • vLLM • Qwen3-14B",
+            "tech": "SentenceTransformer • HDBSCAN / TF-IDF • vLLM (Qwen3-14B)",
             "details": [
-                "Deterministic TF-IDF cosine similarity headline clustering",
+                "Hybrid dense semantic embeddings with domain locality guardrails",
                 "Local high-throughput vLLM server (100% offline & private)",
                 "Generates structured boolean queries & topic syntheses"
             ],
@@ -635,8 +635,8 @@ def build_slide_6(presentation):
         },
         {
             "category": "STATISTICAL CLUSTERING",
-            "name": "Scikit-Learn (TF-IDF Vectorizer)",
-            "why": "Deterministic, lightweight Union-Find clustering across hundreds of news headlines in under 200ms without requiring heavy GPU embedding infrastructure for preliminary grouping."
+            "name": "HDBSCAN + SentenceTransformers",
+            "why": "Density-based clustering with semantic vectors identifies natural story groups without pre-setting cluster counts, gracefully isolating uncorroborated single scoops as outliers."
         },
         {
             "category": "LOCAL VISION-LLM",
@@ -644,9 +644,9 @@ def build_slide_6(presentation):
             "why": "Enterprise OSINT requires strict operational security. Running Qwen3 locally via vLLM ensures zero external data leakage, high token throughput, and full 32K context handling."
         },
         {
-            "category": "STORAGE & REPOSITORY",
-            "name": "SQLite + Pydantic v2",
-            "why": "Zero-configuration, self-contained relational storage with rigorous Pydantic data validation ensures atomic pipeline run tracking and effortless cross-platform portability."
+            "category": "STORAGE & CACHING",
+            "name": "SQLite + Delta Hashing",
+            "why": "Zero-configuration relational persistence with SHA-256 headline history tracking and vector BLOB caching, cutting re-run compute times from minutes down to 20 seconds."
         }
     ]
 
@@ -718,8 +718,8 @@ def build_slide_7(presentation):
         },
         {
             "step": "PHASE 03",
-            "title": "TF-IDF Cluster Synthesis",
-            "desc": "Transforms article titles into TF-IDF n-gram vectors. Applies a cosine similarity matrix threshold (0.25) with Union-Find disjoint sets to group overlapping stories across competing newsrooms."
+            "title": "HDBSCAN Cluster Synthesis",
+            "desc": "Encodes headlines into 384D semantic embeddings. Applies domain locality guardrails (e.g. Quetta vs Karachi isolation) and runs precomputed HDBSCAN to find cohesive multi-source stories."
         },
         {
             "step": "PHASE 04",
@@ -831,7 +831,7 @@ def build_slide_8(presentation):
         p_prob_label.font.name = FONT_TITLE
         p_prob_label.font.size = Pt(10)
         p_prob_label.font.bold = True
-        p_prob_label.font.color.rgb = RGBColor(220, 38, 38)
+        p_prob_label.font.color.rgb = COLOR_ACCENT_RED
 
         p_prob = frame.add_paragraph()
         p_prob.text = c["problem"]
@@ -855,9 +855,103 @@ def build_slide_8(presentation):
 
 
 # ---------------------------------------------------------------------------
-# Slide 9: Results & Operational Metrics
+# Slide 9: Security Architecture & Defensive Safeguards (NEW SLIDE)
 # ---------------------------------------------------------------------------
 def build_slide_9(presentation):
+    slide = create_blank_slide(presentation)
+    add_slide_header(
+        slide,
+        category_tag="Defensive Engineering",
+        slide_title="Security Architecture: Defensive Measures & Guardrails",
+        slide_subtitle="Multi-layered defenses protecting local AI models, network sovereignty, and administrative integrity."
+    )
+    add_slide_footer(slide, 9)
+
+    security_pillars = [
+        {
+            "tag": "AI SAFETY & PROMPT DEFENSE",
+            "title": "Indirect Prompt Injection Sandboxing",
+            "accent": COLOR_ACCENT_RED,
+            "items": [
+                ("XML Boundary Enclosure:", "All scraped headlines, tweets, and snippets are wrapped inside strict <untrusted_intelligence_dossier> sandbox tags, preventing prompt breakout."),
+                ("Special Token Neutralization:", "Proactively strips LLM chat template tokens (<|im_start|>, <|im_end|>, [INST], <<SYS>>) that could manipulate model control flow."),
+                ("Adversarial Override Filtering:", "Scans and rewrites injection attacks ('ignore previous instructions', 'system override', 'jailbreak mode') to [command-filtered]."),
+                ("Fake Role Spoofing Defense:", "Neutralizes fake conversational turn markers ('system:', 'assistant:', 'user:') so web text cannot impersonate system prompts."),
+                ("Context Flooding Protection:", "Strict 500-character caps per scraped item prevent context window exhaustion and denial-of-service token buffer attacks.")
+            ]
+        },
+        {
+            "tag": "NETWORK & DATA PRIVACY",
+            "title": "On-Premise Privacy & Split Routing",
+            "accent": COLOR_ACCENT_BLUE,
+            "items": [
+                ("100% Local Inference (vLLM):", "All reasoning runs locally on private hardware; zero headlines, search queries, or analyst data ever leave the local network."),
+                ("Process-Level Proxy Split:", "Geo-unblocking proxies apply strictly to external web crawlers; internal AI server endpoints (127.0.0.1, LAN) are strictly bypassed."),
+                ("Ephemeral Browser Profiles:", "Headless Playwright instances run in temporary isolated sandboxes that self-clean to prevent persistent session tracking."),
+                ("Anti-Fingerprinting Evasion:", "Rotates user-agents, disables automated browser automation flags, and masks CDP traces to prevent tracking by Cloudflare and bot gateways.")
+            ]
+        },
+        {
+            "tag": "APP SECURITY & INTEGRITY",
+            "title": "Access Control & Storage Hardening",
+            "accent": COLOR_ACCENT_TEAL,
+            "items": [
+                ("SQL Injection Immunity:", "100% of SQLite database operations utilize prepared parameterized statements (?) with zero raw string interpolation."),
+                ("Master Recovery Code UX:", "Account password resets and critical administrative configurations are locked behind an isolated Master Recovery PIN barrier."),
+                ("Encrypted Session Storage:", "Authentication cookies and storage states are encrypted in server storage, avoiding plaintext credential exposure in command lines."),
+                ("Pydantic v2 Schema Hardening:", "Strict type validation and JSON sanitization on all inbound and outbound API endpoints and LLM outputs.")
+            ]
+        }
+    ]
+
+    card_width = 3.65
+    card_height = 4.75
+    left_positions = [0.8, 4.84, 8.88]
+
+    for idx, pillar in enumerate(security_pillars):
+        left_pos = left_positions[idx]
+        add_card_box(slide, left_pos, 2.0, card_width, card_height)
+
+        box = slide.shapes.add_textbox(Inches(left_pos + 0.2), Inches(2.2), Inches(card_width - 0.4), Inches(card_height - 0.4))
+        frame = box.text_frame
+        frame.word_wrap = True
+
+        p_tag = frame.paragraphs[0]
+        p_tag.text = pillar["tag"]
+        p_tag.font.name = FONT_TITLE
+        p_tag.font.size = Pt(9.5)
+        p_tag.font.bold = True
+        p_tag.font.color.rgb = pillar["accent"]
+
+        p_title = frame.add_paragraph()
+        p_title.text = pillar["title"]
+        p_title.font.name = FONT_TITLE
+        p_title.font.size = Pt(12.5)
+        p_title.font.bold = True
+        p_title.font.color.rgb = COLOR_PRIMARY_TEXT
+        p_title.space_before = Pt(3)
+        p_title.space_after = Pt(8)
+
+        for label, desc in pillar["items"]:
+            p_item = frame.add_paragraph()
+            p_item.text = f"•  {label}"
+            p_item.font.name = FONT_BODY
+            p_item.font.size = Pt(10)
+            p_item.font.bold = True
+            p_item.font.color.rgb = COLOR_PRIMARY_TEXT
+            p_item.space_before = Pt(4)
+
+            p_desc = frame.add_paragraph()
+            p_desc.text = f"   {desc}"
+            p_desc.font.name = FONT_BODY
+            p_desc.font.size = Pt(9.5)
+            p_desc.font.color.rgb = COLOR_SECONDARY_TEXT
+
+
+# ---------------------------------------------------------------------------
+# Slide 10: Results & Operational Metrics
+# ---------------------------------------------------------------------------
+def build_slide_10(presentation):
     slide = create_blank_slide(presentation)
     add_slide_header(
         slide,
@@ -865,7 +959,7 @@ def build_slide_9(presentation):
         slide_title="Results: Operational Metrics & Live Deliverables",
         slide_subtitle="Quantifiable performance benchmarks demonstrating speed, scalability, and analyst utility."
     )
-    add_slide_footer(slide, 9)
+    add_slide_footer(slide, 10)
 
     # 4 Highlight Metric Cards across the top
     metric_width = 2.7
@@ -974,19 +1068,19 @@ def build_slide_9(presentation):
 
 
 # ---------------------------------------------------------------------------
-# Slide 10: Future Work, Conclusion & Questions
+# Slide 11: Future Work, Conclusion & Questions
 # ---------------------------------------------------------------------------
-def build_slide_10(presentation):
+def build_slide_11(presentation):
     slide = create_blank_slide(presentation)
     add_slide_header(
         slide,
         category_tag="Looking Ahead",
         slide_title="Future Work, Conclusion & Open Discussion",
-        slide_subtitle="Summary of achievements, upcoming roadmap items, and questions."
+        slide_subtitle="Summary of achievements, upcoming roadmap items, and open discussion."
     )
-    add_slide_footer(slide, 10)
+    add_slide_footer(slide, 11)
 
-    # Left Column: Future Work (5.7 inches wide)
+    # Left Column: Future Work
     add_card_box(slide, 0.8, 2.0, 5.7, 4.75)
     left_box = slide.shapes.add_textbox(Inches(1.05), Inches(2.2), Inches(5.2), Inches(4.3))
     left_frame = left_box.text_frame
@@ -1008,7 +1102,7 @@ def build_slide_10(presentation):
     p_title1.space_after = Pt(6)
 
     future_items = [
-        ("Dense Vector Embeddings:", "Upgrading from statistical TF-IDF to local multilingual dense embeddings (e.g. BGE-M3 / Milvus) for deeper semantic clustering across languages."),
+        ("Dense Multilingual Embeddings:", "Expanding beyond English with BGE-M3 dense vectors for deeper semantic clustering across international defense feeds."),
         ("Multi-Lingual Ingestion:", "Integrating local translation pipelines for Urdu, Arabic, and Hindi news sources before feeding clusters to the LLM."),
         ("Automated Intelligence Alerts:", "Configuring webhooks (Telegram, Slack, Email) when breaking event clusters exceed defined velocity thresholds.")
     ]
@@ -1028,7 +1122,7 @@ def build_slide_10(presentation):
         p_desc.font.size = Pt(10)
         p_desc.font.color.rgb = COLOR_SECONDARY_TEXT
 
-    # Right Column: Conclusion & Questions Card (5.7 inches wide)
+    # Right Column: Conclusion & Questions Card
     add_card_box(slide, 6.8, 2.0, 5.7, 4.75, fill_color=COLOR_CARD_HIGHLIGHT, border_color=COLOR_ACCENT_BLUE)
     right_box = slide.shapes.add_textbox(Inches(7.1), Inches(2.3), Inches(5.1), Inches(4.1))
     right_frame = right_box.text_frame
@@ -1050,7 +1144,7 @@ def build_slide_10(presentation):
     p_title2.space_after = Pt(8)
 
     p_concl = right_frame.add_paragraph()
-    p_concl.text = "Trendline demonstrates that cutting-edge OSINT intelligence does not require cloud SaaS dependencies. By pairing headless browser automation, statistical clustering, and local private vision-language models, we deliver an autonomous, scalable, and completely private intelligence platform."
+    p_concl.text = "Trendline demonstrates that cutting-edge OSINT intelligence does not require cloud SaaS dependencies. By pairing headless browser automation, statistical clustering, prompt injection defenses, and local private vision-language models, we deliver an autonomous, scalable, and completely private intelligence platform."
     p_concl.font.name = FONT_BODY
     p_concl.font.size = Pt(11)
     p_concl.font.color.rgb = COLOR_SECONDARY_TEXT
@@ -1089,7 +1183,7 @@ def main():
     presentation.slide_width = Inches(13.333)
     presentation.slide_height = Inches(7.5)
 
-    print("Building 10 presentation slides...")
+    print("Building 11 presentation slides...")
     build_slide_1(presentation)   # Slide 1: Title
     build_slide_2(presentation)   # Slide 2: Agenda
     build_slide_3(presentation)   # Slide 3: Problem and Objectives
@@ -1098,13 +1192,21 @@ def main():
     build_slide_6(presentation)   # Slide 6: Technology Stack & Rationale
     build_slide_7(presentation)   # Slide 7: Methodology & Pipeline Flow
     build_slide_8(presentation)   # Slide 8: Challenges & Solutions
-    build_slide_9(presentation)   # Slide 9: Results & Performance Metrics
-    build_slide_10(presentation)  # Slide 10: Future Work, Conclusion & Questions
+    build_slide_9(presentation)   # Slide 9: Security Architecture & Defensive Safeguards
+    build_slide_10(presentation)  # Slide 10: Results & Performance Metrics
+    build_slide_11(presentation)  # Slide 11: Future Work, Conclusion & Questions
 
     output_path = os.path.abspath("Trendline_Presentation.pptx")
-    print(f"Saving presentation to: {output_path}")
-    presentation.save(output_path)
-    print("Presentation created successfully!")
+    try:
+        print(f"Saving presentation to: {output_path}")
+        presentation.save(output_path)
+        print("Presentation created successfully!")
+    except PermissionError:
+        alternative_path = os.path.abspath("Trendline_Presentation_v2.pptx")
+        print(f"Notice: {output_path} is currently open in PowerPoint (file locked).")
+        print(f"Saving updated presentation to: {alternative_path}")
+        presentation.save(alternative_path)
+        print(f"Presentation saved successfully to: {alternative_path}")
 
 
 if __name__ == "__main__":

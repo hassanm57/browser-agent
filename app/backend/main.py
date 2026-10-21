@@ -1784,6 +1784,141 @@ def load_latest_keywords_dictionary(specific_run_identifier: Optional[int] = Non
 
     return (None, {})
 
+def load_latest_raw_sources_dictionary(specific_run_identifier: Optional[int] = None) -> tuple[Optional[int], Dict[str, Any]]:
+    # Loads raw intelligence sources data from SQLite by run id or latest completed run, falling back to raw_sources.json
+    if specific_run_identifier is not None:
+        run_record = get_pipeline_run_details(specific_run_identifier)
+        if run_record and run_record.get("raw_sources_json"):
+            try:
+                parsed_raw_sources = json.loads(run_record["raw_sources_json"])
+                return (specific_run_identifier, parsed_raw_sources)
+            except Exception:
+                pass
+
+    # Inspect runs from SQLite starting from the most recent
+    all_runs_list = get_all_pipeline_runs()
+    for run_summary in all_runs_list:
+        run_record = get_pipeline_run_details(run_summary["id"])
+        if run_record and run_record.get("raw_sources_json"):
+            try:
+                candidate_data = json.loads(run_record["raw_sources_json"])
+                if candidate_data and candidate_data.get("news_sources_intel"):
+                    return (run_summary["id"], candidate_data)
+            except Exception:
+                pass
+
+    # Fallback to raw_sources.json file on disk
+    if os.path.exists(RAW_SOURCES_FILE_PATH):
+        try:
+            with open(RAW_SOURCES_FILE_PATH, "r", encoding="utf-8") as file_pointer:
+                file_raw_data = json.load(file_pointer)
+                latest_run_id = all_runs_list[0]["id"] if len(all_runs_list) > 0 else None
+                return (latest_run_id, file_raw_data)
+        except Exception:
+            pass
+
+    return (None, {})
+
+def check_topic_matches_filters(
+    topic_item: Dict[str, Any],
+    source_filter_string: Optional[str] = None,
+    search_filter_string: Optional[str] = None,
+    tier_filter_string: Optional[str] = None,
+    category_filter_string: Optional[str] = None,
+    topic_index: int = 0
+) -> bool:
+    # Verifies whether a topic item satisfies all supplied query filters.
+    # Returns True only if every active filter condition is met.
+
+    # 1. Check tier filter if provided (e.g. 'tier1', 'tier2', '1', '2')
+    if tier_filter_string is not None and len(tier_filter_string.strip()) > 0:
+        clean_tier_filter = tier_filter_string.strip().lower()
+        topic_tier = topic_item.get("tier", 1)
+        is_tier_1 = (topic_tier == 1 or topic_index < 13)
+        if clean_tier_filter in ["tier1", "1", "top"] and not is_tier_1:
+            return False
+        if clean_tier_filter in ["tier2", "2"] and is_tier_1:
+            return False
+
+    # 2. Check category filter if provided (e.g. 'defence', 'general')
+    if category_filter_string is not None and len(category_filter_string.strip()) > 0:
+        clean_category_filter = category_filter_string.strip().lower()
+        topic_category = str(topic_item.get("category", "")).strip().lower()
+        if clean_category_filter != "all" and clean_category_filter not in topic_category:
+            return False
+
+    # 3. Check source outlet filter if provided (e.g. 'Dawn', 'The Hindu', 'pib.gov.in')
+    if source_filter_string is not None and len(source_filter_string.strip()) > 0:
+        clean_source_filter = source_filter_string.strip().lower()
+        source_matched = False
+
+        # Check primary source fields on the topic
+        primary_source_name = str(topic_item.get("source_name", "")).lower()
+        primary_source_url = str(topic_item.get("source_url", "")).lower()
+        if clean_source_filter in primary_source_name or clean_source_filter in primary_source_url:
+            source_matched = True
+
+        # Check all multi-source references attached to this topic
+        if not source_matched:
+            extracted_sources_list = topic_item.get("sources", [])
+            for extracted_source in extracted_sources_list:
+                if isinstance(extracted_source, dict):
+                    nested_source_name = str(extracted_source.get("source_name", "")).lower()
+                    nested_source_url = str(extracted_source.get("url", "")).lower()
+                    nested_title = str(extracted_source.get("title", "")).lower()
+                    if clean_source_filter in nested_source_name or clean_source_filter in nested_source_url or clean_source_filter in nested_title:
+                        source_matched = True
+                        break
+
+        if not source_matched:
+            return False
+
+    # 4. Check search term filter if provided (e.g. 'India', 'missile', 'Saudi')
+    if search_filter_string is not None and len(search_filter_string.strip()) > 0:
+        clean_search_query = search_filter_string.strip().lower()
+        search_matched = False
+
+        # Check headline label
+        topic_label_text = str(topic_item.get("label", "")).lower()
+        if clean_search_query in topic_label_text:
+            search_matched = True
+
+        # Check boolean query
+        if not search_matched:
+            boolean_query_text = str(topic_item.get("boolean_query", "")).lower()
+            if clean_search_query in boolean_query_text:
+                search_matched = True
+
+        # Check individual keyword terms
+        if not search_matched:
+            keyword_terms_list = topic_item.get("terms", [])
+            for single_term in keyword_terms_list:
+                if clean_search_query in str(single_term).lower():
+                    search_matched = True
+                    break
+
+        # Check source headlines and source titles
+        if not search_matched:
+            source_headline_text = str(topic_item.get("source_headline", "")).lower()
+            if clean_search_query in source_headline_text:
+                search_matched = True
+
+        if not search_matched:
+            extracted_sources_list = topic_item.get("sources", [])
+            for extracted_source in extracted_sources_list:
+                if isinstance(extracted_source, dict):
+                    nested_title = str(extracted_source.get("title", "")).lower()
+                    nested_url = str(extracted_source.get("url", "")).lower()
+                    nested_name = str(extracted_source.get("source_name", "")).lower()
+                    if clean_search_query in nested_title or clean_search_query in nested_url or clean_search_query in nested_name:
+                        search_matched = True
+                        break
+
+        if not search_matched:
+            return False
+
+    return True
+
 def build_flat_keywords_list(keywords_dictionary: Dict[str, Any]) -> List[str]:
     # Gathers all keyword terms from all topics without duplicate strings
     flat_keywords_list = []

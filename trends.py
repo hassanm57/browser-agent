@@ -3559,6 +3559,31 @@ async def ensure_x_logged_in_or_prompt_user(
             await log_callback_function("SUCCESS", "X.com onboarding dismissed. Session is active.")
             return True
 
+    # Check if X is presenting a mobile app human verification checkpoint ('account/access')
+    if "account/access" in current_url_text.lower():
+        body_snippet_text = ""
+        try:
+            body_snippet_text = await current_page.evaluate("() => document.body ? document.body.innerText : ''")
+        except Exception:
+            body_snippet_text = ""
+
+        is_mobile_app_prompt = ("open the x app on your phone" in body_snippet_text.lower() or 
+                                "confirm you are a human" in body_snippet_text.lower())
+
+        if is_mobile_app_prompt:
+            await log_callback_function(
+                "WARN",
+                "X.com security check detected ('Open the X app on your phone to continue'). Waiting up to 30 seconds for phone confirmation..."
+            )
+            for wait_cycle in range(15):
+                if cancellation_event is not None and cancellation_event.is_set():
+                    break
+                await asyncio.sleep(2)
+                is_already_authenticated = await check_is_x_logged_in(browser_instance)
+                if is_already_authenticated:
+                    await log_callback_function("SUCCESS", "X.com phone confirmation approved! Session is active.")
+                    return True
+
     # User is not logged in: automatically open the headful 'Add Account' login window
     await log_callback_function(
         "WARN",

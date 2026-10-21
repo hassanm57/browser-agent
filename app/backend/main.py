@@ -1994,6 +1994,131 @@ def get_top_trends_endpoint(
         "trends": curated_trends
     }
 
+@app.get("/api/headlines")
+@app.get("/api/pipeline/headlines")
+def get_headlines_endpoint(
+    run_id: Optional[int] = Query(default=None, description="Optional pipeline run ID"),
+    source: Optional[str] = Query(default=None, description="Filter headlines by news outlet or publisher name (e.g. 'Dawn', 'The Hindu', 'Reuters')"),
+    search: Optional[str] = Query(default=None, description="Filter headlines containing search query (e.g. 'India', 'defense')"),
+    q: Optional[str] = Query(default=None, description="Alias for search query"),
+    fresh_only: bool = Query(default=False, description="If true, returns only fresh/new articles ingested in this run"),
+    limit: Optional[int] = Query(default=None, description="Maximum number of headlines to return"),
+    format: str = Query(default="json", description="Output format: 'json' or 'csv'")
+):
+    # Returns all ingested news headlines across configured RSS and web news outlets,
+    # with full filtering by news source publisher, search keyword query, and CSV export.
+    actual_run_id, raw_sources_dictionary = load_latest_raw_sources_dictionary(specific_run_identifier=run_id)
+
+    if not raw_sources_dictionary:
+        raise HTTPException(status_code=404, detail="No news intelligence data found. Please run the pipeline first.")
+
+    news_sources_intel = raw_sources_dictionary.get("news_sources_intel", {})
+    headline_metadata_map = raw_sources_dictionary.get("headline_sources_metadata", {})
+
+    effective_search_query = search if search is not None else q
+    clean_search = effective_search_query.strip().lower() if effective_search_query else ""
+    clean_source = source.strip().lower() if source else ""
+
+    collected_headlines = []
+    source_names_list = list(news_sources_intel.keys())
+
+    for source_index in range(len(source_names_list)):
+        current_source_name = source_names_list[source_index]
+
+        # Check if source filter matches this outlet name
+        if clean_source and clean_source not in current_source_name.lower():
+            continue
+
+        headlines_for_source = news_sources_intel.get(current_source_name, [])
+        for headline_index in range(len(headlines_for_source)):
+            headline_text = headlines_for_source[headline_index]
+
+            # Check if search keyword matches headline text
+            if clean_search and clean_search not in headline_text.lower():
+                continue
+
+            metadata_entry = headline_metadata_map.get(headline_text, {})
+            is_article_fresh = bool(metadata_entry.get("is_new", False))
+            first_seen_timestamp = metadata_entry.get("first_seen_at", "")
+
+            # Filter by freshness if requested
+            if fresh_only and not is_article_fresh:
+                continue
+
+            collected_headlines.append({
+                "source_name": current_source_name,
+                "headline": headline_text,
+                "first_seen_at": first_seen_timestamp,
+                "is_fresh": is_article_fresh
+            })
+
+            # Check limit cap
+            if limit is not None and limit > 0 and len(collected_headlines) >= limit:
+                break
+
+        if limit is not None and limit > 0 and len(collected_headlines) >= limit:
+            break
+
+    if format == "csv":
+        csv_rows = ["Source Name,Headline,First Seen At,Is Fresh"]
+        for headline_item in collected_headlines:
+            escaped_source = str(headline_item.get("source_name", "")).replace('"', '""')
+            escaped_headline = str(headline_item.get("headline", "")).replace('"', '""')
+            first_seen = str(headline_item.get("first_seen_at", "")).replace('"', '""')
+            is_fresh = str(headline_item.get("is_fresh", False))
+            csv_rows.append(f'"{escaped_source}","{escaped_headline}","{first_seen}","{is_fresh}"')
+
+        csv_content = "\n".join(csv_rows)
+
+        # Dynamic filename reflecting the filter applied
+        export_basename = "news_headlines"
+        if effective_search_query:
+            clean_search_filename = "".join(c for c in effective_search_query if c.isalnum() or c in ('-', '_')).strip()
+            if clean_search_filename:
+                export_basename = f"headlines_{clean_search_filename}"
+        elif source:
+            clean_source_filename = "".join(c for c in source if c.isalnum() or c in ('-', '_')).strip()
+            if clean_source_filename:
+                export_basename = f"headlines_{clean_source_filename}"
+
+        return PlainTextResponse(
+            content=csv_content,
+            media_type="text/csv",
+            headers={"Content-Disposition": f"attachment; filename={export_basename}.csv"}
+        )
+
+    return {
+        "run_id": actual_run_id,
+        "total_headlines": len(collected_headlines),
+        "filter_applied": {
+            "source": source,
+            "search": effective_search_query,
+            "fresh_only": fresh_only,
+            "limit": limit
+        },
+        "headlines": collected_headlines
+    }
+
+
+@app.get("/api/headlines/csv")
+def get_headlines_csv_endpoint(
+    run_id: Optional[int] = Query(default=None, description="Optional pipeline run ID"),
+    source: Optional[str] = Query(default=None, description="Filter headlines by news outlet or publisher name"),
+    search: Optional[str] = Query(default=None, description="Filter headlines containing search query"),
+    q: Optional[str] = Query(default=None, description="Alias for search query"),
+    fresh_only: bool = Query(default=False, description="If true, returns only fresh/new articles"),
+    limit: Optional[int] = Query(default=None, description="Maximum number of headlines to return")
+):
+    return get_headlines_endpoint(
+        run_id=run_id,
+        source=source,
+        search=search,
+        q=q,
+        fresh_only=fresh_only,
+        limit=limit,
+        format="csv"
+    )
+
 @app.get("/api/keywords")
 @app.get("/api/pipeline/keywords")
 def get_keywords_endpoint(

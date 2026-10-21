@@ -944,12 +944,33 @@ def export_keywords(
         topic_label = topic_item.get("label", "").replace('"', '""')
         category_name = topic_item.get("category", "").replace('"', '""')
         tier_val = str(topic_item.get("tier", 1))
-        source_name = topic_item.get("source_name", "").replace('"', '""')
-        source_url = topic_item.get("source_url", "").replace('"', '""')
+
+        # Collect unique source names and URLs across primary and multi-source references
+        all_source_names = []
+        all_source_urls = []
+        primary_source_name = str(topic_item.get("source_name", "")).strip()
+        primary_source_url = str(topic_item.get("source_url", "")).strip()
+        if primary_source_name and primary_source_name not in all_source_names:
+            all_source_names.append(primary_source_name)
+        if primary_source_url and primary_source_url not in all_source_urls:
+            all_source_urls.append(primary_source_url)
+
+        for extracted_source in topic_item.get("sources", []):
+            if isinstance(extracted_source, dict):
+                s_name = str(extracted_source.get("source_name", "")).strip()
+                s_url = str(extracted_source.get("url", "")).strip()
+                if s_name and s_name not in all_source_names:
+                    all_source_names.append(s_name)
+                if s_url and s_url not in all_source_urls:
+                    all_source_urls.append(s_url)
+
+        combined_source_names = "; ".join(all_source_names).replace('"', '""')
+        combined_source_urls = "; ".join(all_source_urls).replace('"', '""')
+
         terms_list = topic_item.get("terms", [])
         for term_string in terms_list:
             escaped_term = term_string.replace('"', '""')
-            csv_rows.append(f'"{topic_label}","{category_name}","{tier_val}","{source_name}","{source_url}","{escaped_term}"')
+            csv_rows.append(f'"{topic_label}","{category_name}","{tier_val}","{combined_source_names}","{combined_source_urls}","{escaped_term}"')
 
     csv_output_string = "\n".join(csv_rows)
     return PlainTextResponse(
@@ -1988,7 +2009,7 @@ def get_top_trends_endpoint(
     filtered_trends = []
     for trend_item in curated_trends:
         trend_source = str(trend_item.get("source_name", "")).lower()
-        trend_title = str(trend_item.get("title", "")).lower()
+        trend_title = str(trend_item.get("headline", "") or trend_item.get("title", "")).lower()
 
         if clean_source and clean_source not in trend_source:
             continue
@@ -2003,16 +2024,16 @@ def get_top_trends_endpoint(
     sources_count = len(raw_intelligence_data.get("news_sources_intel", {}))
 
     if format == "csv":
-        csv_rows = ["Rank,Source Name,Category,Title,Is Breaking,Source URL"]
+        csv_rows = ["Rank,Source Name,Category,Headline,Is Breaking,Source URL"]
         for rank_index in range(len(filtered_trends)):
             t_item = filtered_trends[rank_index]
             escaped_rank = str(rank_index + 1)
             escaped_source = str(t_item.get("source_name", "")).replace('"', '""')
             escaped_category = str(t_item.get("category", "")).replace('"', '""')
-            escaped_title = str(t_item.get("title", "")).replace('"', '""')
+            escaped_headline = str(t_item.get("headline", "") or t_item.get("title", "")).replace('"', '""')
             is_breaking = str(t_item.get("is_live_breaking_banner", False))
-            escaped_url = str(t_item.get("url", "")).replace('"', '""')
-            csv_rows.append(f'"{escaped_rank}","{escaped_source}","{escaped_category}","{escaped_title}","{is_breaking}","{escaped_url}"')
+            escaped_url = str(t_item.get("source_url", "") or t_item.get("url", "")).replace('"', '""')
+            csv_rows.append(f'"{escaped_rank}","{escaped_source}","{escaped_category}","{escaped_headline}","{is_breaking}","{escaped_url}"')
 
         csv_content = "\n".join(csv_rows)
         export_basename = "top_trends"
@@ -2231,8 +2252,29 @@ def get_keywords_endpoint(
             topic_label = topic_item.get("label", "").replace('"', '""')
             category_name = topic_item.get("category", "").replace('"', '""')
             tier_value = str(topic_item.get("tier", 1))
-            primary_source_name = topic_item.get("source_name", "").replace('"', '""')
-            primary_source_url = topic_item.get("source_url", "").replace('"', '""')
+
+            # Collect unique source names and URLs across primary and multi-source references
+            all_source_names = []
+            all_source_urls = []
+            primary_source_name = str(topic_item.get("source_name", "")).strip()
+            primary_source_url = str(topic_item.get("source_url", "")).strip()
+            if primary_source_name and primary_source_name not in all_source_names:
+                all_source_names.append(primary_source_name)
+            if primary_source_url and primary_source_url not in all_source_urls:
+                all_source_urls.append(primary_source_url)
+
+            for extracted_source in topic_item.get("sources", []):
+                if isinstance(extracted_source, dict):
+                    s_name = str(extracted_source.get("source_name", "")).strip()
+                    s_url = str(extracted_source.get("url", "")).strip()
+                    if s_name and s_name not in all_source_names:
+                        all_source_names.append(s_name)
+                    if s_url and s_url not in all_source_urls:
+                        all_source_urls.append(s_url)
+
+            combined_source_names = "; ".join(all_source_names).replace('"', '""')
+            combined_source_urls = "; ".join(all_source_urls).replace('"', '""')
+
             all_terms_for_topic = topic_item.get("terms", [])
 
             # Respect max_terms cap in CSV output too
@@ -2243,7 +2285,7 @@ def get_keywords_endpoint(
 
             for term_string in terms_to_write:
                 escaped_term = term_string.replace('"', '""')
-                csv_rows.append(f'"{topic_label}","{category_name}","{tier_value}","{primary_source_name}","{primary_source_url}","{escaped_term}"')
+                csv_rows.append(f'"{topic_label}","{category_name}","{tier_value}","{combined_source_names}","{combined_source_urls}","{escaped_term}"')
 
         csv_content = "\n".join(csv_rows)
 

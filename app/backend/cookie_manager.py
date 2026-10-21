@@ -562,7 +562,17 @@ def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
         clean_browser_arguments = {
             "headless": True,
             "storage_state": target_cookie_path,
-            "user_data_dir": None
+            "user_data_dir": None,
+            "args": [
+                "--disable-blink-features=AutomationControlled",
+                "--no-sandbox",
+                "--disable-infobars"
+            ],
+            "user_agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/131.0.0.0 Safari/537.36"
+            )
         }
         browser_instance = Browser(**clean_browser_arguments)
         is_authenticated = False
@@ -572,13 +582,33 @@ def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
 
         try:
             await browser_instance.start()
+
+            # Inject storage state cookies directly into browser context
+            if target_cookie_path and os.path.exists(target_cookie_path):
+                await trends.inject_storage_state_into_browser_instance(browser_instance, target_cookie_path)
+
             page = await browser_instance.get_current_page()
             await page.goto("https://x.com/home")
+
+            # Check if landed on onboarding and attempt dismissal
+            try:
+                initial_verify_url = await page.evaluate("() => window.location.href")
+                if "onboarding" in str(initial_verify_url).lower():
+                    await trends.dismiss_x_onboarding_dialogs(browser_instance)
+            except Exception:
+                pass
 
             # Dynamically poll up to 14 seconds for the authenticated page DOM to render
             for second_tick in range(14):
                 await asyncio.sleep(1)
                 is_authenticated = await trends.check_is_x_logged_in(browser_instance)
+                if not is_authenticated:
+                    try:
+                        tick_url = await page.evaluate("() => window.location.href")
+                        if "onboarding" in str(tick_url).lower():
+                            await trends.dismiss_x_onboarding_dialogs(browser_instance)
+                    except Exception:
+                        pass
                 if is_authenticated:
                     # Give the DOM a brief moment to populate profile elements and retry up to 3 times
                     for profile_attempt in range(3):

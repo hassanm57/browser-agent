@@ -914,6 +914,11 @@ async def run_parallel_twitter_handles_pipeline(
     is_x_authenticated = False
     try:
         await auth_check_browser.start()
+
+        # Guarantee session cookies are injected into browser context before authentication check
+        if configured_cookie_path and os.path.exists(configured_cookie_path):
+            await trends.inject_storage_state_into_browser_instance(auth_check_browser, configured_cookie_path)
+
         is_x_authenticated = await trends.ensure_x_logged_in_or_prompt_user(
             browser_instance=auth_check_browser,
             log_callback_function=actual_log,

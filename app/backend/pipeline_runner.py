@@ -630,6 +630,11 @@ async def run_single_country_pipeline(
 
     try:
         await browser_instance.start()
+
+        # Guarantee session cookies are injected into browser context before initial navigation
+        if configured_cookie_file_path and os.path.exists(configured_cookie_file_path):
+            await trends.inject_storage_state_into_browser_instance(browser_instance, configured_cookie_file_path)
+
         if not is_headless:
             agent_browser_process_id = trends.get_browser_process_id(browser_instance)
             trends.bring_chrome_window_to_foreground(target_process_id=agent_browser_process_id)

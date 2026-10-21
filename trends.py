@@ -3777,15 +3777,29 @@ async def run_x_com_deep_trend_and_tweet_miner(target_country_name, target_count
         "sample_tweets_by_trend": {}
     }
 
+    # Resolve active cookie file from environment or database settings if present
+    active_cookie_storage_file = os.getenv("X_COOKIE_FILE_PATH", "")
+    if not active_cookie_storage_file:
+        try:
+            from app.backend.database import get_all_settings
+            active_cookie_storage_file = get_all_settings().get("x_cookie_file_path", "")
+        except Exception:
+            active_cookie_storage_file = ""
+
     browser_instance = await create_resilient_browser_instance(
         is_headless_mode=False,
         should_use_real_system_profile=is_real_chrome_enabled,
-        profile_directory_name="agent_profile"
+        profile_directory_name="agent_profile",
+        storage_state_file_path=active_cookie_storage_file
     )
 
     try:
         print("Launching visible Chrome window...")
         await browser_instance.start()
+
+        # Inject session cookies directly into browser context to ensure active authentication
+        if active_cookie_storage_file and os.path.exists(active_cookie_storage_file):
+            await inject_storage_state_into_browser_instance(browser_instance, active_cookie_storage_file)
 
         # Verify X.com login status before exploring trends
         async def cli_log_printer(level_tag, message_text):

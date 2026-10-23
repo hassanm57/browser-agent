@@ -1349,7 +1349,8 @@ async def run_multi_country_pipeline_orchestrator(
     progress_callback_function: Callable[[str, int, int, str, Optional[str]], Any],
     status_callback_function: Callable[[str], Any],
     result_callback_function: Callable[[Dict[str, Any]], Any],
-    cancellation_event: asyncio.Event
+    cancellation_event: asyncio.Event,
+    is_fresh_run: bool = False
 ):
     # Set status to running
     await status_callback_function("running")
@@ -1376,7 +1377,8 @@ async def run_multi_country_pipeline_orchestrator(
             log_callback_function=log_callback_function,
             progress_callback_function=progress_callback_function,
             cancellation_event=cancellation_event,
-            collected_log_lines_list=collected_all_logs
+            collected_log_lines_list=collected_all_logs,
+            is_fresh_run=is_fresh_run
         )
 
         if country_result is not None:

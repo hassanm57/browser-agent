@@ -615,6 +615,16 @@ export function PipelinePage(props: PipelinePageProps) {
                 <div className="flex items-center gap-3">
                   <span className="font-mono text-[11px] text-muted-foreground/70">#{run.id}</span>
                   <span className="font-semibold text-foreground">Intelligence Run</span>
+                  <span
+                    className={
+                      "text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border " +
+                      (run.run_type === "fresh"
+                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                        : "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30")
+                    }
+                  >
+                    {run.run_type === "fresh" ? "Fresh Run" : "Incremental"}
+                  </span>
                   <span className="text-muted-foreground flex items-center gap-1.5 flex-wrap">
                     <span>Ran on</span>
                     <strong className="text-foreground/90 font-medium font-mono">

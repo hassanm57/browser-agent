@@ -117,9 +117,19 @@ Quick REST API endpoint reference to monitor pipeline status, trigger/cancel run
     curl http://localhost:8083/api/pipeline/status
     ```
 - **`POST /api/pipeline/start`**
-  - **Description**: Trigger the intelligence gathering pipeline. Accepts an empty POST request or optional payload:
+  - **Description**: Trigger the intelligence gathering pipeline. Supports both incremental updates and fresh standalone runs:
+    - **Incremental Run** (default): Synthesizes topics on top of previously fetched results to minimize compute.
+    - **Fresh Run** (`is_fresh_run: true`): Starts a completely isolated run from scratch, saving both the previous and new runs in SQLite history without clearing stored records.
     ```bash
-    curl -X POST http://localhost:8083/api/pipeline/start
+    # Incremental pipeline run
+    curl -X POST http://localhost:8083/api/pipeline/start \
+      -H "Content-Type: application/json" \
+      -d '{"countries": ["Worldwide"], "is_fresh_run": false}'
+
+    # Fresh standalone pipeline run
+    curl -X POST http://localhost:8083/api/pipeline/start \
+      -H "Content-Type: application/json" \
+      -d '{"countries": ["Worldwide"], "is_fresh_run": true}'
     ```
 - **`POST /api/pipeline/cancel`**
   - **Description**: Abort and cancel active pipeline execution:

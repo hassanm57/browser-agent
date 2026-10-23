@@ -40,6 +40,18 @@ export function HistoryPage(props: HistoryPageProps) {
         <td className="py-3 px-4">
           <span
             className={
+              "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border " +
+              (runItem.run_type === "fresh"
+                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                : "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30")
+            }
+          >
+            {runItem.run_type === "fresh" ? "Fresh Run" : "Incremental"}
+          </span>
+        </td>
+        <td className="py-3 px-4">
+          <span
+            className={
               "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium " +
               (isSuccess
                 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
@@ -104,6 +116,7 @@ export function HistoryPage(props: HistoryPageProps) {
             <thead>
               <tr className="border-b border-border/80 bg-muted/60 text-[11px] font-semibold text-muted-foreground">
                 <th className="py-3 px-4">Run ID</th>
+                <th className="py-3 px-4">Run Type</th>
                 <th className="py-3 px-4">Execution Status</th>
                 <th className="py-3 px-4">Started At</th>
                 <th className="py-3 px-4">Finished At</th>

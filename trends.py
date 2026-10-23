@@ -8612,10 +8612,14 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if len(cluster_countries) >= 2 and len(topic_country_actors_set) < 2 and len(unshared_in_cluster) > 0:
                         continue
 
-                    # Verify locality compatibility with topic
+                    # Verify locality compatibility with topic and primary headline
+                    primary_localities_set = extract_specific_localities_from_text(primary_title)
+                    effective_topic_localities_set = set(topic_localities_set)
+                    effective_topic_localities_set.update(primary_localities_set)
+
                     cluster_localities = extract_specific_localities_from_text(cluster_headline)
-                    if len(topic_localities_set) > 0 and len(cluster_localities) > 0:
-                        if len(topic_localities_set.intersection(cluster_localities)) == 0:
+                    if len(effective_topic_localities_set) > 0 and len(cluster_localities) > 0:
+                        if len(effective_topic_localities_set.intersection(cluster_localities)) == 0:
                             continue
 
                     # Check direct semantic similarity and specific event tokens to avoid chaining noise
@@ -8633,15 +8637,17 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                                 matched_cluster_specific_tokens = matched_cluster_specific_tokens + 1
                                 break
 
-                    # Confirm high topic relevance for cluster member
-                    # Cluster members must have genuine semantic alignment and match specific event tokens
+                    # Confirm authentic topic relevance for cluster member
+                    # Distinct events must not chain through loose semantic links
                     has_specific_token_overlap = True
                     if len(specific_event_keywords_list) > 0 and matched_cluster_specific_tokens == 0:
                         has_specific_token_overlap = False
 
-                    cluster_member_passes = has_specific_token_overlap and (
-                        cluster_embedding_similarity >= 0.47
-                        or (matched_cluster_specific_tokens >= 1 and cluster_embedding_similarity >= 0.42)
+                    cluster_member_passes = (
+                        (matched_cluster_specific_tokens >= 2 and cluster_embedding_similarity >= 0.48)
+                        or (matched_cluster_specific_tokens >= 1 and cluster_embedding_similarity >= 0.52)
+                        or (has_specific_token_overlap and cluster_embedding_similarity >= 0.55)
+                        or (cluster_embedding_similarity >= 0.62)
                     )
                     if cluster_member_passes:
                         seen_source_urls_set.add(cluster_url)

@@ -131,6 +131,20 @@ Quick REST API endpoint reference to monitor pipeline status, trigger/cancel run
       -H "Content-Type: application/json" \
       -d '{"countries": ["Worldwide"], "is_fresh_run": true}'
     ```
+- **`POST /api/pipeline/start/fresh`** (alias: `/api/pipeline/start-new`)
+  - **Description**: Dedicated endpoint to start a brand new standalone pipeline run from scratch without modifying or overwriting previous runs in SQLite:
+    ```bash
+    curl -X POST http://localhost:8083/api/pipeline/start/fresh \
+      -H "Content-Type: application/json" \
+      -d '{"countries": ["Worldwide"]}'
+    ```
+- **`POST /api/pipeline/start/incremental`**
+  - **Description**: Dedicated endpoint to execute an incremental update run on top of existing fetched headlines:
+    ```bash
+    curl -X POST http://localhost:8083/api/pipeline/start/incremental \
+      -H "Content-Type: application/json" \
+      -d '{"countries": ["Worldwide"]}'
+    ```
 - **`POST /api/pipeline/cancel`**
   - **Description**: Abort and cancel active pipeline execution:
     ```bash
@@ -750,7 +764,9 @@ Trendline provides two native operating modes:
 | :--- | :--- | :--- |
 | `GET` | `/api/health` | Service health status |
 | `GET` | `/api/pipeline/status` | Live pipeline progress, phase, and latest run record |
-| `POST` | `/api/pipeline/start` | Trigger pipeline execution via REST |
+| `POST` | `/api/pipeline/start` | Trigger pipeline execution via REST (`is_fresh_run: false/true`) |
+| `POST` | `/api/pipeline/start/fresh` | Start a brand new standalone pipeline run (alias: `/api/pipeline/start-new`) |
+| `POST` | `/api/pipeline/start/incremental` | Start an incremental pipeline run building on prior results |
 | `POST` | `/api/pipeline/cancel` | Abort a running pipeline job |
 | `GET` | `/api/trends` | Curated top headlines (Defense, International, Global) |
 | `GET` | `/api/keywords` | Synthesized intelligence keywords & boolean queries |
@@ -760,9 +776,13 @@ Trendline provides two native operating modes:
 | `POST` | `/api/sources` | Add a new news outlet or RSS feed |
 | `PUT` | `/api/sources/{index}` | Toggle or edit a source |
 | `DELETE` | `/api/sources/{index}` | Remove a source from `sources.json` |
-| `GET` | `/api/runs` | Retrieve historical pipeline runs from SQLite |
+| `GET` | `/api/runs` | Retrieve historical pipeline runs from SQLite (optional filter: `?run_type=fresh`) |
+| `GET` | `/api/runs/fresh` | Retrieve only fresh standalone pipeline runs |
+| `GET` | `/api/runs/incremental` | Retrieve only incremental pipeline runs |
 | `GET` | `/api/runs/latest` | Get the most recent execution dataset |
 | `GET` | `/api/runs/{id}` | Inspect a specific run with complete raw and synthesized data |
+| `GET` | `/api/runs/{id}/topics` | Retrieve synthesized topics array for a specific historical run |
+| `GET` | `/api/runs/{id}/raw-sources` | Retrieve raw ingested news and X intel for a specific historical run |
 | `DELETE` | `/api/runs/{id}` | Delete a run record from SQLite |
 | `PUT` | `/api/runs/{id}/keywords`| Save user-edited keywords back to disk and SQLite |
 | `GET` | `/api/runs/{id}/export` | Export keywords as `json` or `csv` |

@@ -37,6 +37,7 @@ from app.backend.database import (
     complete_pipeline_run_with_data,
     get_all_pipeline_runs,
     get_pipeline_run_details,
+    get_topics_for_run_identifier,
     delete_pipeline_run_by_id,
     clear_all_pipeline_runs,
     clear_all_pipeline_caches,
@@ -672,8 +673,40 @@ def recover_application_credentials_endpoint(request_payload: AppRecoveryRequest
 # ----------------- RUNS & HISTORY API -----------------
 
 @app.get("/api/runs")
-def list_pipeline_runs():
-    return get_all_pipeline_runs()
+def list_pipeline_runs(run_type: Optional[str] = Query(default=None, description="Filter runs by 'fresh' or 'incremental'")):
+    # Returns all historical pipeline runs, optionally filtered by run_type
+    all_runs_list = get_all_pipeline_runs()
+    if run_type is None or len(run_type.strip()) == 0:
+        return all_runs_list
+
+    desired_run_type = run_type.strip().lower()
+    filtered_runs_list = []
+    for single_run in all_runs_list:
+        single_run_type = single_run.get("run_type", "").lower()
+        if single_run_type == desired_run_type:
+            filtered_runs_list.append(single_run)
+
+    return filtered_runs_list
+
+@app.get("/api/runs/fresh")
+def list_fresh_pipeline_runs():
+    # Returns all historical pipeline runs that were executed in fresh standalone mode
+    all_runs_list = get_all_pipeline_runs()
+    fresh_runs_list = []
+    for single_run in all_runs_list:
+        if single_run.get("run_type", "").lower() == "fresh":
+            fresh_runs_list.append(single_run)
+    return fresh_runs_list
+
+@app.get("/api/runs/incremental")
+def list_incremental_pipeline_runs():
+    # Returns all historical pipeline runs that were executed in incremental mode
+    all_runs_list = get_all_pipeline_runs()
+    incremental_runs_list = []
+    for single_run in all_runs_list:
+        if single_run.get("run_type", "").lower() == "incremental":
+            incremental_runs_list.append(single_run)
+    return incremental_runs_list
 
 @app.get("/api/runs/latest")
 def get_latest_pipeline_results():
@@ -824,7 +857,46 @@ def get_single_run_details(run_identifier: int):
         "error_message": record["error_message"],
         "raw_sources": raw_sources,
         "keywords": keywords,
-        "log_output_text": record["log_output_text"]
+        "log_output_text": record["log_output_text"],
+        "run_type": record.get("run_type", "incremental")
+    }
+
+@app.get("/api/runs/{run_identifier}/topics")
+def get_topics_for_run_endpoint(run_identifier: int):
+    # Returns the list of synthesized topics for a specific historical pipeline run
+    record = get_pipeline_run_details(run_identifier)
+    if not record:
+        raise HTTPException(status_code=404, detail=f"Pipeline run #{run_identifier} not found")
+
+    topics_list = get_topics_for_run_identifier(run_identifier)
+    return {
+        "run_id": run_identifier,
+        "country_name": record.get("country_name", "Worldwide"),
+        "run_type": record.get("run_type", "incremental"),
+        "total_topics": len(topics_list),
+        "topics": topics_list
+    }
+
+@app.get("/api/runs/{run_identifier}/raw-sources")
+@app.get("/api/runs/{run_identifier}/raw_sources")
+def get_raw_sources_for_run_endpoint(run_identifier: int):
+    # Returns raw ingested news and X intelligence data for a specific historical pipeline run
+    record = get_pipeline_run_details(run_identifier)
+    if not record:
+        raise HTTPException(status_code=404, detail=f"Pipeline run #{run_identifier} not found")
+
+    raw_sources_data = None
+    if record.get("raw_sources_json"):
+        try:
+            raw_sources_data = json.loads(record["raw_sources_json"])
+        except Exception:
+            raw_sources_data = None
+
+    return {
+        "run_id": run_identifier,
+        "country_name": record.get("country_name", "Worldwide"),
+        "run_type": record.get("run_type", "incremental"),
+        "raw_sources": raw_sources_data
     }
 
 @app.post("/api/database/clear")
@@ -2668,6 +2740,25 @@ async def api_start_pipeline(request_payload: Optional[PipelineStartRequest] = N
         if request_payload.is_fresh_run is not None:
             is_fresh_run_requested = bool(request_payload.is_fresh_run)
     result = await trigger_pipeline_job(target_countries, is_fresh_run=is_fresh_run_requested)
+    return result
+
+@app.post("/api/pipeline/start/fresh")
+@app.post("/api/pipeline/start-new")
+async def api_start_fresh_pipeline(request_payload: Optional[PipelineStartRequest] = None):
+    # Dedicated endpoint to trigger a fresh standalone pipeline execution saved alongside previous runs
+    target_countries = ["Worldwide"]
+    if request_payload is not None and request_payload.countries and len(request_payload.countries) > 0:
+        target_countries = request_payload.countries
+    result = await trigger_pipeline_job(target_countries, is_fresh_run=True)
+    return result
+
+@app.post("/api/pipeline/start/incremental")
+async def api_start_incremental_pipeline(request_payload: Optional[PipelineStartRequest] = None):
+    # Dedicated endpoint to trigger an incremental pipeline execution building on prior cached results
+    target_countries = ["Worldwide"]
+    if request_payload is not None and request_payload.countries and len(request_payload.countries) > 0:
+        target_countries = request_payload.countries
+    result = await trigger_pipeline_job(target_countries, is_fresh_run=False)
     return result
 
 @app.post("/api/pipeline/cancel")

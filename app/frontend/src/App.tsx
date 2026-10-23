@@ -532,13 +532,39 @@ export default function App() {
       setPipelineProgressPercentage(5);
       setCurrentPipelinePhase("init");
       setActivePipelineCountry(null);
-      setCurrentPipelineStepMessage("Initializing browser and sources scraper...");
+      setCurrentPipelineStepMessage("Initializing incremental intelligence pipeline run...");
       setIsLogPanelOpen(true); // Open live log drawer so user sees everything transparently
+
+      const targetCountriesList = selectedCountries.length > 0 ? selectedCountries : ["Worldwide"];
 
       websocketRef.current.send(
         JSON.stringify({
           action: "start",
-          countries: ["Worldwide"]
+          countries: targetCountriesList,
+          is_fresh_run: false
+        })
+      );
+    } else {
+      addLogMessage("ERROR", "WebSocket connection is not active. Make sure backend is running.");
+    }
+  }
+
+  function handleStartNewPipeline() {
+    if (websocketRef.current && websocketRef.current.readyState === WebSocket.OPEN) {
+      setPipelineStatus("running");
+      setPipelineProgressPercentage(5);
+      setCurrentPipelinePhase("init");
+      setActivePipelineCountry(null);
+      setCurrentPipelineStepMessage("Initializing NEW standalone pipeline run (preserving previous runs)...");
+      setIsLogPanelOpen(true); // Open live log drawer so user sees everything transparently
+
+      const targetCountriesList = selectedCountries.length > 0 ? selectedCountries : ["Worldwide"];
+
+      websocketRef.current.send(
+        JSON.stringify({
+          action: "start",
+          countries: targetCountriesList,
+          is_fresh_run: true
         })
       );
     } else {
@@ -1108,6 +1134,7 @@ export default function App() {
                 sourcesList={sourcesList}
                 onSelectCountryOnly={handleSelectCountryOnly}
                 onStartPipeline={handleStartPipeline}
+                onStartNewPipeline={handleStartNewPipeline}
                 onClearDatabase={handleClearDatabase}
                 isPipelineActive={isPipelineActive}
                 onNavigateTab={function (tab) {
@@ -1127,6 +1154,7 @@ export default function App() {
               currentPipelineStepMessage={currentPipelineStepMessage}
               pipelineProgressPercentage={pipelineProgressPercentage}
               onStartPipeline={handleStartPipeline}
+              onStartNewPipeline={handleStartNewPipeline}
               onCancelPipeline={handleCancelPipeline}
               recentRunsList={recentRunsList}
               onInspectRun={handleSelectHistoricalRun}

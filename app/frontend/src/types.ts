@@ -232,6 +232,7 @@ export interface PipelineRunRecord {
   finished_at: string | null;
   status: "running" | "completed" | "cancelled" | "error";
   error_message?: string | null;
+  run_type?: "fresh" | "incremental" | string;
 }
 
 export interface LogMessageItem {

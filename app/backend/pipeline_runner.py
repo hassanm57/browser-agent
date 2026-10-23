@@ -419,7 +419,10 @@ async def run_single_country_pipeline(
         else:
             country_slug_name = target_country_name.strip().lower().replace(" ", "-")
 
-    await log_and_record("STEP", "Starting intelligence pipeline...")
+    if is_fresh_run:
+        await log_and_record("STEP", f"[RUN #{run_identifier}] Starting FRESH standalone intelligence pipeline run. Previous runs remain preserved in database.")
+    else:
+        await log_and_record("STEP", f"[RUN #{run_identifier}] Starting INCREMENTAL intelligence pipeline run on top of existing fetched results.")
     await progress_callback_function("init", 1, 5, "Initializing intelligence pipeline...", "")
 
     is_headless_mode = (settings_dictionary.get("headless_mode", "true").lower() == "true")

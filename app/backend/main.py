@@ -2659,10 +2659,15 @@ def get_pipeline_status_endpoint():
 
 @app.post("/api/pipeline/start")
 async def api_start_pipeline(request_payload: Optional[PipelineStartRequest] = None):
+    # Starts pipeline run, honoring the is_fresh_run flag if specified in the JSON payload
     target_countries = ["Worldwide"]
-    if request_payload is not None and request_payload.countries:
-        target_countries = request_payload.countries
-    result = await trigger_pipeline_job(target_countries)
+    is_fresh_run_requested = False
+    if request_payload is not None:
+        if request_payload.countries and len(request_payload.countries) > 0:
+            target_countries = request_payload.countries
+        if request_payload.is_fresh_run is not None:
+            is_fresh_run_requested = bool(request_payload.is_fresh_run)
+    result = await trigger_pipeline_job(target_countries, is_fresh_run=is_fresh_run_requested)
     return result
 
 @app.post("/api/pipeline/cancel")

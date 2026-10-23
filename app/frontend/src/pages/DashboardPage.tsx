@@ -773,12 +773,29 @@ export function DashboardPage(props: DashboardPageProps) {
             }}
             disabled={props.isPipelineActive}
             className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer disabled:opacity-50"
+            title="Incremental run: synthesizes topics on top of already fetched results"
           >
             <Play className="w-3.5 h-3.5 fill-current transition-transform group-hover:scale-110" />
             <span>
               {props.isPipelineActive ? "Pipeline Running..." : "Run Pipeline"}
             </span>
           </button>
+
+          {props.onStartNewPipeline && (
+            <button
+              onClick={function () {
+                props.onStartNewPipeline!();
+              }}
+              disabled={props.isPipelineActive}
+              className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer disabled:opacity-50"
+              title="Fresh run: starts a new standalone run from scratch and saves it in DB alongside previous runs"
+            >
+              <Sparkles className="w-3.5 h-3.5 transition-transform group-hover:scale-110" />
+              <span>
+                {props.isPipelineActive ? "Running..." : "Run New Pipeline"}
+              </span>
+            </button>
+          )}
         </div>
       </div>
 

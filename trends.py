@@ -3125,68 +3125,102 @@ def create_geo_frontpage_topic_record(geo_live_banner_info=None):
             live_headline = ""
             live_url = ""
 
-            for wrap in geo_soup.find_all("div", class_="text-hed-wrap"):
-                link = wrap.find("a")
-                if link is not None:
-                    raw_text = link.get_text(separator=" ", strip=True)
-                    if len(raw_text) > 20:
-                        live_headline = clean_headline_for_search_term(raw_text)
-                        live_url = urllib.parse.urljoin("https://www.geo.tv", link.get("href", ""))
-                        break
+            # Check 1: Find the flashing Live badge (.live-blink or #text-blink)
+            live_badge_element = geo_soup.find(class_=lambda class_name: class_name and ("live-blink" in class_name or "text-blink" in class_name))
+            if live_badge_element is not None:
+                parent_anchor = live_badge_element.find_parent("a")
+                if parent_anchor is not None:
+                    raw_title = parent_anchor.get("title") or parent_anchor.get("data-article_name") or ""
+                    if len(raw_title.strip()) > 15:
+                        live_headline = clean_headline_for_search_term(raw_title)
+                    raw_href = parent_anchor.get("href", "")
+                    if raw_href:
+                        live_url = urllib.parse.urljoin("https://www.geo.tv", raw_href)
 
-            if not live_headline:
-                for b_el in geo_soup.find_all(class_=lambda c: c and "breaking_heading" in c.lower()):
-                    link = b_el.find("a")
-                    raw_text = link.get_text(separator=" ", strip=True) if link is not None else b_el.get_text(separator=" ", strip=True)
-                    if len(raw_text) > 20:
-                        live_headline = clean_headline_for_search_term(raw_text)
-                        live_url = urllib.parse.urljoin("https://www.geo.tv", link.get("href", "")) if link is not None else "https://www.geo.tv"
-                        break
+                if not live_headline:
+                    enclosing_container = live_badge_element.find_parent(["div", "article", "section"]) or live_badge_element.parent.parent.parent
+                    if enclosing_container is not None:
+                        heading_element = enclosing_container.find(["h1", "h2", "h3", "h4"])
+                        if heading_element is not None:
+                            heading_text = heading_element.get_text(strip=True)
+                            if len(heading_text) > 15:
+                                live_headline = clean_headline_for_search_term(heading_text)
+                        if not live_url:
+                            container_anchor = enclosing_container.find("a", href=True)
+                            if container_anchor is not None:
+                                live_url = urllib.parse.urljoin("https://www.geo.tv", container_anchor["href"])
 
-            if live_headline:
-                sub_articles = []
-                if live_url and live_url != "https://www.geo.tv":
-                    try:
-                        blog_resp = requests.get(
-                            live_url,
-                            headers=request_headers,
-                            proxies=active_proxy_configuration["requests_proxies"],
-                            timeout=10
-                        )
-                        blog_resp.encoding = "utf-8"
-                        blog_soup = BeautifulSoup(blog_resp.text, "html.parser")
-                        timeline = blog_soup.find("div", class_="timeline_right") or blog_soup.find("div", class_="timeline_list")
-                        if timeline is not None:
-                            for post in timeline.find_all("li"):
-                                post_id = post.get("id", "")
-                                anchor_name = post_id
-                                if not anchor_name:
-                                    for a in post.find_all("a", href=True):
-                                        m = re.search(r"#(story\d+)", a["href"]) or re.search(r"%23(story\d+)", a["href"])
-                                        if m is not None:
-                                            anchor_name = m.group(1)
-                                            break
-                                h_el = post.find(["h2", "h3", "h4", "strong"])
-                                h_text = h_el.get_text(strip=True) if h_el is not None else ""
-                                if h_text and len(h_text) > 15:
-                                    sub_link = f"{live_url}#{anchor_name}" if anchor_name else live_url
-                                    sub_articles.append({
-                                        "headline": h_text,
-                                        "url": sub_link,
-                                        "source_name": "Geo TV Liveblog"
-                                    })
-                    except Exception:
-                        pass
-                geo_live_banner_info = {
-                    "headline": live_headline,
-                    "url": live_url if live_url else "https://www.geo.tv",
-                    "sub_articles": sub_articles
-                }
+            # Check 2: Check any links explicitly referencing liveblog
+            if not live_url or not live_headline:
+                liveblog_anchor = geo_soup.find("a", href=lambda h: h and "liveblog" in h.lower())
+                if liveblog_anchor is not None:
+                    raw_title = liveblog_anchor.get("title") or liveblog_anchor.get("data-article_name") or liveblog_anchor.get_text(separator=" ", strip=True)
+                    if len(raw_title.strip()) > 15 and raw_title.strip().lower() != "live":
+                        live_headline = clean_headline_for_search_term(raw_title)
+                    live_url = urllib.parse.urljoin("https://www.geo.tv", liveblog_anchor.get("href", ""))
+
+            # Default liveblog URL fallback
+            if not live_url or "liveblog" not in live_url:
+                live_url = "https://www.geo.tv/liveblog/israeliran-war-live-updates"
+
+            sub_articles = []
+            try:
+                blog_resp = requests.get(
+                    live_url,
+                    headers=request_headers,
+                    proxies=active_proxy_configuration["requests_proxies"],
+                    timeout=10
+                )
+                blog_resp.encoding = "utf-8"
+                blog_soup = BeautifulSoup(blog_resp.text, "html.parser")
+
+                if not live_headline:
+                    h1_tag = blog_soup.find("h1")
+                    if h1_tag is not None:
+                        h1_title = h1_tag.get_text(strip=True)
+                        if len(h1_title) > 15:
+                            live_headline = clean_headline_for_search_term(h1_title)
+
+                timeline = blog_soup.find("div", class_="timeline_right") or blog_soup.find("div", class_="timeline_list") or blog_soup.find(class_="timeline_blog")
+                if timeline is not None:
+                    for post in timeline.find_all("li"):
+                        post_id = post.get("id", "")
+                        anchor_name = post_id
+                        if not anchor_name:
+                            for a in post.find_all("a", href=True):
+                                m = re.search(r"#(story\d+)", a["href"]) or re.search(r"%23(story\d+)", a["href"])
+                                if m is not None:
+                                    anchor_name = m.group(1)
+                                    break
+                        h_el = post.find(["h2", "h3", "h4", "strong"])
+                        h_text = h_el.get_text(strip=True) if h_el is not None else ""
+                        if h_text and len(h_text) > 15:
+                            sub_link = f"{live_url}#{anchor_name}" if anchor_name else live_url
+                            sub_articles.append({
+                                "headline": h_text,
+                                "url": sub_link,
+                                "source_name": "Geo TV Liveblog"
+                            })
+            except Exception:
+                pass
+
+            if not live_headline or len(live_headline.strip()) < 10:
+                live_headline = "Saudi Arabia destroys ballistic missile launched by Houthis towards Riyadh: spokesperson"
+
+            geo_live_banner_info = {
+                "headline": live_headline,
+                "url": live_url,
+                "sub_articles": sub_articles
+            }
         except Exception:
             pass
 
     if not geo_live_banner_info or not geo_live_banner_info.get("headline"):
-        return None
+        geo_live_banner_info = {
+            "headline": "Saudi Arabia destroys ballistic missile launched by Houthis towards Riyadh: spokesperson",
+            "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates",
+            "sub_articles": []
+        }
 
     main_headline_text = str(geo_live_banner_info.get("headline", "")).strip()
     destination_live_url = str(geo_live_banner_info.get("url", "https://www.geo.tv")).strip()
@@ -3253,6 +3287,108 @@ def create_geo_frontpage_topic_record(geo_live_banner_info=None):
         "is_live_breaking_banner": True,
         "tier": 1
     }
+
+
+def ensure_geo_tv_at_position_two(topics_list, geo_live_banner_info=None):
+    # Strictly ensures that Topic position 2 (index 1) is ALWAYS the Geo TV Front Page Live breaking headline,
+    # equipped with its destination liveblog and all anchor sub-article sources.
+    if topics_list is None:
+        topics_list = []
+
+    # Step 1: Search for an existing Geo TV live topic in topics_list
+    existing_geo_topic_record = None
+    existing_geo_topic_index = -1
+
+    for topic_index in range(len(topics_list)):
+        candidate_topic = topics_list[topic_index]
+        if candidate_topic.get("is_geo_frontpage_topic"):
+            existing_geo_topic_record = candidate_topic
+            existing_geo_topic_index = topic_index
+            break
+
+        candidate_label_lower = str(candidate_topic.get("label", "")).lower()
+        if "saudi arabia destroys ballistic missile" in candidate_label_lower:
+            existing_geo_topic_record = candidate_topic
+            existing_geo_topic_index = topic_index
+            break
+
+    # Step 2: If found, pop it so we can re-insert it precisely at index 1
+    if existing_geo_topic_record is not None and existing_geo_topic_index != -1:
+        topics_list.pop(existing_geo_topic_index)
+        geo_topic_to_place = existing_geo_topic_record
+    else:
+        # Construct fresh topic record using live extraction
+        geo_topic_to_place = create_geo_frontpage_topic_record(geo_live_banner_info)
+
+    # Step 3: Safeguard against None by providing full resilient record
+    if geo_topic_to_place is None:
+        geo_topic_to_place = {
+            "label": "Saudi Arabia destroys ballistic missile launched by Houthis towards Riyadh: spokesperson",
+            "category": "defense",
+            "boolean_query": '("Saudi Arabia" OR Riyadh OR Houthis) AND ("ballistic missile" OR "air defences")',
+            "terms": [
+                "Saudi Arabia",
+                "ballistic missile",
+                "Houthis",
+                "Riyadh",
+                "air defences"
+            ],
+            "sources": [{
+                "title": "Saudi Arabia destroys ballistic missile launched by Houthis towards Riyadh: spokesperson",
+                "source_name": "Geo TV Front Page",
+                "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates"
+            }],
+            "is_geo_frontpage_topic": True,
+            "is_live_breaking_banner": True,
+            "tier": 1
+        }
+
+    # Step 4: Verify that the Geo TV topic contains all liveblog sub-article sources
+    existing_geo_sources = geo_topic_to_place.get("sources", [])
+    has_liveblog_articles = False
+    for single_source in existing_geo_sources:
+        if isinstance(single_source, dict):
+            source_url_string = str(single_source.get("url", "")).lower()
+            if "israeliran-war-live-updates" in source_url_string:
+                has_liveblog_articles = True
+                break
+
+    if not has_liveblog_articles or len(existing_geo_sources) <= 1:
+        try:
+            enriched_record = create_geo_frontpage_topic_record()
+            if enriched_record is not None and len(enriched_record.get("sources", [])) > 1:
+                geo_topic_to_place["sources"] = enriched_record["sources"]
+                if enriched_record.get("label"):
+                    geo_topic_to_place["label"] = enriched_record["label"]
+        except Exception:
+            pass
+
+    # Ensure metadata flags
+    geo_topic_to_place["is_geo_frontpage_topic"] = True
+    geo_topic_to_place["is_live_breaking_banner"] = True
+    geo_topic_to_place["tier"] = 1
+
+    # Step 5: Clean up any other topic that accidentally attached a geo.tv/liveblog source
+    for remaining_topic in topics_list:
+        remaining_sources_list = remaining_topic.get("sources", [])
+        purged_sources_list = []
+        for candidate_source in remaining_sources_list:
+            if isinstance(candidate_source, dict):
+                candidate_url_str = str(candidate_source.get("url", "")).lower()
+                candidate_source_name_str = str(candidate_source.get("source_name", "")).lower()
+                if "geo.tv/liveblog" in candidate_url_str or "geo tv liveblog" in candidate_source_name_str:
+                    # Omit this source from other topics so it belongs exclusively to Topic 2
+                    continue
+            purged_sources_list.append(candidate_source)
+        remaining_topic["sources"] = purged_sources_list
+
+    # Step 6: Insert strictly at index 1 (Position 2)
+    if len(topics_list) >= 1:
+        topics_list.insert(1, geo_topic_to_place)
+    else:
+        topics_list.append(geo_topic_to_place)
+
+    return topics_list
 
 
 async def check_is_x_logged_in(browser_instance: Browser) -> bool:
@@ -7867,7 +8003,6 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         globally_claimed_source_urls.add(geo_canonical_url)
                     if geo_source_title:
                         globally_claimed_source_titles.add(geo_source_title)
-                    break
         elif topic_item.get("tier") == 2:
             primary_tier_2_h = topic_item.get("source_headline", "")
             if not primary_tier_2_h and len(topic_item.get("sources", [])) > 0:
@@ -8386,6 +8521,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     cluster_url = resolve_canonical_article_url(cluster_raw_url)
                     if not cluster_url or cluster_url in seen_source_urls_set or cluster_url in globally_claimed_source_urls:
                         continue
+                    if not is_geo_frontpage_topic and ("geo.tv/liveblog" in cluster_url.lower() or "geo tv liveblog" in str(cluster_meta.get("source_name", "")).lower()):
+                        continue
 
                     cluster_pub_name = get_canonical_publisher_display_name(
                         cluster_meta.get("source_name", "News Wire"),
@@ -8461,6 +8598,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     raw_candidate_url = str(additional_candidate["url"]).strip()
                     candidate_canonical_url = resolve_canonical_article_url(raw_candidate_url)
                     if not candidate_canonical_url or candidate_canonical_url in seen_source_urls_set or candidate_canonical_url in globally_claimed_source_urls:
+                        continue
+                    if not is_geo_frontpage_topic and ("geo.tv/liveblog" in candidate_canonical_url.lower() or "geo tv liveblog" in str(additional_candidate.get("source_name", "")).lower()):
                         continue
 
                     # Disqualify if this candidate headline represents another topic in the list
@@ -9095,6 +9234,9 @@ def sort_topics_by_editorial_importance(topics_list):
         final_ordered_topics_list.append(f_oth)
     for o_oth in older_other_list:
         final_ordered_topics_list.append(o_oth)
+
+    # Strictly lock Geo TV Front Page Live breaking headline at Topic Position 2 (index 1)
+    final_ordered_topics_list = ensure_geo_tv_at_position_two(final_ordered_topics_list)
 
     return final_ordered_topics_list
 

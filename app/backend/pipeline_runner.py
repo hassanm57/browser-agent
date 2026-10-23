@@ -1018,32 +1018,7 @@ async def run_single_country_pipeline(
                 synthesized_topics_list = resorted_topics
 
             # Strictly ensure Geo TV Front Page news is at Topic Number 2 (index 1)
-            geo_topic_idx = -1
-            for search_idx in range(len(synthesized_topics_list)):
-                cand_item = synthesized_topics_list[search_idx]
-                if cand_item.get("is_geo_frontpage_topic"):
-                    geo_topic_idx = search_idx
-                    break
-                for s_entry in cand_item.get("sources", []):
-                    if isinstance(s_entry, dict):
-                        s_url = str(s_entry.get("url", "")).lower()
-                        s_name = str(s_entry.get("source_name", "")).lower()
-                        if "geo.tv/liveblog" in s_url or "geo tv front page" in s_name:
-                            geo_topic_idx = search_idx
-                            break
-                if geo_topic_idx != -1:
-                    break
-
-            if geo_topic_idx != -1 and len(synthesized_topics_list) >= 2:
-                geo_rec = synthesized_topics_list.pop(geo_topic_idx)
-                synthesized_topics_list.insert(1, geo_rec)
-            elif geo_topic_idx == -1:
-                fresh_geo_topic = trends.create_geo_frontpage_topic_record(geo_live_banner_data)
-                if fresh_geo_topic is not None:
-                    if len(synthesized_topics_list) >= 1:
-                        synthesized_topics_list.insert(1, fresh_geo_topic)
-                    else:
-                        synthesized_topics_list.append(fresh_geo_topic)
+            synthesized_topics_list = trends.ensure_geo_tv_at_position_two(synthesized_topics_list, geo_live_banner_data)
 
             for topic_preview_index in range(min(3, len(synthesized_topics_list))):
                 preview_item = synthesized_topics_list[topic_preview_index]
@@ -1287,29 +1262,7 @@ async def run_single_country_pipeline(
         )
 
     # Final Strict Placement: Topic Number 2 (index 1) must ALWAYS be the Geo TV Front Page news
-    geo_final_idx = -1
-    for t_idx in range(len(synthesized_topics_list)):
-        t_obj = synthesized_topics_list[t_idx]
-        if t_obj.get("is_geo_frontpage_topic"):
-            geo_final_idx = t_idx
-            break
-        for src_obj in t_obj.get("sources", []):
-            if isinstance(src_obj, dict) and "geo.tv/liveblog" in str(src_obj.get("url", "")).lower():
-                geo_final_idx = t_idx
-                break
-        if geo_final_idx != -1:
-            break
-
-    if geo_final_idx != -1 and len(synthesized_topics_list) >= 2:
-        geo_final_item = synthesized_topics_list.pop(geo_final_idx)
-        synthesized_topics_list.insert(1, geo_final_item)
-    elif geo_final_idx == -1:
-        fresh_topic = trends.create_geo_frontpage_topic_record(geo_live_banner_data)
-        if fresh_topic is not None:
-            if len(synthesized_topics_list) >= 1:
-                synthesized_topics_list.insert(1, fresh_topic)
-            else:
-                synthesized_topics_list.append(fresh_topic)
+    synthesized_topics_list = trends.ensure_geo_tv_at_position_two(synthesized_topics_list, geo_live_banner_data)
 
     # Ensure all topic labels and boolean search queries are crisp, date-free, and high-precision
     for topic_item_index in range(len(synthesized_topics_list)):

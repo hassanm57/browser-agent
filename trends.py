@@ -6013,11 +6013,27 @@ def get_canonical_publisher_display_name(raw_source_name, headline_text="", arti
 # ----------------- NAMED ENTITY (NER) GAZETTEERS & PATTERNS -----------------
 
 GAZETTEER_PAKISTAN_LOCALITIES = [
-    "karachi", "lahore", "islamabad", "rawalpindi", "quetta", "peshawar",
-    "gwadar", "multan", "faisalabad", "hyderabad", "sialkot", "gujranwala",
-    "abbottabad", "bannu", "d.i. khan", "kohat", "kurram", "swat", "bajaur",
-    "waziristan", "balochistan", "kpk", "khyber pakhtunkhwa", "sindh", "punjab",
-    "gilgit", "baltistan", "azad kashmir", "chaman", "turbat", "khuzdar", "hub"
+    # Khyber Pakhtunkhwa & Tribal districts
+    "karak", "kp", "kpk", "khyber pakhtunkhwa", "peshawar", "bannu", "kohat", "kurram",
+    "bajaur", "swat", "waziristan", "north waziristan", "south waziristan", "d.i. khan",
+    "di khan", "dera ismail khan", "tank", "hangu", "orakzai", "khyber", "mohmand",
+    "dir", "upper dir", "lower dir", "mardan", "charsadda", "nowshera", "haripur",
+    "swabi", "buner", "chitral", "shangla", "mansehra", "torghar", "kohistan",
+    "battagram", "lakki marwat",
+    # Balochistan districts & towns
+    "balochistan", "quetta", "gwadar", "turbat", "chaman", "khuzdar", "hub", "kech",
+    "panjgur", "washuk", "mastung", "sibi", "kalat", "loralai", "zhob", "ziarat",
+    "barkhan", "killa abdullah", "killa saifullah", "pishin", "chagai", "kharan",
+    "nushki", "lasbela", "awaran", "dera bugti", "kohlu", "jafarabad", "nasirabad",
+    "sohbatpur", "jhal magsi", "musakhail", "duki", "harnai", "surab",
+    # Punjab, Sindh, Islamabad & Capital
+    "karachi", "lahore", "islamabad", "rawalpindi", "multan", "faisalabad", "hyderabad",
+    "sialkot", "gujranwala", "gujrat", "sargodha", "bahawalpur", "sukkur", "larkana",
+    "nawabshah", "mirpurkhas", "sheikhupura", "jhelum", "attock", "chakwal", "mianwali",
+    "dera ghazi khan", "dg khan", "rahim yar khan",
+    # Gilgit-Baltistan & Azad Jammu Kashmir
+    "gilgit", "baltistan", "skardu", "hunza", "diamer", "ghizer", "astore", "nagar",
+    "azad kashmir", "muzaffarabad", "mirpur", "rawalakot", "kotli", "bagh"
 ]
 
 GAZETTEER_REGIONAL_AND_WORLD_LOCALITIES = [

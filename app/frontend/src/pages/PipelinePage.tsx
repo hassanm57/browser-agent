@@ -15,6 +15,7 @@ import {
   Timer,
   ChevronDown,
   Moon,
+  PlusCircle,
   X
 } from "lucide-react";
 
@@ -419,7 +420,7 @@ export function PipelinePage(props: PipelinePageProps) {
             </div>
           )}
 
-          {/* Regular Run / Cancel Pipeline Button */}
+          {/* Regular Run / Fresh Run / Cancel Pipeline Buttons */}
           {isPipelineActive ? (
             <button
               onClick={props.onCancelPipeline}
@@ -429,13 +430,27 @@ export function PipelinePage(props: PipelinePageProps) {
               <span>Cancel Pipeline</span>
             </button>
           ) : (
-            <button
-              onClick={props.onStartPipeline}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-semibold shadow-xs transition-all bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-blue-500/20 hover:shadow-blue-500/30 cursor-pointer"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              <span>Run Pipeline</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={props.onStartPipeline}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-all bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-blue-500/20 hover:shadow-blue-500/30 cursor-pointer"
+                title="Incremental run: synthesizes topics on top of already fetched results"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>Run Pipeline</span>
+              </button>
+
+              {props.onStartNewPipeline && (
+                <button
+                  onClick={props.onStartNewPipeline}
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold shadow-xs transition-all bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-emerald-500/20 hover:shadow-emerald-500/30 cursor-pointer"
+                  title="Fresh run: starts a new standalone run from scratch and saves it in DB alongside previous runs"
+                >
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  <span>Run New Pipeline</span>
+                </button>
+              )}
+            </div>
           )}
         </div>
       </div>

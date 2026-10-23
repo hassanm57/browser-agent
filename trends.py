@@ -4591,14 +4591,34 @@ def extract_country_actors_from_text(input_text_string):
 
 
 SPECIFIC_LOCALITIES_GAZETTEER = [
-    "bannu", "peshawar", "quetta", "gwadar", "karachi", "lahore", "islamabad",
-    "rawalpindi", "kurram", "kohat", "waziristan", "bajaur", "swat", "turbat",
-    "chaman", "kech", "panjgur", "washuk", "balochistan", "kp", "kpk",
-    "khyber pakhtunkhwa", "sindh", "punjab", "gilgit", "baltistan", "azad kashmir",
-    "srinagar", "jammu", "ladakh", "imphal", "manipur", "gaza", "rafah",
-    "khan younis", "west bank", "beirut", "damascus", "tehran", "isfahan",
-    "baghdad", "aden", "hodeidah", "sanaa", "aleppo", "tel aviv", "jerusalem",
-    "kyiv", "kharkiv", "odessa", "kursk", "crimea", "donbas", "taipei"
+    # KPK & Tribal Localities
+    "karak", "kp", "kpk", "khyber pakhtunkhwa", "bannu", "peshawar", "kohat", "kurram",
+    "bajaur", "swat", "waziristan", "north waziristan", "south waziristan", "d.i. khan",
+    "di khan", "dera ismail khan", "tank", "hangu", "orakzai", "khyber", "mohmand",
+    "dir", "upper dir", "lower dir", "mardan", "charsadda", "nowshera", "haripur",
+    "swabi", "buner", "chitral", "shangla", "mansehra", "torghar", "kohistan", "battagram",
+    "lakki marwat",
+    # Balochistan Localities
+    "quetta", "gwadar", "turbat", "chaman", "kech", "panjgur", "washuk", "balochistan",
+    "khuzdar", "hub", "mastung", "sibi", "kalat", "loralai", "zhob", "ziarat", "barkhan",
+    "killa abdullah", "killa saifullah", "pishin", "chagai", "kharan", "nushki", "lasbela",
+    "awaran", "dera bugti", "kohlu", "jafarabad", "nasirabad", "sohbatpur", "jhal magsi",
+    "musakhail", "duki", "harnai", "surab",
+    # Punjab, Sindh, Islamabad & GB/AJK
+    "karachi", "lahore", "islamabad", "rawalpindi", "multan", "faisalabad", "hyderabad",
+    "sialkot", "gujranwala", "gujrat", "sargodha", "bahawalpur", "sukkur", "larkana",
+    "nawabshah", "mirpurkhas", "sheikhupura", "jhelum", "attock", "chakwal", "mianwali",
+    "dera ghazi khan", "dg khan", "rahim yar khan", "sindh", "punjab", "gilgit", "baltistan",
+    "skardu", "hunza", "azad kashmir", "muzaffarabad", "mirpur",
+    # Indian & Regional Localities
+    "srinagar", "jammu", "ladakh", "kashmir", "rajouri", "poonch", "kupwara", "baramulla",
+    "anantnag", "pulwama", "kulgam", "shopian", "kathua", "samba", "imphal", "manipur",
+    "assam", "new delhi", "delhi", "mumbai", "kerala", "bengaluru", "chennai", "kolkata",
+    # Middle East & International Conflict Zones
+    "gaza", "rafah", "khan younis", "west bank", "beirut", "damascus", "tehran", "isfahan",
+    "baghdad", "aden", "hodeidah", "sanaa", "aleppo", "tel aviv", "jerusalem", "nabatieh",
+    "tyre", "sidon", "baalbek", "latakia", "homs", "hama", "idlib", "deir ez-zor", "najran",
+    "riyadh", "kyiv", "kharkiv", "odessa", "kursk", "crimea", "donbas", "taipei"
 ]
 
 

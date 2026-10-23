@@ -8117,9 +8117,30 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                     # If not the primary source, check that it does not represent another distinct topic in the list
                     if len(cleaned_tier_2_sources_list) > 0:
+                        primary_title_str = cleaned_tier_2_sources_list[0]["title"]
                         norm_source_title = clean_headline_text_for_similarity(source_title)
                         current_topic_norm = clean_headline_text_for_similarity(str(topic_item.get("label", "")))
                         if norm_source_title != current_topic_norm and norm_source_title in all_other_topic_labels_normalized_set:
+                            continue
+
+                        # Strict locality compatibility check
+                        prim_localities = extract_specific_localities_from_text(primary_title_str)
+                        cand_localities = extract_specific_localities_from_text(source_title)
+                        if len(prim_localities) > 0 and len(cand_localities) > 0:
+                            if len(prim_localities.intersection(cand_localities)) == 0:
+                                continue
+
+                        # Strict country actor compatibility check
+                        prim_countries = extract_country_actors_from_text(primary_title_str)
+                        cand_countries = extract_country_actors_from_text(source_title)
+                        unshared_in_prim = prim_countries - cand_countries
+                        unshared_in_cand = cand_countries - prim_countries
+                        if len(unshared_in_prim) > 0 and len(unshared_in_cand) > 0:
+                            continue
+
+                        # Strict semantic similarity check against primary headline
+                        tier_2_sim = compute_similarity_score_for_correlation(primary_title_str, source_title)
+                        if tier_2_sim < 0.46:
                             continue
 
                     if canonical_src_url in seen_tier_2_urls_set:

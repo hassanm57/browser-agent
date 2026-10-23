@@ -2916,7 +2916,8 @@ async def pipeline_websocket_endpoint(websocket: WebSocket):
 
                 if command_action == "start":
                     selected_countries = command_payload.get("countries", ["Worldwide"])
-                    await trigger_pipeline_job(selected_countries)
+                    is_fresh_run_requested = bool(command_payload.get("is_fresh_run", False))
+                    await trigger_pipeline_job(selected_countries, is_fresh_run=is_fresh_run_requested)
 
                 elif command_action == "cancel":
                     await abort_pipeline_job()

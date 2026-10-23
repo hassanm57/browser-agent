@@ -8706,10 +8706,10 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if len(candidate_countries) >= 2 and len(topic_country_actors_set) < 2 and len(unshared_in_candidate) > 0:
                         continue
 
-                    # Verify locality compatibility with topic
+                    # Verify locality compatibility with topic and primary headline
                     candidate_localities = extract_specific_localities_from_text(candidate_title_string)
-                    if len(topic_localities_set) > 0 and len(candidate_localities) > 0:
-                        if len(topic_localities_set.intersection(candidate_localities)) == 0:
+                    if len(effective_topic_localities_set) > 0 and len(candidate_localities) > 0:
+                        if len(effective_topic_localities_set.intersection(candidate_localities)) == 0:
                             continue
 
                     candidate_similarity = additional_candidate.get("embedding_similarity", 0.0)
@@ -8723,11 +8723,11 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         candidate_has_token_overlap = False
 
                     # Additional sources must be genuinely relevant to the specific event
-                    # Require moderate similarity with token overlap (>= 0.46) or strong similarity (>= 0.56)
+                    # Require moderate similarity with token overlap (>= 0.50) or strong similarity (>= 0.60)
                     candidate_is_relevant = candidate_has_token_overlap and (
-                        (candidate_specific_tokens >= 2 and candidate_similarity >= 0.46)
-                        or (candidate_specific_tokens >= 1 and candidate_similarity >= 0.50)
-                        or candidate_similarity >= 0.56
+                        (candidate_specific_tokens >= 2 and candidate_similarity >= 0.50)
+                        or (candidate_specific_tokens >= 1 and candidate_similarity >= 0.54)
+                        or candidate_similarity >= 0.60
                     )
 
                     if candidate_is_relevant:

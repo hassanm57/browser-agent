@@ -894,7 +894,19 @@ async def run_single_country_pipeline(
             f"Article history evaluated: {new_articles_count} fresh headlines, {seen_articles_count} repeating headlines."
         )
 
-        cached_previous_topics = get_latest_completed_run_topics()
+        if is_fresh_run:
+            # Fresh Run Mode: Bypassing cached topics to perform a standalone run saved separately in database
+            await log_and_record(
+                "INFO",
+                "Fresh Run Mode: Bypassing prior cached topics. Synthesizing fresh topics independently from scratch."
+            )
+            cached_previous_topics = []
+            new_articles_count = len(headline_sources_metadata_map)
+            for single_headline_key, single_metadata_dict in headline_sources_metadata_map.items():
+                if isinstance(single_metadata_dict, dict):
+                    single_metadata_dict["is_new"] = True
+        else:
+            cached_previous_topics = get_latest_completed_run_topics()
 
         # PHASE 3: Synthesize news-derived topics & Boolean X queries with Strategic AI Model
         # Passing curated_x_sources_tweets and X explore topics so ground truth and correspondent scoops are fully accounted for!

@@ -6629,12 +6629,23 @@ def group_headlines_into_story_clusters(
                 hybrid_similarity_matrix[second_idx, first_idx] = 0.0
                 continue
 
-            # 4b. Country Actor Conflict (only if completely disjoint sets of countries with zero shared country)
+            # 4b. Country Actor Conflict Check
             first_countries = ent_first["countries"]
             second_countries = ent_second["countries"]
             if len(first_countries) > 0 and len(second_countries) > 0:
                 shared_countries = first_countries.intersection(second_countries)
+                # Disjoint country sets (e.g. India vs Russia with zero overlap)
                 if len(shared_countries) == 0:
+                    hybrid_distance_matrix[first_idx, second_idx] = 1.0
+                    hybrid_distance_matrix[second_idx, first_idx] = 1.0
+                    hybrid_similarity_matrix[first_idx, second_idx] = 0.0
+                    hybrid_similarity_matrix[second_idx, first_idx] = 0.0
+                    continue
+
+                # Mutually incompatible counterpart nations (e.g. Kuwait vs Turkiye/Qatar/Indonesia)
+                unshared_in_first = first_countries - second_countries
+                unshared_in_second = second_countries - first_countries
+                if len(unshared_in_first) > 0 and len(unshared_in_second) > 0:
                     hybrid_distance_matrix[first_idx, second_idx] = 1.0
                     hybrid_distance_matrix[second_idx, first_idx] = 1.0
                     hybrid_similarity_matrix[first_idx, second_idx] = 0.0

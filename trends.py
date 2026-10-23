@@ -6372,13 +6372,14 @@ def check_location_conflict(entity_record_one, entity_record_two):
     cities_two = entity_record_two["cities"]
 
     if len(cities_one) > 0 and len(cities_two) > 0:
+        # If both headlines specify distinct cities with zero overlap
         if len(cities_one.intersection(cities_two)) == 0:
-            shared_orgs = entity_record_one["organizations"].intersection(entity_record_two["organizations"])
-            shared_persons = entity_record_one["persons"].intersection(entity_record_two["persons"])
+            # Check if there is an explicit named bilateral accord or key head of state that ties them
             shared_hardware = entity_record_one["hardware_and_pacts"].intersection(entity_record_two["hardware_and_pacts"])
-            shared_proper = entity_record_one["proper_nouns"].intersection(entity_record_two["proper_nouns"])
+            shared_persons = entity_record_one["persons"].intersection(entity_record_two["persons"])
 
-            if len(shared_orgs) == 0 and len(shared_persons) == 0 and len(shared_hardware) == 0 and len(shared_proper) == 0:
+            # Unless there is a verified specific treaty/hardware or key head of state, disjoint cities cannot be the same local event
+            if len(shared_hardware) == 0 and len(shared_persons) == 0:
                 return True
     return False
 

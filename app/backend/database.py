@@ -488,6 +488,7 @@ def get_all_pipeline_runs():
     return runs_list
 
 def get_pipeline_run_details(run_identifier):
+    # Retrieves full stored intelligence run details including run_type
     connection = get_database_connection()
     cursor = connection.cursor()
     cursor.execute("SELECT * FROM pipeline_runs WHERE id = ?", (run_identifier,))
@@ -496,6 +497,10 @@ def get_pipeline_run_details(run_identifier):
     
     if row is None:
         return None
+
+    run_type_value = "incremental"
+    if "run_type" in row.keys() and row["run_type"]:
+        run_type_value = row["run_type"]
         
     return {
         "id": row["id"],
@@ -506,7 +511,8 @@ def get_pipeline_run_details(run_identifier):
         "error_message": row["error_message"],
         "raw_sources_json": row["raw_sources_json"],
         "keywords_json": row["keywords_json"],
-        "log_output_text": row["log_output_text"]
+        "log_output_text": row["log_output_text"],
+        "run_type": run_type_value
     }
 
 def delete_pipeline_run_by_id(run_identifier):

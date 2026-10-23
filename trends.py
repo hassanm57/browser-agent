@@ -4565,7 +4565,10 @@ COUNTRY_ALIASES_MAP = {
     "new zealand": ["new zealand", "wellington", "auckland"],
     "poland": ["poland", "polish", "warsaw", "tusk"],
     "italy": ["italy", "italian", "rome"],
-    "spain": ["spain", "spanish", "madrid"]
+    "spain": ["spain", "spanish", "madrid"],
+    "brazil": ["brazil", "brazilian", "brasilia"],
+    "serbia": ["serbia", "serbian", "belgrade"],
+    "bangladesh": ["bangladesh", "bangladeshi", "dhaka"]
 }
 
 
@@ -8265,6 +8268,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             topic_item["fresh_sources_count"] = tier_2_fresh_count
             continue
 
+        is_geo_frontpage_topic = bool(topic_item.get("is_geo_frontpage_topic", False) or "geo.tv/liveblog" in str(topic_item.get("source_url", "")).lower())
         topic_label_string = str(topic_item.get("label", "")).lower()
         topic_terms_list = topic_item.get("terms", [])
 

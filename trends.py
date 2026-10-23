@@ -6420,7 +6420,7 @@ def check_key_entity_match_boost(entity_record_one, entity_record_two):
 
 def group_headlines_into_story_clusters(
     news_sources_intel_dictionary,
-    similarity_threshold=0.44,
+    similarity_threshold=0.50,
     minimum_cluster_size=2,
     maximum_cluster_size=15,
     headline_sources_metadata_map=None
@@ -6687,8 +6687,9 @@ def group_headlines_into_story_clusters(
             hybrid_similarity_matrix[second_idx, first_idx] = hybrid_sim
 
     # Step 5: Execute Procedural Agglomerative Clustering
-    # A distance threshold of 0.56 requires at least 44% (0.44) hybrid similarity across cluster pairs.
-    clustering_dist_threshold = 0.56
+    # A distance threshold of 0.48 requires at least 52% (0.52) hybrid similarity across cluster pairs,
+    # preventing loose semantic collapse between distinct events in the same domain.
+    clustering_dist_threshold = 0.48
     if similarity_threshold is not None:
         try:
             user_threshold = float(similarity_threshold)
@@ -6696,9 +6697,9 @@ def group_headlines_into_story_clusters(
                 if user_threshold >= 0.30:
                     clustering_dist_threshold = round(1.0 - user_threshold, 2)
                 else:
-                    clustering_dist_threshold = 0.56
+                    clustering_dist_threshold = 0.48
         except Exception:
-            clustering_dist_threshold = 0.56
+            clustering_dist_threshold = 0.48
 
     print(f"    Running Procedural Complete-Linkage Clustering (distance_threshold={clustering_dist_threshold})...")
     raw_cluster_labels = run_procedural_agglomerative_clustering(

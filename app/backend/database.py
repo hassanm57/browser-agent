@@ -409,16 +409,17 @@ def update_setting_value(setting_key, setting_value):
     connection.commit()
     connection.close()
 
-def create_new_pipeline_run(country_name):
+def create_new_pipeline_run(country_name: str, run_type_name: str = "incremental") -> int:
+    # Inserts a new run row recording whether this is an incremental run or a fresh isolated run
     connection = get_database_connection()
     cursor = connection.cursor()
     current_time_iso = datetime.now().isoformat()
-    
+
     cursor.execute("""
-        INSERT INTO pipeline_runs (country_name, started_at, status)
-        VALUES (?, ?, 'running')
-    """, (country_name, current_time_iso))
-    
+        INSERT INTO pipeline_runs (country_name, started_at, status, run_type)
+        VALUES (?, ?, 'running', ?)
+    """, (country_name, current_time_iso, run_type_name))
+
     run_identifier = cursor.lastrowid
     connection.commit()
     connection.close()

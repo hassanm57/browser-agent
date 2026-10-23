@@ -2407,6 +2407,7 @@ current_pipeline_progress_state: Dict[str, Any] = {
 
 class PipelineStartRequest(BaseModel):
     countries: List[str] = ["Worldwide"]
+    is_fresh_run: Optional[bool] = False
 
 # Global pipeline recurring scheduler handles and in-memory state
 current_running_pipeline_scheduler_task: Optional[asyncio.Task] = None

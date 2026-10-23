@@ -4383,7 +4383,17 @@ GENERIC_DOMAIN_WORDS_SET = {
     "develop", "develops", "development", "collaborate", "collaboration", "focus",
     "cabinet", "approves", "approved", "approval", "bureau", "circular", "notification",
     "delegation", "delegations", "committee", "panel", "briefing", "session",
-    "commission", "commissions", "department", "secretariat"
+    "commission", "commissions", "department", "secretariat",
+    # Generic security, conflict, and incident words that occur in many distinct events
+    "terrorist", "terrorists", "terrorism", "militant", "militants", "extremist", "extremists",
+    "attack", "attacks", "attacking", "attacked", "foil", "foils", "foiled", "foiling",
+    "kill", "kills", "killed", "killing", "dead", "death", "deaths", "fatal", "fatalities",
+    "martyr", "martyrs", "martyred", "martyrdom", "injured", "injuries", "injury", "wounded",
+    "operation", "operations", "clash", "clashes", "encounter", "gunfight", "exchange", "fire",
+    "police", "cops", "cop", "personnel", "soldiers", "trooper", "troopers", "officer", "officers",
+    "arrest", "arrests", "arrested", "detain", "detained", "custody", "seize", "seized",
+    "pact", "accord", "agreement", "deal", "treaty", "sign", "signs", "signed", "signing",
+    "ongoing", "update", "updates", "alert", "breaking", "report", "reports", "reported"
 }
 
 BANNED_QUERY_FLUFF_WORDS = {

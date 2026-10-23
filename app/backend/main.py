@@ -2500,7 +2500,8 @@ def sanitize_backend_country_name(raw_country_name: str) -> str:
     return clean_country
 
 
-async def trigger_pipeline_job(countries_list: List[str]):
+async def trigger_pipeline_job(countries_list: List[str], is_fresh_run: bool = False):
+    # Triggers pipeline job orchestrator, supporting both incremental updates and fresh standalone runs
     global current_running_pipeline_task, pipeline_cancellation_event
 
     if current_running_pipeline_task is not None and not current_running_pipeline_task.done():
@@ -2534,7 +2535,8 @@ async def trigger_pipeline_job(countries_list: List[str]):
                 progress_callback_function=send_progress_to_websockets,
                 status_callback_function=send_status_to_websockets,
                 result_callback_function=send_result_to_websockets,
-                cancellation_event=pipeline_cancellation_event
+                cancellation_event=pipeline_cancellation_event,
+                is_fresh_run=is_fresh_run
             )
             current_pipeline_progress_state["status"] = "completed"
             current_pipeline_progress_state["phase"] = "Completed"
@@ -2565,7 +2567,7 @@ async def trigger_pipeline_job(countries_list: List[str]):
             current_running_pipeline_task = None
 
     current_running_pipeline_task = asyncio.create_task(execute_task_wrapper())
-    return {"status": "started", "countries": countries_list}
+    return {"status": "started", "countries": countries_list, "is_fresh_run": is_fresh_run}
 
 async def abort_pipeline_job():
     global current_running_pipeline_task, pipeline_cancellation_event

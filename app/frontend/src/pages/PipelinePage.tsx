@@ -93,6 +93,7 @@ interface PipelinePageProps {
   currentPipelineStepMessage: string;
   pipelineProgressPercentage: number;
   onStartPipeline: () => void;
+  onStartNewPipeline?: () => void;
   onCancelPipeline: () => void;
   recentRunsList?: PipelineRunRecord[];
   onInspectRun?: (runId: number) => void;

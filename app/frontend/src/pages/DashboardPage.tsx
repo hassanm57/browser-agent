@@ -26,6 +26,7 @@ interface DashboardPageProps {
   sourcesList?: SourceItem[];
   onSelectCountryOnly?: (countryName: string) => void;
   onStartPipeline: () => void;
+  onStartNewPipeline?: () => void;
   onClearDatabase: () => void;
   isPipelineActive: boolean;
   onNavigateTab: (targetTab: NavigationTabType) => void;

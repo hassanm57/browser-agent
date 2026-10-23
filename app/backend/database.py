@@ -147,9 +147,23 @@ def initialize_database():
             error_message TEXT,
             raw_sources_json TEXT,
             keywords_json TEXT,
-            log_output_text TEXT
+            log_output_text TEXT,
+            run_type TEXT DEFAULT 'incremental'
         )
     """)
+
+    # Migration check: Ensure the run_type column exists for existing databases
+    cursor.execute("PRAGMA table_info(pipeline_runs)")
+    existing_pipeline_columns = cursor.fetchall()
+    has_run_type_column = False
+    for single_column_record in existing_pipeline_columns:
+        if single_column_record["name"] == "run_type":
+            has_run_type_column = True
+            break
+
+    # If this is an existing database created before run_type was introduced, add it now
+    if not has_run_type_column:
+        cursor.execute("ALTER TABLE pipeline_runs ADD COLUMN run_type TEXT DEFAULT 'incremental'")
 
     # Create the table for storing configurable user settings
     cursor.execute("""

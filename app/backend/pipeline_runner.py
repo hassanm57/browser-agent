@@ -393,10 +393,13 @@ async def run_single_country_pipeline(
     log_callback_function: Callable[[str, str], Any],
     progress_callback_function: Callable[[str, int, int, str, Optional[str]], Any],
     cancellation_event: asyncio.Event,
-    collected_log_lines_list: List[str]
+    collected_log_lines_list: List[str],
+    is_fresh_run: bool = False
 ) -> Optional[Dict[str, Any]]:
+    # Determine execution mode: fresh isolated run vs incremental run
+    run_type_label = "fresh" if is_fresh_run else "incremental"
     # Create run entry in SQLite database
-    run_identifier = create_new_pipeline_run(target_country_name)
+    run_identifier = create_new_pipeline_run(target_country_name, run_type_name=run_type_label)
 
     async def log_and_record(level_name: str, log_message_text: str):
         timestamp_string = datetime.datetime.now().strftime("%H:%M:%S")

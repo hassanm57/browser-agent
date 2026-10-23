@@ -458,10 +458,11 @@ def complete_pipeline_run_with_data(run_identifier, raw_sources_string, keywords
     connection.close()
 
 def get_all_pipeline_runs():
+    # Returns all historical pipeline runs ordered newest to oldest including run type information
     connection = get_database_connection()
     cursor = connection.cursor()
     cursor.execute("""
-        SELECT id, country_name, started_at, finished_at, status, error_message
+        SELECT id, country_name, started_at, finished_at, status, error_message, run_type
         FROM pipeline_runs
         ORDER BY id DESC
     """)
@@ -469,13 +470,18 @@ def get_all_pipeline_runs():
     
     runs_list = []
     for row in rows:
+        run_type_value = "incremental"
+        if "run_type" in row.keys() and row["run_type"]:
+            run_type_value = row["run_type"]
+
         runs_list.append({
             "id": row["id"],
             "country_name": row["country_name"],
             "started_at": row["started_at"],
             "finished_at": row["finished_at"],
             "status": row["status"],
-            "error_message": row["error_message"]
+            "error_message": row["error_message"],
+            "run_type": run_type_value
         })
         
     connection.close()

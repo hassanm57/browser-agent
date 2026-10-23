@@ -4628,6 +4628,8 @@ def extract_specific_localities_from_text(input_text_string):
     This prevents attaching events from one city or province to another city's topic.
     """
     clean_text = str(input_text_string or "").lower()
+    # Normalize possessive suffixes like KP's or Pakistan's to clean root tokens
+    clean_text = re.sub(r"['’]s\b", " ", clean_text)
     clean_text = re.sub(r'[^a-z0-9\s]', ' ', clean_text)
     words_in_text_set = set(clean_text.split())
     found_localities_set = set()
@@ -6290,24 +6292,34 @@ def run_procedural_agglomerative_clustering(distance_matrix, distance_threshold=
     return labels_array
 
 def extract_entities_from_headline(headline_text):
-    text_lower = str(headline_text or "").lower()
+    raw_headline_str = str(headline_text or "")
+    text_lower = raw_headline_str.lower()
+    # Normalize possessive apostrophes like KP's or Pakistan's so root tokens are preserved
+    text_clean_possessives = re.sub(r"['’]s\b", " ", text_lower)
 
     detected_cities = set()
     for loc in GAZETTEER_PAKISTAN_LOCALITIES + GAZETTEER_REGIONAL_AND_WORLD_LOCALITIES:
         pattern = r'\b' + re.escape(loc) + r'\b'
-        if re.search(pattern, text_lower):
+        if re.search(pattern, text_clean_possessives):
             detected_cities.add(loc)
+
+    # Detect single-word and multi-word capitalized locations after prepositions (e.g. 'in Karak', 'near Gwadar')
+    preposition_loc_matches = re.findall(r'\b(?:in|near|at|from|across)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\b', raw_headline_str)
+    for prep_loc in preposition_loc_matches:
+        prep_loc_lower = prep_loc.lower().strip()
+        if prep_loc_lower in GAZETTEER_PAKISTAN_LOCALITIES or prep_loc_lower in GAZETTEER_REGIONAL_AND_WORLD_LOCALITIES:
+            detected_cities.add(prep_loc_lower)
 
     detected_countries = set()
     for country, aliases in COUNTRY_ALIASES_MAP.items():
         for alias in aliases:
             if alias == "u.s.":
-                if re.search(r'\bu\.s\.', text_lower):
+                if re.search(r'\bu\.s\.', text_clean_possessives):
                     detected_countries.add(country)
                     break
             else:
                 pattern = r'\b' + re.escape(alias) + r'\b'
-                if re.search(pattern, text_lower):
+                if re.search(pattern, text_clean_possessives):
                     detected_countries.add(country)
                     break
 

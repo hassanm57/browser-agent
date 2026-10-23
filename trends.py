@@ -167,7 +167,7 @@ def load_countries_configuration_file():
             "tier": "home",
             "is_home": True
         }
-        return [default_fallback_country]
+        return [default_fallback_country] # Return a list with a single default country configuration
 
     opened_file_handle = open(countries_file_path, "r", encoding="utf-8")
     file_text_contents = opened_file_handle.read()
@@ -186,7 +186,7 @@ def find_target_country_by_name(country_search_query, available_countries_list):
         current_country_name = current_country_item.get("name", "").strip().lower()
         current_country_slug = current_country_item.get("trends24_slug", "").strip().lower()
 
-        if normalized_search_query == current_country_name:
+        if normalized_search_query == current_country_name: # Exact match on country name
             return current_country_item
         if normalized_search_query == current_country_slug:
             return current_country_item
@@ -195,7 +195,7 @@ def find_target_country_by_name(country_search_query, available_countries_list):
     return None
 
 
-def load_sources_configuration_file():
+def load_sources_configuration_file(): # Load the news and intelligence sources from sources.json
     # We dynamically load all news and intelligence sources from sources.json
     # If the user adds or removes sources in sources.json, this code automatically adapts.
     current_script_directory = os.path.dirname(os.path.abspath(__file__))

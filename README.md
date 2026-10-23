@@ -11,13 +11,13 @@
 
 **Trendline** is an autonomous, multi-source Open-Source Intelligence (OSINT) and news mining engine. It combines high-speed RSS/HTTP scrapers, real headful/headless Chrome browser agents, and local vision-language model synthesis (Strategic AI Model via vLLM / llama.cpp) to extract breaking national and geopolitical trends, mine genuine X.com timeline posts, and synthesize high-precision boolean search keywords.
 
-Included is a modern **FastAPI** backend with real-time **WebSocket telemetry** and a **React 19 + TypeScript + Tailwind CSS** dashboard featuring a **shadcn/ui** layout.
+Included is a modern **FastAPI** backend with real time **WebSocket telemetry** and a **React 19 + TypeScript + Tailwind CSS** dashboard featuring a **shadcn/ui** layout.
 
 ---
 
 ## 🔌 Core API Endpoints
 
-Quick REST reference to monitor pipeline status, trigger/cancel runs, retrieve curated top trends, and fetch synthesized intelligence keywords:
+Quick REST API endpoint reference to monitor pipeline status, trigger/cancel runs, retrieve curated top trends, and fetch synthesized intelligence keywords:
 
 ### 1. Top Trends
 - **`GET /api/trends`** (aliases: `/api/trends/top`, `/api/pipeline/trends`)

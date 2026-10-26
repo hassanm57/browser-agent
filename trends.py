@@ -7440,8 +7440,13 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                         )
                         # Verify country actor compatibility
                         src_countries = extract_country_actors_from_text(src_title)
-                        if len(prim_countries) > 0 and len(src_countries) > 0:
-                            if len(prim_countries - src_countries) > 0 and len(src_countries - prim_countries) > 0:
+                        filtered_src_countries = set()
+                        for sc in src_countries:
+                            if not check_is_country_casualty_or_detainee(src_title, sc):
+                                filtered_src_countries.add(sc)
+
+                        if len(prim_countries) > 0 and len(filtered_src_countries) > 0:
+                            if len(prim_countries - filtered_src_countries) > 0 and len(filtered_src_countries - prim_countries) > 0:
                                 continue
                         # Verify locality compatibility
                         src_localities = extract_specific_localities_from_text(src_title)
@@ -7451,6 +7456,14 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                         if src_sim >= 0.40:
                             primary_sources.append(src)
                             existing_urls.append(src.get("url"))
+
+                # Recompute freshness flags for merged topic
+                merged_fresh_count = 0
+                for single_source in primary_sources:
+                    if isinstance(single_source, dict) and single_source.get("is_fresh"):
+                        merged_fresh_count = merged_fresh_count + 1
+                primary_topic["fresh_sources_count"] = merged_fresh_count
+                primary_topic["is_fresh"] = (merged_fresh_count > 0)
 
                 duplicate_indices_set.add(inner_idx)
 

@@ -8416,7 +8416,14 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             headline_country_actors_set = extract_country_actors_from_text(headline_text)
             unshared_in_topic = topic_country_actors_set - headline_country_actors_set
             unshared_in_headline = headline_country_actors_set - topic_country_actors_set
-            if len(unshared_in_topic) > 0 and len(unshared_in_headline) > 0:
+
+            # Filter out civilian casualties, detainees, or victim nationalities from conflicting country set
+            filtered_unshared_in_headline = set()
+            for unshared_nation in unshared_in_headline:
+                if not check_is_country_casualty_or_detainee(headline_text, unshared_nation):
+                    filtered_unshared_in_headline.add(unshared_nation)
+
+            if len(unshared_in_topic) > 0 and len(filtered_unshared_in_headline) > 0:
                 continue
 
             # Locality compatibility check:

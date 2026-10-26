@@ -4621,7 +4621,9 @@ SPECIFIC_LOCALITIES_GAZETTEER = [
     "gaza", "rafah", "khan younis", "west bank", "beirut", "damascus", "tehran", "isfahan",
     "baghdad", "aden", "hodeidah", "sanaa", "aleppo", "tel aviv", "jerusalem", "nabatieh",
     "tyre", "sidon", "baalbek", "latakia", "homs", "hama", "idlib", "deir ez-zor", "najran",
-    "riyadh", "kyiv", "kharkiv", "odessa", "kursk", "crimea", "donbas", "taipei"
+    "riyadh", "dammam", "jeddah", "mecca", "makkah", "medina", "madinah", "dhahran", "khobar",
+    "abha", "khamis mushait", "tabuk", "taif", "jazan", "jizan", "ras tanura",
+    "kyiv", "kharkiv", "odessa", "kursk", "crimea", "donbas", "taipei"
 ]
 
 

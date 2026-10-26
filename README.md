@@ -28,8 +28,8 @@ Quick REST API endpoint reference to monitor pipeline status, trigger/cancel run
     - `format` (string, default: `json`): Output format (`json` or `csv`).
   - **Description**: Returns curated breaking and podium news stories categorized across Defense & Military, National / Regional, and Global Intel.
   ```bash
-  # Top 10 trends in JSON
-  curl http://localhost:8083/api/trends
+  # Top 10 trends in JSON (use this one)
+  curl http://localhost:8083/api/trends 
 
   # Filter top trends mentioning 'India'
   curl "http://localhost:8083/api/trends?search=India"

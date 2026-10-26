@@ -8442,10 +8442,24 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                                 matched_specific_tokens_count = matched_specific_tokens_count + 1
                                 break
 
-            # If the topic has specific event keywords, any candidate MUST match at least one specific event keyword.
-            # Matching only generic domain words (like "India" + "Defence") is NOT sufficient to be considered the same news story!
+            # If the topic has specific event keywords, candidates without specific event token overlap
+            # are allowed only if they share a specific locality, match an action bigram, or have strong semantic similarity
             if len(specific_event_keywords_list) > 0 and matched_specific_tokens_count == 0:
-                continue
+                candidate_localities = extract_specific_localities_from_text(headline_text)
+                has_shared_locality = False
+                if len(topic_localities_set) > 0 and len(candidate_localities) > 0:
+                    if len(topic_localities_set.intersection(candidate_localities)) > 0:
+                        has_shared_locality = True
+
+                has_action_bigram = False
+                for action_bigram in label_action_bigrams_list:
+                    if action_bigram in clean_headline_string:
+                        has_action_bigram = True
+                        break
+
+                quick_sim = compute_similarity_score_for_correlation(topic_label_string, headline_text)
+                if not has_shared_locality and not has_action_bigram and quick_sim < 0.52:
+                    continue
 
             # Country actor compatibility check:
             # If both topic and candidate headline identify countries, they cannot have conflicting unshared country actors

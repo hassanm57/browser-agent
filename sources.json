@@ -600,5 +600,110 @@
     "type": "rss",
     "url": "https://news.google.com/rss/search?q=site:isro.gov.in+OR+(%22ISRO%22+site:pib.gov.in)&hl=en-IN&gl=IN&ceid=IN:en",
     "enabled": true
+  },
+  {
+    "name": "The War Zone",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.twz.com/feed",
+    "enabled": true
+  },
+  {
+    "name": "Shephard Media",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.shephardmedia.com/news/feed/",
+    "enabled": true
+  },
+  {
+    "name": "C4ISRNET",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.c4isrnet.com/arc/outboundfeeds/rss/",
+    "enabled": true
+  },
+  {
+    "name": "The Aviationist",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://theaviationist.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Aviation Week",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:aviationweek.com&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "GlobalSecurity.org",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:globalsecurity.org&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "RUSI (Royal United Services Institute)",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://www.rusi.org/rss/whats-new.xml",
+    "enabled": true
+  },
+  {
+    "name": "Institute for the Study of War (ISW)",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:understandingwar.org&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "International Crisis Group",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://www.crisisgroup.org/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "Jamestown Foundation",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:jamestown.org&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Lowy Institute",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://www.lowyinstitute.org/the-interpreter/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "East Asia Forum",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:eastasiaforum.org&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "38 North",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:38north.org&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Small Wars Journal",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://smallwarsjournal.com/feed",
+    "enabled": true
+  },
+  {
+    "name": "Military Times",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.militarytimes.com/arc/outboundfeeds/rss/",
+    "enabled": true
   }
 ]

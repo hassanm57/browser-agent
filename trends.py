@@ -7359,12 +7359,33 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
             dup_countries = extract_country_actors_from_text(topics_list[inner_idx].get("label", ""))
             unshared_prim = prim_countries - dup_countries
             unshared_dup = dup_countries - prim_countries
-            if len(unshared_prim) > 0 and len(unshared_dup) > 0:
+
+            # Filter out civilian casualties, detainees, or victim nationalities from conflicting country sets
+            filtered_unshared_prim = set()
+            for nation_name in unshared_prim:
+                if not check_is_country_casualty_or_detainee(topics_list[outer_idx].get("label", ""), nation_name):
+                    filtered_unshared_prim.add(nation_name)
+
+            filtered_unshared_dup = set()
+            for nation_name in unshared_dup:
+                if not check_is_country_casualty_or_detainee(topics_list[inner_idx].get("label", ""), nation_name):
+                    filtered_unshared_dup.add(nation_name)
+
+            if len(filtered_unshared_prim) > 0 and len(filtered_unshared_dup) > 0:
                 continue
 
             # Locality compatibility check: topics covering different cities or provinces must never be merged
             prim_localities = extract_specific_localities_from_text(topics_list[outer_idx].get("label", ""))
             dup_localities = extract_specific_localities_from_text(topics_list[inner_idx].get("label", ""))
+
+            # Also inspect localities from top sources to prevent merging when labels omit city names
+            for src_item in topics_list[outer_idx].get("sources", []):
+                if isinstance(src_item, dict):
+                    prim_localities.update(extract_specific_localities_from_text(src_item.get("title", "")))
+            for src_item in topics_list[inner_idx].get("sources", []):
+                if isinstance(src_item, dict):
+                    dup_localities.update(extract_specific_localities_from_text(src_item.get("title", "")))
+
             if len(prim_localities) > 0 and len(dup_localities) > 0:
                 if len(prim_localities.intersection(dup_localities)) == 0:
                     continue

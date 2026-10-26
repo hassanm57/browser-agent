@@ -6674,7 +6674,22 @@ def group_headlines_into_story_clusters(
                 # Mutually incompatible counterpart nations (e.g. Kuwait vs Turkiye/Qatar/Indonesia)
                 unshared_in_first = first_countries - second_countries
                 unshared_in_second = second_countries - first_countries
-                if len(unshared_in_first) > 0 and len(unshared_in_second) > 0:
+
+                # Filter out civilian casualties, detainees, or victim nationalities from conflicting country sets
+                first_headline_text = all_headlines_flat_list[first_idx]
+                second_headline_text = all_headlines_flat_list[second_idx]
+
+                filtered_unshared_in_first = set()
+                for unshared_nation in unshared_in_first:
+                    if not check_is_country_casualty_or_detainee(first_headline_text, unshared_nation):
+                        filtered_unshared_in_first.add(unshared_nation)
+
+                filtered_unshared_in_second = set()
+                for unshared_nation in unshared_in_second:
+                    if not check_is_country_casualty_or_detainee(second_headline_text, unshared_nation):
+                        filtered_unshared_in_second.add(unshared_nation)
+
+                if len(filtered_unshared_in_first) > 0 and len(filtered_unshared_in_second) > 0:
                     hybrid_distance_matrix[first_idx, second_idx] = 1.0
                     hybrid_distance_matrix[second_idx, first_idx] = 1.0
                     hybrid_similarity_matrix[first_idx, second_idx] = 0.0

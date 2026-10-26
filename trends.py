@@ -8824,13 +8824,26 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if len(specific_event_keywords_list) > 0 and candidate_specific_tokens == 0:
                         candidate_has_token_overlap = False
 
+                    # Check shared locality between topic and candidate
+                    candidate_shares_locality = False
+                    if len(effective_topic_localities_set) > 0 and len(candidate_localities) > 0:
+                        if len(effective_topic_localities_set.intersection(candidate_localities)) > 0:
+                            candidate_shares_locality = True
+
                     # Additional sources must be genuinely relevant to the specific event
-                    # Require moderate similarity with token overlap (>= 0.50) or strong similarity (>= 0.60)
-                    candidate_is_relevant = candidate_has_token_overlap and (
-                        (candidate_specific_tokens >= 2 and candidate_similarity >= 0.50)
-                        or (candidate_specific_tokens >= 1 and candidate_similarity >= 0.54)
-                        or candidate_similarity >= 0.60
-                    )
+                    # High semantic similarity (>= 0.58) or shared locality with moderate similarity (>= 0.48)
+                    # indicates genuine coverage of the same event without requiring rigid token matching
+                    candidate_is_relevant = False
+                    if candidate_similarity >= 0.58:
+                        candidate_is_relevant = True
+                    elif candidate_shares_locality and candidate_similarity >= 0.48:
+                        candidate_is_relevant = True
+                    elif candidate_action_bigram and candidate_similarity >= 0.50:
+                        candidate_is_relevant = True
+                    elif candidate_has_token_overlap and candidate_specific_tokens >= 2 and candidate_similarity >= 0.50:
+                        candidate_is_relevant = True
+                    elif candidate_has_token_overlap and candidate_specific_tokens >= 1 and candidate_similarity >= 0.54:
+                        candidate_is_relevant = True
 
                     if candidate_is_relevant:
                         candidate_publisher_name = get_canonical_publisher_display_name(

@@ -120,11 +120,102 @@ def test_country_pact_actor_conflict():
     return True
 
 
+def test_casualty_nationality_cluster_merging():
+    # Verify that victim/casualty nationalities do not trigger false country conflict
+    sample_casualty_dictionary = {
+        "Dawn": [
+            "Three Pakistani workers killed in Oman industrial explosion"
+        ],
+        "Reuters": [
+            "Oman industrial zone explosion leaves three dead and several injured"
+        ],
+        "Express Tribune": [
+            "Pakistani nationals among victims of Oman plant blast"
+        ]
+    }
+
+    resulting_casualty_clusters = trends.group_headlines_into_story_clusters(
+        sample_casualty_dictionary,
+        similarity_threshold=0.50
+    )
+
+    print(f"Total casualty clusters produced: {len(resulting_casualty_clusters)}")
+    # We expect these 3 headlines to group into 1 cluster because Pakistan is a victim nationality, not a sovereign combatant
+    if len(resulting_casualty_clusters) == 1:
+        print("PASSED: Casualty nationalities do not cause false country conflict separation.")
+        return True
+    else:
+        print(f"FAILED: Expected 1 cluster, but got {len(resulting_casualty_clusters)} clusters.")
+        return False
+
+
+def test_topic_deduplication_with_locality_protection():
+    # Verify that topics with different cities never merge during deduplication,
+    # but topics with the same event and locality merge seamlessly
+    sample_topics_list = [
+        {
+            "label": "Three terrorists killed as forces foil attack in Gwadar",
+            "terms": ["gwadar", "terrorists killed", "forces foil attack"],
+            "sources": [{"title": "Three terrorists killed as forces foil attack in Gwadar", "url": "https://dawn.com/1"}]
+        },
+        {
+            "label": "Four policemen martyred in Karak terrorist attack",
+            "terms": ["karak", "dsp martyred", "policemen martyred"],
+            "sources": [{"title": "Four policemen martyred in Karak terrorist attack", "url": "https://geo.tv/1"}]
+        },
+        {
+            "label": "DPM Ishaq Dar departs for Istanbul ahead of R-4 bloc diplomatic talks",
+            "terms": ["dpm dar", "istanbul", "r4 bloc", "diplomatic talks"],
+            "sources": [{"title": "DPM Ishaq Dar departs for Istanbul ahead of R-4 bloc", "url": "https://dawn.com/2"}]
+        },
+        {
+            "label": "Turkish foreign minister to host top diplomats in R-4 Istanbul meeting",
+            "terms": ["turkish foreign minister", "istanbul", "r-4 meeting"],
+            "sources": [{"title": "Turkish foreign minister to host top diplomats in R-4 meeting in Istanbul", "url": "https://tribune.com.pk/2"}]
+        }
+    ]
+
+    deduped_topics = trends.deduplicate_synthesized_topics_using_cosine_similarity(
+        sample_topics_list,
+        similarity_threshold=0.55
+    )
+
+    print(f"Topics before deduplication: {len(sample_topics_list)}, after deduplication: {len(deduped_topics)}")
+
+    # We expect exactly 3 topics:
+    # 1. Gwadar topic (preserved)
+    # 2. Karak topic (preserved, must NOT merge with Gwadar)
+    # 3. Merged Istanbul R-4 topic (Dawn + Tribune sources merged)
+    has_gwadar_topic = False
+    has_karak_topic = False
+    has_istanbul_topic = False
+    istanbul_sources_count = 0
+
+    for single_topic in deduped_topics:
+        lbl_lower = single_topic.get("label", "").lower()
+        if "gwadar" in lbl_lower:
+            has_gwadar_topic = True
+        if "karak" in lbl_lower:
+            has_karak_topic = True
+        if "istanbul" in lbl_lower:
+            has_istanbul_topic = True
+            istanbul_sources_count = len(single_topic.get("sources", []))
+
+    if has_gwadar_topic and has_karak_topic and has_istanbul_topic and istanbul_sources_count >= 2 and len(deduped_topics) == 3:
+        print("PASSED: Topic deduplication cleanly merges same-city topics and isolates disjoint-city topics.")
+        return True
+    else:
+        print(f"FAILED: Topic deduplication returned unexpected state (gwadar: {has_gwadar_topic}, karak: {has_karak_topic}, istanbul: {has_istanbul_topic}, istanbul_sources: {istanbul_sources_count})")
+        return False
+
+
 if __name__ == "__main__":
     first_test_passed = test_gwadar_versus_karak_clustering_separation()
     second_test_passed = test_country_pact_actor_conflict()
+    third_test_passed = test_casualty_nationality_cluster_merging()
+    fourth_test_passed = test_topic_deduplication_with_locality_protection()
 
-    if first_test_passed and second_test_passed:
+    if first_test_passed and second_test_passed and third_test_passed and fourth_test_passed:
         print("\nALL PRECISION CLUSTERING TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

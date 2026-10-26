@@ -8732,18 +8732,31 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                                 matched_cluster_specific_tokens = matched_cluster_specific_tokens + 1
                                 break
 
+                    # Check if cluster member shares specific locality with the topic
+                    cluster_shares_locality = False
+                    if len(effective_topic_localities_set) > 0 and len(cluster_localities) > 0:
+                        if len(effective_topic_localities_set.intersection(cluster_localities)) > 0:
+                            cluster_shares_locality = True
+
                     # Confirm authentic topic relevance for cluster member
                     # Distinct events must not chain through loose semantic links
                     has_specific_token_overlap = True
                     if len(specific_event_keywords_list) > 0 and matched_cluster_specific_tokens == 0:
                         has_specific_token_overlap = False
 
-                    cluster_member_passes = (
-                        (matched_cluster_specific_tokens >= 2 and cluster_embedding_similarity >= 0.48)
-                        or (matched_cluster_specific_tokens >= 1 and cluster_embedding_similarity >= 0.52)
-                        or (has_specific_token_overlap and cluster_embedding_similarity >= 0.55)
-                        or (cluster_embedding_similarity >= 0.62)
-                    )
+                    # Allow cluster member if similarity is high (>= 0.58), if specific locality matches (>= 0.48),
+                    # or if there is verified specific keyword overlap with appropriate similarity
+                    cluster_member_passes = False
+                    if cluster_embedding_similarity >= 0.58:
+                        cluster_member_passes = True
+                    elif cluster_shares_locality and cluster_embedding_similarity >= 0.48:
+                        cluster_member_passes = True
+                    elif matched_cluster_specific_tokens >= 2 and cluster_embedding_similarity >= 0.48:
+                        cluster_member_passes = True
+                    elif matched_cluster_specific_tokens >= 1 and cluster_embedding_similarity >= 0.52:
+                        cluster_member_passes = True
+                    elif has_specific_token_overlap and cluster_embedding_similarity >= 0.55:
+                        cluster_member_passes = True
                     if cluster_member_passes:
                         seen_source_urls_set.add(cluster_url)
                         seen_source_titles_set.add(clean_cluster_headline_lower)

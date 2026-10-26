@@ -4623,7 +4623,9 @@ SPECIFIC_LOCALITIES_GAZETTEER = [
     "tyre", "sidon", "baalbek", "latakia", "homs", "hama", "idlib", "deir ez-zor", "najran",
     "riyadh", "dammam", "jeddah", "mecca", "makkah", "medina", "madinah", "dhahran", "khobar",
     "abha", "khamis mushait", "tabuk", "taif", "jazan", "jizan", "ras tanura",
-    "kyiv", "kharkiv", "odessa", "kursk", "crimea", "donbas", "taipei"
+    "kyiv", "kharkiv", "odessa", "kursk", "crimea", "donbas", "taipei",
+    # Global Diplomatic Hubs
+    "istanbul", "munich", "geneva", "vienna", "brussels", "the hague", "singapore", "seoul", "warsaw"
 ]
 
 
@@ -6072,7 +6074,9 @@ GAZETTEER_REGIONAL_AND_WORLD_LOCALITIES = [
     "ankara", "jakarta", "manila", "greenland", "ottawa", "tripoli",
     # Saudi Arabian localities & strategic hubs
     "dammam", "jeddah", "mecca", "makkah", "medina", "madinah", "dhahran", "khobar",
-    "abha", "khamis mushait", "tabuk", "taif", "jazan", "jizan", "najran", "ras tanura"
+    "abha", "khamis mushait", "tabuk", "taif", "jazan", "jizan", "najran", "ras tanura",
+    # Global Diplomatic Hubs
+    "istanbul", "munich", "geneva", "vienna", "brussels", "the hague", "singapore", "seoul", "warsaw"
 ]
 
 GAZETTEER_ORGANIZATIONS_AND_AGENCIES = [

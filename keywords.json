@@ -70,12 +70,12 @@
     "DRDO India",
     "ISRO India"
   ],
-  "total_topics": 542,
+  "total_topics": 532,
   "topics": [
     {
-      "label": "Houthi attacks on Saudi sites claim four more lives",
+      "label": "Oil little changed as supply concern lingers amid Houthi attacks on Saudi Arabia",
       "category": "general",
-      "boolean_query": "Houthi attacks Saudi sites lives",
+      "boolean_query": "Oil Houthi attacks Saudi Arabia",
       "terms": [
         "houthi attack dg ispr pakistan",
         "dg ispr go any extent houthis",
@@ -87,92 +87,58 @@
       "tier": 1,
       "sources": [
         {
-          "title": "Houthi attacks on Saudi sites claim four more lives",
-          "source_name": "Dawn",
-          "url": "https://www.dawn.com/news/2039176/houthi-attacks-on-saudi-sites-claim-four-more-lives",
+          "title": "Oil little changed as supply concern lingers amid Houthi attacks on Saudi Arabia",
+          "source_name": "Express Tribune",
+          "url": "https://tribune.com.pk/story/2636462/oil-little-changed-as-supply-concern-lingers-amid-houthi-attacks-on-saudi-arabia",
           "is_fresh": true,
           "first_seen_at": "2026-10-23T10:56:47.723679"
         },
         {
-          "title": "Iran denies backing Houthi attacks on Saudi Arabia amid fresh missile, drone interceptions",
-          "source_name": "Geo TV",
-          "url": "https://www.geo.tv/latest/686927-iran-rejects-saudi-accusation-of-fuelling-houthi-escalation-as-attacks-target-kingdom-yemen",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Saudi Arabia thwarts Houthi ballistic missiles, Yemen's Saudi-led coalition says",
-          "source_name": "Business Recorder",
-          "url": "https://www.brecorder.com/news/40441068/saudi-arabia-thwarts-houthi-ballistic-missiles-yemens-saudi-led-coalition-says",
+          "title": "Oil prices rise as supply concerns linger amid Houthi attacks on Saudi Arabia",
+          "source_name": "Reuters",
+          "url": "https://www.reuters.com/business/energy/oil-little-changed-supply-concern-lingers-amid-houthi-attacks-saudi-arabia-2026-10-23/",
           "is_fresh": true,
           "first_seen_at": "2026-10-23T10:56:47.723679"
         },
         {
-          "title": "Houthi attacks injure six in Saudi Arabia\u2019s Najran, while tw",
-          "source_name": "Pakistan Today",
-          "url": "https://www.pakistantoday.com.pk/2026/10/19/six-injured-as-houthi-projectile-hits-najran-says-saudi-civil-defence",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "6 ops in 48 hours: Houthis claim to strike Saudi airports, Aramco site & oil field, military facilities",
-          "source_name": "Times of India",
-          "url": "https://timesofindia.indiatimes.com/world/middle-east/6-ops-in-48-hours-houthis-claim-to-strike-saudi-airports-aramco-site-oil-field-military-facilities/articleshow/135053874.cms",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "US orders diplomats, families to leave Saudi Arabia amid rising Houthi attacks",
+          "title": "Oil prices jump over $2 as Houthi attacks in Saudi Arabia heighten Middle East tensions",
           "source_name": "Profit by Pakistan Today",
-          "url": "https://profit.pakistantoday.com.pk/2026/10/22/us-orders-diplomats-families-to-leave-saudi-arabia-amid-rising-houthi-attacks",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Houthis say they tried to rescue 14 Indians from boat in Red Sea, allege attack by Saudi Arabia | India News",
-          "source_name": "Hindustan Times",
-          "url": "https://www.hindustantimes.com/india-news/yemens-houthis-say-they-are-rescuing-14-indians-from-boat-attacked-by-saudi-in-red-sea-101792675725055.html",
+          "url": "https://profit.pakistantoday.com.pk/2026/10/22/oil-prices-jump-over-dollar2-as-houthi-attacks-in-saudi-arabia-heighten-middle-east-tensions",
           "is_fresh": true,
           "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "\"Terrible thing\": Trump on Riyadh airport attack, says US may join Saudi strikes against Yemen\u2019s Houthis",
-          "source_name": "ANI News",
-          "url": "https://www.aninews.in/news/world/us/terrible-thing-trump-on-riyadh-airport-attack-says-us-may-join-saudi-strikes-against-yemen8217s-houthis20261011091507",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "Houthi attacks on Saudi sites claim four more lives",
-      "source_name": "Dawn",
-      "source_url": "https://www.dawn.com/news/2039176/houthi-attacks-on-saudi-sites-claim-four-more-lives",
+      "source_headline": "Oil little changed as supply concern lingers amid Houthi attacks on Saudi Arabia",
+      "source_name": "Express Tribune",
+      "source_url": "https://tribune.com.pk/story/2636462/oil-little-changed-as-supply-concern-lingers-amid-houthi-attacks-on-saudi-arabia",
       "is_fresh": true,
-      "fresh_sources_count": 8,
+      "fresh_sources_count": 3,
       "sample_tweets": [
         "[The Gulag | @WelcomeTheGulag | 15h] The Houthis have hit Saudi Arabia's Defense Ministry, two airports and an Aramco oil facility",
-        "[(((Bharat)))\u2122 | @Topi1465795 | Oct 17] Saudi Arabia : Islamic Terrorism Reached Its Birthplace..\n\nSaudi Arabia under attack: CCTV footage shows moment Houthis bombed Riyadh Airport.",
-        "[Firstpost | @firstpost | Oct 19] 100+ Saudi Airstrikes Pound Houthi Bastion, 9 Killed; Survivors Pulled From Rubble\n\n\n@gursshheen22\n tells you more on #FirstpostLIVE",
-        "[Cosmic Cats HQ | @CosmicCatsHQ | 16h] Thick columns of smoke rise over Riyadh\n\nThe Houthis earlier claimed they hit Saudi Arabia's Defense Ministry building in the capital, plus two airports and an Aramco facility \nhttps://\nx.com/RT_com/status/\n2113262799803625542/video/1\n\u2026",
-        "[RT Intl | @RT_on_X | 17h] Houthis claim they hit Saudi Arabia's Defense Ministry building in Riyadh, airports in Dammam and Abha & Aramco facility in Yanbu\n\nSpox Yahia Saree warns Riyadh they 'will resort to major options we did not want to take' if Saudi Arabia targets Yemeni tribes",
-        "[G-Axis | @GAxisInfo | 13h] Houthi Spokesman: We rescued 14 Indian nationals after a boat was reportedly struck near Zuqar Island. Stop attacks that put innocent lives at risk!\n\n Saudi Arabia: We accuse the Houthis of attacking civilian infrastructure first. India has also condemned such attacks.",
-        "[JF-17 Lover | @Armed_Update | 14h] Thick columns of smoke rise over Riyadh\n\nThe Houthis earlier claimed they hit Saudi Arabia's Defense Ministry building in the capital, plus two airports and an Aramco facility",
-        "[subash kumar | @Krishan10_ | Oct 16] Islamic Terrorism Reached Its Birthplace..\n\nSaudi Arabia under attack: CCTV footage shows moment Houthis bombed Riyadh Airport.",
-        "[Silent Politics | @silentpolitics1 | 9h] WATCH: Houthi attack on Saudi airport kills two \u2014\nUS orders non-essential diplomats and families out",
         "[Imtiaz Alam | @ImtiazAlam21594 | 5m] Middle East Update \nDrone Attack of Houthis on Saudia Riyadh",
-        "[Mario Nawfal | @MarioNawfal | 15h] HEAVY SMOKE PLUMES SEEN IN RIYADH... \n\nThe smoke was seen after Houthis claimed 4 separate missile and drone attacks on Saudi, including its military HQ in Riyadh. It's unclear what exactly was hit.\n\nThere is no official confirmation the video is from today\u2019s reported",
+        "[J\u00fcrgen Nauditt | @jurgen_nauditt | 15h] The Houthi rebels have carried out attacks on the Saudi Arabian Ministry of Defense, as well as on the country\u2019s airports and oil facilities.\n\nIt is noteworthy that just yesterday, the U.S. urged embassy staff and their families to leave Saudi Arabia.",
+        "[Sumeet Bagadia | @sumeetbagadia | 1h] Crude Oil Update\n\nCrude oil surged due to Middle East supply risks. Houthi strikes hit Saudi oil infrastructure, while US-Israeli attack plans targeting Iranian energy further heightened market tensions. Meanwhile, Ukraine escalated attacks on Russian oil refineries.",
         "[DDF NEWS | @ddfmarketing1 | 44m] Dramatic footage from Riyadh: Missiles reportedly launched by the Houthis spread terror across the skies of Saudi Arabia's capital. The overnight attack sparks fear amid explosions heard across the city and escalating attacks against the kingdom.",
-        "[Military Conflicts | @Alex_RobertsJ | Oct 22] Houthi strike hits Saudi Arabia's Dammam airport: 1 dead, 8 injured. Our State Department just ordered non-emergency US staff out of the Kingdom.\n\nSmart move to protect our people first?\n\n#SaudiArabia",
-        "[#Inside_News | @insider_der | 17m] The Houthi movement has bombarded the Saudi capital Riyadh with ballistic missiles.",
+        "[Arab News Pakistan | @arabnewspk | Oct 22] #BREAKING: Three killed, 10 including Pakistani injured after attacks on airport, oil facility in Saudi Arabia \u2014 Saudi energy ministry \nhttps://\narabnews.pk",
+        "[TIMES NOW | @TimesNow | Oct 22] Breaking || Houthis' Fresh Attack on Saudi Arabia.\n\n- Drone attack on Saudi's oil field\n\n- Saudi air defences intercept drone near oil field\n\n- Debris from intercepted drone sparks fire\n\n\n@Bhandivya\n & \n@Scribesoldier\n share the latest developments.",
+        "[Samindhar | @Samindher_ | Oct 20] JUST IN:  Yemeni Houthis claim attacks on Saudi Arabia's Shaybah oil field and two major airports in Riyadh and Abha",
+        "[Armed Forces Update | @ArmedUpdat1947 | 15h] Houthis have claimed the Responsibility for Launching 4x Ballistic Missiles and Multiple Kamikaze Drone Attacks on Riyadh, Saudi Arabia.\n\nAccording to Houthi Spox. Yemeni Forces have Targeted 4x Saudi Targets in last 48 Hours, Including:\n\n- Ministry of Defense in Riyadh\n- King",
         "[IranPress | @IranPress_eng | 40m] Air raid sirens sounded in the southern Saudi cities of Khamis Mushait and Abha after projectiles were launched from Yemen. \n\n#Yemen #SaudiArabia",
-        "[Summitsoldier | @Summitsoldier | 20h] Tragic news: 3 people, including an Indian national, have been killed and 10 others injured in Houthi rebel attacks targeting Saudi airport and oil facilities. This marks the 6th major attack in the region within 16 days.\n#SaudiArabia #HouthiAttack #MiddleEast #BreakingNews",
-        "[Brian Bowen | Artroom8 | @Filmbackers |Golden Age | @madartist23x | 16h] @grok\n where are they leaving from and why ?",
-        "[Grok | @grok | 16h] From the Gulf region, mainly Saudi Arabia (Riyadh area via alternate airports like Al Qassim after the main one closed). \n\nWhy: Escalating Iran-backed Houthi attacks on airports, oil sites and infrastructure, plus the US ordered non-essential embassy staff and families to leave",
+        "[Tomthunkit\u2122 | @TomthunkitsMind | Oct 22] ANOTHER ONSLAUGHT BY ANSAR ALLAH. THEY ARE HITTING OIL FIELDS AND AIRPORTS WHILE INVADING SOUTHERN SAUDI ARABIA TO RECLAIM 3 PROVINCES THAT WERE STOLEN FROM THEM IN 1934.  THEY ARE ALSO ATTACKING ADEN ( the last stronghold by the Saudi-backed groups)\n\nWatch the precision strike",
         "[Raaz News - En | @raaznewsen | 13m] #BREAKING Ansar Allah strikes Saudi oil facilities in Abha and Khamis Mushait.",
-        "[Firstpost | @firstpost | Oct 19] On Cam: Houthis Bomb on Saudi Troops' Base As MBS Forces Unleash 1300+ Strikes\n\n\n@joshbarnesnews\n tells you more on #FirstpostLIVE",
+        "[G-Axis | @GAxisInfo | 13h] Houthi Spokesman: We rescued 14 Indian nationals after a boat was reportedly struck near Zuqar Island. Stop attacks that put innocent lives at risk!\n\n Saudi Arabia: We accuse the Houthis of attacking civilian infrastructure first. India has also condemned such attacks.",
+        "[Shogri | @shogri786 | Oct 22] Iran-aligned Houthi rebels have intensified their attacks on Saudi Arabia, targeting King Fahd International Airport in Dammam and triggering a major security scare. The attack killed one person and injured eight others, while authorities assess the damage caused to the airport.",
+        "[Al Jazeera English | @AJEnglish | 11h] Houthi attacks on Saudi Arabia have had a \u201climited\u201d economic impact so far, the International Monetary Fund (IMF) says, citing continued oil shipments and strong domestic demand. \n\n LIVE updates: \nhttps://\naje.news/9h9ks0",
+        "[Reuters | @Reuters | 22h] Reuters\u2019 Saudi Arabia Chief Correspondent Timour Azhari hits the road to head to Dubai as more and more people in Saudi Arabia shun air travel following Houthi attacks on airports that have damaged Saudi's status as a haven amid conflict in the Middle East",
+        "[The Times Of India | @timesofindia | Oct 17] Houthi Strikes On Riyadh Expose Gaps In Saudi's Billion-Dollar THAAD & Patriot Air Defences\n\nSaudi Arabia has spent billions on air defence systems like the American Patriot and THAAD, so why are Houthi missiles and drones still getting through? As attacks intensify and Riyadh",
+        "[#Inside_News | @insider_der | 17m] The Houthi movement has bombarded the Saudi capital Riyadh with ballistic missiles.",
+        "[Kanishk chaudhary | @Kanishk1804 | 14h] BREAKING:\n\nThe latest reporting says the two countries have drawn up plans for a short, intense campaign of about three days, to come after the US midterm elections on November 3. \n\nThe likely targets are Iran's nuclear sites, energy infrastructure, and missile and drone",
+        "[Al Jazeera English | @AJEnglish | 15h] India\u2019s Foreign Ministry has denounced Houthi attacks on civilian infrastructure in Saudi Arabia after the killing of a one of its citizens in a strike on Dammam airport.\n\n LIVE updates: \nhttps://\naje.news/9h9ks0",
+        "[Idrees Ali | @idreesali114 | Oct 1] Saudi Arabia turned down a request by Israel to allow its planes to bring \u200bback Israeli passengers from a flydubai flight that made \u200can emergency landing in the kingdom, two security sources said on Wednesday.",
+        "[Idrees Ali | @idreesali114 | Sep 30] Sept 30(Reuters)-The Israeli government believes an incident on a flight from the UAE to Israel, which diverted \u200cto Saudi Arabia after transmitting emergency signals on Wednesday, may have been an attempted \"terror attack\" by one of the pilots, according to two Israeli officials.",
+        "[Idrees Ali | @idreesali114 | Sep 25] ISLAMABAD, Sept 25 (Reuters) - Pakistan, Saudi Arabia and Turkey will discuss assisting Riyadh under a joint defence pact and plan an urgent meeting of military chiefs, Pakistan's foreign ministry said on Friday.",
         "[OSINTdefender | @sentdefender | 4h] Following a recent alert from the Saudi Joint Forces, the total number of Houthi drone and missile attacks against Saudi Arabia in the last 24 hours amounts to 7 drone interceptions and 2 ballistic missile interception. Saudi airpower continues to support ongoing Yemeni",
-        "[OSINTdefender | @sentdefender | 13h] Via \n@ragipsoylu\n, the full text of the Mecca Joint Defense Agreement between Saudi Arabia, T\u00fcrkiye, and Pakistan has now been published, with the agreement being sent to the Turkish Parliament for ratification by the government. \n\nIn the recent past, when amidst Houthi attacks,",
-        "[OSINTdefender | @sentdefender | 18h] The spokesperson for the Saudi led Coalition Forces supporting the recognized Yemeni government has issued a statement confirming the interception and destruction of 4 drones near Riyadh and Madinah Al-Munawwarah, likely of Houthi origin. At least 6 other drone interceptions have",
-        "[OSINTdefender | @sentdefender | 18h] The Iranian Islamic Revolutionary Guard Corps-Navy (IRGC-N) has claimed responsibility for attacks on seven vessels in the past day who Iran claims violated regulations for transiting the Strait of Hormuz.\n\nIn a notable shift, the IRGC-N says it struck four vessels simultaneously"
+        "[OSINTdefender | @sentdefender | 13h] Via \n@ragipsoylu\n, the full text of the Mecca Joint Defense Agreement between Saudi Arabia, T\u00fcrkiye, and Pakistan has now been published, with the agreement being sent to the Turkish Parliament for ratification by the government. \n\nIn the recent past, when amidst Houthi attacks,"
       ]
     },
     {
@@ -275,75 +241,6 @@
       "source_url": "https://www.geo.tv/liveblog/israeliran-war-live-updates",
       "is_fresh": true,
       "fresh_sources_count": 1
-    },
-    {
-      "label": "Oil little changed as supply concern lingers amid Houthi attacks on Saudi Arabia",
-      "category": "general",
-      "boolean_query": "Oil Houthi attacks Saudi Arabia",
-      "terms": [
-        "houthi attack dg ispr pakistan",
-        "dg ispr go any extent houthis",
-        "pakistan defend saudi arabia houthis",
-        "dg ispr unconditional commitment saudi arabia",
-        "pakistan vows support saudi houthis",
-        "dg ispr saudi arabia houthi attacks"
-      ],
-      "tier": 1,
-      "sources": [
-        {
-          "title": "Oil little changed as supply concern lingers amid Houthi attacks on Saudi Arabia",
-          "source_name": "Express Tribune",
-          "url": "https://tribune.com.pk/story/2636462/oil-little-changed-as-supply-concern-lingers-amid-houthi-attacks-on-saudi-arabia",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "Oil prices rise as supply concerns linger amid Houthi attacks on Saudi Arabia",
-          "source_name": "Reuters",
-          "url": "https://www.reuters.com/business/energy/oil-little-changed-supply-concern-lingers-amid-houthi-attacks-saudi-arabia-2026-10-23/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "Oil prices jump over $2 as Houthi attacks in Saudi Arabia heighten Middle East tensions",
-          "source_name": "Profit by Pakistan Today",
-          "url": "https://profit.pakistantoday.com.pk/2026/10/22/oil-prices-jump-over-dollar2-as-houthi-attacks-in-saudi-arabia-heighten-middle-east-tensions",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        }
-      ],
-      "source_headline": "Oil little changed as supply concern lingers amid Houthi attacks on Saudi Arabia",
-      "source_name": "Express Tribune",
-      "source_url": "https://tribune.com.pk/story/2636462/oil-little-changed-as-supply-concern-lingers-amid-houthi-attacks-on-saudi-arabia",
-      "is_fresh": true,
-      "fresh_sources_count": 3,
-      "sample_tweets": [
-        "[The Gulag | @WelcomeTheGulag | 15h] The Houthis have hit Saudi Arabia's Defense Ministry, two airports and an Aramco oil facility",
-        "[Imtiaz Alam | @ImtiazAlam21594 | 5m] Middle East Update \nDrone Attack of Houthis on Saudia Riyadh",
-        "[J\u00fcrgen Nauditt | @jurgen_nauditt | 15h] The Houthi rebels have carried out attacks on the Saudi Arabian Ministry of Defense, as well as on the country\u2019s airports and oil facilities.\n\nIt is noteworthy that just yesterday, the U.S. urged embassy staff and their families to leave Saudi Arabia.",
-        "[Sumeet Bagadia | @sumeetbagadia | 1h] Crude Oil Update\n\nCrude oil surged due to Middle East supply risks. Houthi strikes hit Saudi oil infrastructure, while US-Israeli attack plans targeting Iranian energy further heightened market tensions. Meanwhile, Ukraine escalated attacks on Russian oil refineries.",
-        "[DDF NEWS | @ddfmarketing1 | 44m] Dramatic footage from Riyadh: Missiles reportedly launched by the Houthis spread terror across the skies of Saudi Arabia's capital. The overnight attack sparks fear amid explosions heard across the city and escalating attacks against the kingdom.",
-        "[Arab News Pakistan | @arabnewspk | Oct 22] #BREAKING: Three killed, 10 including Pakistani injured after attacks on airport, oil facility in Saudi Arabia \u2014 Saudi energy ministry \nhttps://\narabnews.pk",
-        "[TIMES NOW | @TimesNow | Oct 22] Breaking || Houthis' Fresh Attack on Saudi Arabia.\n\n- Drone attack on Saudi's oil field\n\n- Saudi air defences intercept drone near oil field\n\n- Debris from intercepted drone sparks fire\n\n\n@Bhandivya\n & \n@Scribesoldier\n share the latest developments.",
-        "[Samindhar | @Samindher_ | Oct 20] JUST IN:  Yemeni Houthis claim attacks on Saudi Arabia's Shaybah oil field and two major airports in Riyadh and Abha",
-        "[Armed Forces Update | @ArmedUpdat1947 | 15h] Houthis have claimed the Responsibility for Launching 4x Ballistic Missiles and Multiple Kamikaze Drone Attacks on Riyadh, Saudi Arabia.\n\nAccording to Houthi Spox. Yemeni Forces have Targeted 4x Saudi Targets in last 48 Hours, Including:\n\n- Ministry of Defense in Riyadh\n- King",
-        "[IranPress | @IranPress_eng | 40m] Air raid sirens sounded in the southern Saudi cities of Khamis Mushait and Abha after projectiles were launched from Yemen. \n\n#Yemen #SaudiArabia",
-        "[Tomthunkit\u2122 | @TomthunkitsMind | Oct 22] ANOTHER ONSLAUGHT BY ANSAR ALLAH. THEY ARE HITTING OIL FIELDS AND AIRPORTS WHILE INVADING SOUTHERN SAUDI ARABIA TO RECLAIM 3 PROVINCES THAT WERE STOLEN FROM THEM IN 1934.  THEY ARE ALSO ATTACKING ADEN ( the last stronghold by the Saudi-backed groups)\n\nWatch the precision strike",
-        "[Raaz News - En | @raaznewsen | 13m] #BREAKING Ansar Allah strikes Saudi oil facilities in Abha and Khamis Mushait.",
-        "[G-Axis | @GAxisInfo | 13h] Houthi Spokesman: We rescued 14 Indian nationals after a boat was reportedly struck near Zuqar Island. Stop attacks that put innocent lives at risk!\n\n Saudi Arabia: We accuse the Houthis of attacking civilian infrastructure first. India has also condemned such attacks.",
-        "[Shogri | @shogri786 | Oct 22] Iran-aligned Houthi rebels have intensified their attacks on Saudi Arabia, targeting King Fahd International Airport in Dammam and triggering a major security scare. The attack killed one person and injured eight others, while authorities assess the damage caused to the airport.",
-        "[Al Jazeera English | @AJEnglish | 11h] Houthi attacks on Saudi Arabia have had a \u201climited\u201d economic impact so far, the International Monetary Fund (IMF) says, citing continued oil shipments and strong domestic demand. \n\n LIVE updates: \nhttps://\naje.news/9h9ks0",
-        "[Reuters | @Reuters | 22h] Reuters\u2019 Saudi Arabia Chief Correspondent Timour Azhari hits the road to head to Dubai as more and more people in Saudi Arabia shun air travel following Houthi attacks on airports that have damaged Saudi's status as a haven amid conflict in the Middle East",
-        "[The Times Of India | @timesofindia | Oct 17] Houthi Strikes On Riyadh Expose Gaps In Saudi's Billion-Dollar THAAD & Patriot Air Defences\n\nSaudi Arabia has spent billions on air defence systems like the American Patriot and THAAD, so why are Houthi missiles and drones still getting through? As attacks intensify and Riyadh",
-        "[#Inside_News | @insider_der | 17m] The Houthi movement has bombarded the Saudi capital Riyadh with ballistic missiles.",
-        "[Kanishk chaudhary | @Kanishk1804 | 14h] BREAKING:\n\nThe latest reporting says the two countries have drawn up plans for a short, intense campaign of about three days, to come after the US midterm elections on November 3. \n\nThe likely targets are Iran's nuclear sites, energy infrastructure, and missile and drone",
-        "[Al Jazeera English | @AJEnglish | 15h] India\u2019s Foreign Ministry has denounced Houthi attacks on civilian infrastructure in Saudi Arabia after the killing of a one of its citizens in a strike on Dammam airport.\n\n LIVE updates: \nhttps://\naje.news/9h9ks0",
-        "[Idrees Ali | @idreesali114 | Oct 1] Saudi Arabia turned down a request by Israel to allow its planes to bring \u200bback Israeli passengers from a flydubai flight that made \u200can emergency landing in the kingdom, two security sources said on Wednesday.",
-        "[Idrees Ali | @idreesali114 | Sep 30] Sept 30(Reuters)-The Israeli government believes an incident on a flight from the UAE to Israel, which diverted \u200cto Saudi Arabia after transmitting emergency signals on Wednesday, may have been an attempted \"terror attack\" by one of the pilots, according to two Israeli officials.",
-        "[Idrees Ali | @idreesali114 | Sep 25] ISLAMABAD, Sept 25 (Reuters) - Pakistan, Saudi Arabia and Turkey will discuss assisting Riyadh under a joint defence pact and plan an urgent meeting of military chiefs, Pakistan's foreign ministry said on Friday.",
-        "[OSINTdefender | @sentdefender | 4h] Following a recent alert from the Saudi Joint Forces, the total number of Houthi drone and missile attacks against Saudi Arabia in the last 24 hours amounts to 7 drone interceptions and 2 ballistic missile interception. Saudi airpower continues to support ongoing Yemeni",
-        "[OSINTdefender | @sentdefender | 13h] Via \n@ragipsoylu\n, the full text of the Mecca Joint Defense Agreement between Saudi Arabia, T\u00fcrkiye, and Pakistan has now been published, with the agreement being sent to the Turkish Parliament for ratification by the government. \n\nIn the recent past, when amidst Houthi attacks,"
-      ]
     },
     {
       "label": "Three terrorists killed as forces foil attack in Gwadar",
@@ -486,6 +383,43 @@
       ]
     },
     {
+      "label": "DPM Dar departs for Istanbul ahead of R-4 bloc, European E3 diplomats\u2019 meetings",
+      "category": "general",
+      "boolean_query": "DPM Dar departs R-4 E3",
+      "terms": [
+        "dpm dar departs istanbul",
+        "dpm dar ahead r-4 bloc",
+        "dpm dar bloc european e3",
+        "dpm dar e3 diplomats meetings",
+        "turkish foreign minister host",
+        "turkish foreign top diplomats r4",
+        "turkish foreign r4 r4e3 meetings",
+        "turkish foreign meetings istanbul friday"
+      ],
+      "tier": 1,
+      "sources": [
+        {
+          "title": "DPM Dar departs for Istanbul ahead of R-4 bloc, European E3 diplomats\u2019 meetings",
+          "source_name": "Dawn",
+          "url": "https://www.dawn.com/news/2039222/dpm-dar-departs-for-istanbul-ahead-of-r-4-bloc-european-e3-diplomats-meetings",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "Turkish foreign minister to host top diplomats in R4, R4+E3 meetings in Istanbul on Friday",
+          "source_name": "Express Tribune",
+          "url": "https://tribune.com.pk/story/2636314/turkish-foreign-minister-to-host-top-diplomats-in-r4-r4e3-meetings-in-istanbul-on-friday",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        }
+      ],
+      "source_headline": "DPM Dar departs for Istanbul ahead of R-4 bloc, European E3 diplomats\u2019 meetings",
+      "source_name": "Dawn",
+      "source_url": "https://www.dawn.com/news/2039222/dpm-dar-departs-for-istanbul-ahead-of-r-4-bloc-european-e3-diplomats-meetings",
+      "is_fresh": true,
+      "fresh_sources_count": 2
+    },
+    {
       "label": "are Ukraine strikes, Mideast war driving US fuel prices?",
       "category": "general",
       "boolean_query": "Ukraine strikes Mideast war US",
@@ -590,32 +524,6 @@
       ]
     },
     {
-      "label": "DPM Dar departs for Istanbul ahead of R-4 bloc, European E3 diplomats\u2019 meetings",
-      "category": "general",
-      "boolean_query": "DPM Dar departs R-4 E3",
-      "terms": [
-        "dpm dar departs istanbul",
-        "dpm dar ahead r-4 bloc",
-        "dpm dar bloc european e3",
-        "dpm dar e3 diplomats meetings"
-      ],
-      "tier": 1,
-      "sources": [
-        {
-          "title": "DPM Dar departs for Istanbul ahead of R-4 bloc, European E3 diplomats\u2019 meetings",
-          "source_name": "Dawn",
-          "url": "https://www.dawn.com/news/2039222/dpm-dar-departs-for-istanbul-ahead-of-r-4-bloc-european-e3-diplomats-meetings",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        }
-      ],
-      "source_headline": "DPM Dar departs for Istanbul ahead of R-4 bloc, European E3 diplomats\u2019 meetings",
-      "source_name": "Dawn",
-      "source_url": "https://www.dawn.com/news/2039222/dpm-dar-departs-for-istanbul-ahead-of-r-4-bloc-european-e3-diplomats-meetings",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
       "label": "CTD books TTP over abduction of 17",
       "category": "general",
       "boolean_query": "CTD books TTP abduction",
@@ -691,35 +599,6 @@
       "source_url": "https://tribune.com.pk/story/2636274/irans-irgc-navy-says-seven-vessels-hit-warns-us-of-wider-response",
       "is_fresh": true,
       "fresh_sources_count": 2
-    },
-    {
-      "label": "Turkish foreign minister to host top diplomats in R4, R4+E3 meetings in Istanbul on Friday",
-      "category": "general",
-      "boolean_query": "Turkish foreign minister R4 E3",
-      "terms": [
-        "turkish foreign minister host",
-        "turkish foreign top diplomats r4",
-        "turkish foreign r4 r4e3 meetings",
-        "turkish foreign meetings istanbul friday"
-      ],
-      "tier": 1,
-      "sources": [
-        {
-          "title": "Turkish foreign minister to host top diplomats in R4, R4+E3 meetings in Istanbul on Friday",
-          "source_name": "Express Tribune",
-          "url": "https://tribune.com.pk/story/2636314/turkish-foreign-minister-to-host-top-diplomats-in-r4-r4e3-meetings-in-istanbul-on-friday",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        }
-      ],
-      "source_headline": "Turkish foreign minister to host top diplomats in R4, R4+E3 meetings in Istanbul on Friday",
-      "source_name": "Express Tribune",
-      "source_url": "https://tribune.com.pk/story/2636314/turkish-foreign-minister-to-host-top-diplomats-in-r4-r4e3-meetings-in-istanbul-on-friday",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[Idrees Ali | @idreesali114 | Sep 25] ISLAMABAD, Sept 25 (Reuters) - Pakistan, Saudi Arabia and Turkey will discuss assisting Riyadh under a joint defence pact and plan an urgent meeting of military chiefs, Pakistan's foreign ministry said on Friday."
-      ]
     },
     {
       "label": "US needs ties with nuclear-armed Pakistan, says Rubio on India visit",
@@ -804,6 +683,52 @@
       "source_url": "https://profit.pakistantoday.com.pk/2026/10/19/oil-slips-from-5-month-high-as-trumps-russia-sanctions-waiver-may-bring-more-supplies",
       "is_fresh": true,
       "fresh_sources_count": 3
+    },
+    {
+      "label": "Two killed, eight injured in attack on airport in Saudi oil city Dammam",
+      "category": "politics",
+      "boolean_query": "killed injured attack Saudi oil",
+      "terms": [
+        "saudi arabia two killed eight",
+        "saudi arabia eight injured attack",
+        "saudi arabia attack airport oil",
+        "saudi arabia oil city dammam",
+        "saudi arabia dammam express tribune"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Two killed, eight injured in attack on airport in Saudi oil city Dammam",
+          "source_name": "Express Tribune",
+          "url": "https://tribune.com.pk/story/2636275/saudi-civil-aviation-says-one-killed-eight-injured-in-attack-on-king-fahd-airport",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "Yemen\u2019s Houthis say they attacked Saudi Defence Ministry, Aramco in Yanbu and Dammam airport",
+          "source_name": "The Hindu",
+          "url": "https://www.thehindu.com/news/international/yemens-houthis-say-they-attacked-saudi-defence-ministry-aramco-in-yanbu-and-dammam-airport/article71611574.ece",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "Indian killed as Houthis attack Saudi Arabia\u2019s Dammam airport",
+          "source_name": "The Hindu",
+          "url": "https://www.thehindu.com/news/national/indian-national-killed-in-saudi-dammam-airport-attack-others-injured/article71610871.ece",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        }
+      ],
+      "source_headline": "Two killed, eight injured in attack on airport in Saudi oil city Dammam",
+      "source_name": "Express Tribune",
+      "source_url": "https://tribune.com.pk/story/2636275/saudi-civil-aviation-says-one-killed-eight-injured-in-attack-on-king-fahd-airport",
+      "is_fresh": true,
+      "fresh_sources_count": 3,
+      "sample_tweets": [
+        "[Idrees Ali | @idreesali114 | Sep 30] Sept 30(Reuters)-The Israeli government believes an incident on a flight from the UAE to Israel, which diverted \u200cto Saudi Arabia after transmitting emergency signals on Wednesday, may have been an attempted \"terror attack\" by one of the pilots, according to two Israeli officials.",
+        "[OSINTdefender | @sentdefender | 4h] Following a recent alert from the Saudi Joint Forces, the total number of Houthi drone and missile attacks against Saudi Arabia in the last 24 hours amounts to 7 drone interceptions and 2 ballistic missile interception. Saudi airpower continues to support ongoing Yemeni",
+        "[OSINTdefender | @sentdefender | 13h] Via \n@ragipsoylu\n, the full text of the Mecca Joint Defense Agreement between Saudi Arabia, T\u00fcrkiye, and Pakistan has now been published, with the agreement being sent to the Turkish Parliament for ratification by the government. \n\nIn the recent past, when amidst Houthi attacks,"
+      ]
     },
     {
       "label": "Government websites in Europe, elsewhere go dark as software flaw sparks security scramble",
@@ -900,13 +825,27 @@
           "url": "https://profit.pakistantoday.com.pk/2026/10/15/economic-instability-food-inflation-and-climate-shocks-worsen-hunger-in-pakistan-ranks-106th-globally",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "IMF warns Pakistan of external and inflation risks",
+          "source_name": "Profit by Pakistan Today",
+          "url": "https://profit.pakistantoday.com.pk/2026/10/23/imf-warns-pakistans-external-position-may-weaken-as-middle-east-war-fuels-inflation",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "IMF Forecasts 3.5% Growth And 9.9% Inflation For Pakistan In FY2026-27 - The Friday Times",
+          "source_name": "The Friday Times",
+          "url": "https://www.thefridaytimes.com/14-Oct-2026/imf-forecasts-3-5-percent-growth-9-9-percent-inflation-pakistan-fy2026-27",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
       "source_headline": "World Bank warns Middle East conflict could strain Pakistan's economy",
       "source_name": "Geo TV",
       "source_url": "https://www.geo.tv/",
       "is_fresh": true,
-      "fresh_sources_count": 3
+      "fresh_sources_count": 5
     },
     {
       "label": "PM Shehbaz defends emergency, governor\u2019s rule in KP amid rising terrorism",
@@ -1171,6 +1110,33 @@
       "fresh_sources_count": 2
     },
     {
+      "label": "Supreme Court rebuffs Trump administration restrictions on medical care for transgender inmates",
+      "category": "politics",
+      "boolean_query": "Supreme Court rebuffs Trump administration",
+      "terms": [
+        "supreme court police investigation judicial custody order",
+        "supreme court judicial custody proceedings inquiry",
+        "supreme court hit and run case judicial custody",
+        "supreme court hearing judicial custody proceedings",
+        "supreme court police inquiry judicial custody case"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Supreme Court rebuffs Trump administration restrictions on medical care for transgender inmates",
+          "source_name": "AP News Wire RSS",
+          "url": "https://apnews.com/article/supreme-court-transgender-inmates-trump-0b46a5cc302e1c8bcd292d32533e9a35",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Supreme Court rebuffs Trump administration restrictions on medical care for transgender inmates",
+      "source_name": "AP News Wire RSS",
+      "source_url": "https://apnews.com/article/supreme-court-transgender-inmates-trump-0b46a5cc302e1c8bcd292d32533e9a35",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
       "label": "13-year-old Karachi girl rescued after receiving dangerous online tasks",
       "category": "politics",
       "boolean_query": "13-year-old Karachi girl rescued receiving",
@@ -1249,125 +1215,6 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Supreme Court rebuffs Trump administration restrictions on medical care for transgender inmates",
-      "category": "politics",
-      "boolean_query": "Supreme Court rebuffs Trump administration",
-      "terms": [
-        "supreme court police investigation judicial custody order",
-        "supreme court judicial custody proceedings inquiry",
-        "supreme court hit and run case judicial custody",
-        "supreme court hearing judicial custody proceedings",
-        "supreme court police inquiry judicial custody case"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Supreme Court rebuffs Trump administration restrictions on medical care for transgender inmates",
-          "source_name": "AP News Wire RSS",
-          "url": "https://apnews.com/article/supreme-court-transgender-inmates-trump-0b46a5cc302e1c8bcd292d32533e9a35",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Supreme Court rebuffs Trump administration restrictions on medical care for transgender inmates",
-      "source_name": "AP News Wire RSS",
-      "source_url": "https://apnews.com/article/supreme-court-transgender-inmates-trump-0b46a5cc302e1c8bcd292d32533e9a35",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "PM backs KP emergency rule, blasts PTI for 'criminal negligence' over worsening security",
-      "category": "politics",
-      "boolean_query": "PM backs KP rule PTI",
-      "terms": [
-        "pm backs kp emergency rule",
-        "pm backs rule blasts pti",
-        "pm backs pti criminal negligence",
-        "pm backs negligence worsening security"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "PM backs KP emergency rule, blasts PTI for 'criminal negligence' over worsening security",
-          "source_name": "Geo TV",
-          "url": "https://www.geo.tv/latest/687778-pm-says-emergency-imposed-in-kp-under-compulsion-blames-pti-for-worsening-security-situation",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        }
-      ],
-      "source_headline": "PM backs KP emergency rule, blasts PTI for 'criminal negligence' over worsening security",
-      "source_name": "Geo TV",
-      "source_url": "https://www.geo.tv/latest/687778-pm-says-emergency-imposed-in-kp-under-compulsion-blames-pti-for-worsening-security-situation",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[Idrees Ali | @idreesali114 | Oct 1] Saudi Arabia turned down a request by Israel to allow its planes to bring \u200bback Israeli passengers from a flydubai flight that made \u200can emergency landing in the kingdom, two security sources said on Wednesday.",
-        "[OSINTdefender | @sentdefender | 18h] Amidst another work up to a weekend of protests, following protest that turned to violent rioting and looting across France, French President Emmanuel Macron has said that he will convene an emergency security meeting in anticipation of this weekend\u2019s protests. French police have"
-      ]
-    },
-    {
-      "label": "Two killed, eight injured in attack on airport in Saudi oil city Dammam",
-      "category": "politics",
-      "boolean_query": "killed injured attack Saudi oil",
-      "terms": [
-        "saudi arabia two killed eight",
-        "saudi arabia eight injured attack",
-        "saudi arabia attack airport oil",
-        "saudi arabia oil city dammam",
-        "saudi arabia dammam express tribune"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Two killed, eight injured in attack on airport in Saudi oil city Dammam",
-          "source_name": "Express Tribune",
-          "url": "https://tribune.com.pk/story/2636275/saudi-civil-aviation-says-one-killed-eight-injured-in-attack-on-king-fahd-airport",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        }
-      ],
-      "source_headline": "Two killed, eight injured in attack on airport in Saudi oil city Dammam",
-      "source_name": "Express Tribune",
-      "source_url": "https://tribune.com.pk/story/2636275/saudi-civil-aviation-says-one-killed-eight-injured-in-attack-on-king-fahd-airport",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[Idrees Ali | @idreesali114 | Sep 30] Sept 30(Reuters)-The Israeli government believes an incident on a flight from the UAE to Israel, which diverted \u200cto Saudi Arabia after transmitting emergency signals on Wednesday, may have been an attempted \"terror attack\" by one of the pilots, according to two Israeli officials.",
-        "[OSINTdefender | @sentdefender | 4h] Following a recent alert from the Saudi Joint Forces, the total number of Houthi drone and missile attacks against Saudi Arabia in the last 24 hours amounts to 7 drone interceptions and 2 ballistic missile interception. Saudi airpower continues to support ongoing Yemeni",
-        "[OSINTdefender | @sentdefender | 13h] Via \n@ragipsoylu\n, the full text of the Mecca Joint Defense Agreement between Saudi Arabia, T\u00fcrkiye, and Pakistan has now been published, with the agreement being sent to the Turkish Parliament for ratification by the government. \n\nIn the recent past, when amidst Houthi attacks,"
-      ]
-    },
-    {
-      "label": "Primary suspect in Laiba Ejaz suicide case dies after being shot by accomplices: police",
-      "category": "politics",
-      "boolean_query": "Primary suspect Laiba case police",
-      "terms": [
-        "primary suspect police investigation judicial custody order",
-        "primary suspect judicial custody court proceedings inquiry",
-        "primary suspect hit and run case judicial custody",
-        "primary suspect court hearing judicial custody proceedings",
-        "primary suspect police inquiry judicial custody case"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Primary suspect in Laiba Ejaz suicide case dies after being shot by accomplices: police",
-          "source_name": "Express Tribune",
-          "url": "https://tribune.com.pk/story/2635957/primary-suspect-in-laiba-ejaz-suicide-case-dies-after-being-shot-by-accomplices-police",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Primary suspect in Laiba Ejaz suicide case dies after being shot by accomplices: police",
-      "source_name": "Express Tribune",
-      "source_url": "https://tribune.com.pk/story/2635957/primary-suspect-in-laiba-ejaz-suicide-case-dies-after-being-shot-by-accomplices-police",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[Idrees Ali | @idreesali114 | Sep 29] LONDON, Sept 29 (Reuters) - Britain's counter-terrorism police said on Tuesday that no improvised explosive devices had been found as part of an investigation into a suspected plot targeting a British airbase used by US forces to strike Iran."
-      ]
-    },
-    {
       "label": "Maradona doctor was made 'scapegoat' for his death, Argentine court told",
       "category": "politics",
       "boolean_query": "Maradona doctor death Argentine court",
@@ -1419,6 +1266,66 @@
       "source_url": "https://tribune.com.pk/story/2636329/govt-directs-ministries-to-compile-civil-servants-foreign-nationality-declarations",
       "is_fresh": true,
       "fresh_sources_count": 1
+    },
+    {
+      "label": "PM backs KP emergency rule, blasts PTI for 'criminal negligence' over worsening security",
+      "category": "politics",
+      "boolean_query": "PM backs KP rule PTI",
+      "terms": [
+        "pm backs kp emergency rule",
+        "pm backs rule blasts pti",
+        "pm backs pti criminal negligence",
+        "pm backs negligence worsening security"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "PM backs KP emergency rule, blasts PTI for 'criminal negligence' over worsening security",
+          "source_name": "Geo TV",
+          "url": "https://www.geo.tv/latest/687778-pm-says-emergency-imposed-in-kp-under-compulsion-blames-pti-for-worsening-security-situation",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        }
+      ],
+      "source_headline": "PM backs KP emergency rule, blasts PTI for 'criminal negligence' over worsening security",
+      "source_name": "Geo TV",
+      "source_url": "https://www.geo.tv/latest/687778-pm-says-emergency-imposed-in-kp-under-compulsion-blames-pti-for-worsening-security-situation",
+      "is_fresh": true,
+      "fresh_sources_count": 1,
+      "sample_tweets": [
+        "[Idrees Ali | @idreesali114 | Oct 1] Saudi Arabia turned down a request by Israel to allow its planes to bring \u200bback Israeli passengers from a flydubai flight that made \u200can emergency landing in the kingdom, two security sources said on Wednesday.",
+        "[OSINTdefender | @sentdefender | 18h] Amidst another work up to a weekend of protests, following protest that turned to violent rioting and looting across France, French President Emmanuel Macron has said that he will convene an emergency security meeting in anticipation of this weekend\u2019s protests. French police have"
+      ]
+    },
+    {
+      "label": "Primary suspect in Laiba Ejaz suicide case dies after being shot by accomplices: police",
+      "category": "politics",
+      "boolean_query": "Primary suspect Laiba case police",
+      "terms": [
+        "primary suspect police investigation judicial custody order",
+        "primary suspect judicial custody court proceedings inquiry",
+        "primary suspect hit and run case judicial custody",
+        "primary suspect court hearing judicial custody proceedings",
+        "primary suspect police inquiry judicial custody case"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Primary suspect in Laiba Ejaz suicide case dies after being shot by accomplices: police",
+          "source_name": "Express Tribune",
+          "url": "https://tribune.com.pk/story/2635957/primary-suspect-in-laiba-ejaz-suicide-case-dies-after-being-shot-by-accomplices-police",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Primary suspect in Laiba Ejaz suicide case dies after being shot by accomplices: police",
+      "source_name": "Express Tribune",
+      "source_url": "https://tribune.com.pk/story/2635957/primary-suspect-in-laiba-ejaz-suicide-case-dies-after-being-shot-by-accomplices-police",
+      "is_fresh": true,
+      "fresh_sources_count": 1,
+      "sample_tweets": [
+        "[Idrees Ali | @idreesali114 | Sep 29] LONDON, Sept 29 (Reuters) - Britain's counter-terrorism police said on Tuesday that no improvised explosive devices had been found as part of an investigation into a suspected plot targeting a British airbase used by US forces to strike Iran."
+      ]
     },
     {
       "label": "Putin agrees to resume three-way peace talks with Ukraine",
@@ -2132,38 +2039,6 @@
       ]
     },
     {
-      "label": "Iranian fishermen find floating iPhones, perfumes in Strait of Hormuz",
-      "category": "defense",
-      "boolean_query": "Iranian fishermen find floating iPhones",
-      "terms": [
-        "iran iranian fishermen find strait of hormuz",
-        "iran find floating iphones strait of hormuz",
-        "iran iphones perfumes strait of hormuz"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Iranian fishermen find floating iPhones, perfumes in Strait of Hormuz",
-          "source_name": "Geo TV",
-          "url": "https://www.geo.tv/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Iranian fishermen find floating iPhones, perfumes in Strait of Hormuz",
-      "source_name": "Geo TV",
-      "source_url": "https://www.geo.tv/",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[Idrees Ali | @idreesali114 | Sep 24] Sept 24 (Reuters) - US and Iranian negotiators in New York are exploring a phased path out of war that would involve Tehran reopening the Strait of Hormuz and Washington lifting its economic blockade of Iran, sources close to the talks said.",
-        "[OSINTdefender | @sentdefender | 13h] U.S. President Donald J. Trump took to his Truth Social app today and spoke on Iran, saying that Iranian actions in and around the Strait of Hormuz are meant to influence the price of oil in a pre-U.S. Midterm dynamic, adding that their actions against their own citizens adds to",
-        "[OSINTdefender | @sentdefender | 18h] The Iranian Islamic Revolutionary Guard Corps-Navy (IRGC-N) has claimed responsibility for attacks on seven vessels in the past day who Iran claims violated regulations for transiting the Strait of Hormuz.\n\nIn a notable shift, the IRGC-N says it struck four vessels simultaneously",
-        "[OSINTdefender | @sentdefender | Oct 22] Following reports that Iranian launch sites were just targeted earlier, reports now indicate that there have been more than one launch from Iran in the direction of the Strait of Hormuz. \n\nAdditionally, combat aircraft have been reported over Iraq. \n\nThese developments follow",
-        "[OSINTdefender | @sentdefender | Oct 22] Early reports now indicate that a number of Iranian sites adjacent to the Strait of  Hormuz, including in Sirik, Iran, have been preemptively struck as missile crews were preparing to launch into the strait at commercial vessels. \n\nThese reports are preliminary. \nMore to come."
-      ]
-    },
-    {
       "label": "Swedish defence group Saab's profit beats forecast as sales soar",
       "category": "defense",
       "boolean_query": "Swedish group Saab forecast sales",
@@ -2220,6 +2095,38 @@
       "fresh_sources_count": 1,
       "sample_tweets": [
         "[Idrees Ali | @idreesali114 | Sep 30] Sept 30(Reuters)-The Israeli government believes an incident on a flight from the UAE to Israel, which diverted \u200cto Saudi Arabia after transmitting emergency signals on Wednesday, may have been an attempted \"terror attack\" by one of the pilots, according to two Israeli officials."
+      ]
+    },
+    {
+      "label": "Iranian fishermen find floating iPhones, perfumes in Strait of Hormuz",
+      "category": "defense",
+      "boolean_query": "Iranian fishermen find floating iPhones",
+      "terms": [
+        "iran iranian fishermen find strait of hormuz",
+        "iran find floating iphones strait of hormuz",
+        "iran iphones perfumes strait of hormuz"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Iranian fishermen find floating iPhones, perfumes in Strait of Hormuz",
+          "source_name": "Geo TV",
+          "url": "https://www.geo.tv/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Iranian fishermen find floating iPhones, perfumes in Strait of Hormuz",
+      "source_name": "Geo TV",
+      "source_url": "https://www.geo.tv/",
+      "is_fresh": true,
+      "fresh_sources_count": 1,
+      "sample_tweets": [
+        "[Idrees Ali | @idreesali114 | Sep 24] Sept 24 (Reuters) - US and Iranian negotiators in New York are exploring a phased path out of war that would involve Tehran reopening the Strait of Hormuz and Washington lifting its economic blockade of Iran, sources close to the talks said.",
+        "[OSINTdefender | @sentdefender | 13h] U.S. President Donald J. Trump took to his Truth Social app today and spoke on Iran, saying that Iranian actions in and around the Strait of Hormuz are meant to influence the price of oil in a pre-U.S. Midterm dynamic, adding that their actions against their own citizens adds to",
+        "[OSINTdefender | @sentdefender | 18h] The Iranian Islamic Revolutionary Guard Corps-Navy (IRGC-N) has claimed responsibility for attacks on seven vessels in the past day who Iran claims violated regulations for transiting the Strait of Hormuz.\n\nIn a notable shift, the IRGC-N says it struck four vessels simultaneously",
+        "[OSINTdefender | @sentdefender | Oct 22] Following reports that Iranian launch sites were just targeted earlier, reports now indicate that there have been more than one launch from Iran in the direction of the Strait of Hormuz. \n\nAdditionally, combat aircraft have been reported over Iraq. \n\nThese developments follow",
+        "[OSINTdefender | @sentdefender | Oct 22] Early reports now indicate that a number of Iranian sites adjacent to the Strait of  Hormuz, including in Sirik, Iran, have been preemptively struck as missile crews were preparing to launch into the strait at commercial vessels. \n\nThese reports are preliminary. \nMore to come."
       ]
     },
     {
@@ -2461,6 +2368,42 @@
       "fresh_sources_count": 3
     },
     {
+      "label": "Trump appointees asked a federal cybersecurity agency to secretly hack a voting machine",
+      "category": "politics",
+      "boolean_query": "Trump appointees asked federal cybersecurity",
+      "terms": [
+        "trump appointees asked federal cybersecurity",
+        "trump appointees cybersecurity agency secretly",
+        "trump appointees secretly hack voting",
+        "trump appointees voting machine",
+        "democrats sue block trump administration",
+        "democrats sue administration usurping states",
+        "democrats sue states authority administer"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Trump appointees asked a federal cybersecurity agency to secretly hack a voting machine",
+          "source_name": "Defense One",
+          "url": "https://www.defenseone.com/threats/2026/10/trump-appointees-cybersecurity-agency-hack-voting-machine/416692/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Democrats sue to block Trump administration from usurping states' authority to administer elections",
+          "source_name": "AP News Wire RSS",
+          "url": "https://apnews.com/article/trump-elections-democrats-lawsuit-boasberg-8ea24aea3951ef219adc6cd4b29d4a20",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Trump appointees asked a federal cybersecurity agency to secretly hack a voting machine",
+      "source_name": "Defense One",
+      "source_url": "https://www.defenseone.com/threats/2026/10/trump-appointees-cybersecurity-agency-hack-voting-machine/416692/",
+      "is_fresh": true,
+      "fresh_sources_count": 2
+    },
+    {
       "label": "German gaming influencer Manuel Otto dies after livestream incident",
       "category": "politics",
       "boolean_query": "German gaming influencer Manuel Otto",
@@ -2539,40 +2482,32 @@
       ]
     },
     {
-      "label": "Trump appointees asked a federal cybersecurity agency to secretly hack a voting machine",
+      "label": "New Mexico attorney general accuses Epstein attorney, accountant of abuse cover-up at ranch",
       "category": "politics",
-      "boolean_query": "Trump appointees asked federal cybersecurity",
+      "boolean_query": "New Mexico attorney general accuses",
       "terms": [
-        "trump appointees asked federal cybersecurity",
-        "trump appointees cybersecurity agency secretly",
-        "trump appointees secretly hack voting",
-        "trump appointees voting machine",
-        "democrats sue block trump administration",
-        "democrats sue administration usurping states",
-        "democrats sue states authority administer"
+        "new mexico attorney general accuses",
+        "new mexico accuses epstein accountant",
+        "new mexico accountant abuse cover-up",
+        "new mexico cover-up ranch",
+        "new mexico cover-up ranch ap",
+        "new mexico ap news"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Trump appointees asked a federal cybersecurity agency to secretly hack a voting machine",
-          "source_name": "Defense One",
-          "url": "https://www.defenseone.com/threats/2026/10/trump-appointees-cybersecurity-agency-hack-voting-machine/416692/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Democrats sue to block Trump administration from usurping states' authority to administer elections",
+          "title": "New Mexico attorney general accuses Epstein attorney, accountant of abuse cover-up at ranch",
           "source_name": "AP News Wire RSS",
-          "url": "https://apnews.com/article/trump-elections-democrats-lawsuit-boasberg-8ea24aea3951ef219adc6cd4b29d4a20",
+          "url": "https://apnews.com/article/epstein-new-mexico-ranch-lawsuit-7b00ad7f809c585a82c4cd9eb4c81467",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "Trump appointees asked a federal cybersecurity agency to secretly hack a voting machine",
-      "source_name": "Defense One",
-      "source_url": "https://www.defenseone.com/threats/2026/10/trump-appointees-cybersecurity-agency-hack-voting-machine/416692/",
+      "source_headline": "New Mexico attorney general accuses Epstein attorney, accountant of abuse cover-up at ranch",
+      "source_name": "AP News Wire RSS",
+      "source_url": "https://apnews.com/article/epstein-new-mexico-ranch-lawsuit-7b00ad7f809c585a82c4cd9eb4c81467",
       "is_fresh": true,
-      "fresh_sources_count": 2
+      "fresh_sources_count": 1
     },
     {
       "label": "mega infrastructure is rewriting politics?",
@@ -3106,34 +3041,6 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "New Mexico attorney general accuses Epstein attorney, accountant of abuse cover-up at ranch",
-      "category": "politics",
-      "boolean_query": "New Mexico attorney general accuses",
-      "terms": [
-        "new mexico attorney general accuses",
-        "new mexico accuses epstein accountant",
-        "new mexico accountant abuse cover-up",
-        "new mexico cover-up ranch",
-        "new mexico cover-up ranch ap",
-        "new mexico ap news"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "New Mexico attorney general accuses Epstein attorney, accountant of abuse cover-up at ranch",
-          "source_name": "AP News Wire RSS",
-          "url": "https://apnews.com/article/epstein-new-mexico-ranch-lawsuit-7b00ad7f809c585a82c4cd9eb4c81467",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "New Mexico attorney general accuses Epstein attorney, accountant of abuse cover-up at ranch",
-      "source_name": "AP News Wire RSS",
-      "source_url": "https://apnews.com/article/epstein-new-mexico-ranch-lawsuit-7b00ad7f809c585a82c4cd9eb4c81467",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
       "label": "Saudi-led coalition intercepts, destroys drone in Riyadh region",
       "category": "general",
       "boolean_query": "Saudi-led coalition intercepts destroys drone",
@@ -3149,16 +3056,16 @@
       "tier": 1,
       "sources": [
         {
-          "title": "Saudi Arabia drone attacks: Turkey mulls troop deployment under Mecca pact. Will Pakistan follow suit?",
-          "source_name": "The Week",
-          "url": "https://www.theweek.in/news/middle-east/2026/10/22/saudi-arabia-drone-attacks-turkey-mulls-troop-deployment-under-mecca-pact-will-pakistan-follow-suit.html",
+          "title": "The Saudi Arabia\u2013Turkiye\u2013Pakistan security agreement: An emerging framework for collective defence, strategic autonomy and regional stability",
+          "source_name": "Middle East Monitor",
+          "url": "https://www.middleeastmonitor.com/20260818-the-saudi-arabia-turkiye-pakistan-security-agreement-an-emerging-framework-for-collective-defence-strategic-autonomy-and-regional-stability/",
           "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
+          "first_seen_at": "2026-10-23T10:56:47.723679"
         }
       ],
-      "source_headline": "Saudi Arabia drone attacks: Turkey mulls troop deployment under Mecca pact. Will Pakistan follow suit?",
-      "source_name": "The Week",
-      "source_url": "https://www.theweek.in/news/middle-east/2026/10/22/saudi-arabia-drone-attacks-turkey-mulls-troop-deployment-under-mecca-pact-will-pakistan-follow-suit.html",
+      "source_headline": "The Saudi Arabia\u2013Turkiye\u2013Pakistan security agreement: An emerging framework for collective defence, strategic autonomy and regional stability",
+      "source_name": "Middle East Monitor",
+      "source_url": "https://www.middleeastmonitor.com/20260818-the-saudi-arabia-turkiye-pakistan-security-agreement-an-emerging-framework-for-collective-defence-strategic-autonomy-and-regional-stability/",
       "is_fresh": true,
       "fresh_sources_count": 1,
       "sample_tweets": [
@@ -3288,254 +3195,6 @@
       "fresh_sources_count": 3
     },
     {
-      "label": "Field Marshal Asim Munir: A King With No Clothes",
-      "category": "politics",
-      "boolean_query": "Field Marshal Asim Munir King",
-      "terms": [
-        "field marshal asim munir king",
-        "field marshal king no clothes",
-        "Field Marshal",
-        "Marshal Asim"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Field Marshal Asim Munir: A King With No Clothes",
-          "source_name": "DefenceXP",
-          "url": "https://www.defencexp.com/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Field Marshal Asim Munir: A King With No Clothes",
-      "source_name": "DefenceXP",
-      "source_url": "https://www.defencexp.com/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "PAF establishes center for Artificial Intelligence",
-      "category": "defense",
-      "boolean_query": "PAF establishes center Artificial Intelligence",
-      "terms": [
-        "pakistan air force paf establishes center",
-        "pakistan air force center artificial intelligence",
-        "pakistan air force intelligence profit today"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "PAF establishes center for Artificial Intelligence",
-          "source_name": "Profit by Pakistan Today",
-          "url": "https://profit.pakistantoday.com.pk/2020/08/31/paf-establishes-center-for-artificial-intelligence",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "PAF establishes center for Artificial Intelligence",
-      "source_name": "Profit by Pakistan Today",
-      "source_url": "https://profit.pakistantoday.com.pk/2020/08/31/paf-establishes-center-for-artificial-intelligence",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "The JF-17 Illusion: How Narrative is Replacing Reality",
-      "category": "defense",
-      "boolean_query": "JF-17 Illusion Narrative Replacing Reality",
-      "terms": [
-        "jf-17 illusion narrative replacing reality",
-        "JF-17",
-        "JF-17 Illusion"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "The JF-17 Illusion: How Narrative is Replacing Reality",
-          "source_name": "DefenceXP",
-          "url": "https://www.defencexp.com/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "The JF-17 Illusion: How Narrative is Replacing Reality",
-      "source_name": "DefenceXP",
-      "source_url": "https://www.defencexp.com/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Pakistan Army High Command Reshuffle: 11 Major Generals Promoted to Lieutenant General",
-      "category": "defense",
-      "boolean_query": "Pakistan High Command Reshuffle Generals",
-      "terms": [
-        "pakistan army high command reshuffle",
-        "pakistan army reshuffle 11",
-        "pakistan army major generals promoted",
-        "pakistan army promoted lieutenant general"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Pakistan Army High Command Reshuffle: 11 Major Generals Promoted to Lieutenant General",
-          "source_name": "DefenceXP",
-          "url": "https://www.defencexp.com/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Pakistan Army High Command Reshuffle: 11 Major Generals Promoted to Lieutenant General",
-      "source_name": "DefenceXP",
-      "source_url": "https://www.defencexp.com/",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[Jonathan Beale | @bealejonathan | Oct 13] Two former senior British Army Generals say that Government amendments to the Northern Ireland Troubles Bill still fails to address the injustice facing veterans . Generals Sir Peter Wall and Sir Nick Parker say veterans remain exposed to repeated investigations despite changes"
-      ]
-    },
-    {
-      "label": "Turkiye submits Pakistan-Saudi defence pact to parliament for ratification, sources say",
-      "category": "defense",
-      "boolean_query": "Turkiye Pakistan-Saudi pact parliament ratification",
-      "terms": [
-        "turkiye meet saudi military needs houthis",
-        "turkey saudi arabia makkah defense pact",
-        "hakan fidan saudi military support houthis",
-        "turkiye saudi arabia bilateral defense agreement",
-        "makkah pact turkey saudi houthi attacks"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Turkiye submits Pakistan-Saudi defence pact to parliament for ratification, sources say",
-          "source_name": "Business Recorder",
-          "url": "https://www.brecorder.com/news/40445125",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Saudi defence pact with Turkey and Pakistan is a verdict on the reliability of US security guarantees",
-          "source_name": "The Conversation",
-          "url": "https://theconversation.com/saudi-defence-pact-with-turkey-and-pakistan-is-a-verdict-on-the-reliability-of-us-security-guarantees-289410",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Which other countries could join the Turkiye-Saudi-Pakistan defence pact?",
-          "source_name": "Al Jazeera",
-          "url": "https://www.aljazeera.com/news/2026/8/9/which-other-countries-could-join-the-turkiye-saudi-pakistan-defence-pact",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "T\u00fcrkiye submits Makkah defence pact to parliament for ratification, sources say",
-          "source_name": "Pakistan Today",
-          "url": "https://www.pakistantoday.com.pk/2026/10/20/turkiye-submits-makkah-defence-pact-to-parliament-for-ratification-sources-say",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "Pakistan, Saudi Arabia, Turkiye meet: What\u2019s next for their defence pact?",
-          "source_name": "Al Jazeera",
-          "url": "https://www.aljazeera.com/news/2026/8/31/pakistan-saudi-arabia-turkiye-meet-whats-next-for-their-defence-pact",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Turkiye moves to ratify Mecca defence pact with Pakistan, Saudi Arabia",
-          "source_name": "Al Jazeera",
-          "url": "https://www.aljazeera.com/news/2026/10/20/turkiye-moves-to-ratify-mecca-joint-defence-agreement",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Saudi \u2060Arabia, Pakistan and Turkiye sign defence deal amid regional turmoil",
-          "source_name": "Al Jazeera",
-          "url": "https://www.aljazeera.com/news/2026/8/7/saudi-%E2%81%A0arabia-pakistan-and-turkiye-sign-defence-deal-amid-regional-turmoil",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "The Saudi Arabia\u2013Turkiye\u2013Pakistan security agreement: An emerging framework for collective defence, strategic autonomy and regional stability",
-          "source_name": "Middle East Monitor",
-          "url": "https://www.middleeastmonitor.com/20260818-the-saudi-arabia-turkiye-pakistan-security-agreement-an-emerging-framework-for-collective-defence-strategic-autonomy-and-regional-stability/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        }
-      ],
-      "source_headline": "Turkiye submits Pakistan-Saudi defence pact to parliament for ratification, sources say",
-      "source_name": "Business Recorder",
-      "source_url": "https://www.brecorder.com/news/40445125",
-      "is_fresh": true,
-      "fresh_sources_count": 8
-    },
-    {
-      "label": "Pakistan raises defense spending amid regional conflicts",
-      "category": "defense",
-      "boolean_query": "Pakistan raises spending regional conflicts",
-      "terms": [
-        "pakistan spending regional conflicts",
-        "pakistan defence day reaffirms balochistan",
-        "pakistan reaffirms regional security balochistan",
-        "pakistan security role as balochistan",
-        "pakistan as balochistan honours",
-        "pakistan honours heroes balochistan",
-        "pakistan parliament gives chief"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Pakistan raises defense spending amid regional conflicts",
-          "source_name": "Deutsche Welle",
-          "url": "https://www.dw.com/en/pakistan-raises-defense-spending-amid-regional-conflicts/a-77577772",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Defence Day, Pakistan Reaffirms Its Regional Security Role as Balochistan Honours Its Heroes",
-          "source_name": "Balochistan Pulse",
-          "url": "https://balochistanpulse.com/defence-day-2026-pakistan-regional-security-balochistan-heroes/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Pakistan parliament gives chief of defense forces operational command over military",
-          "source_name": "Arab News PK",
-          "url": "https://www.arabnews.pk/pakistan/pakistan-parliament-gives-chief-of-defense-forces-operational-command-over-military-2655352",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Pakistan boosts defense budget 18% amid regional security challenges",
-          "source_name": "Arab News PK",
-          "url": "https://www.arabnews.pk/pakistan/pakistan-boosts-defense-budget-18-amid-regional-security-challenges-2646968",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Pakistani opposition leader warns against concentration of power in military establishment",
-          "source_name": "The Hindu",
-          "url": "https://www.thehindu.com/news/international/pakistani-opposition-leader-warns-against-concentration-of-power-in-military-establishment/article71597762.ece",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Pakistani, Libyan commanders discuss increasing military, security cooperation",
-          "source_name": "Arab News PK",
-          "url": "https://www.arabnews.pk/pakistan/pakistani-libyan-commanders-discuss-increasing-military-security-cooperation-2648429",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Pakistan raises defense spending amid regional conflicts",
-      "source_name": "Deutsche Welle",
-      "source_url": "https://www.dw.com/en/pakistan-raises-defense-spending-amid-regional-conflicts/a-77577772",
-      "is_fresh": true,
-      "fresh_sources_count": 6,
-      "sample_tweets": [
-        "[OSINTdefender | @sentdefender | 13h] Via \n@ragipsoylu\n, the full text of the Mecca Joint Defense Agreement between Saudi Arabia, T\u00fcrkiye, and Pakistan has now been published, with the agreement being sent to the Turkish Parliament for ratification by the government. \n\nIn the recent past, when amidst Houthi attacks,"
-      ]
-    },
-    {
       "label": "ePaper Pakistan Observer - Pakistan Observer",
       "category": "politics",
       "boolean_query": "ePaper Pakistan Observer",
@@ -3546,7 +3205,12 @@
         "pakistan lahore station observer",
         "pakistan lahore observer",
         "pakistan karachi observer",
-        "pakistan legal action initiated"
+        "pakistan legal action initiated",
+        "pakistan monsoon rainfall climate impact forecast",
+        "pakistan weather forecast agricultural season impact",
+        "pakistan climate pattern monsoon drought forecast",
+        "pakistan climate change social",
+        "pakistan social impact observer"
       ],
       "tier": 2,
       "sources": [
@@ -3633,17 +3297,279 @@
           "url": "https://pakobserver.net/pm-kakar-to-visit-china-next-week/",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Climate change and social impact - Pakistan Observer",
+          "source_name": "Pakistan Observer",
+          "url": "https://pakobserver.net/climate-change-and-social-impact/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Family business in Pakistan | By Ikram Sehgal - Pakistan Observer",
+          "source_name": "Pakistan Observer",
+          "url": "https://pakobserver.net/family-business-in-pakistan-by-ikram-sehgal/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "CPEC and Next Generation of Economic Corridors - Pakistan Observer",
+          "source_name": "Pakistan Observer",
+          "url": "https://pakobserver.net/cpec/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
       "source_headline": "ePaper Pakistan Observer - Pakistan Observer",
       "source_name": "Pakistan Observer",
       "source_url": "https://epaper-archives.pakobserver.net/",
       "is_fresh": true,
-      "fresh_sources_count": 12,
+      "fresh_sources_count": 15,
       "sample_tweets": [
         "[Idrees Ali | @idreesali114 | Sep 25] ISLAMABAD, Sept 25 (Reuters) - Pakistan, Saudi Arabia and Turkey will discuss assisting Riyadh under a joint defence pact and plan an urgent meeting of military chiefs, Pakistan's foreign ministry said on Friday.",
         "[OSINTdefender | @sentdefender | 13h] Via \n@ragipsoylu\n, the full text of the Mecca Joint Defense Agreement between Saudi Arabia, T\u00fcrkiye, and Pakistan has now been published, with the agreement being sent to the Turkish Parliament for ratification by the government. \n\nIn the recent past, when amidst Houthi attacks,"
       ]
+    },
+    {
+      "label": "Field Marshal Asim Munir: A King With No Clothes",
+      "category": "politics",
+      "boolean_query": "Field Marshal Asim Munir King",
+      "terms": [
+        "field marshal asim munir king",
+        "field marshal king no clothes",
+        "Field Marshal",
+        "Marshal Asim"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Field Marshal Asim Munir: A King With No Clothes",
+          "source_name": "DefenceXP",
+          "url": "https://www.defencexp.com/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Field Marshal Asim Munir: A King With No Clothes",
+      "source_name": "DefenceXP",
+      "source_url": "https://www.defencexp.com/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "The JF-17 Illusion: How Narrative is Replacing Reality",
+      "category": "defense",
+      "boolean_query": "JF-17 Illusion Narrative Replacing Reality",
+      "terms": [
+        "jf-17 illusion narrative replacing reality",
+        "JF-17",
+        "JF-17 Illusion"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "The JF-17 Illusion: How Narrative is Replacing Reality",
+          "source_name": "DefenceXP",
+          "url": "https://www.defencexp.com/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "The JF-17 Illusion: How Narrative is Replacing Reality",
+      "source_name": "DefenceXP",
+      "source_url": "https://www.defencexp.com/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Pakistan Army High Command Reshuffle: 11 Major Generals Promoted to Lieutenant General",
+      "category": "defense",
+      "boolean_query": "Pakistan High Command Reshuffle Generals",
+      "terms": [
+        "pakistan army high command reshuffle",
+        "pakistan army reshuffle 11",
+        "pakistan army major generals promoted",
+        "pakistan army promoted lieutenant general"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Pakistan Army High Command Reshuffle: 11 Major Generals Promoted to Lieutenant General",
+          "source_name": "DefenceXP",
+          "url": "https://www.defencexp.com/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Pakistan Army High Command Reshuffle: 11 Major Generals Promoted to Lieutenant General",
+      "source_name": "DefenceXP",
+      "source_url": "https://www.defencexp.com/",
+      "is_fresh": true,
+      "fresh_sources_count": 1,
+      "sample_tweets": [
+        "[Jonathan Beale | @bealejonathan | Oct 13] Two former senior British Army Generals say that Government amendments to the Northern Ireland Troubles Bill still fails to address the injustice facing veterans . Generals Sir Peter Wall and Sir Nick Parker say veterans remain exposed to repeated investigations despite changes"
+      ]
+    },
+    {
+      "label": "PAF establishes center for Artificial Intelligence",
+      "category": "defense",
+      "boolean_query": "PAF establishes center Artificial Intelligence",
+      "terms": [
+        "pakistan air force paf establishes center",
+        "pakistan air force center artificial intelligence",
+        "pakistan air force intelligence profit today"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "PAF establishes center for Artificial Intelligence",
+          "source_name": "Profit by Pakistan Today",
+          "url": "https://profit.pakistantoday.com.pk/2020/08/31/paf-establishes-center-for-artificial-intelligence",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "PAF establishes center for Artificial Intelligence",
+      "source_name": "Profit by Pakistan Today",
+      "source_url": "https://profit.pakistantoday.com.pk/2020/08/31/paf-establishes-center-for-artificial-intelligence",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Pakistan raises defense spending amid regional conflicts",
+      "category": "defense",
+      "boolean_query": "Pakistan raises spending regional conflicts",
+      "terms": [
+        "pakistan spending regional conflicts",
+        "pakistan defence day reaffirms balochistan",
+        "pakistan reaffirms regional security balochistan",
+        "pakistan security role as balochistan",
+        "pakistan as balochistan honours",
+        "pakistan honours heroes balochistan",
+        "pakistan parliament gives chief"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Pakistan raises defense spending amid regional conflicts",
+          "source_name": "Deutsche Welle",
+          "url": "https://www.dw.com/en/pakistan-raises-defense-spending-amid-regional-conflicts/a-77577772",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Defence Day, Pakistan Reaffirms Its Regional Security Role as Balochistan Honours Its Heroes",
+          "source_name": "Balochistan Pulse",
+          "url": "https://balochistanpulse.com/defence-day-2026-pakistan-regional-security-balochistan-heroes/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Pakistan parliament gives chief of defense forces operational command over military",
+          "source_name": "Arab News PK",
+          "url": "https://www.arabnews.pk/pakistan/pakistan-parliament-gives-chief-of-defense-forces-operational-command-over-military-2655352",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Pakistan boosts defense budget 18% amid regional security challenges",
+          "source_name": "Arab News PK",
+          "url": "https://www.arabnews.pk/pakistan/pakistan-boosts-defense-budget-18-amid-regional-security-challenges-2646968",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Pakistani opposition leader warns against concentration of power in military establishment",
+          "source_name": "The Hindu",
+          "url": "https://www.thehindu.com/news/international/pakistani-opposition-leader-warns-against-concentration-of-power-in-military-establishment/article71597762.ece",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Pakistani, Libyan commanders discuss increasing military, security cooperation",
+          "source_name": "Arab News PK",
+          "url": "https://www.arabnews.pk/pakistan/pakistani-libyan-commanders-discuss-increasing-military-security-cooperation-2648429",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Pakistan raises defense spending amid regional conflicts",
+      "source_name": "Deutsche Welle",
+      "source_url": "https://www.dw.com/en/pakistan-raises-defense-spending-amid-regional-conflicts/a-77577772",
+      "is_fresh": true,
+      "fresh_sources_count": 6,
+      "sample_tweets": [
+        "[OSINTdefender | @sentdefender | 13h] Via \n@ragipsoylu\n, the full text of the Mecca Joint Defense Agreement between Saudi Arabia, T\u00fcrkiye, and Pakistan has now been published, with the agreement being sent to the Turkish Parliament for ratification by the government. \n\nIn the recent past, when amidst Houthi attacks,"
+      ]
+    },
+    {
+      "label": "Turkiye submits Pakistan-Saudi defence pact to parliament for ratification, sources say",
+      "category": "defense",
+      "boolean_query": "Turkiye Pakistan-Saudi pact parliament ratification",
+      "terms": [
+        "turkiye meet saudi military needs houthis",
+        "turkey saudi arabia makkah defense pact",
+        "hakan fidan saudi military support houthis",
+        "turkiye saudi arabia bilateral defense agreement",
+        "makkah pact turkey saudi houthi attacks"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Turkiye submits Pakistan-Saudi defence pact to parliament for ratification, sources say",
+          "source_name": "Business Recorder",
+          "url": "https://www.brecorder.com/news/40445125",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Saudi defence pact with Turkey and Pakistan is a verdict on the reliability of US security guarantees",
+          "source_name": "The Conversation",
+          "url": "https://theconversation.com/saudi-defence-pact-with-turkey-and-pakistan-is-a-verdict-on-the-reliability-of-us-security-guarantees-289410",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Which other countries could join the Turkiye-Saudi-Pakistan defence pact?",
+          "source_name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2026/8/9/which-other-countries-could-join-the-turkiye-saudi-pakistan-defence-pact",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "T\u00fcrkiye submits Makkah defence pact to parliament for ratification, sources say",
+          "source_name": "Pakistan Today",
+          "url": "https://www.pakistantoday.com.pk/2026/10/20/turkiye-submits-makkah-defence-pact-to-parliament-for-ratification-sources-say",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "Pakistan, Saudi Arabia, Turkiye meet: What\u2019s next for their defence pact?",
+          "source_name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2026/8/31/pakistan-saudi-arabia-turkiye-meet-whats-next-for-their-defence-pact",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Turkiye moves to ratify Mecca defence pact with Pakistan, Saudi Arabia",
+          "source_name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2026/10/20/turkiye-moves-to-ratify-mecca-joint-defence-agreement",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Saudi \u2060Arabia, Pakistan and Turkiye sign defence deal amid regional turmoil",
+          "source_name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2026/8/7/saudi-%E2%81%A0arabia-pakistan-and-turkiye-sign-defence-deal-amid-regional-turmoil",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Turkiye submits Pakistan-Saudi defence pact to parliament for ratification, sources say",
+      "source_name": "Business Recorder",
+      "source_url": "https://www.brecorder.com/news/40445125",
+      "is_fresh": true,
+      "fresh_sources_count": 7
     },
     {
       "label": "Khazar envoy grateful to Pakistan for support on \u2018Khojaly genocide\u2019 - Pakistan Observer",
@@ -3684,6 +3610,103 @@
         "[Idrees Ali | @idreesali114 | Sep 25] ISLAMABAD, Sept 25 (Reuters) - Pakistan, Saudi Arabia and Turkey will discuss assisting Riyadh under a joint defence pact and plan an urgent meeting of military chiefs, Pakistan's foreign ministry said on Friday.",
         "[OSINTdefender | @sentdefender | 13h] Via \n@ragipsoylu\n, the full text of the Mecca Joint Defense Agreement between Saudi Arabia, T\u00fcrkiye, and Pakistan has now been published, with the agreement being sent to the Turkish Parliament for ratification by the government. \n\nIn the recent past, when amidst Houthi attacks,"
       ]
+    },
+    {
+      "label": "Indian and Thai Air Forces Explore Ways to Deepen Defence Cooperation",
+      "category": "defense",
+      "boolean_query": "Indian Thai Explore Ways Deepen",
+      "terms": [
+        "indian thai air forces explore",
+        "indian thai explore ways deepen",
+        "indian thai deepen defence cooperation",
+        "pakistan india joint military training exercise",
+        "pakistan india armed forces defense drills",
+        "pakistan india bilateral tactical exercise",
+        "pakistan india chinas",
+        "india netherlands explore avenues",
+        "india avenues further strengthen",
+        "india strengthen bilateral defence",
+        "india defence cooperation strategic",
+        "india strategic ties"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Indian and Thai Air Forces Explore Ways to Deepen Defence Cooperation",
+          "source_name": "IDRW",
+          "url": "https://idrw.org/indian-and-thai-air-forces-explore-ways-to-deepen-defence-cooperation/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Why China's first joint army exercise with Pakistan in high-altitude terrain is significant for India",
+          "source_name": "The Week",
+          "url": "https://www.theweek.in/news/defence/2026/10/16/why-chinas-first-joint-army-exercise-with-pakistan-in-high-altitude-terrain-is-significant-for-india.html",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Japanese Military Delegation Visits India to Strengthen Bilateral Defence Ties and Strategic Indo-Pacific Cooperation",
+          "source_name": "Defence.in",
+          "url": "https://defence.in/threads/japanese-military-delegation-visits-india-to-strengthen-bilateral-defence-ties-and-strategic-indo-pacific-cooperation.18855/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "India and the Netherlands Explore Avenues to Further Strengthen Bilateral Defence Cooperation and Strategic Ties",
+          "source_name": "Defence.in",
+          "url": "https://defence.in/threads/india-and-the-netherlands-explore-avenues-to-further-strengthen-bilateral-defence-cooperation-and-strategic-ties.18905/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "India and Greece Deepen Defence Ties During High Level Discussions on Coastal Security and Shipbuilding",
+          "source_name": "Defence.in",
+          "url": "https://defence.in/threads/india-and-greece-deepen-defence-ties-during-high-level-discussions-on-coastal-security-and-shipbuilding.18851/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "India and Russia Review Existing Military-Technical Ties and Forge New Pathways for Joint Defence Equipment Production",
+          "source_name": "Defence.in",
+          "url": "https://defence.in/threads/india-and-russia-review-existing-military-technical-ties-and-forge-new-pathways-for-joint-defence-equipment-production.18853/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "India and Germany Discuss Strengthening Bilateral Defence Ties During High Level Strategic Partnership Meetings",
+          "source_name": "Defence.in",
+          "url": "https://defence.in/threads/india-and-germany-discuss-strengthening-bilateral-defence-ties-during-high-level-strategic-partnership-meetings.18852/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "India, Sri Lanka discuss ways to deepen maritime security cooperation",
+          "source_name": "Defence.in",
+          "url": "https://defence.in/threads/india-sri-lanka-discuss-ways-to-deepen-maritime-security-cooperation.18534/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "STRENGTHENING KENYA\u2013INDIA DEFENCE TIES FOR ENHANCED SECURITY COOPERATION",
+          "source_name": "Ministry of Defence \u2013 Kenya",
+          "url": "https://www.mod.go.ke/news/strengthening-kenya-india-defence-ties-for-enhanced-security-cooperation/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "Indian and Ethiopian Officials Deliberate Over Joint Military Training and Exploring Advancements in Defence Industries",
+          "source_name": "Defence.in",
+          "url": "https://defence.in/threads/indian-and-ethiopian-officials-deliberate-over-joint-military-training-and-exploring-advancements-in-defence-industries.18793/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Indian and Thai Air Forces Explore Ways to Deepen Defence Cooperation",
+      "source_name": "IDRW",
+      "source_url": "https://idrw.org/indian-and-thai-air-forces-explore-ways-to-deepen-defence-cooperation/",
+      "is_fresh": true,
+      "fresh_sources_count": 10
     },
     {
       "label": "India thwarted Pakistan\u2019s bid to steal crucial defence data",
@@ -3893,49 +3916,6 @@
       "source_url": "https://www.livefistdefence.com/indonesia-becomes-2nd-export-customer-of-brahmos-missile/",
       "is_fresh": true,
       "fresh_sources_count": 5
-    },
-    {
-      "label": "Indian and Thai Air Forces Explore Ways to Deepen Defence Cooperation",
-      "category": "defense",
-      "boolean_query": "Indian Thai Explore Ways Deepen",
-      "terms": [
-        "indian thai air forces explore",
-        "indian thai explore ways deepen",
-        "indian thai deepen defence cooperation",
-        "pakistan india joint military training exercise",
-        "pakistan india armed forces defense drills",
-        "pakistan india bilateral tactical exercise",
-        "pakistan india chinas"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Indian and Thai Air Forces Explore Ways to Deepen Defence Cooperation",
-          "source_name": "IDRW",
-          "url": "https://idrw.org/indian-and-thai-air-forces-explore-ways-to-deepen-defence-cooperation/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Why China's first joint army exercise with Pakistan in high-altitude terrain is significant for India",
-          "source_name": "The Week",
-          "url": "https://www.theweek.in/news/defence/2026/10/16/why-chinas-first-joint-army-exercise-with-pakistan-in-high-altitude-terrain-is-significant-for-india.html",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Japanese Military Delegation Visits India to Strengthen Bilateral Defence Ties and Strategic Indo-Pacific Cooperation",
-          "source_name": "Defence.in",
-          "url": "https://defence.in/threads/japanese-military-delegation-visits-india-to-strengthen-bilateral-defence-ties-and-strategic-indo-pacific-cooperation.18855/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Indian and Thai Air Forces Explore Ways to Deepen Defence Cooperation",
-      "source_name": "IDRW",
-      "source_url": "https://idrw.org/indian-and-thai-air-forces-explore-ways-to-deepen-defence-cooperation/",
-      "is_fresh": true,
-      "fresh_sources_count": 3
     },
     {
       "label": "IAEA Concludes Long Term Operation Safety Review at Sweden\u2019s Oskarshamn Nuclear Power Plant",
@@ -4159,47 +4139,6 @@
       "fresh_sources_count": 8
     },
     {
-      "label": "Climate change and social impact - Pakistan Observer",
-      "category": "politics",
-      "boolean_query": "Climate change social impact Pakistan",
-      "terms": [
-        "pakistan monsoon rainfall climate impact forecast",
-        "pakistan weather forecast agricultural season impact",
-        "pakistan climate pattern monsoon drought forecast",
-        "pakistan climate change social",
-        "pakistan social impact observer"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Climate change and social impact - Pakistan Observer",
-          "source_name": "Pakistan Observer",
-          "url": "https://pakobserver.net/climate-change-and-social-impact/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Family business in Pakistan | By Ikram Sehgal - Pakistan Observer",
-          "source_name": "Pakistan Observer",
-          "url": "https://pakobserver.net/family-business-in-pakistan-by-ikram-sehgal/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "CPEC and Next Generation of Economic Corridors - Pakistan Observer",
-          "source_name": "Pakistan Observer",
-          "url": "https://pakobserver.net/cpec/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Climate change and social impact - Pakistan Observer",
-      "source_name": "Pakistan Observer",
-      "source_url": "https://pakobserver.net/climate-change-and-social-impact/",
-      "is_fresh": true,
-      "fresh_sources_count": 3
-    },
-    {
       "label": "Peshawar\u2019s Lady Reading Hospital: A Legacy Written In Compassion - The Friday Times",
       "category": "politics",
       "boolean_query": "Peshawar Lady Reading Hospital Legacy",
@@ -4267,40 +4206,6 @@
       "source_headline": "Pakistan Cotton Collapse Threatens Textile Export Industry",
       "source_name": "Pakistan Today",
       "source_url": "https://www.pakistantoday.com.pk/2026/05/26/pakistans-cotton-collapse-has-become-a-national-industrial-problem",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
-      "label": "IMF warns Pakistan of external and inflation risks",
-      "category": "economic",
-      "boolean_query": "IMF Pakistan external inflation risks",
-      "terms": [
-        "pakistan economic growth GDP forecast update",
-        "pakistan currency exchange rate financial trend",
-        "pakistan national economic development forecast update",
-        "pakistan economic growth rating agency",
-        "pakistan financial forecast economic growth projection"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "IMF warns Pakistan of external and inflation risks",
-          "source_name": "Profit by Pakistan Today",
-          "url": "https://profit.pakistantoday.com.pk/2026/10/23/imf-warns-pakistans-external-position-may-weaken-as-middle-east-war-fuels-inflation",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "IMF Forecasts 3.5% Growth And 9.9% Inflation For Pakistan In FY2026-27 - The Friday Times",
-          "source_name": "The Friday Times",
-          "url": "https://www.thefridaytimes.com/14-Oct-2026/imf-forecasts-3-5-percent-growth-9-9-percent-inflation-pakistan-fy2026-27",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "IMF warns Pakistan of external and inflation risks",
-      "source_name": "Profit by Pakistan Today",
-      "source_url": "https://profit.pakistantoday.com.pk/2026/10/23/imf-warns-pakistans-external-position-may-weaken-as-middle-east-war-fuels-inflation",
       "is_fresh": true,
       "fresh_sources_count": 2
     },
@@ -4736,108 +4641,6 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Department of Defence - India Ministry of Defence",
-      "category": "defense",
-      "boolean_query": "India",
-      "terms": [
-        "india department defence ministry",
-        "india home ministry defence",
-        "india armed forces medical",
-        "india medical services ministry",
-        "india ministry defence",
-        "india whats new ministry",
-        "india 33 pibnicin modnicin"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Department of Defence - India Ministry of Defence",
-          "source_name": "India Ministry of Defence",
-          "url": "https://mod.gov.in/dod/whos-who",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Home | Ministry of Defence - India Ministry of Defence",
-          "source_name": "India Ministry of Defence",
-          "url": "https://www.mod.gov.in/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Armed Forces Medical Services - India Ministry of Defence",
-          "source_name": "India Ministry of Defence",
-          "url": "https://mod.gov.in/dod/directorate-general-armed-force-medical-services",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "What's New - Ministry of Defence - Ministry of Defence \u2013 India",
-          "source_name": "Ministry of Defence \u2013 India",
-          "url": "https://mod.gov.in/news",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "\u201c33\u201d pib.nic.in mod.nic.in PRESS INFORMATION BUREAU (DEFENCE WING) GOVERNMENT OF INDIA \u2018\u0939\u0930 \u0915\u093e\u092e \u0926\u0947 - India Ministry of Defence",
-          "source_name": "India Ministry of Defence",
-          "url": "https://www.mod.gov.in/sites/default/files/pre23_3723.pdf",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Annual Report - India Ministry of Defence",
-          "source_name": "India Ministry of Defence",
-          "url": "https://mod.gov.in/en/annual-report-archive",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "Annual Reports - India Ministry of Defence",
-          "source_name": "India Ministry of Defence",
-          "url": "https://mod.gov.in/en/annual-report",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "\u201c33\u201d pib.nic.in mod.nic.in PRESS INFORMATION BUREAU (DEFENCE WING) GOVERNMENT OF INDIA \u2018\u0939\u0930 \u0915\u093e\u092e \u0926\u0947 - mod.gov.in",
-          "source_name": "Ministry of Defence India",
-          "url": "https://mod.gov.in/sites/default/files/Sanjeev_Malik_creates_history_131123.pdf",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Appoint of Shri Brajesh Kumar Pandey, IDAS (2006), as Financial Manager (Air), in the Ministry of... - India Ministry of Defence",
-          "source_name": "India Ministry of Defence",
-          "url": "https://mod.gov.in/dod/en/node/92751",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "Organization Chart - India Ministry of Defence",
-          "source_name": "India Ministry of Defence",
-          "url": "https://mod.gov.in/en/organization_chart",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "Budget and Accounts - India Ministry of Defence",
-          "source_name": "India Ministry of Defence",
-          "url": "https://mod.gov.in/dod/en/budget-and-accounts",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Department of Defence - India Ministry of Defence",
-      "source_name": "India Ministry of Defence",
-      "source_url": "https://mod.gov.in/dod/whos-who",
-      "is_fresh": true,
-      "fresh_sources_count": 11,
-      "sample_tweets": [
-        "[Idrees Ali | @idreesali114 | Sep 25] ISLAMABAD, Sept 25 (Reuters) - Pakistan, Saudi Arabia and Turkey will discuss assisting Riyadh under a joint defence pact and plan an urgent meeting of military chiefs, Pakistan's foreign ministry said on Friday."
-      ]
-    },
-    {
       "label": "Indian Army - Indianarmy.nic.in",
       "category": "defense",
       "boolean_query": "Indian Indianarmy.nic.in",
@@ -4947,13 +4750,162 @@
           "url": "https://www.indianarmy.nic.in/writereaddata/Documents/DGTA%20Advt_240726.pdf",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "College of Military Engineering (CME), Pune - Indian Army - Indianarmy.nic.in",
+          "source_name": "Indian Army",
+          "url": "http://indianarmy.nic.in/Site/FormTemplete/frmTemp2PLT_AloneLM1C.aspx?MnId=oh6EqTLpOmg=&ParentID=W3RKA44qDtw=",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "India\u2019s Military Modernization Efforts Under Prime Minister Modi",
+          "source_name": "Stimson Center",
+          "url": "https://www.stimson.org/2024/indias-military-modernization-efforts-under-prime-minister-modi/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "Army's top brass meets in Delhi to review modernisation, security and readiness",
+          "source_name": "Times of India",
+          "url": "https://timesofindia.indiatimes.com/defence/news/armys-top-brass-meets-in-delhi-to-review-modernisation-security-and-readiness/articleshow/135091216.cms",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Indian Military Academy - Indianarmy.nic.in",
+          "source_name": "Indian Army",
+          "url": "https://www.indianarmy.nic.in/about/history-ima-army/indian-military-academy-ima-army-establishments",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
       "source_headline": "Indian Army - Indianarmy.nic.in",
       "source_name": "Indian Army",
       "source_url": "https://indianarmy.nic.in/",
       "is_fresh": true,
-      "fresh_sources_count": 13
+      "fresh_sources_count": 17
+    },
+    {
+      "label": "Department of Defence - India Ministry of Defence",
+      "category": "defense",
+      "boolean_query": "India",
+      "terms": [
+        "india department defence ministry",
+        "india home ministry defence",
+        "india armed forces medical",
+        "india medical services ministry",
+        "india ministry defence",
+        "india whats new ministry",
+        "india 33 pibnicin modnicin",
+        "india reforming indias higher",
+        "india higher defence organisation",
+        "omnitech engineering expands defence footprint",
+        "omnitech engineering footprint new commercial",
+        "omnitech engineering commercial orders"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Department of Defence - India Ministry of Defence",
+          "source_name": "India Ministry of Defence",
+          "url": "https://mod.gov.in/dod/whos-who",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Home | Ministry of Defence - India Ministry of Defence",
+          "source_name": "India Ministry of Defence",
+          "url": "https://www.mod.gov.in/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Armed Forces Medical Services - India Ministry of Defence",
+          "source_name": "India Ministry of Defence",
+          "url": "https://mod.gov.in/dod/directorate-general-armed-force-medical-services",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "What's New - Ministry of Defence - Ministry of Defence \u2013 India",
+          "source_name": "Ministry of Defence \u2013 India",
+          "url": "https://mod.gov.in/news",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "\u201c33\u201d pib.nic.in mod.nic.in PRESS INFORMATION BUREAU (DEFENCE WING) GOVERNMENT OF INDIA \u2018\u0939\u0930 \u0915\u093e\u092e \u0926\u0947 - India Ministry of Defence",
+          "source_name": "India Ministry of Defence",
+          "url": "https://www.mod.gov.in/sites/default/files/pre23_3723.pdf",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Annual Report - India Ministry of Defence",
+          "source_name": "India Ministry of Defence",
+          "url": "https://mod.gov.in/en/annual-report-archive",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "Annual Reports - India Ministry of Defence",
+          "source_name": "India Ministry of Defence",
+          "url": "https://mod.gov.in/en/annual-report",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "\u201c33\u201d pib.nic.in mod.nic.in PRESS INFORMATION BUREAU (DEFENCE WING) GOVERNMENT OF INDIA \u2018\u0939\u0930 \u0915\u093e\u092e \u0926\u0947 - mod.gov.in",
+          "source_name": "Ministry of Defence India",
+          "url": "https://mod.gov.in/sites/default/files/Sanjeev_Malik_creates_history_131123.pdf",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Appoint of Shri Brajesh Kumar Pandey, IDAS (2006), as Financial Manager (Air), in the Ministry of... - India Ministry of Defence",
+          "source_name": "India Ministry of Defence",
+          "url": "https://mod.gov.in/dod/en/node/92751",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "Organization Chart - India Ministry of Defence",
+          "source_name": "India Ministry of Defence",
+          "url": "https://mod.gov.in/en/organization_chart",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "Budget and Accounts - India Ministry of Defence",
+          "source_name": "India Ministry of Defence",
+          "url": "https://mod.gov.in/dod/en/budget-and-accounts",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Reforming India's Higher Defence Organisation",
+          "source_name": "Observer Research Foundation",
+          "url": "https://www.orfonline.org/research/reforming-india-s-higher-defence-organisation",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Omnitech Engineering Expands Defence Footprint With New Commercial Orders From Indian Defence Organisations",
+          "source_name": "Indian Defence News",
+          "url": "https://www.indiandefensenews.in/2026/10/omnitech-engineering-expands-defence.html",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        }
+      ],
+      "source_headline": "Department of Defence - India Ministry of Defence",
+      "source_name": "India Ministry of Defence",
+      "source_url": "https://mod.gov.in/dod/whos-who",
+      "is_fresh": true,
+      "fresh_sources_count": 13,
+      "sample_tweets": [
+        "[Idrees Ali | @idreesali114 | Sep 25] ISLAMABAD, Sept 25 (Reuters) - Pakistan, Saudi Arabia and Turkey will discuss assisting Riyadh under a joint defence pact and plan an urgent meeting of military chiefs, Pakistan's foreign ministry said on Friday."
+      ]
     },
     {
       "label": "Marco Rubio says India-U.S. trade deal close; urges New Delhi to boost U.S. energy and defence buys",
@@ -5058,6 +5010,68 @@
       "source_url": "https://www.thehindu.com/videos/shorts/watch-marco-rubio-says-india-us-trade-deal-close-urges-new-delhi-to-boost-us-energy-and-defence-buys/article71606451.ece",
       "is_fresh": true,
       "fresh_sources_count": 11
+    },
+    {
+      "label": "Dronathon 2026: How the IAF Is Building India\u2019s Next-Generation Drone Warfare Ecosystem",
+      "category": "defense",
+      "boolean_query": "Dronathon IAF India Next-Generation Drone",
+      "terms": [
+        "indian air force india dronathon 2026 iaf",
+        "indian air force india iaf building indias",
+        "indian air force india indias next-generation drone",
+        "indian air force india drone warfare ecosystem",
+        "indian air force startup wins $14m",
+        "indian air force $14m iaf deal",
+        "indian air force deal mirage simulators",
+        "indian air force military drone engages industry future",
+        "indian air force military drone future autonomous systems",
+        "indian air force engages industry outreach",
+        "indian air force outreach programme unmanned",
+        "indian air force unmanned autonomous systems"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Dronathon 2026: How the IAF Is Building India\u2019s Next-Generation Drone Warfare Ecosystem",
+          "source_name": "DefenceXP",
+          "url": "https://www.defencexp.com/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "IAF Deepens Private Defence Industry Partnership On Unmanned And Autonomous Systems Roadmap",
+          "source_name": "Indian Defence News",
+          "url": "https://www.indiandefensenews.in/2026/10/iaf-deepens-private-defence-industry.html",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "Indian Air Force Engages Industry on Future Drone and Autonomous Systems",
+          "source_name": "IDRW",
+          "url": "https://idrw.org/indian-air-force-engages-industry-on-future-drone-and-autonomous-systems/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "INDIAN AIR FORCE ENGAGES INDUSTRY OUTREACH PROGRAMME ON UNMANNED AND AUTONOMOUS SYSTEMS ROADMAP ON 21 OCT 26",
+          "source_name": "Indian Air Force",
+          "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2326184",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "The Indian Airforce Agniveer",
+          "source_name": "Indian Air Force",
+          "url": "https://indianairforce.nic.in/agniveer/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Dronathon 2026: How the IAF Is Building India\u2019s Next-Generation Drone Warfare Ecosystem",
+      "source_name": "DefenceXP",
+      "source_url": "https://www.defencexp.com/",
+      "is_fresh": true,
+      "fresh_sources_count": 5
     },
     {
       "label": "Indian Army, Navy, IAF placed major BrahMos orders; company reveals its top priority",
@@ -5194,6 +5208,75 @@
       ]
     },
     {
+      "label": "Boosting U.S.-India Private Sector Defense Industrial Cooperation",
+      "category": "defense",
+      "boolean_query": "Boosting U.S.-India Private Sector Industrial",
+      "terms": [
+        "india boosting us-india private",
+        "india private sector defense",
+        "india defense industrial cooperation",
+        "india us-india divergence convergence",
+        "india convergence defense operationalization",
+        "india operationalization concepts",
+        "ai indian defense enhancing national",
+        "india us software power defence",
+        "india us defence indias defence-tech",
+        "india us defence-tech industrial transformation",
+        "india us transformation strategic calculus",
+        "us economic growth GDP forecast update"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Boosting U.S.-India Private Sector Defense Industrial Cooperation",
+          "source_name": "RAND",
+          "url": "https://www.rand.org/pubs/commentary/2025/01/boosting-us-india-private-sector-defense-industrial.html",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "U.S.-India Divergence and Convergence on Defense Operationalization Concepts",
+          "source_name": "Council on Foreign Relations",
+          "url": "https://www.cfr.org/articles/us-india-divergence-and-convergence-defense-operationalization-concepts",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "AI and Indian Defense: Enhancing National Security Through Innovation",
+          "source_name": "The Diplomat \u2013 Asia-Pacific Current Affairs Magazine",
+          "url": "https://thediplomat.com/2024/10/ai-and-indian-defense-enhancing-national-security-through-innovation/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "One Year of the INDUS-X: Defense Innovation Between India and the U.S",
+          "source_name": "Carnegie Endowment for International Peace",
+          "url": "https://carnegieendowment.org/india/research/2024/06/one-year-of-the-indus-x-defense-innovation-between-india-and-the-us",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "A Survey of India-US Defence Cooperation",
+          "source_name": "Observer Research Foundation",
+          "url": "https://www.orfonline.org/research/a-survey-of-india-us-defence-cooperation",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "From Software Power to Defence Power: India\u2019s Defence-Tech Industrial Transformation and US Strategic Calculus",
+          "source_name": "IADNews Indian Aerospace & Defence RSS",
+          "url": "https://iadnews.in/from-software-power-to-defence-power-indias-defence-tech-industrial-transformation-and-us-strategic-calculus/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Boosting U.S.-India Private Sector Defense Industrial Cooperation",
+      "source_name": "RAND",
+      "source_url": "https://www.rand.org/pubs/commentary/2025/01/boosting-us-india-private-sector-defense-industrial.html",
+      "is_fresh": true,
+      "fresh_sources_count": 6
+    },
+    {
       "label": "PM Modi And PM Tusk Hold Talks In New Delhi To Deepen India-Poland Strategic Partnership",
       "category": "defense",
       "boolean_query": "PM Modi Tusk Hold Talks",
@@ -5302,204 +5385,6 @@
       "source_url": "https://www.pib.gov.in/FactsheetDetails.aspx?Id=150909&reg=48&lang=2",
       "is_fresh": true,
       "fresh_sources_count": 6
-    },
-    {
-      "label": "College of Military Engineering (CME), Pune - Indian Army - Indianarmy.nic.in",
-      "category": "defense",
-      "boolean_query": "College Engineering CME Pune Indian",
-      "terms": [
-        "indian army college military engineering",
-        "indian army engineering cme pune",
-        "indian army pune indianarmynicin",
-        "india indias military modernization",
-        "india modernization efforts prime",
-        "india prime minister modi",
-        "armys top brass meets delhi"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "College of Military Engineering (CME), Pune - Indian Army - Indianarmy.nic.in",
-          "source_name": "Indian Army",
-          "url": "http://indianarmy.nic.in/Site/FormTemplete/frmTemp2PLT_AloneLM1C.aspx?MnId=oh6EqTLpOmg=&ParentID=W3RKA44qDtw=",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "India\u2019s Military Modernization Efforts Under Prime Minister Modi",
-          "source_name": "Stimson Center",
-          "url": "https://www.stimson.org/2024/indias-military-modernization-efforts-under-prime-minister-modi/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "Army's top brass meets in Delhi to review modernisation, security and readiness",
-          "source_name": "Times of India",
-          "url": "https://timesofindia.indiatimes.com/defence/news/armys-top-brass-meets-in-delhi-to-review-modernisation-security-and-readiness/articleshow/135091216.cms",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Indian Military Academy - Indianarmy.nic.in",
-          "source_name": "Indian Army",
-          "url": "https://www.indianarmy.nic.in/about/history-ima-army/indian-military-academy-ima-army-establishments",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "College of Military Engineering (CME), Pune - Indian Army - Indianarmy.nic.in",
-      "source_name": "Indian Army",
-      "source_url": "http://indianarmy.nic.in/Site/FormTemplete/frmTemp2PLT_AloneLM1C.aspx?MnId=oh6EqTLpOmg=&ParentID=W3RKA44qDtw=",
-      "is_fresh": true,
-      "fresh_sources_count": 4
-    },
-    {
-      "label": "India and the Netherlands Explore Avenues to Further Strengthen Bilateral Defence Cooperation and Strategic Ties",
-      "category": "defense",
-      "boolean_query": "India Netherlands Explore Avenues Strengthen",
-      "terms": [
-        "india netherlands explore avenues",
-        "india avenues further strengthen",
-        "india strengthen bilateral defence",
-        "india defence cooperation strategic",
-        "india strategic ties"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "India and the Netherlands Explore Avenues to Further Strengthen Bilateral Defence Cooperation and Strategic Ties",
-          "source_name": "Defence.in",
-          "url": "https://defence.in/threads/india-and-the-netherlands-explore-avenues-to-further-strengthen-bilateral-defence-cooperation-and-strategic-ties.18905/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "India and Greece Deepen Defence Ties During High Level Discussions on Coastal Security and Shipbuilding",
-          "source_name": "Defence.in",
-          "url": "https://defence.in/threads/india-and-greece-deepen-defence-ties-during-high-level-discussions-on-coastal-security-and-shipbuilding.18851/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "India and Russia Review Existing Military-Technical Ties and Forge New Pathways for Joint Defence Equipment Production",
-          "source_name": "Defence.in",
-          "url": "https://defence.in/threads/india-and-russia-review-existing-military-technical-ties-and-forge-new-pathways-for-joint-defence-equipment-production.18853/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "India and Germany Discuss Strengthening Bilateral Defence Ties During High Level Strategic Partnership Meetings",
-          "source_name": "Defence.in",
-          "url": "https://defence.in/threads/india-and-germany-discuss-strengthening-bilateral-defence-ties-during-high-level-strategic-partnership-meetings.18852/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "India, Sri Lanka discuss ways to deepen maritime security cooperation",
-          "source_name": "Defence.in",
-          "url": "https://defence.in/threads/india-sri-lanka-discuss-ways-to-deepen-maritime-security-cooperation.18534/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "India and the Netherlands Explore Avenues to Further Strengthen Bilateral Defence Cooperation and Strategic Ties",
-      "source_name": "Defence.in",
-      "source_url": "https://defence.in/threads/india-and-the-netherlands-explore-avenues-to-further-strengthen-bilateral-defence-cooperation-and-strategic-ties.18905/",
-      "is_fresh": true,
-      "fresh_sources_count": 5
-    },
-    {
-      "label": "Dronathon 2026: How the IAF Is Building India\u2019s Next-Generation Drone Warfare Ecosystem",
-      "category": "defense",
-      "boolean_query": "Dronathon IAF India Next-Generation Drone",
-      "terms": [
-        "indian air force india dronathon 2026 iaf",
-        "indian air force india iaf building indias",
-        "indian air force india indias next-generation drone",
-        "indian air force india drone warfare ecosystem",
-        "indian air force startup wins $14m",
-        "indian air force $14m iaf deal",
-        "indian air force deal mirage simulators"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Dronathon 2026: How the IAF Is Building India\u2019s Next-Generation Drone Warfare Ecosystem",
-          "source_name": "DefenceXP",
-          "url": "https://www.defencexp.com/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "IAF Deepens Private Defence Industry Partnership On Unmanned And Autonomous Systems Roadmap",
-          "source_name": "Indian Defence News",
-          "url": "https://www.indiandefensenews.in/2026/10/iaf-deepens-private-defence-industry.html",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        }
-      ],
-      "source_headline": "Dronathon 2026: How the IAF Is Building India\u2019s Next-Generation Drone Warfare Ecosystem",
-      "source_name": "DefenceXP",
-      "source_url": "https://www.defencexp.com/",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
-      "label": "Boosting U.S.-India Private Sector Defense Industrial Cooperation",
-      "category": "defense",
-      "boolean_query": "Boosting U.S.-India Private Sector Industrial",
-      "terms": [
-        "india boosting us-india private",
-        "india private sector defense",
-        "india defense industrial cooperation",
-        "india us-india divergence convergence",
-        "india convergence defense operationalization",
-        "india operationalization concepts",
-        "ai indian defense enhancing national"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Boosting U.S.-India Private Sector Defense Industrial Cooperation",
-          "source_name": "RAND",
-          "url": "https://www.rand.org/pubs/commentary/2025/01/boosting-us-india-private-sector-defense-industrial.html",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "U.S.-India Divergence and Convergence on Defense Operationalization Concepts",
-          "source_name": "Council on Foreign Relations",
-          "url": "https://www.cfr.org/articles/us-india-divergence-and-convergence-defense-operationalization-concepts",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "AI and Indian Defense: Enhancing National Security Through Innovation",
-          "source_name": "The Diplomat \u2013 Asia-Pacific Current Affairs Magazine",
-          "url": "https://thediplomat.com/2024/10/ai-and-indian-defense-enhancing-national-security-through-innovation/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "One Year of the INDUS-X: Defense Innovation Between India and the U.S",
-          "source_name": "Carnegie Endowment for International Peace",
-          "url": "https://carnegieendowment.org/india/research/2024/06/one-year-of-the-indus-x-defense-innovation-between-india-and-the-us",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "A Survey of India-US Defence Cooperation",
-          "source_name": "Observer Research Foundation",
-          "url": "https://www.orfonline.org/research/a-survey-of-india-us-defence-cooperation",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        }
-      ],
-      "source_headline": "Boosting U.S.-India Private Sector Defense Industrial Cooperation",
-      "source_name": "RAND",
-      "source_url": "https://www.rand.org/pubs/commentary/2025/01/boosting-us-india-private-sector-defense-industrial.html",
-      "is_fresh": true,
-      "fresh_sources_count": 5
     },
     {
       "label": "Rafale M Trials in Goa Focus on India\u2019s Aircraft Carriers demonstration not Training",
@@ -5625,53 +5510,6 @@
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2296842&reg=48&lang=1",
       "is_fresh": true,
       "fresh_sources_count": 3
-    },
-    {
-      "label": "Indian Air Force Engages Industry on Future Drone and Autonomous Systems",
-      "category": "defense",
-      "boolean_query": "Indian Engages Future Drone Autonomous",
-      "terms": [
-        "indian air force military drone engages industry future",
-        "indian air force military drone future autonomous systems",
-        "indian air force engages industry outreach",
-        "indian air force outreach programme unmanned",
-        "indian air force unmanned autonomous systems",
-        "indian air force systems roadmap 21",
-        "indian air force 21 oct 26"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Indian Air Force Engages Industry on Future Drone and Autonomous Systems",
-          "source_name": "IDRW",
-          "url": "https://idrw.org/indian-air-force-engages-industry-on-future-drone-and-autonomous-systems/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "INDIAN AIR FORCE ENGAGES INDUSTRY OUTREACH PROGRAMME ON UNMANNED AND AUTONOMOUS SYSTEMS ROADMAP ON 21 OCT 26",
-          "source_name": "Indian Air Force",
-          "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2326184",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "The Indian Airforce Agniveer",
-          "source_name": "Indian Air Force",
-          "url": "https://indianairforce.nic.in/agniveer/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Indian Air Force Engages Industry on Future Drone and Autonomous Systems",
-      "source_name": "IDRW",
-      "source_url": "https://idrw.org/indian-air-force-engages-industry-on-future-drone-and-autonomous-systems/",
-      "is_fresh": true,
-      "fresh_sources_count": 3,
-      "sample_tweets": [
-        "[OSINTdefender | @sentdefender | 4h] Following a recent alert from the Saudi Joint Forces, the total number of Houthi drone and missile attacks against Saudi Arabia in the last 24 hours amounts to 7 drone interceptions and 2 ballistic missile interception. Saudi airpower continues to support ongoing Yemeni",
-        "[OSINTdefender | @sentdefender | 18h] The spokesperson for the Saudi led Coalition Forces supporting the recognized Yemeni government has issued a statement confirming the interception and destruction of 4 drones near Riyadh and Madinah Al-Munawwarah, likely of Houthi origin. At least 6 other drone interceptions have"
-      ]
     },
     {
       "label": "DRDO demonstrates the nation\u2019s next-gen defence capabilities",
@@ -6048,77 +5886,6 @@
       "source_url": "https://breakingdefense.com/2026/10/pentagon-lockheed-agree-to-decade-long-f-35-framework-deal-for-hundreds-of-jets/",
       "is_fresh": true,
       "fresh_sources_count": 5
-    },
-    {
-      "label": "Reforming India's Higher Defence Organisation",
-      "category": "defense",
-      "boolean_query": "Reforming India Higher Organisation",
-      "terms": [
-        "india reforming indias higher",
-        "india higher defence organisation",
-        "omnitech engineering expands defence footprint",
-        "omnitech engineering footprint new commercial",
-        "omnitech engineering commercial orders",
-        "omnitech engineering indian organisations"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Reforming India's Higher Defence Organisation",
-          "source_name": "Observer Research Foundation",
-          "url": "https://www.orfonline.org/research/reforming-india-s-higher-defence-organisation",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Omnitech Engineering Expands Defence Footprint With New Commercial Orders From Indian Defence Organisations",
-          "source_name": "Indian Defence News",
-          "url": "https://www.indiandefensenews.in/2026/10/omnitech-engineering-expands-defence.html",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        }
-      ],
-      "source_headline": "Reforming India's Higher Defence Organisation",
-      "source_name": "Observer Research Foundation",
-      "source_url": "https://www.orfonline.org/research/reforming-india-s-higher-defence-organisation",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
-      "label": "STRENGTHENING KENYA\u2013INDIA DEFENCE TIES FOR ENHANCED SECURITY COOPERATION",
-      "category": "defense",
-      "boolean_query": "STRENGTHENING KENYA INDIA ENHANCED",
-      "terms": [
-        "india strengthening kenyaindia defence",
-        "india defence ties enhanced",
-        "indian ethiopian joint military training exercise",
-        "indian ethiopian armed forces defense drills",
-        "indian ethiopian bilateral tactical exercise",
-        "indian ethiopian officials deliberate",
-        "indian ethiopian training exploring advancements"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "STRENGTHENING KENYA\u2013INDIA DEFENCE TIES FOR ENHANCED SECURITY COOPERATION",
-          "source_name": "Ministry of Defence \u2013 Kenya",
-          "url": "https://www.mod.go.ke/news/strengthening-kenya-india-defence-ties-for-enhanced-security-cooperation/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "Indian and Ethiopian Officials Deliberate Over Joint Military Training and Exploring Advancements in Defence Industries",
-          "source_name": "Defence.in",
-          "url": "https://defence.in/threads/indian-and-ethiopian-officials-deliberate-over-joint-military-training-and-exploring-advancements-in-defence-industries.18793/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "STRENGTHENING KENYA\u2013INDIA DEFENCE TIES FOR ENHANCED SECURITY COOPERATION",
-      "source_name": "Ministry of Defence \u2013 Kenya",
-      "source_url": "https://www.mod.go.ke/news/strengthening-kenya-india-defence-ties-for-enhanced-security-cooperation/",
-      "is_fresh": true,
-      "fresh_sources_count": 2
     },
     {
       "label": "India Appoints Experienced Test Pilot Air Marshal Ashutosh Dixit as Next Air Force Chief",
@@ -6960,54 +6727,6 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Will the Badr Agreement Close the Gaps of the Makkah Alliance?",
-      "category": "defense",
-      "boolean_query": "Badr Agreement Close Gaps Makkah",
-      "terms": [
-        "badr agreement landmark defense",
-        "badr agreement bilateral security pact",
-        "badr agreement military cooperation",
-        "badr agreement joint security",
-        "pakistan turkiye landmark defense agreement",
-        "pakistan turkiye bilateral security pact",
-        "pakistan turkiye military cooperation agreement",
-        "nato landmark defense agreement",
-        "nato bilateral security pact",
-        "nato military cooperation agreement",
-        "nato joint security agreement",
-        "india landmark defense agreement"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Will the Badr Agreement Close the Gaps of the Makkah Alliance?",
-          "source_name": "Quwa Defence News",
-          "url": "https://quwa.org/pakistan-defence-news/will-the-badr-agreement-close-the-gaps-of-the-makkah-alliance/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Mecca Defence Pact and the Question of an Islamic NATO",
-          "source_name": "Centre for Strategic and Contemporary Research",
-          "url": "https://cscr.pk/explore/themes/defense-security/mecca-defence-pact-and-the-question-of-an-islamic-nato/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "The Mecca Pact names no enemy, but why is it raising concerns in India?",
-          "source_name": "Times of India",
-          "url": "https://timesofindia.indiatimes.com/defence/international/the-mecca-pact-names-no-enemy-but-why-is-it-raising-concerns-in-india/articleshow/135084096.cms",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Will the Badr Agreement Close the Gaps of the Makkah Alliance?",
-      "source_name": "Quwa Defence News",
-      "source_url": "https://quwa.org/pakistan-defence-news/will-the-badr-agreement-close-the-gaps-of-the-makkah-alliance/",
-      "is_fresh": true,
-      "fresh_sources_count": 3
-    },
-    {
       "label": "ISL 2026-27: East Bengal looks to continue title defence against Habas\u2019 old club, Inter Kashi",
       "category": "defense",
       "boolean_query": "ISL 2026-27 East Bengal continue",
@@ -7185,35 +6904,6 @@
       "source_headline": "INS Arihant\u2019s First Captain Tells The Full Story",
       "source_name": "Livefist Defence",
       "source_url": "https://www.livefistdefence.com/ins-arihants-first-captain-tells-the-full-story/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "From Software Power to Defence Power: India\u2019s Defence-Tech Industrial Transformation and US Strategic Calculus",
-      "category": "defense",
-      "boolean_query": "Software Power Defence-Tech Industrial US",
-      "terms": [
-        "india us software power defence",
-        "india us defence indias defence-tech",
-        "india us defence-tech industrial transformation",
-        "india us transformation strategic calculus",
-        "us economic growth GDP forecast update",
-        "us currency exchange rate financial trend",
-        "us national economic development forecast update"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "From Software Power to Defence Power: India\u2019s Defence-Tech Industrial Transformation and US Strategic Calculus",
-          "source_name": "IADNews Indian Aerospace & Defence RSS",
-          "url": "https://iadnews.in/from-software-power-to-defence-power-indias-defence-tech-industrial-transformation-and-us-strategic-calculus/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "From Software Power to Defence Power: India\u2019s Defence-Tech Industrial Transformation and US Strategic Calculus",
-      "source_name": "IADNews Indian Aerospace & Defence RSS",
-      "source_url": "https://iadnews.in/from-software-power-to-defence-power-indias-defence-tech-industrial-transformation-and-us-strategic-calculus/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -10248,6 +9938,76 @@
       "fresh_sources_count": 3
     },
     {
+      "label": "US commanders say the army\u2019s long-range missiles, air defences and ground operations are vital to deterring China and protecting its forces",
+      "category": "defense",
+      "boolean_query": "US commanders long-range missiles defences",
+      "terms": [
+        "us china commanders say armys",
+        "us china armys long-range missiles",
+        "us china missiles air defences",
+        "us china defences ground operations",
+        "us china operations vital deterring",
+        "us china deterring protecting forces"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "US commanders say the army\u2019s long-range missiles, air defences and ground operations are vital to deterring China and protecting its forces",
+          "source_name": "South China Morning Post",
+          "url": "https://www.scmp.com/news/china/military",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "US Army long-range fires make a splash on the frontline with China",
+          "source_name": "Defense News",
+          "url": "https://www.defensenews.com/news/your-military/2026/10/22/us-army-long-range-fires-make-a-splash-on-the-frontline-with-china/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        }
+      ],
+      "source_headline": "US commanders say the army\u2019s long-range missiles, air defences and ground operations are vital to deterring China and protecting its forces",
+      "source_name": "South China Morning Post",
+      "source_url": "https://www.scmp.com/news/china/military",
+      "is_fresh": true,
+      "fresh_sources_count": 2
+    },
+    {
+      "label": "Denmark to buy Kongsberg, Covenant missiles for new long-range strike option",
+      "category": "defense",
+      "boolean_query": "Denmark buy Kongsberg missiles strike",
+      "terms": [
+        "denmark buy kongsberg covenant missiles",
+        "denmark buy missiles new long-range",
+        "denmark buy long-range strike option",
+        "ability strike back denmark commits",
+        "ability strike commits long-range missile",
+        "ability strike missile orders"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Denmark to buy Kongsberg, Covenant missiles for new long-range strike option",
+          "source_name": "Defense News",
+          "url": "https://www.defensenews.com/global/europe/2026/10/22/denmark-to-buy-kongsberg-covenant-missiles-for-new-long-range-strike-option/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "\u2018Ability to strike back\u2019: Denmark commits to long-range missile orders",
+          "source_name": "Breaking Defense",
+          "url": "https://breakingdefense.com/2026/10/ability-to-strike-back-denmark-commits-to-long-range-missile-orders/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        }
+      ],
+      "source_headline": "Denmark to buy Kongsberg, Covenant missiles for new long-range strike option",
+      "source_name": "Defense News",
+      "source_url": "https://www.defensenews.com/global/europe/2026/10/22/denmark-to-buy-kongsberg-covenant-missiles-for-new-long-range-strike-option/",
+      "is_fresh": true,
+      "fresh_sources_count": 2
+    },
+    {
       "label": "US Air Force outlines the fighter fleet it needs by 2035",
       "category": "defense",
       "boolean_query": "US outlines fighter fleet it",
@@ -10320,72 +10080,71 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "US commanders say the army\u2019s long-range missiles, air defences and ground operations are vital to deterring China and protecting its forces",
+      "label": "Update 371 \u2013 IAEA Director General Statement on Situation in Ukraine",
       "category": "defense",
-      "boolean_query": "US commanders long-range missiles defences",
+      "boolean_query": "IAEA Director General Situation Ukraine",
       "terms": [
-        "us china commanders say armys",
-        "us china armys long-range missiles",
-        "us china missiles air defences",
-        "us china defences ground operations",
-        "us china operations vital deterring",
-        "us china deterring protecting forces"
+        "update 371 iaea director general",
+        "update 371 general statement situation",
+        "update 371 situation ukraine",
+        "update 370 iaea director general",
+        "update 370 general statement situation",
+        "update 370 situation ukraine"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "US commanders say the army\u2019s long-range missiles, air defences and ground operations are vital to deterring China and protecting its forces",
-          "source_name": "South China Morning Post",
-          "url": "https://www.scmp.com/news/china/military",
+          "title": "Update 371 \u2013 IAEA Director General Statement on Situation in Ukraine",
+          "source_name": "IAEA News Centre",
+          "url": "http://www.iaea.org/newscenter/pressreleases/update-371-iaea-director-general-statement-on-situation-in-ukraine",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
         },
         {
-          "title": "US Army long-range fires make a splash on the frontline with China",
-          "source_name": "Defense News",
-          "url": "https://www.defensenews.com/news/your-military/2026/10/22/us-army-long-range-fires-make-a-splash-on-the-frontline-with-china/",
+          "title": "Update 370 \u2013 IAEA Director General Statement on Situation in Ukraine",
+          "source_name": "IAEA News Centre",
+          "url": "http://www.iaea.org/newscenter/pressreleases/update-370-iaea-director-general-statement-on-situation-in-ukraine",
           "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
+          "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "US commanders say the army\u2019s long-range missiles, air defences and ground operations are vital to deterring China and protecting its forces",
-      "source_name": "South China Morning Post",
-      "source_url": "https://www.scmp.com/news/china/military",
+      "source_headline": "Update 371 \u2013 IAEA Director General Statement on Situation in Ukraine",
+      "source_name": "IAEA News Centre",
+      "source_url": "http://www.iaea.org/newscenter/pressreleases/update-371-iaea-director-general-statement-on-situation-in-ukraine",
       "is_fresh": true,
       "fresh_sources_count": 2
     },
     {
-      "label": "Denmark to buy Kongsberg, Covenant missiles for new long-range strike option",
+      "label": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
       "category": "defense",
-      "boolean_query": "Denmark buy Kongsberg missiles strike",
+      "boolean_query": "Farm Fork Nuclear Science Helps",
       "terms": [
-        "denmark buy kongsberg covenant missiles",
-        "denmark buy missiles new long-range",
-        "denmark buy long-range strike option",
-        "ability strike back denmark commits",
-        "ability strike commits long-range missile",
-        "ability strike missile orders"
+        "farm fork nuclear science helps",
+        "farm fork helps put food",
+        "farm fork food tables",
+        "burkina faso grows rice nuclear",
+        "burkina faso nuclear science"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Denmark to buy Kongsberg, Covenant missiles for new long-range strike option",
-          "source_name": "Defense News",
-          "url": "https://www.defensenews.com/global/europe/2026/10/22/denmark-to-buy-kongsberg-covenant-missiles-for-new-long-range-strike-option/",
+          "title": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
+          "source_name": "IAEA News Centre",
+          "url": "http://www.iaea.org/newscenter/news/from-farm-to-fork-how-nuclear-science-helps-put-food-on-our-tables",
           "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
+          "first_seen_at": "2026-10-22T11:58:41.060764"
         },
         {
-          "title": "\u2018Ability to strike back\u2019: Denmark commits to long-range missile orders",
-          "source_name": "Breaking Defense",
-          "url": "https://breakingdefense.com/2026/10/ability-to-strike-back-denmark-commits-to-long-range-missile-orders/",
+          "title": "Burkina Faso Grows More Rice with Nuclear Science",
+          "source_name": "IAEA News Centre",
+          "url": "http://www.iaea.org/newscenter/news/burkina-faso-grows-more-rice-with-nuclear-science",
           "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
+          "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "Denmark to buy Kongsberg, Covenant missiles for new long-range strike option",
-      "source_name": "Defense News",
-      "source_url": "https://www.defensenews.com/global/europe/2026/10/22/denmark-to-buy-kongsberg-covenant-missiles-for-new-long-range-strike-option/",
+      "source_headline": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
+      "source_name": "IAEA News Centre",
+      "source_url": "http://www.iaea.org/newscenter/news/from-farm-to-fork-how-nuclear-science-helps-put-food-on-our-tables",
       "is_fresh": true,
       "fresh_sources_count": 2
     },
@@ -10457,71 +10216,74 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "Update 371 \u2013 IAEA Director General Statement on Situation in Ukraine",
+      "label": "Riots in Europe stoked by Russia as part of \u2018hybrid war\u2019, says Italy",
       "category": "defense",
-      "boolean_query": "IAEA Director General Situation Ukraine",
+      "boolean_query": "Riots Europe Russia hybrid war",
       "terms": [
-        "update 371 iaea director general",
-        "update 371 general statement situation",
-        "update 371 situation ukraine",
-        "update 370 iaea director general",
-        "update 370 general statement situation",
-        "update 370 situation ukraine"
+        "russia riots europe stoked",
+        "russia stoked as part",
+        "russia part hybrid war",
+        "russia war italy",
+        "italy gets tough rioters melonis",
+        "italy gets melonis new law",
+        "italy gets law targets violent"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Update 371 \u2013 IAEA Director General Statement on Situation in Ukraine",
-          "source_name": "IAEA News Centre",
-          "url": "http://www.iaea.org/newscenter/pressreleases/update-371-iaea-director-general-statement-on-situation-in-ukraine",
+          "title": "Riots in Europe stoked by Russia as part of \u2018hybrid war\u2019, says Italy",
+          "source_name": "Firstpost",
+          "url": "https://www.firstpost.com/world/france-riots-paris-milan-violence-russia-link-hybrid-war-italy-defence-minister-guido-crosetto-14054501.html",
           "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
+          "first_seen_at": "2026-10-23T10:56:47.723679"
         },
         {
-          "title": "Update 370 \u2013 IAEA Director General Statement on Situation in Ukraine",
-          "source_name": "IAEA News Centre",
-          "url": "http://www.iaea.org/newscenter/pressreleases/update-370-iaea-director-general-statement-on-situation-in-ukraine",
+          "title": "Italy gets tough on rioters: Meloni\u2019s new law targets violent protesters and their parents",
+          "source_name": "Firstpost",
+          "url": "https://www.firstpost.com/world/italy-gets-tough-on-rioters-melonis-new-law-targets-violent-protesters-and-their-parents-14054162.html",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "Update 371 \u2013 IAEA Director General Statement on Situation in Ukraine",
-      "source_name": "IAEA News Centre",
-      "source_url": "http://www.iaea.org/newscenter/pressreleases/update-371-iaea-director-general-statement-on-situation-in-ukraine",
+      "source_headline": "Riots in Europe stoked by Russia as part of \u2018hybrid war\u2019, says Italy",
+      "source_name": "Firstpost",
+      "source_url": "https://www.firstpost.com/world/france-riots-paris-milan-violence-russia-link-hybrid-war-italy-defence-minister-guido-crosetto-14054501.html",
       "is_fresh": true,
       "fresh_sources_count": 2
     },
     {
-      "label": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
+      "label": "Theodore Roosevelt Carrier Strike Group Sails in the Philippine Sea for Keen Sword Drills",
       "category": "defense",
-      "boolean_query": "Farm Fork Nuclear Science Helps",
+      "boolean_query": "Theodore Roosevelt Carrier Strike Drills",
       "terms": [
-        "farm fork nuclear science helps",
-        "farm fork helps put food",
-        "farm fork food tables",
-        "burkina faso grows rice nuclear",
-        "burkina faso nuclear science"
+        "theodore roosevelt naval warship maritime collision incident",
+        "theodore roosevelt international waters naval collision response",
+        "theodore roosevelt diplomatic envoy summoned naval incident",
+        "theodore roosevelt maritime boundary naval ship encounter",
+        "theodore roosevelt international waters naval patrol altercation",
+        "theodore roosevelt joint military training exercise",
+        "theodore roosevelt armed forces defense drills"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
-          "source_name": "IAEA News Centre",
-          "url": "http://www.iaea.org/newscenter/news/from-farm-to-fork-how-nuclear-science-helps-put-food-on-our-tables",
+          "title": "Theodore Roosevelt Carrier Strike Group Sails in the Philippine Sea for Keen Sword Drills",
+          "source_name": "USNI News (U.S. Naval Institute)",
+          "url": "https://news.usni.org/2026/10/22/theodore-roosevelt-carrier-strike-group-sails-in-the-philippine-sea-for-keen-sword-drills",
           "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
+          "first_seen_at": "2026-10-23T10:56:47.723679"
         },
         {
-          "title": "Burkina Faso Grows More Rice with Nuclear Science",
-          "source_name": "IAEA News Centre",
-          "url": "http://www.iaea.org/newscenter/news/burkina-faso-grows-more-rice-with-nuclear-science",
+          "title": "Carrier USS Theodore Roosevelt Arrives in Japan Ahead of Keen Sword Exercise",
+          "source_name": "USNI News (U.S. Naval Institute)",
+          "url": "https://news.usni.org/2026/10/16/carrier-uss-theodore-roosevelt-arrives-in-japan-ahead-of-keen-sword-exercise",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
-      "source_name": "IAEA News Centre",
-      "source_url": "http://www.iaea.org/newscenter/news/from-farm-to-fork-how-nuclear-science-helps-put-food-on-our-tables",
+      "source_headline": "Theodore Roosevelt Carrier Strike Group Sails in the Philippine Sea for Keen Sword Drills",
+      "source_name": "USNI News (U.S. Naval Institute)",
+      "source_url": "https://news.usni.org/2026/10/22/theodore-roosevelt-carrier-strike-group-sails-in-the-philippine-sea-for-keen-sword-drills",
       "is_fresh": true,
       "fresh_sources_count": 2
     },
@@ -10596,78 +10358,6 @@
       "sample_tweets": [
         "[OSINTdefender | @sentdefender | Oct 13] Happy Birthday to the U.S. Navy who turns 251 today. On October 13, 1775, Congress authorized the formation of the Navy.\n\n251 years later, the Navy operates roughly 290 ships, including 11 nuclear powered aircraft carriers, dozens of submarines and well over 100 surface"
       ]
-    },
-    {
-      "label": "Riots in Europe stoked by Russia as part of \u2018hybrid war\u2019, says Italy",
-      "category": "defense",
-      "boolean_query": "Riots Europe Russia hybrid war",
-      "terms": [
-        "russia riots europe stoked",
-        "russia stoked as part",
-        "russia part hybrid war",
-        "russia war italy",
-        "italy gets tough rioters melonis",
-        "italy gets melonis new law",
-        "italy gets law targets violent"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Riots in Europe stoked by Russia as part of \u2018hybrid war\u2019, says Italy",
-          "source_name": "Firstpost",
-          "url": "https://www.firstpost.com/world/france-riots-paris-milan-violence-russia-link-hybrid-war-italy-defence-minister-guido-crosetto-14054501.html",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "Italy gets tough on rioters: Meloni\u2019s new law targets violent protesters and their parents",
-          "source_name": "Firstpost",
-          "url": "https://www.firstpost.com/world/italy-gets-tough-on-rioters-melonis-new-law-targets-violent-protesters-and-their-parents-14054162.html",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Riots in Europe stoked by Russia as part of \u2018hybrid war\u2019, says Italy",
-      "source_name": "Firstpost",
-      "source_url": "https://www.firstpost.com/world/france-riots-paris-milan-violence-russia-link-hybrid-war-italy-defence-minister-guido-crosetto-14054501.html",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
-      "label": "Theodore Roosevelt Carrier Strike Group Sails in the Philippine Sea for Keen Sword Drills",
-      "category": "defense",
-      "boolean_query": "Theodore Roosevelt Carrier Strike Drills",
-      "terms": [
-        "theodore roosevelt naval warship maritime collision incident",
-        "theodore roosevelt international waters naval collision response",
-        "theodore roosevelt diplomatic envoy summoned naval incident",
-        "theodore roosevelt maritime boundary naval ship encounter",
-        "theodore roosevelt international waters naval patrol altercation",
-        "theodore roosevelt joint military training exercise",
-        "theodore roosevelt armed forces defense drills"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Theodore Roosevelt Carrier Strike Group Sails in the Philippine Sea for Keen Sword Drills",
-          "source_name": "USNI News (U.S. Naval Institute)",
-          "url": "https://news.usni.org/2026/10/22/theodore-roosevelt-carrier-strike-group-sails-in-the-philippine-sea-for-keen-sword-drills",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        },
-        {
-          "title": "Carrier USS Theodore Roosevelt Arrives in Japan Ahead of Keen Sword Exercise",
-          "source_name": "USNI News (U.S. Naval Institute)",
-          "url": "https://news.usni.org/2026/10/16/carrier-uss-theodore-roosevelt-arrives-in-japan-ahead-of-keen-sword-exercise",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Theodore Roosevelt Carrier Strike Group Sails in the Philippine Sea for Keen Sword Drills",
-      "source_name": "USNI News (U.S. Naval Institute)",
-      "source_url": "https://news.usni.org/2026/10/22/theodore-roosevelt-carrier-strike-group-sails-in-the-philippine-sea-for-keen-sword-drills",
-      "is_fresh": true,
-      "fresh_sources_count": 2
     },
     {
       "label": "The geopolitics of Greenland\u2019s independence",
@@ -10799,62 +10489,6 @@
       "source_headline": "Defence Intelligence of Ukraine says Russia deploying 32-element CRPAs",
       "source_name": "Janes",
       "source_url": "https://www.janes.com/defence-intelligence-insights/all-defence-news",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Serbia Deepens Military Ties With China Through Drones, Air Defense Systems",
-      "category": "defense",
-      "boolean_query": "Serbia Deepens China Drones",
-      "terms": [
-        "china serbia deepens military",
-        "china military ties drones",
-        "china drones air defense",
-        "china defense systems",
-        "china defense systems radio",
-        "china radio free europeradio",
-        "china europeradio liberty"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Serbia Deepens Military Ties With China Through Drones, Air Defense Systems",
-          "source_name": "Radio Free Europe/Radio Liberty",
-          "url": "https://www.rferl.org/a/serbia-china-military-cooperation-drones-air-defense-security/33626646.html",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        }
-      ],
-      "source_headline": "Serbia Deepens Military Ties With China Through Drones, Air Defense Systems",
-      "source_name": "Radio Free Europe/Radio Liberty",
-      "source_url": "https://www.rferl.org/a/serbia-china-military-cooperation-drones-air-defense-security/33626646.html",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "China\u2019s Type 051C gets a refit as the PLA Navy\u2019s legacy warships near retirement",
-      "category": "defense",
-      "boolean_query": "China Type 051C PLA warships",
-      "terms": [
-        "china pla naval warship maritime collision incident",
-        "china pla international waters naval collision response",
-        "china pla diplomatic envoy summoned naval incident",
-        "china pla maritime boundary naval ship encounter",
-        "china pla international waters naval patrol altercation"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "China\u2019s Type 051C gets a refit as the PLA Navy\u2019s legacy warships near retirement",
-          "source_name": "South China Morning Post",
-          "url": "https://www.scmp.com/news/china/military",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "China\u2019s Type 051C gets a refit as the PLA Navy\u2019s legacy warships near retirement",
-      "source_name": "South China Morning Post",
-      "source_url": "https://www.scmp.com/news/china/military",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -11138,6 +10772,62 @@
       "sample_tweets": [
         "[OSINTdefender | @sentdefender | 4h] Following a recent alert from the Saudi Joint Forces, the total number of Houthi drone and missile attacks against Saudi Arabia in the last 24 hours amounts to 7 drone interceptions and 2 ballistic missile interception. Saudi airpower continues to support ongoing Yemeni"
       ]
+    },
+    {
+      "label": "Serbia Deepens Military Ties With China Through Drones, Air Defense Systems",
+      "category": "defense",
+      "boolean_query": "Serbia Deepens China Drones",
+      "terms": [
+        "china serbia deepens military",
+        "china military ties drones",
+        "china drones air defense",
+        "china defense systems",
+        "china defense systems radio",
+        "china radio free europeradio",
+        "china europeradio liberty"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Serbia Deepens Military Ties With China Through Drones, Air Defense Systems",
+          "source_name": "Radio Free Europe/Radio Liberty",
+          "url": "https://www.rferl.org/a/serbia-china-military-cooperation-drones-air-defense-security/33626646.html",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        }
+      ],
+      "source_headline": "Serbia Deepens Military Ties With China Through Drones, Air Defense Systems",
+      "source_name": "Radio Free Europe/Radio Liberty",
+      "source_url": "https://www.rferl.org/a/serbia-china-military-cooperation-drones-air-defense-security/33626646.html",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "China\u2019s Type 051C gets a refit as the PLA Navy\u2019s legacy warships near retirement",
+      "category": "defense",
+      "boolean_query": "China Type 051C PLA warships",
+      "terms": [
+        "china pla naval warship maritime collision incident",
+        "china pla international waters naval collision response",
+        "china pla diplomatic envoy summoned naval incident",
+        "china pla maritime boundary naval ship encounter",
+        "china pla international waters naval patrol altercation"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "China\u2019s Type 051C gets a refit as the PLA Navy\u2019s legacy warships near retirement",
+          "source_name": "South China Morning Post",
+          "url": "https://www.scmp.com/news/china/military",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "China\u2019s Type 051C gets a refit as the PLA Navy\u2019s legacy warships near retirement",
+      "source_name": "South China Morning Post",
+      "source_url": "https://www.scmp.com/news/china/military",
+      "is_fresh": true,
+      "fresh_sources_count": 1
     },
     {
       "label": "Jerusalem Daily: Israeli soldier abusing cat goes viral",
@@ -13388,62 +13078,6 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "Amitabh Bachchan gets emotional recalling mother\u2019s insistence on cleanliness: \u2018Matti mein khel ke\u2026\u2019",
-      "category": "politics",
-      "boolean_query": "Amitabh Bachchan emotional recalling mother",
-      "terms": [
-        "amitabh bachchan gets emotional recalling",
-        "amitabh bachchan recalling mothers insistence",
-        "amitabh bachchan insistence cleanliness matti",
-        "amitabh bachchan matti mein khel",
-        "amitabh bachchan khel ke"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Amitabh Bachchan gets emotional recalling mother\u2019s insistence on cleanliness: \u2018Matti mein khel ke\u2026\u2019",
-          "source_name": "The Indian Express",
-          "url": "https://indianexpress.com/article/lifestyle/amitabh-bachchan-gets-emotional-recalling-mothers-insistence-on-cleanliness-matti-mein-khel-ke-10917878/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        }
-      ],
-      "source_headline": "Amitabh Bachchan gets emotional recalling mother\u2019s insistence on cleanliness: \u2018Matti mein khel ke\u2026\u2019",
-      "source_name": "The Indian Express",
-      "source_url": "https://indianexpress.com/article/lifestyle/amitabh-bachchan-gets-emotional-recalling-mothers-insistence-on-cleanliness-matti-mein-khel-ke-10917878/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "The Dogra Officer Who Stood Between the Raiders and Srinagar",
-      "category": "politics",
-      "boolean_query": "Dogra Officer Stood Raiders Srinagar",
-      "terms": [
-        "dogra officer stood between raiders",
-        "dogra officer raiders srinagar",
-        "india article maj gen kashmir",
-        "india gen goverdhan singh kashmir",
-        "india singh jamwal avsm kashmir",
-        "india avsm retd today kashmir",
-        "india today proudly call kashmir"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "The Dogra Officer Who Stood Between the Raiders and Srinagar",
-          "source_name": "IADNews Indian Aerospace & Defence RSS",
-          "url": "https://iadnews.in/the-dogra-officer-who-stood-between-the-raiders-and-srinagar/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "The Dogra Officer Who Stood Between the Raiders and Srinagar",
-      "source_name": "IADNews Indian Aerospace & Defence RSS",
-      "source_url": "https://iadnews.in/the-dogra-officer-who-stood-between-the-raiders-and-srinagar/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
       "label": "\u2018Kota\u2019 drug smuggled in via Myanmar is spreading in a dry Bihar",
       "category": "politics",
       "boolean_query": "Kota drug smuggled via Myanmar",
@@ -14889,6 +14523,96 @@
       "source_headline": "RCB coach judges Bhuvneshwar Kumar\u2019s 0/49 vs NZ: \u2018May have been a bit of nerves\u2019",
       "source_name": "The Indian Express",
       "source_url": "https://indianexpress.com/article/sports/cricket/india-vs-new-zealand-rcb-coach-bhuvneshwar-kumar-no-balls-10932416/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Amitabh Bachchan gets emotional recalling mother\u2019s insistence on cleanliness: \u2018Matti mein khel ke\u2026\u2019",
+      "category": "politics",
+      "boolean_query": "Amitabh Bachchan emotional recalling mother",
+      "terms": [
+        "amitabh bachchan gets emotional recalling",
+        "amitabh bachchan recalling mothers insistence",
+        "amitabh bachchan insistence cleanliness matti",
+        "amitabh bachchan matti mein khel",
+        "amitabh bachchan khel ke"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Amitabh Bachchan gets emotional recalling mother\u2019s insistence on cleanliness: \u2018Matti mein khel ke\u2026\u2019",
+          "source_name": "The Indian Express",
+          "url": "https://indianexpress.com/article/lifestyle/amitabh-bachchan-gets-emotional-recalling-mothers-insistence-on-cleanliness-matti-mein-khel-ke-10917878/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        }
+      ],
+      "source_headline": "Amitabh Bachchan gets emotional recalling mother\u2019s insistence on cleanliness: \u2018Matti mein khel ke\u2026\u2019",
+      "source_name": "The Indian Express",
+      "source_url": "https://indianexpress.com/article/lifestyle/amitabh-bachchan-gets-emotional-recalling-mothers-insistence-on-cleanliness-matti-mein-khel-ke-10917878/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "The Dogra Officer Who Stood Between the Raiders and Srinagar",
+      "category": "politics",
+      "boolean_query": "Dogra Officer Stood Raiders Srinagar",
+      "terms": [
+        "dogra officer stood between raiders",
+        "dogra officer raiders srinagar",
+        "india article maj gen kashmir",
+        "india gen goverdhan singh kashmir",
+        "india singh jamwal avsm kashmir",
+        "india avsm retd today kashmir",
+        "india today proudly call kashmir"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "The Dogra Officer Who Stood Between the Raiders and Srinagar",
+          "source_name": "IADNews Indian Aerospace & Defence RSS",
+          "url": "https://iadnews.in/the-dogra-officer-who-stood-between-the-raiders-and-srinagar/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "The Dogra Officer Who Stood Between the Raiders and Srinagar",
+      "source_name": "IADNews Indian Aerospace & Defence RSS",
+      "source_url": "https://iadnews.in/the-dogra-officer-who-stood-between-the-raiders-and-srinagar/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Will the Badr Agreement Close the Gaps of the Makkah Alliance?",
+      "category": "defense",
+      "boolean_query": "Badr Agreement Close Gaps Makkah",
+      "terms": [
+        "badr agreement landmark defense",
+        "badr agreement bilateral security pact",
+        "badr agreement military cooperation",
+        "badr agreement joint security",
+        "pakistan turkiye landmark defense agreement",
+        "pakistan turkiye bilateral security pact",
+        "pakistan turkiye military cooperation agreement",
+        "nato landmark defense agreement",
+        "nato bilateral security pact",
+        "nato military cooperation agreement",
+        "nato joint security agreement",
+        "india landmark defense agreement"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Will the Badr Agreement Close the Gaps of the Makkah Alliance?",
+          "source_name": "Quwa Defence News",
+          "url": "https://quwa.org/pakistan-defence-news/will-the-badr-agreement-close-the-gaps-of-the-makkah-alliance/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Will the Badr Agreement Close the Gaps of the Makkah Alliance?",
+      "source_name": "Quwa Defence News",
+      "source_url": "https://quwa.org/pakistan-defence-news/will-the-badr-agreement-close-the-gaps-of-the-makkah-alliance/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },

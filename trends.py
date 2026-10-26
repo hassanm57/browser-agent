@@ -8164,7 +8164,14 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         cand_countries = extract_country_actors_from_text(source_title)
                         unshared_in_prim = prim_countries - cand_countries
                         unshared_in_cand = cand_countries - prim_countries
-                        if len(unshared_in_prim) > 0 and len(unshared_in_cand) > 0:
+
+                        # Filter out civilian casualties, detainees, or victim nationalities from conflicting country set
+                        filtered_unshared_in_cand = set()
+                        for unshared_nation in unshared_in_cand:
+                            if not check_is_country_casualty_or_detainee(source_title, unshared_nation):
+                                filtered_unshared_in_cand.add(unshared_nation)
+
+                        if len(unshared_in_prim) > 0 and len(filtered_unshared_in_cand) > 0:
                             continue
 
                         # Strict semantic similarity check against primary headline
@@ -8656,11 +8663,18 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     cluster_countries = extract_country_actors_from_text(cluster_headline)
                     unshared_in_topic = topic_country_actors_set - cluster_countries
                     unshared_in_cluster = cluster_countries - topic_country_actors_set
-                    if len(unshared_in_topic) > 0 and len(unshared_in_cluster) > 0:
+
+                    # Filter out civilian casualties, detainees, or victim nationalities from conflicting country set
+                    filtered_unshared_in_cluster = set()
+                    for unshared_nation in unshared_in_cluster:
+                        if not check_is_country_casualty_or_detainee(cluster_headline, unshared_nation):
+                            filtered_unshared_in_cluster.add(unshared_nation)
+
+                    if len(unshared_in_topic) > 0 and len(filtered_unshared_in_cluster) > 0:
                         continue
                     if len(topic_country_actors_set) >= 2 and len(cluster_countries) < 2 and len(unshared_in_topic) > 0:
                         continue
-                    if len(cluster_countries) >= 2 and len(topic_country_actors_set) < 2 and len(unshared_in_cluster) > 0:
+                    if len(cluster_countries) >= 2 and len(topic_country_actors_set) < 2 and len(filtered_unshared_in_cluster) > 0:
                         continue
 
                     # Verify locality compatibility with topic and primary headline

@@ -4593,6 +4593,23 @@ def extract_country_actors_from_text(input_text_string):
     return detected_countries_set
 
 
+def check_is_country_casualty_or_detainee(text_string, country_name):
+    # Procedurally detects if a country mention represents a civilian casualty, detainee,
+    # or victim nationality (e.g., 'Indian national killed', 'American teacher freed')
+    # rather than a conflicting sovereign belligerent state.
+    lower_text = str(text_string or "").lower()
+    alias_list = COUNTRY_ALIASES_MAP.get(country_name, [country_name])
+    for alias in alias_list:
+        escaped_alias = re.escape(alias)
+        # Check patterns like 'Indian national', 'Indian killed', 'American hostage'
+        if re.search(r'\b' + escaped_alias + r'\s+(?:national|nationals|citizen|citizens|tourist|tourists|killed|dead|injured|casualty|hostage|jailed|prisoner|teacher)\b', lower_text):
+            return True
+        # Check patterns like 'among killed: Indian' or 'including Indian'
+        if re.search(r'\b(?:among|including)\s+(?:\w+\s+)?' + escaped_alias + r'\b', lower_text):
+            return True
+    return False
+
+
 SPECIFIC_LOCALITIES_GAZETTEER = [
     # KPK & Tribal Localities
     "karak", "kp", "kpk", "khyber pakhtunkhwa", "bannu", "peshawar", "kohat", "kurram",

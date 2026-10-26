@@ -5969,6 +5969,36 @@ def get_canonical_publisher_display_name(raw_source_name, headline_text="", arti
         return "Pakistan Observer"
     if "thefridaytimes.com" in clean_url:
         return "The Friday Times"
+    if "twz.com" in clean_url or "thedrive.com/the-war-zone" in clean_url:
+        return "The War Zone"
+    if "shephardmedia.com" in clean_url:
+        return "Shephard Media"
+    if "c4isrnet.com" in clean_url:
+        return "C4ISRNET"
+    if "theaviationist.com" in clean_url:
+        return "The Aviationist"
+    if "aviationweek.com" in clean_url:
+        return "Aviation Week"
+    if "globalsecurity.org" in clean_url:
+        return "GlobalSecurity.org"
+    if "rusi.org" in clean_url:
+        return "RUSI"
+    if "understandingwar.org" in clean_url:
+        return "Institute for the Study of War"
+    if "crisisgroup.org" in clean_url:
+        return "International Crisis Group"
+    if "jamestown.org" in clean_url:
+        return "Jamestown Foundation"
+    if "lowyinstitute.org" in clean_url:
+        return "Lowy Institute"
+    if "eastasiaforum.org" in clean_url:
+        return "East Asia Forum"
+    if "38north.org" in clean_url:
+        return "38 North"
+    if "smallwarsjournal.com" in clean_url:
+        return "Small Wars Journal"
+    if "militarytimes.com" in clean_url:
+        return "Military Times"
 
     # Second, check if headline has ' - Publisher Name'
     if " - " in headline_text:
@@ -6049,6 +6079,36 @@ def get_canonical_publisher_display_name(raw_source_name, headline_text="", arti
         return "Pakistan Observer"
     if "the friday times" in source_lower or "friday times" in source_lower:
         return "The Friday Times"
+    if "war zone" in source_lower:
+        return "The War Zone"
+    if "shephard" in source_lower:
+        return "Shephard Media"
+    if "c4isrnet" in source_lower:
+        return "C4ISRNET"
+    if "aviationist" in source_lower:
+        return "The Aviationist"
+    if "aviation week" in source_lower:
+        return "Aviation Week"
+    if "globalsecurity" in source_lower:
+        return "GlobalSecurity.org"
+    if "rusi" in source_lower or "royal united services" in source_lower:
+        return "RUSI"
+    if "study of war" in source_lower or "isw" in source_lower:
+        return "Institute for the Study of War"
+    if "crisis group" in source_lower:
+        return "International Crisis Group"
+    if "jamestown" in source_lower:
+        return "Jamestown Foundation"
+    if "lowy" in source_lower:
+        return "Lowy Institute"
+    if "east asia forum" in source_lower:
+        return "East Asia Forum"
+    if "38 north" in source_lower:
+        return "38 North"
+    if "small wars" in source_lower:
+        return "Small Wars Journal"
+    if "military times" in source_lower:
+        return "Military Times"
 
     # Fallback
     if raw_source_name and "google news" not in source_lower:
@@ -6137,7 +6197,13 @@ GAZETTEER_NEWS_OUTLETS_AND_WIRES_TO_EXCLUDE = {
     "alpha defense", "defencexp", "air space forces magazine", "naval news",
     "business recorder", "radio free europe", "south china morning post",
     "council on foreign relations", "gis reports", "beyond the horizon",
-    "ministry of external affairs", "ministry of defence", "drdo india"
+    "ministry of external affairs", "ministry of defence", "drdo india",
+    "the war zone", "war zone", "shephard media", "c4isrnet", "the aviationist",
+    "aviationist", "aviation week", "globalsecurity", "globalsecurity.org",
+    "rusi", "royal united services institute", "institute for the study of war",
+    "isw", "international crisis group", "crisis group", "jamestown foundation",
+    "jamestown", "lowy institute", "lowy", "east asia forum", "38 north",
+    "small wars journal", "military times"
 }
 
 ENGLISH_STOP_WORDS_SET = {

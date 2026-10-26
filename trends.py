@@ -6067,7 +6067,10 @@ GAZETTEER_REGIONAL_AND_WORLD_LOCALITIES = [
     "tel aviv", "jerusalem", "beirut", "gaza", "damascus", "riyadh", "sanaa",
     "doha", "abu dhabi", "dubai", "cairo", "baghdad", "kyiv", "kiev", "moscow",
     "beijing", "taipei", "tokyo", "washington", "london", "paris", "berlin",
-    "ankara", "jakarta", "manila", "greenland", "ottawa", "tripoli"
+    "ankara", "jakarta", "manila", "greenland", "ottawa", "tripoli",
+    # Saudi Arabian localities & strategic hubs
+    "dammam", "jeddah", "mecca", "makkah", "medina", "madinah", "dhahran", "khobar",
+    "abha", "khamis mushait", "tabuk", "taif", "jazan", "jizan", "najran", "ras tanura"
 ]
 
 GAZETTEER_ORGANIZATIONS_AND_AGENCIES = [

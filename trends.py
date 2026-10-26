@@ -7357,9 +7357,19 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
             is_duplicate_pair = False
             similarity_score = 0.0
 
+            # Dynamic deduplication threshold: lower threshold when topics share the same specific city or exact country actors
+            current_pair_dedup_threshold = active_dedup_threshold
+            shared_localities = prim_localities.intersection(dup_localities)
+            if len(shared_localities) > 0:
+                current_pair_dedup_threshold = 0.58
+            elif len(prim_countries) > 0 and prim_countries == dup_countries:
+                current_pair_dedup_threshold = 0.60
+            else:
+                current_pair_dedup_threshold = max(active_dedup_threshold, 0.65)
+
             if sim_matrix is not None:
                 similarity_score = float(sim_matrix[outer_idx][inner_idx])
-                if similarity_score >= active_dedup_threshold:
+                if similarity_score >= current_pair_dedup_threshold:
                     is_duplicate_pair = True
             else:
                 rep_first = precomputed_topic_word_sets[outer_idx]

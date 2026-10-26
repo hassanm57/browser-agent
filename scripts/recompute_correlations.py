@@ -56,7 +56,14 @@ def recompute_and_save_pipeline_intelligence():
         story_clusters_list=new_story_clusters
     )
 
-    # 3. Sort by editorial importance and strictly lock Geo TV at position 2
+    # 3. Topic deduplication using cosine similarity to consolidate multi-outlet reporting
+    print("Running topic deduplication...")
+    updated_topics = trends.deduplicate_synthesized_topics_using_cosine_similarity(
+        topics_list=updated_topics,
+        similarity_threshold=0.55
+    )
+
+    # 4. Sort by editorial importance and strictly lock Geo TV at position 2
     updated_topics = trends.sort_topics_by_editorial_importance(updated_topics)
     updated_topics = trends.ensure_geo_tv_at_position_two(updated_topics)
 

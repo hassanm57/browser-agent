@@ -1338,6 +1338,32 @@ def is_entertainment_or_lifestyle_noise(headline_text_to_check):
     return False
 
 
+ROUNDUP_AND_DIGEST_INDICATORS = [
+    "bunker talk:", "podcast:", "what we are reading", "week in review",
+    "daily news summary", "news and commentary", "daily briefing",
+    "morning brief", "evening brief", "weekly roundup", "monthly review",
+    "roundup:", "newsletter:", "today in defense", "reading list",
+    "round-up", "weekly recap"
+]
+
+
+def is_roundup_or_newsletter_title(headline_text_to_check):
+    # Procedurally detects multi-story digests, newsletters, podcasts, and daily roundups.
+    # Attaching an aggregate newsletter containing dozens of unrelated stories introduces
+    # massive noise to a single specific topic.
+    if not headline_text_to_check:
+        return False
+    headline_lower = str(headline_text_to_check).lower().strip()
+    for digest_indicator in ROUNDUP_AND_DIGEST_INDICATORS:
+        if digest_indicator in headline_lower:
+            return True
+
+    # Detect date-stamped newsletter headers like '10/25/26 National Security and Korean News and Commentary'
+    if re.search(r'\b\d{1,2}/\d{1,2}/\d{2,4}\b.*(?:news and commentary|daily brief|security roundup)', headline_lower):
+        return True
+    return False
+
+
 def is_strategic_or_defense_trend(trend_text_string):
     # Evaluates if a trend string belongs strictly to defense, military, foreign policy, or geopolitics
     cleaned_trend_text = trend_text_string.lower().replace("#", " ").replace("_", " ")

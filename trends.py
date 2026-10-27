@@ -1364,6 +1364,27 @@ def is_roundup_or_newsletter_title(headline_text_to_check):
     return False
 
 
+HISTORICAL_ANALYSIS_INDICATORS = [
+    "1973 arab-israeli", "1967 war", "six-day war", "1982 falklands",
+    "lessons learned from the cold war", "world war ii", "world war i",
+    "insights from the 19", "reflections on the 19", "historical lessons from",
+    "in the 1970s", "in the 1980s", "in the 1960s", "in the 1950s"
+]
+
+
+def is_historical_or_archival_analysis(headline_text_to_check):
+    # Procedurally detects academic or historical retrospective studies
+    # that review events from past decades (e.g. 1973 Arab-Israeli War).
+    # These must not be attached to modern breaking news topics.
+    if not headline_text_to_check:
+        return False
+    headline_lower = str(headline_text_to_check).lower().strip()
+    for hist_indicator in HISTORICAL_ANALYSIS_INDICATORS:
+        if hist_indicator in headline_lower:
+            return True
+    return False
+
+
 def is_strategic_or_defense_trend(trend_text_string):
     # Evaluates if a trend string belongs strictly to defense, military, foreign policy, or geopolitics
     cleaned_trend_text = trend_text_string.lower().replace("#", " ").replace("_", " ")

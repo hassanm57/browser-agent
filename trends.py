@@ -8542,6 +8542,13 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
         topic_country_actors_set = extract_country_actors_from_text(topic_label_string)
         topic_localities_set = extract_specific_localities_from_text(topic_label_string)
 
+        is_national_military_event = False
+        topic_label_lower = topic_label_string.lower()
+        for mil_term in ["tests", "launched", "missile", "strikes", "attack", "army", "air force", "navy", "military"]:
+            if mil_term in topic_label_lower:
+                is_national_military_event = True
+                break
+
         scored_candidates_list = []
         seen_article_urls_set = set()
 
@@ -8912,8 +8919,19 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         continue
                     if len(topic_country_actors_set) >= 2 and len(cluster_countries) < 2 and len(unshared_in_topic) > 0:
                         continue
-                    if len(cluster_countries) >= 2 and len(topic_country_actors_set) < 2 and len(filtered_unshared_in_cluster) > 0:
+                    if len(candidate_countries) >= 2 and len(topic_country_actors_set) < 2 and len(filtered_unshared_in_cluster) > 0:
                         continue
+
+                    # If topic is a single-country military test or strike, enforce country match or verified entity
+                    if len(topic_country_actors_set) == 1 and is_national_military_event:
+                        topic_sole_country = list(topic_country_actors_set)[0]
+                        if topic_sole_country not in cluster_countries:
+                            topic_entities = extract_entities_from_headline(topic_label_string)
+                            clust_entities = extract_entities_from_headline(cluster_headline)
+                            shared_specific_entities = topic_entities["hardware_and_pacts"].intersection(clust_entities["hardware_and_pacts"])
+                            shared_specific_entities.update(topic_entities["proper_nouns"].intersection(clust_entities["proper_nouns"]))
+                            if len(shared_specific_entities) == 0:
+                                continue
 
                     # Verify locality compatibility with topic and primary headline
                     primary_localities_set = extract_specific_localities_from_text(primary_title)
@@ -9034,6 +9052,17 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         continue
                     if len(candidate_countries) >= 2 and len(topic_country_actors_set) < 2 and len(filtered_unshared_in_candidate) > 0:
                         continue
+
+                    # If topic is a single-country military test or strike, enforce country match or verified entity
+                    if len(topic_country_actors_set) == 1 and is_national_military_event:
+                        topic_sole_country = list(topic_country_actors_set)[0]
+                        if topic_sole_country not in candidate_countries:
+                            topic_entities = extract_entities_from_headline(topic_label_string)
+                            cand_entities = extract_entities_from_headline(candidate_title_string)
+                            shared_specific_entities = topic_entities["hardware_and_pacts"].intersection(cand_entities["hardware_and_pacts"])
+                            shared_specific_entities.update(topic_entities["proper_nouns"].intersection(cand_entities["proper_nouns"]))
+                            if len(shared_specific_entities) == 0:
+                                continue
 
                     # Verify locality compatibility with topic and primary headline
                     candidate_localities = extract_specific_localities_from_text(candidate_title_string)

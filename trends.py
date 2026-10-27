@@ -6572,6 +6572,12 @@ def group_headlines_into_story_clusters(
             if is_navigation_or_tagline_noise(clean_headline_text):
                 continue
 
+            # Exclude celebrity, sports noise, and daily roundups/podcasts from clustering
+            if is_entertainment_or_lifestyle_noise(clean_headline_text):
+                continue
+            if is_roundup_or_newsletter_title(clean_headline_text):
+                continue
+
             meta_entry = {}
             if headline_sources_metadata_map is not None and raw_headline_item in headline_sources_metadata_map:
                 meta_entry = headline_sources_metadata_map[raw_headline_item]
@@ -8514,6 +8520,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
         for headline_text, metadata_dictionary in headline_sources_metadata_map.items():
             # Exclude celebrity, entertainment, or sports noise headlines completely
             if is_entertainment_or_lifestyle_noise(headline_text):
+                continue
+            # Exclude daily newsletters, podcasts, and multi-topic digest roundups
+            if is_roundup_or_newsletter_title(headline_text):
                 continue
 
             # Clean headline tokens using same normalization so synonyms and transliterations match

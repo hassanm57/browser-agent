@@ -8711,6 +8711,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
         # Extract country actors from topic label for actor compatibility filtering
         topic_country_actors_set = extract_country_actors_from_text(topic_label_string)
         topic_localities_set = extract_specific_localities_from_text(topic_label_string)
+        effective_topic_localities_set = set(topic_localities_set)
 
         is_national_military_event = False
         topic_label_lower = topic_label_string.lower()
@@ -9035,6 +9036,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
             # If the verified primary headline belongs to a story cluster, pull in its verified member headlines
             if primary_title:
+                primary_localities_set = extract_specific_localities_from_text(primary_title)
+                effective_topic_localities_set.update(primary_localities_set)
                 primary_cluster = headline_to_story_cluster_map.get(primary_title, None)
             else:
                 primary_cluster = None
@@ -9111,10 +9114,6 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                                 continue
 
                     # Verify locality compatibility with topic and primary headline
-                    primary_localities_set = extract_specific_localities_from_text(primary_title)
-                    effective_topic_localities_set = set(topic_localities_set)
-                    effective_topic_localities_set.update(primary_localities_set)
-
                     cluster_localities = extract_specific_localities_from_text(cluster_headline)
                     if len(effective_topic_localities_set) > 0 and len(cluster_localities) > 0:
                         if len(effective_topic_localities_set.intersection(cluster_localities)) == 0:

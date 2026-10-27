@@ -6901,6 +6901,27 @@ def group_headlines_into_story_clusters(
                 hybrid_similarity_matrix[second_idx, first_idx] = 0.0
                 continue
 
+            # 4aaa. Historical Retrospective vs Modern Operational News Conflict
+            # Historical retrospectives (e.g. 1973 Arab-Israeli War) must never cluster with modern breaking news
+            first_is_historical = is_historical_or_archival_analysis(all_headlines_flat_list[first_idx])
+            second_is_historical = is_historical_or_archival_analysis(all_headlines_flat_list[second_idx])
+            if first_is_historical != second_is_historical:
+                hybrid_distance_matrix[first_idx, second_idx] = 1.0
+                hybrid_distance_matrix[second_idx, first_idx] = 1.0
+                hybrid_similarity_matrix[first_idx, second_idx] = 0.0
+                hybrid_similarity_matrix[second_idx, first_idx] = 0.0
+                continue
+
+            # 4aab. Multi-Topic Roundups and Newsletters Conflict
+            first_is_roundup = is_roundup_or_newsletter_title(all_headlines_flat_list[first_idx])
+            second_is_roundup = is_roundup_or_newsletter_title(all_headlines_flat_list[second_idx])
+            if first_is_roundup != second_is_roundup:
+                hybrid_distance_matrix[first_idx, second_idx] = 1.0
+                hybrid_distance_matrix[second_idx, first_idx] = 1.0
+                hybrid_similarity_matrix[first_idx, second_idx] = 0.0
+                hybrid_similarity_matrix[second_idx, first_idx] = 0.0
+                continue
+
             # 4b. Country Actor Conflict Check
             first_countries = ent_first["countries"]
             second_countries = ent_second["countries"]
@@ -8587,6 +8608,14 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     # Check that this member headline does not represent another topic in the list
                     norm_member_text = clean_headline_text_for_similarity(clean_member_headline_text)
                     if norm_member_text in all_other_topic_labels_normalized_set and norm_member_text != clean_headline_text_for_similarity(primary_tier_2_headline):
+                        continue
+
+                    # Exclude multi-story roundups and historical analysis from Tier 2 cluster members
+                    if is_roundup_or_newsletter_title(clean_member_headline_text):
+                        continue
+                    if is_historical_or_archival_analysis(clean_member_headline_text) and not is_historical_or_archival_analysis(primary_tier_2_headline):
+                        continue
+                    if check_military_branch_and_domain_conflict(primary_tier_2_headline, clean_member_headline_text):
                         continue
 
                     # Verify semantic relevance between primary headline and candidate cluster member

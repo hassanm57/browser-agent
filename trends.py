@@ -6533,6 +6533,76 @@ def check_location_conflict(entity_record_one, entity_record_two):
                 return True
     return False
 
+
+MILITARY_SERVICE_BRANCHES = {
+    "marine corps": {"marine corps", "marines", "usmc"},
+    "army": {"army"},
+    "navy": {"navy"},
+    "air force": {"air force", "usaf", "iaf", "paf"},
+    "space force": {"space force"},
+    "coast guard": {"coast guard"}
+}
+
+TACTICAL_WARFARE_DOMAINS = {
+    "cyber": {"cyber", "cybersecurity", "cyberattack", "hacking"},
+    "naval_kinetic": {"anti-ship", "submarine", "torpedo", "destroyer", "frigate", "warship", "corvette", "naval fleet"},
+    "air_kinetic": {"fighter jet", "stealth bomber", "air combat", "dogfight", "interceptor jet"},
+    "ground_armor": {"main battle tank", "armored vehicle", "infantry combat", "artillery battery"}
+}
+
+
+def check_military_branch_and_domain_conflict(headline_first, headline_second):
+    # Procedurally detects tactical conflicts between different military service branches
+    # (e.g. Marine Corps vs Army) or disjoint tactical domains (e.g. anti-ship missile vs cyber).
+    # Prevents unrelated military unit moves from falsely clustering on words like 'battalion' or 'stand up'.
+    first_lower = str(headline_first or "").lower()
+    second_lower = str(headline_second or "").lower()
+
+    # Detect service branches
+    first_branches = set()
+    second_branches = set()
+    for branch_canonical, branch_tokens in MILITARY_SERVICE_BRANCHES.items():
+        for b_tok in branch_tokens:
+            if re.search(r'\b' + re.escape(b_tok) + r'\b', first_lower):
+                first_branches.add(branch_canonical)
+                break
+        for b_tok in branch_tokens:
+            if re.search(r'\b' + re.escape(b_tok) + r'\b', second_lower):
+                second_branches.add(branch_canonical)
+                break
+
+    # If both headlines explicitly name disjoint military branches (e.g. Marine Corps vs Army)
+    # unless it is an explicit joint exercise
+    is_joint = ("joint" in first_lower and "exercise" in first_lower) or ("joint" in second_lower and "exercise" in second_lower)
+    if len(first_branches) > 0 and len(second_branches) > 0 and not is_joint:
+        if len(first_branches.intersection(second_branches)) == 0:
+            first_entities = extract_entities_from_headline(headline_first)
+            second_entities = extract_entities_from_headline(headline_second)
+            shared_hardware = first_entities["hardware_and_pacts"].intersection(second_entities["hardware_and_pacts"])
+            if len(shared_hardware) == 0:
+                return True
+
+    # Detect domain conflicts (e.g. cyber battalion vs anti-ship missile battalion)
+    first_domains = set()
+    second_domains = set()
+    for domain_name, domain_tokens in TACTICAL_WARFARE_DOMAINS.items():
+        for d_tok in domain_tokens:
+            if d_tok in first_lower:
+                first_domains.add(domain_name)
+                break
+        for d_tok in domain_tokens:
+            if d_tok in second_lower:
+                second_domains.add(domain_name)
+                break
+
+    if len(first_domains) > 0 and len(second_domains) > 0:
+        if "cyber" in first_domains and "naval_kinetic" in second_domains:
+            return True
+        if "naval_kinetic" in first_domains and "cyber" in second_domains:
+            return True
+
+    return False
+
 def compute_entity_jaccard_similarity(set_one, set_two):
     if len(set_one) == 0 or len(set_two) == 0:
         return 0.0

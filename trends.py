@@ -8360,6 +8360,29 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         if len(unshared_in_prim) > 0 and len(filtered_unshared_in_cand) > 0:
                             continue
 
+                        # Exclude roundups, newsletters, and historical analysis from Tier 2 topics
+                        if is_roundup_or_newsletter_title(source_title):
+                            continue
+                        if is_historical_or_archival_analysis(source_title) and not is_historical_or_archival_analysis(primary_title_str):
+                            continue
+
+                        # If primary is a single-country military test or armed strike, candidate must share country or verified entity
+                        is_prim_military_event = False
+                        for mil_term in ["tests", "launched", "missile", "strikes", "attack", "army", "air force", "navy", "military"]:
+                            if mil_term in primary_title_str.lower():
+                                is_prim_military_event = True
+                                break
+
+                        if len(prim_countries) == 1 and is_prim_military_event:
+                            prim_sole_country = list(prim_countries)[0]
+                            if prim_sole_country not in cand_countries:
+                                prim_entities = extract_entities_from_headline(primary_title_str)
+                                cand_entities = extract_entities_from_headline(source_title)
+                                shared_specific_entities = prim_entities["hardware_and_pacts"].intersection(cand_entities["hardware_and_pacts"])
+                                shared_specific_entities.update(prim_entities["proper_nouns"].intersection(cand_entities["proper_nouns"]))
+                                if len(shared_specific_entities) == 0:
+                                    continue
+
                         # Strict semantic similarity check against primary headline
                         tier_2_sim = compute_similarity_score_for_correlation(primary_title_str, source_title)
                         if tier_2_sim < 0.46:

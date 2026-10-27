@@ -380,6 +380,72 @@ def test_geo_position_two_duplicate_purging_and_source_consolidation():
     return True
 
 
+def test_correlate_topics_with_cluster_members_country_actors():
+    # Verify that correlate_topics_with_sources safely evaluates cluster member country actors
+    # without raising UnboundLocalError on cluster_countries or attaching incompatible countries
+    sample_topic = {
+        "label": "Pakistan and Iran agree to strengthen border security and trade",
+        "tier": 1,
+        "terms": ["pakistan", "iran", "border security", "trade"],
+        "sources": []
+    }
+
+    primary_headline = "Pakistan and Iran agree to strengthen border security and trade"
+    cluster_member_matching = "Tehran and Islamabad hold joint border security talks"
+    cluster_member_incompatible = "China and Russia conduct joint naval patrol in Sea of Japan"
+
+    mock_story_clusters = [
+        {
+            "cluster_id": 1,
+            "representative_headline": primary_headline,
+            "headlines": [
+                primary_headline,
+                cluster_member_matching,
+                cluster_member_incompatible
+            ],
+            "articles": [
+                {"headline": primary_headline, "source_name": "Dawn", "url": "https://dawn.com/1"},
+                {"headline": cluster_member_matching, "source_name": "Geo TV", "url": "https://geo.tv/2"},
+                {"headline": cluster_member_incompatible, "source_name": "Reuters", "url": "https://reuters.com/3"}
+            ]
+        }
+    ]
+
+    mock_headline_meta_map = {
+        primary_headline: {"source_name": "Dawn", "url": "https://dawn.com/1"},
+        cluster_member_matching: {"source_name": "Geo TV", "url": "https://geo.tv/2"},
+        cluster_member_incompatible: {"source_name": "Reuters", "url": "https://reuters.com/3"}
+    }
+
+    try:
+        correlated_topics = trends.correlate_topics_with_sources(
+            topics_list=[sample_topic],
+            headline_sources_metadata_map=mock_headline_meta_map,
+            story_clusters_list=mock_story_clusters
+        )
+    except Exception as runtime_error:
+        print(f"FAILED: correlate_topics_with_sources raised an unhandled exception: {runtime_error}")
+        return False
+
+    if len(correlated_topics) == 0:
+        print("FAILED: No correlated topics returned!")
+        return False
+
+    attached_sources = correlated_topics[0].get("sources", [])
+    has_china_russia = False
+    for single_source in attached_sources:
+        source_title_lower = single_source.get("title", "").lower()
+        if "china and russia" in source_title_lower:
+            has_china_russia = True
+
+    if has_china_russia:
+        print("FAILED: Incompatible China-Russia cluster member was wrongfully attached to Pakistan-Iran topic!")
+        return False
+
+    print("PASSED: Cluster member country actor validation runs cleanly without UnboundLocalError.")
+    return True
+
+
 if __name__ == "__main__":
     first_test_passed = test_gwadar_versus_karak_clustering_separation()
     second_test_passed = test_country_pact_actor_conflict()
@@ -388,10 +454,11 @@ if __name__ == "__main__":
     fifth_test_passed = test_roundup_and_digest_exclusion()
     sixth_test_passed = test_military_branch_and_domain_conflict()
     seventh_test_passed = test_geo_position_two_duplicate_purging_and_source_consolidation()
+    eighth_test_passed = test_correlate_topics_with_cluster_members_country_actors()
 
     if (first_test_passed and second_test_passed and third_test_passed and
             fourth_test_passed and fifth_test_passed and sixth_test_passed and
-            seventh_test_passed):
+            seventh_test_passed and eighth_test_passed):
         print("\nALL PRECISION CLUSTERING TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

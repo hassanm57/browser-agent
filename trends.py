@@ -9128,7 +9128,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         continue
                     if len(topic_country_actors_set) >= 2 and len(cluster_countries) < 2 and len(unshared_in_topic) > 0:
                         continue
-                    if len(candidate_countries) >= 2 and len(topic_country_actors_set) < 2 and len(filtered_unshared_in_cluster) > 0:
+                    if len(cluster_countries) >= 2 and len(topic_country_actors_set) < 2 and len(filtered_unshared_in_cluster) > 0:
                         continue
 
                     # If topic is a single-country military test or strike, enforce country match or verified entity

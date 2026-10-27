@@ -250,14 +250,58 @@ def test_roundup_and_digest_exclusion():
     return True
 
 
+def test_military_branch_and_domain_conflict():
+    # Verify that distinct military service branches (e.g. Marine Corps vs Army)
+    # and distinct domains (e.g. naval anti-ship missile vs cyber) do not falsely cluster
+    marine_headline = "U.S. Marine Corps Stands Up First NMESIS Anti-ship Missile Battalion"
+    army_cyber_headline = "US Army to stand up second expeditionary cyber battalion in coming months"
+    marine_second_headline = "Marine Corps Battalion Redesignates as First Medium Missile Battalion"
+
+    # Branch and domain conflict must be detected between Marine Corps anti-ship and Army cyber
+    if not trends.check_military_branch_and_domain_conflict(marine_headline, army_cyber_headline):
+        print("FAILED: Expected military branch and domain conflict to be True between Marines and Army cyber!")
+        return False
+
+    # Legitimate same-service headlines must NOT conflict
+    if trends.check_military_branch_and_domain_conflict(marine_headline, marine_second_headline):
+        print("FAILED: Erroneously detected conflict between two Marine Corps missile battalion headlines!")
+        return False
+
+    # Verify clustering isolation
+    sample_branch_dict = {
+        "Source A": [marine_headline],
+        "Source B": [army_cyber_headline],
+        "Source C": [marine_second_headline]
+    }
+    resulting_clusters = trends.group_headlines_into_story_clusters(sample_branch_dict, similarity_threshold=0.50)
+
+    # We expect 2 separate clusters: 1 for Marine missile battalion, 1 for Army cyber battalion
+    for cluster in resulting_clusters:
+        headlines = cluster.get("headlines", [])
+        has_marines = False
+        has_army_cyber = False
+        for hl in headlines:
+            if "Marine Corps" in hl:
+                has_marines = True
+            if "cyber battalion" in hl:
+                has_army_cyber = True
+        if has_marines and has_army_cyber:
+            print("FAILED: Marine Corps anti-ship battalion and Army cyber battalion merged into the same cluster!")
+            return False
+
+    print("PASSED: Military branch and tactical domain conflicts are cleanly isolated into separate clusters.")
+    return True
+
+
 if __name__ == "__main__":
     first_test_passed = test_gwadar_versus_karak_clustering_separation()
     second_test_passed = test_country_pact_actor_conflict()
     third_test_passed = test_casualty_nationality_cluster_merging()
     fourth_test_passed = test_topic_deduplication_with_locality_protection()
     fifth_test_passed = test_roundup_and_digest_exclusion()
+    sixth_test_passed = test_military_branch_and_domain_conflict()
 
-    if first_test_passed and second_test_passed and third_test_passed and fourth_test_passed and fifth_test_passed:
+    if first_test_passed and second_test_passed and third_test_passed and fourth_test_passed and fifth_test_passed and sixth_test_passed:
         print("\nALL PRECISION CLUSTERING TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

@@ -7671,6 +7671,15 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                         if len(clean_cand) >= 2 and clean_cand.lower() not in geo_terms_lower and len(geo_terms) < 12:
                             geo_terms.append(clean_cand)
                             geo_terms_lower.append(clean_cand.lower())
+
+                    # Merge sources from primary into Geo TV topic
+                    geo_sources = duplicate_topic.get("sources", [])
+                    existing_geo_urls = [s.get("url") for s in geo_sources if isinstance(s, dict)]
+                    for src in primary_topic.get("sources", []):
+                        if isinstance(src, dict) and src.get("url") not in existing_geo_urls:
+                            geo_sources.append(src)
+                            existing_geo_urls.append(src.get("url"))
+
                     duplicate_indices_set.add(outer_idx)
                     break
 
@@ -7690,6 +7699,7 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                 # Merge sources from duplicate into primary ONLY if they are genuinely relevant to the primary topic
                 primary_sources = primary_topic.get("sources", [])
                 existing_urls = [s.get("url") for s in primary_sources if isinstance(s, dict)]
+                is_geo_live_primary = bool(primary_topic.get("is_geo_frontpage_topic"))
                 for src in duplicate_topic.get("sources", []):
                     if isinstance(src, dict) and src.get("url") not in existing_urls:
                         src_title = str(src.get("title", "")).strip()
@@ -7707,9 +7717,10 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                         if len(prim_countries) > 0 and len(filtered_src_countries) > 0:
                             if len(prim_countries - filtered_src_countries) > 0 and len(filtered_src_countries - prim_countries) > 0:
                                 continue
-                        # Verify locality compatibility
+
+                        # Verify locality compatibility (Geo TV liveblog covers multi-city regional updates)
                         src_localities = extract_specific_localities_from_text(src_title)
-                        if len(prim_localities) > 0 and len(src_localities) > 0:
+                        if not is_geo_live_primary and len(prim_localities) > 0 and len(src_localities) > 0:
                             if len(prim_localities.intersection(src_localities)) == 0:
                                 continue
                         if src_sim >= 0.40:

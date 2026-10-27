@@ -3400,12 +3400,12 @@ def ensure_geo_tv_at_position_two(topics_list, geo_live_banner_info=None):
                 has_liveblog_articles = True
                 break
 
-    if not has_liveblog_articles or len(existing_geo_sources) <= 1:
+    if not has_liveblog_articles:
         try:
-            enriched_record = create_geo_frontpage_topic_record()
-            if enriched_record is not None and len(enriched_record.get("sources", [])) > 1:
+            enriched_record = create_geo_frontpage_topic_record(geo_live_banner_info)
+            if enriched_record is not None and len(enriched_record.get("sources", [])) > 0:
                 geo_topic_to_place["sources"] = enriched_record["sources"]
-                if enriched_record.get("label"):
+                if not geo_topic_to_place.get("label") and enriched_record.get("label"):
                     geo_topic_to_place["label"] = enriched_record["label"]
         except Exception:
             pass
@@ -3415,8 +3415,42 @@ def ensure_geo_tv_at_position_two(topics_list, geo_live_banner_info=None):
     geo_topic_to_place["is_live_breaking_banner"] = True
     geo_topic_to_place["tier"] = 1
 
-    # Step 5: Clean up any other topic that accidentally attached a geo.tv/liveblog source
+    # Step 5: Clean up any other topic that accidentally attached a geo.tv/liveblog source,
+    # and purge/merge any subsequent duplicate topic that reports on the exact same breaking event.
+    geo_topic_label_lower = str(geo_topic_to_place.get("label", "")).strip().lower()
+    geo_existing_source_urls = set()
+    for existing_geo_src in geo_topic_to_place.get("sources", []):
+        if isinstance(existing_geo_src, dict) and existing_geo_src.get("url"):
+            geo_existing_source_urls.add(str(existing_geo_src.get("url")).strip().lower())
+
+    purged_remaining_topics = []
     for remaining_topic in topics_list:
+        remaining_topic_label_lower = str(remaining_topic.get("label", "")).strip().lower()
+
+        # Check if this remaining topic is an identical or near-identical duplicate of Geo Topic 2
+        is_duplicate_of_geo_topic = False
+        if remaining_topic.get("is_geo_frontpage_topic"):
+            is_duplicate_of_geo_topic = True
+        elif remaining_topic_label_lower and geo_topic_label_lower and remaining_topic_label_lower == geo_topic_label_lower:
+            is_duplicate_of_geo_topic = True
+        elif remaining_topic_label_lower and geo_topic_label_lower:
+            similarity_match_ratio = difflib.SequenceMatcher(None, remaining_topic_label_lower, geo_topic_label_lower).ratio()
+            if similarity_match_ratio >= 0.82:
+                is_duplicate_of_geo_topic = True
+
+        if is_duplicate_of_geo_topic:
+            # Consolidate external sources from duplicate topic into the primary Geo TV topic
+            for duplicate_source_item in remaining_topic.get("sources", []):
+                if isinstance(duplicate_source_item, dict):
+                    source_url_clean = str(duplicate_source_item.get("url", "")).strip().lower()
+                    if source_url_clean and source_url_clean in geo_existing_source_urls:
+                        continue
+                    geo_topic_to_place["sources"].append(duplicate_source_item)
+                    if source_url_clean:
+                        geo_existing_source_urls.add(source_url_clean)
+            # Omit the duplicate topic so it does not appear twice in the final list
+            continue
+
         remaining_sources_list = remaining_topic.get("sources", [])
         purged_sources_list = []
         for candidate_source in remaining_sources_list:
@@ -3428,6 +3462,9 @@ def ensure_geo_tv_at_position_two(topics_list, geo_live_banner_info=None):
                     continue
             purged_sources_list.append(candidate_source)
         remaining_topic["sources"] = purged_sources_list
+        purged_remaining_topics.append(remaining_topic)
+
+    topics_list = purged_remaining_topics
 
     # Step 6: Insert strictly at index 1 (Position 2)
     if len(topics_list) >= 1:

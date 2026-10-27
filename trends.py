@@ -8609,6 +8609,25 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             if len(unshared_in_topic) > 0 and len(filtered_unshared_in_headline) > 0:
                 continue
 
+            # If the topic is an explicit single-country military test or armed operation,
+            # candidates must confirm connection to that nation or share verified specific named entities
+            is_national_military_event = False
+            topic_label_lower = topic_label_string.lower()
+            for mil_term in ["tests", "launched", "missile", "strikes", "attack", "army", "air force", "navy", "military"]:
+                if mil_term in topic_label_lower:
+                    is_national_military_event = True
+                    break
+
+            if len(topic_country_actors_set) == 1 and is_national_military_event:
+                topic_sole_country = list(topic_country_actors_set)[0]
+                if topic_sole_country not in headline_country_actors_set:
+                    topic_entities = extract_entities_from_headline(topic_label_string)
+                    cand_entities = extract_entities_from_headline(headline_text)
+                    shared_specific_entities = topic_entities["hardware_and_pacts"].intersection(cand_entities["hardware_and_pacts"])
+                    shared_specific_entities.update(topic_entities["proper_nouns"].intersection(cand_entities["proper_nouns"]))
+                    if len(shared_specific_entities) == 0:
+                        continue
+
             # Locality compatibility check:
             # If both topic and headline mention specific cities or localities, they cannot conflict
             headline_localities_set = extract_specific_localities_from_text(headline_text)

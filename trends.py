@@ -5821,6 +5821,14 @@ def clean_headline_text_for_similarity(raw_headline_text):
     cleaned_text = re.sub(r'\?(Video|Photos?|Audio|Updated|Reports?|Watch)\b', '?', cleaned_text, flags=re.IGNORECASE)
     cleaned_text = re.sub(r'\s*[-–—|/]?\s*\b(Video|Photos?|Audio|Live\s+Updates?|Updated|Reports?|Watch|Analysis|Factbox)\b\s*$', '', cleaned_text, flags=re.IGNORECASE)
 
+    # Strip trailing publisher branding suffixes so different articles from the same outlet do not cluster based on brand names
+    cleaned_text = re.sub(
+        r'\s*[-–—|/]\s*(?:The\s+)?(?:Jamestown\s+Foundation|38\s+North|East\s+Asia\s+Forum|Global\s*Security(?:\.org)?|Aviation\s+Week|The\s+Aviationist|Small\s+Wars\s+Journal|C4ISRNET|The\s+War\s+Zone|Shephard\s+Media|Military\s+Times|RUSI|ISW|Understanding\s+War|Crisis\s+Group|Lowy\s+Institute|Reuters|Associated\s+Press|AP|Al\s+Jazeera|Times\s+of\s+India|The\s+Hindu|Dawn|Geo\s+TV|Express\s+Tribune|Pakistan\s+Today|Daily\s+Times|Telegraph\s+India|Firstpost|NDTV(?:\s+World)?|BBC)\s*$',
+        '',
+        cleaned_text,
+        flags=re.IGNORECASE
+    )
+
     # Remove URLs that might be embedded in headline text
     cleaned_text = re.sub(r'https?://\S+', '', cleaned_text)
 

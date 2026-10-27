@@ -7584,20 +7584,34 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
             prim_localities = extract_specific_localities_from_text(topics_list[outer_idx].get("label", ""))
             dup_localities = extract_specific_localities_from_text(topics_list[inner_idx].get("label", ""))
 
-            # Also inspect localities from top sources to prevent merging when labels omit city names
-            for src_item in topics_list[outer_idx].get("sources", []):
-                if isinstance(src_item, dict):
-                    prim_localities.update(extract_specific_localities_from_text(src_item.get("title", "")))
-            for src_item in topics_list[inner_idx].get("sources", []):
-                if isinstance(src_item, dict):
-                    dup_localities.update(extract_specific_localities_from_text(src_item.get("title", "")))
+            # Check if topic labels are identical or near-identical
+            norm_label_first = clean_headline_text_for_similarity(topics_list[outer_idx].get("label", ""))
+            norm_label_second = clean_headline_text_for_similarity(topics_list[inner_idx].get("label", ""))
+            is_identical_topic_label = (norm_label_first == norm_label_second and len(norm_label_first) > 0)
+            if not is_identical_topic_label:
+                label_matcher = difflib.SequenceMatcher(None, norm_label_first, norm_label_second)
+                if label_matcher.ratio() >= 0.88:
+                    is_identical_topic_label = True
 
-            if len(prim_localities) > 0 and len(dup_localities) > 0:
-                if len(prim_localities.intersection(dup_localities)) == 0:
-                    continue
+            # If labels are not identical, inspect localities from top sources to prevent merging when labels omit city names
+            if not is_identical_topic_label:
+                for src_item in topics_list[outer_idx].get("sources", []):
+                    if isinstance(src_item, dict):
+                        prim_localities.update(extract_specific_localities_from_text(src_item.get("title", "")))
+                for src_item in topics_list[inner_idx].get("sources", []):
+                    if isinstance(src_item, dict):
+                        dup_localities.update(extract_specific_localities_from_text(src_item.get("title", "")))
+
+                if len(prim_localities) > 0 and len(dup_localities) > 0:
+                    if len(prim_localities.intersection(dup_localities)) == 0:
+                        continue
 
             is_duplicate_pair = False
             similarity_score = 0.0
+
+            if is_identical_topic_label:
+                is_duplicate_pair = True
+                similarity_score = 1.0
 
             # Dynamic deduplication threshold: lower threshold when topics share the same specific city or exact country actors
             current_pair_dedup_threshold = active_dedup_threshold
@@ -7609,7 +7623,10 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
             else:
                 current_pair_dedup_threshold = max(active_dedup_threshold, 0.65)
 
-            if sim_matrix is not None:
+            if is_identical_topic_label:
+                is_duplicate_pair = True
+                similarity_score = 1.0
+            elif sim_matrix is not None:
                 similarity_score = float(sim_matrix[outer_idx][inner_idx])
                 if similarity_score >= current_pair_dedup_threshold:
                     is_duplicate_pair = True

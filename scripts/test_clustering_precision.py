@@ -293,6 +293,93 @@ def test_military_branch_and_domain_conflict():
     return True
 
 
+def test_geo_position_two_duplicate_purging_and_source_consolidation():
+    # Verify that ensure_geo_tv_at_position_two guarantees:
+    # 1. Geo TV topic is strictly at index 1 (Position 2)
+    # 2. Any duplicate topic sharing the exact breaking event is purged from topics_list
+    # 3. Sources from the duplicate topic are seamlessly merged into Position 2
+    mock_topics_input = [
+        {
+            "label": "Asim Munir heads to Tehran for high-level Makkah Pact talks",
+            "tier": 1,
+            "sources": [{"title": "Asim Munir in Tehran", "url": "https://dawn.com/munir"}]
+        },
+        {
+            "label": "Saudi-led coalition says it struck Houthi missile launchers, storage facilities in Yemen",
+            "is_geo_frontpage_topic": True,
+            "is_live_breaking_banner": True,
+            "tier": 1,
+            "sources": [
+                {
+                    "title": "Saudi-led coalition says it struck Houthi missile launchers",
+                    "source_name": "Geo TV Front Page",
+                    "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates"
+                }
+            ]
+        },
+        {
+            "label": "Saudi-led coalition says it struck Houthi missile launchers, storage facilities in Yemen",
+            "tier": 2,
+            "sources": [
+                {
+                    "title": "US orders embassy staff to leave Saudi Arabia amid escalating Houthi strikes",
+                    "source_name": "Geo TV",
+                    "url": "https://geo.tv/us-orders"
+                },
+                {
+                    "title": "Dawn of Yemen Offensive Sees 753 Strikes",
+                    "source_name": "Indian Defence News",
+                    "url": "https://indiandefencenews.info/yemen-strikes"
+                }
+            ]
+        },
+        {
+            "label": "Former army chief Abdul Waheed Kakar passes away in Rawalpindi",
+            "tier": 2,
+            "sources": [{"title": "Former army chief dies", "url": "https://dawn.com/kakar"}]
+        }
+    ]
+
+    result_topics = trends.ensure_geo_tv_at_position_two(mock_topics_input)
+
+    # Topic at index 1 must be Geo TV Topic 2
+    if len(result_topics) != 3:
+        print(f"FAILED: Expected 3 topics after deduplicating Geo TV topic, but got {len(result_topics)}!")
+        return False
+
+    position_two_topic = result_topics[1]
+    if not position_two_topic.get("is_geo_frontpage_topic"):
+        print("FAILED: Topic at index 1 is not the Geo TV front page topic!")
+        return False
+
+    # Check sources merged into Position 2
+    pos_two_sources = position_two_topic.get("sources", [])
+    has_geo_front = False
+    has_geo_us_orders = False
+    has_indian_defence = False
+    for single_source in pos_two_sources:
+        src_url = single_source.get("url", "")
+        if "israeliran-war-live-updates" in src_url:
+            has_geo_front = True
+        if "us-orders" in src_url:
+            has_geo_us_orders = True
+        if "yemen-strikes" in src_url:
+            has_indian_defence = True
+
+    if not (has_geo_front and has_geo_us_orders and has_indian_defence):
+        print(f"FAILED: Sources were not properly consolidated into Position 2: {pos_two_sources}")
+        return False
+
+    # Check that position 3 is Abdul Waheed Kakar, NOT duplicate Saudi coalition
+    position_three_label = result_topics[2].get("label", "")
+    if "Abdul Waheed Kakar" not in position_three_label:
+        print(f"FAILED: Topic at index 2 should be Abdul Waheed Kakar, but got: {position_three_label}")
+        return False
+
+    print("PASSED: Geo TV Position 2 successfully purges duplicate breaking topics and merges their sources.")
+    return True
+
+
 if __name__ == "__main__":
     first_test_passed = test_gwadar_versus_karak_clustering_separation()
     second_test_passed = test_country_pact_actor_conflict()
@@ -300,8 +387,11 @@ if __name__ == "__main__":
     fourth_test_passed = test_topic_deduplication_with_locality_protection()
     fifth_test_passed = test_roundup_and_digest_exclusion()
     sixth_test_passed = test_military_branch_and_domain_conflict()
+    seventh_test_passed = test_geo_position_two_duplicate_purging_and_source_consolidation()
 
-    if first_test_passed and second_test_passed and third_test_passed and fourth_test_passed and fifth_test_passed and sixth_test_passed:
+    if (first_test_passed and second_test_passed and third_test_passed and
+            fourth_test_passed and fifth_test_passed and sixth_test_passed and
+            seventh_test_passed):
         print("\nALL PRECISION CLUSTERING TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

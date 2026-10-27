@@ -6855,6 +6855,15 @@ def group_headlines_into_story_clusters(
                 hybrid_similarity_matrix[second_idx, first_idx] = 0.0
                 continue
 
+            # 4aa. Military Service Branch and Tactical Domain Conflict Check
+            # Disjoint military services (e.g. Marine Corps vs Army) or disjoint warfare domains (cyber vs naval kinetic) evaluate to distance 1.0
+            if check_military_branch_and_domain_conflict(all_headlines_flat_list[first_idx], all_headlines_flat_list[second_idx]):
+                hybrid_distance_matrix[first_idx, second_idx] = 1.0
+                hybrid_distance_matrix[second_idx, first_idx] = 1.0
+                hybrid_similarity_matrix[first_idx, second_idx] = 0.0
+                hybrid_similarity_matrix[second_idx, first_idx] = 0.0
+                continue
+
             # 4b. Country Actor Conflict Check
             first_countries = ent_first["countries"]
             second_countries = ent_second["countries"]
@@ -8435,6 +8444,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                             continue
                         if is_historical_or_archival_analysis(source_title) and not is_historical_or_archival_analysis(primary_title_str):
                             continue
+                        # Exclude conflicting military service branches or warfare domains
+                        if check_military_branch_and_domain_conflict(primary_title_str, source_title):
+                            continue
 
                         # If primary is a single-country military test or armed strike, candidate must share country or verified entity
                         is_prim_military_event = False
@@ -8655,6 +8667,10 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                 continue
             # Exclude historical retrospectives (e.g. 1973 Arab-Israeli War) from modern operational news
             if is_historical_or_archival_analysis(headline_text) and not is_historical_or_archival_analysis(topic_label_string):
+                continue
+
+            # Exclude conflicting military service branches or warfare domains (e.g. Marine Corps vs Army cyber)
+            if check_military_branch_and_domain_conflict(topic_label_string, headline_text):
                 continue
 
             # Clean headline tokens using same normalization so synonyms and transliterations match
@@ -8977,6 +8993,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         continue
                     if is_historical_or_archival_analysis(clean_cluster_headline) and not is_historical_or_archival_analysis(topic_label_string):
                         continue
+                    # Exclude conflicting military service branches or warfare domains
+                    if check_military_branch_and_domain_conflict(topic_label_string, clean_cluster_headline):
+                        continue
 
                     # Disqualify if this cluster headline is another topic in the list
                     norm_cluster_h = clean_headline_text_for_similarity(clean_cluster_headline)
@@ -9103,6 +9122,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if is_roundup_or_newsletter_title(candidate_title_string):
                         continue
                     if is_historical_or_archival_analysis(candidate_title_string) and not is_historical_or_archival_analysis(topic_label_string):
+                        continue
+                    # Exclude conflicting military service branches or warfare domains
+                    if check_military_branch_and_domain_conflict(topic_label_string, candidate_title_string):
                         continue
 
                     raw_candidate_url = str(additional_candidate["url"]).strip()

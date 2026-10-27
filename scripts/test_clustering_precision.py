@@ -209,13 +209,55 @@ def test_topic_deduplication_with_locality_protection():
         return False
 
 
+def test_roundup_and_digest_exclusion():
+    # Verify that multi-story roundups, newsletters, and podcasts are excluded from clustering
+    test_roundup_headlines = [
+        "10/25/26 National Security and Korean News and Commentary",
+        "Bunker Talk: Let's Talk About All The Things We Did And Didn't Cover This Week",
+        "Podcast: Hello MAX 10, Auf Wiedersehen A346 - Aviation Week",
+        "Week in Review: Middle East Diplomatic Maneuvers"
+    ]
+    test_legitimate_headlines = [
+        "North Korea tests submarine-launched cruise missile in East Sea",
+        "US and Denmark sign bilateral defense pact for joint military training"
+    ]
+
+    for roundup_hl in test_roundup_headlines:
+        if not trends.is_roundup_or_newsletter_title(roundup_hl):
+            print(f"FAILED: Expected roundup detector to flag: {roundup_hl}")
+            return False
+
+    for legit_hl in test_legitimate_headlines:
+        if trends.is_roundup_or_newsletter_title(legit_hl):
+            print(f"FAILED: Legitimate headline erroneously flagged as roundup: {legit_hl}")
+            return False
+
+    # Verify clustering exclusion
+    sample_cluster_dict = {
+        "Source A": ["North Korea tests submarine-launched cruise missile in East Sea"],
+        "Source B": ["10/25/26 National Security and Korean News and Commentary"],
+        "Source C": ["North Korea conducts test of new strategic cruise missile: KCNA"]
+    }
+    resulting_clusters = trends.group_headlines_into_story_clusters(sample_cluster_dict, similarity_threshold=0.50)
+
+    for cluster in resulting_clusters:
+        for headline in cluster.get("headlines", []):
+            if "National Security and Korean News" in headline:
+                print("FAILED: Digest roundup headline was included in story clusters!")
+                return False
+
+    print("PASSED: Multi-story roundups and newsletters are cleanly excluded from clustering.")
+    return True
+
+
 if __name__ == "__main__":
     first_test_passed = test_gwadar_versus_karak_clustering_separation()
     second_test_passed = test_country_pact_actor_conflict()
     third_test_passed = test_casualty_nationality_cluster_merging()
     fourth_test_passed = test_topic_deduplication_with_locality_protection()
+    fifth_test_passed = test_roundup_and_digest_exclusion()
 
-    if first_test_passed and second_test_passed and third_test_passed and fourth_test_passed:
+    if first_test_passed and second_test_passed and third_test_passed and fourth_test_passed and fifth_test_passed:
         print("\nALL PRECISION CLUSTERING TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

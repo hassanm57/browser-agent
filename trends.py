@@ -8545,6 +8545,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             # Exclude daily newsletters, podcasts, and multi-topic digest roundups
             if is_roundup_or_newsletter_title(headline_text):
                 continue
+            # Exclude historical retrospectives (e.g. 1973 Arab-Israeli War) from modern operational news
+            if is_historical_or_archival_analysis(headline_text) and not is_historical_or_archival_analysis(topic_label_string):
+                continue
 
             # Clean headline tokens using same normalization so synonyms and transliterations match
             clean_headline_string = clean_headline_text_for_similarity(headline_text)
@@ -8842,6 +8845,12 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if len(final_matched_sources_list) >= 15:
                         break
 
+                    # Exclude multi-story roundups and historical analysis from modern operational topics
+                    if is_roundup_or_newsletter_title(clean_cluster_headline):
+                        continue
+                    if is_historical_or_archival_analysis(clean_cluster_headline) and not is_historical_or_archival_analysis(topic_label_string):
+                        continue
+
                     # Disqualify if this cluster headline is another topic in the list
                     norm_cluster_h = clean_headline_text_for_similarity(clean_cluster_headline)
                     if norm_cluster_h in all_other_topic_labels_normalized_set and norm_cluster_h != clean_headline_text_for_similarity(primary_title):
@@ -8950,6 +8959,12 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     candidate_title_string = str(additional_candidate["title"]).strip()
                     candidate_title_lower = candidate_title_string.lower()
                     if candidate_title_lower in seen_source_titles_set or candidate_title_lower in globally_claimed_source_titles:
+                        continue
+
+                    # Exclude multi-story roundups and historical analysis from modern operational topics
+                    if is_roundup_or_newsletter_title(candidate_title_string):
+                        continue
+                    if is_historical_or_archival_analysis(candidate_title_string) and not is_historical_or_archival_analysis(topic_label_string):
                         continue
 
                     raw_candidate_url = str(additional_candidate["url"]).strip()

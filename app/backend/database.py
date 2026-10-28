@@ -439,11 +439,62 @@ def update_pipeline_run_status(run_identifier, status_name, error_message=None):
     connection.commit()
     connection.close()
 
-def complete_pipeline_run_with_data(run_identifier, raw_sources_string, keywords_string, log_output_string):
+def update_pipeline_run_intelligence_data(run_identifier, raw_sources_string, keywords_string, log_output_string=None):
+    # Updates only the stored raw sources and keywords data of a run without modifying its completion timestamps.
+    # This prevents correlation recomputation scripts from corrupting run execution duration.
     connection = get_database_connection()
     cursor = connection.cursor()
-    finished_time_iso = datetime.now().isoformat()
-    
+
+    if log_output_string is not None:
+        cursor.execute("""
+            UPDATE pipeline_runs
+            SET raw_sources_json = ?,
+                keywords_json = ?,
+                log_output_text = ?
+            WHERE id = ?
+        """, (raw_sources_string, keywords_string, log_output_string, run_identifier))
+    else:
+        cursor.execute("""
+            UPDATE pipeline_runs
+            SET raw_sources_json = ?,
+                keywords_json = ?
+            WHERE id = ?
+        """, (raw_sources_string, keywords_string, run_identifier))
+
+    connection.commit()
+    connection.close()
+
+def complete_pipeline_run_with_data(run_identifier, raw_sources_string, keywords_string, log_output_string, finished_at_iso=None):
+    # Persists intelligence data and marks the run as completed while strictly preserving original timestamps
+    connection = get_database_connection()
+    cursor = connection.cursor()
+
+    # Step 1: Check if this run record already has a recorded finished_at timestamp
+    cursor.execute("SELECT started_at, finished_at FROM pipeline_runs WHERE id = ?", (run_identifier,))
+    existing_row = cursor.fetchone()
+
+    finished_time_iso = None
+    if finished_at_iso is not None and len(str(finished_at_iso).strip()) > 0:
+        finished_time_iso = str(finished_at_iso).strip()
+    elif existing_row is not None and existing_row["finished_at"]:
+        # Preserve previously recorded finish timestamp so data refreshes do not corrupt run duration
+        finished_time_iso = existing_row["finished_at"]
+    else:
+        # Check if the keywords json payload itself contains a generated_at timestamp
+        generated_at_from_keywords = None
+        if keywords_string:
+            try:
+                parsed_keywords_object = json.loads(keywords_string)
+                if isinstance(parsed_keywords_object, dict) and parsed_keywords_object.get("generated_at"):
+                    generated_at_from_keywords = str(parsed_keywords_object["generated_at"]).strip()
+            except Exception:
+                generated_at_from_keywords = None
+
+        if generated_at_from_keywords is not None and len(generated_at_from_keywords) > 0:
+            finished_time_iso = generated_at_from_keywords
+        else:
+            finished_time_iso = datetime.now().isoformat()
+
     cursor.execute("""
         UPDATE pipeline_runs
         SET status = 'completed',
@@ -453,7 +504,7 @@ def complete_pipeline_run_with_data(run_identifier, raw_sources_string, keywords
             log_output_text = ?
         WHERE id = ?
     """, (finished_time_iso, raw_sources_string, keywords_string, log_output_string, run_identifier))
-    
+
     connection.commit()
     connection.close()
 

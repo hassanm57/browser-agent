@@ -8695,7 +8695,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         continue
 
                     # Exclude multi-story roundups, podcasts, and historical analysis from Tier 2 cluster members
-                    if is_roundup_or_newsletter_title(clean_member_headline_text) or (canonical_member_url and ("/pod/" in canonical_member_url.lower() or "/podcast/" in canonical_member_url.lower())):
+                    member_metadata = headline_sources_metadata_map.get(clean_member_headline_text, {}) if headline_sources_metadata_map is not None else {}
+                    raw_member_url = str(member_metadata.get("url", "")).strip()
+                    if is_roundup_or_newsletter_title(clean_member_headline_text) or ("/pod/" in raw_member_url.lower() or "/podcast/" in raw_member_url.lower()):
                         continue
                     if clean_member_headline_text.endswith("?") and not primary_tier_2_headline.endswith("?"):
                         continue
@@ -8735,8 +8737,6 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         if len(primary_localities.intersection(member_localities)) == 0:
                             continue
 
-                    member_metadata = headline_sources_metadata_map.get(clean_member_headline_text, {}) if headline_sources_metadata_map is not None else {}
-                    raw_member_url = str(member_metadata.get("url", "")).strip()
                     canonical_member_url = resolve_canonical_article_url(raw_member_url)
                     if canonical_member_url and (canonical_member_url in seen_tier_2_urls_set or canonical_member_url in globally_claimed_source_urls):
                         continue
@@ -9313,7 +9313,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         continue
 
                     # Exclude multi-story roundups, podcasts, and historical analysis from modern operational topics
-                    if is_roundup_or_newsletter_title(candidate_title_string) or (candidate_canonical_url and ("/pod/" in candidate_canonical_url.lower() or "/podcast/" in candidate_canonical_url.lower())):
+                    raw_candidate_url = str(additional_candidate.get("url", "")).strip()
+                    if is_roundup_or_newsletter_title(candidate_title_string) or ("/pod/" in raw_candidate_url.lower() or "/podcast/" in raw_candidate_url.lower()):
                         continue
                     if candidate_title_string.endswith("?") and not topic_label_string.endswith("?"):
                         continue
@@ -9330,7 +9331,6 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         if len(topic_hw.intersection(cand_hw)) == 0:
                             continue
 
-                    raw_candidate_url = str(additional_candidate["url"]).strip()
                     candidate_canonical_url = resolve_canonical_article_url(raw_candidate_url)
                     if not candidate_canonical_url or candidate_canonical_url in seen_source_urls_set or candidate_canonical_url in globally_claimed_source_urls:
                         continue

@@ -3,7 +3,7 @@ import os
 import re
 import json
 import hashlib
-from datetime import datetime
+from datetime import datetime, timedelta
 import numpy as np
 
 # We store the SQLite database file in the backend directory so it persists locally
@@ -213,12 +213,37 @@ def initialize_database():
                 (key_name, default_value)
             )
 
-    # Clean up any interrupted runs left in 'running' state from previous crashes/restarts
-    cursor.execute("""
-        UPDATE pipeline_runs
-        SET status = 'cancelled', error_message = 'Interrupted by server restart'
-        WHERE status = 'running'
-    """)
+    # Clean up any interrupted runs left in 'running' state from previous crashes or restarts
+    cursor.execute("SELECT id, started_at, keywords_json FROM pipeline_runs WHERE status = 'running'")
+    interrupted_runs_list = cursor.fetchall()
+    for interrupted_run in interrupted_runs_list:
+        run_id_val = interrupted_run["id"]
+        started_at_val = interrupted_run["started_at"]
+        keywords_val = interrupted_run["keywords_json"]
+
+        # If keywords were already generated, use their generation timestamp as finish time
+        finish_time_to_use = None
+        if keywords_val:
+            try:
+                parsed_kw = json.loads(keywords_val)
+                if isinstance(parsed_kw, dict) and parsed_kw.get("generated_at"):
+                    finish_time_to_use = str(parsed_kw["generated_at"]).strip()
+            except Exception:
+                finish_time_to_use = None
+
+        # If not available, cap the finish time at started_at + 2 minutes to prevent multi-hour glitches
+        if not finish_time_to_use and started_at_val:
+            try:
+                started_dt_obj = datetime.fromisoformat(started_at_val)
+                finish_time_to_use = (started_dt_obj + timedelta(minutes=2)).isoformat()
+            except Exception:
+                finish_time_to_use = None
+
+        cursor.execute("""
+            UPDATE pipeline_runs
+            SET status = 'cancelled', finished_at = ?, error_message = 'Interrupted by server restart'
+            WHERE id = ?
+        """, (finish_time_to_use, run_id_val))
 
     # Create table for Twitter/X handles list
     cursor.execute("""
@@ -374,14 +399,49 @@ def initialize_database():
     connection.close()
 
 def mark_active_runs_cancelled(reason="Cancelled by user"):
+    # Cancels any runs currently marked as running.
+    # If a run was started hours or days ago (e.g. left orphaned overnight),
+    # we avoid stamping the current moment as its finish time to prevent 19-hour duration glitches.
     connection = get_database_connection()
     cursor = connection.cursor()
-    finished_time_iso = datetime.now().isoformat()
-    cursor.execute("""
-        UPDATE pipeline_runs
-        SET status = 'cancelled', finished_at = ?, error_message = ?
-        WHERE status = 'running'
-    """, (finished_time_iso, reason))
+    current_time_now = datetime.now()
+
+    cursor.execute("SELECT id, started_at, keywords_json FROM pipeline_runs WHERE status = 'running'")
+    running_rows_list = cursor.fetchall()
+
+    for running_row in running_rows_list:
+        row_identifier = running_row["id"]
+        started_at_string = running_row["started_at"]
+        keywords_json_string = running_row["keywords_json"]
+
+        # Check if keywords were already generated before the cancellation occurred
+        finish_timestamp_to_set = None
+        if keywords_json_string:
+            try:
+                parsed_keywords_data = json.loads(keywords_json_string)
+                if isinstance(parsed_keywords_data, dict) and parsed_keywords_data.get("generated_at"):
+                    finish_timestamp_to_set = str(parsed_keywords_data["generated_at"]).strip()
+            except Exception:
+                finish_timestamp_to_set = None
+
+        if not finish_timestamp_to_set and started_at_string:
+            try:
+                started_datetime_obj = datetime.fromisoformat(started_at_string)
+                elapsed_seconds_count = (current_time_now - started_datetime_obj).total_seconds()
+                # If the run started more than 2 hours ago, cap the finish duration at started_at + 2 minutes
+                if elapsed_seconds_count > 7200:
+                    finish_timestamp_to_set = (started_datetime_obj + timedelta(minutes=2)).isoformat()
+                else:
+                    finish_timestamp_to_set = current_time_now.isoformat()
+            except Exception:
+                finish_timestamp_to_set = current_time_now.isoformat()
+
+        cursor.execute("""
+            UPDATE pipeline_runs
+            SET status = 'cancelled', finished_at = ?, error_message = ?
+            WHERE id = ?
+        """, (finish_timestamp_to_set, reason, row_identifier))
+
     connection.commit()
     connection.close()
 

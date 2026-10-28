@@ -6902,8 +6902,17 @@ def group_headlines_into_story_clusters(
     hybrid_distance_matrix = np.zeros((total_headline_count, total_headline_count), dtype=np.float64)
     hybrid_similarity_matrix = np.zeros((total_headline_count, total_headline_count), dtype=np.float64)
 
+    # Pre-compute historical and roundup flags once per headline to avoid 1.4 million redundant regex calls
+    headline_is_historical_list = []
+    headline_is_roundup_list = []
+    for clean_headline_item in all_headlines_flat_list:
+        headline_is_historical_list.append(is_historical_or_archival_analysis(clean_headline_item))
+        headline_is_roundup_list.append(is_roundup_or_newsletter_title(clean_headline_item))
+
     for first_idx in range(total_headline_count):
         ent_first = headline_entity_records_list[first_idx]
+        first_is_historical = headline_is_historical_list[first_idx]
+        first_is_roundup = headline_is_roundup_list[first_idx]
         # Specific named entities exclude broad country names so generic countries do not inflate similarity
         spec_first = set()
         spec_first.update(ent_first["cities"])
@@ -6947,8 +6956,7 @@ def group_headlines_into_story_clusters(
 
             # 4aaa. Historical Retrospective vs Modern Operational News Conflict
             # Historical retrospectives (e.g. 1973 Arab-Israeli War) must never cluster with modern breaking news
-            first_is_historical = is_historical_or_archival_analysis(all_headlines_flat_list[first_idx])
-            second_is_historical = is_historical_or_archival_analysis(all_headlines_flat_list[second_idx])
+            second_is_historical = headline_is_historical_list[second_idx]
             if first_is_historical != second_is_historical:
                 hybrid_distance_matrix[first_idx, second_idx] = 1.0
                 hybrid_distance_matrix[second_idx, first_idx] = 1.0
@@ -6957,8 +6965,7 @@ def group_headlines_into_story_clusters(
                 continue
 
             # 4aab. Multi-Topic Roundups and Newsletters Conflict
-            first_is_roundup = is_roundup_or_newsletter_title(all_headlines_flat_list[first_idx])
-            second_is_roundup = is_roundup_or_newsletter_title(all_headlines_flat_list[second_idx])
+            second_is_roundup = headline_is_roundup_list[second_idx]
             if first_is_roundup != second_is_roundup:
                 hybrid_distance_matrix[first_idx, second_idx] = 1.0
                 hybrid_distance_matrix[second_idx, first_idx] = 1.0

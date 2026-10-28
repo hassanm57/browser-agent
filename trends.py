@@ -8585,8 +8585,10 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         if len(unshared_in_prim) > 0 and len(filtered_unshared_in_cand) > 0:
                             continue
 
-                        # Exclude roundups, newsletters, and historical analysis from Tier 2 topics
-                        if is_roundup_or_newsletter_title(source_title):
+                        # Exclude roundups, newsletters, podcasts, and historical analysis from Tier 2 topics
+                        if is_roundup_or_newsletter_title(source_title) or (canonical_src_url and ("/pod/" in canonical_src_url.lower() or "/podcast/" in canonical_src_url.lower())):
+                            continue
+                        if source_title.endswith("?") and not primary_title_str.endswith("?"):
                             continue
                         if is_historical_or_archival_analysis(source_title) and not is_historical_or_archival_analysis(primary_title_str):
                             continue
@@ -8685,8 +8687,10 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     ):
                         continue
 
-                    # Exclude multi-story roundups and historical analysis from Tier 2 cluster members
-                    if is_roundup_or_newsletter_title(clean_member_headline_text):
+                    # Exclude multi-story roundups, podcasts, and historical analysis from Tier 2 cluster members
+                    if is_roundup_or_newsletter_title(clean_member_headline_text) or (canonical_member_url and ("/pod/" in canonical_member_url.lower() or "/podcast/" in canonical_member_url.lower())):
+                        continue
+                    if clean_member_headline_text.endswith("?") and not primary_tier_2_headline.endswith("?"):
                         continue
                     if is_historical_or_archival_analysis(clean_member_headline_text) and not is_historical_or_archival_analysis(primary_tier_2_headline):
                         continue
@@ -9301,8 +9305,10 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if candidate_title_lower in seen_source_titles_set or candidate_title_lower in globally_claimed_source_titles:
                         continue
 
-                    # Exclude multi-story roundups and historical analysis from modern operational topics
-                    if is_roundup_or_newsletter_title(candidate_title_string):
+                    # Exclude multi-story roundups, podcasts, and historical analysis from modern operational topics
+                    if is_roundup_or_newsletter_title(candidate_title_string) or (candidate_canonical_url and ("/pod/" in candidate_canonical_url.lower() or "/podcast/" in candidate_canonical_url.lower())):
+                        continue
+                    if candidate_title_string.endswith("?") and not topic_label_string.endswith("?"):
                         continue
                     if is_historical_or_archival_analysis(candidate_title_string) and not is_historical_or_archival_analysis(topic_label_string):
                         continue

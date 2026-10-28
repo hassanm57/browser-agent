@@ -6295,6 +6295,13 @@ GAZETTEER_KEY_PERSONS = [
     "ishaq dar", "mohsin naqvi", "ben hodges", "koizumi"
 ]
 
+# Omnipresent global leaders frequently appear in multiple unrelated news events simultaneously.
+# A shared mention of an omnipresent leader alone is not proof of the same specific news event.
+OMNIPRESENT_POLITICAL_FIGURES = {
+    "trump", "donald trump", "biden", "joe biden", "putin", "vladimir putin",
+    "modi", "narendra modi", "netanyahu"
+}
+
 GAZETTEER_HARDWARE_AND_PACTS = [
     "f-16", "f-35", "f-22", "jf-17", "su-30", "su-35", "su-57", "s-400", "s-300",
     "brahmos", "shaheen", "babur", "cpec", "makkah pact", "mecca pact",
@@ -6685,21 +6692,17 @@ def check_key_entity_match_boost(entity_record_one, entity_record_two):
 
     boost = 0.0
     if len(shared_tokens) >= 3:
-        boost = 0.22
+        boost = 0.18
     elif len(shared_tokens) == 2:
-        boost = 0.16
+        boost = 0.12
     elif len(shared_tokens) == 1:
         single_item = list(shared_tokens)[0]
-        if single_item in GAZETTEER_KEY_PERSONS or single_item in GAZETTEER_HARDWARE_AND_PACTS or single_item in entity_record_one["proper_nouns"]:
-            boost = 0.12
+        if single_item in OMNIPRESENT_POLITICAL_FIGURES:
+            boost = 0.03
+        elif single_item in GAZETTEER_KEY_PERSONS or single_item in GAZETTEER_HARDWARE_AND_PACTS or single_item in entity_record_one["proper_nouns"]:
+            boost = 0.10
         else:
-            boost = 0.06
-
-    countries_one = entity_record_one["countries"]
-    countries_two = entity_record_two["countries"]
-    shared_countries = countries_one.intersection(countries_two)
-    if len(shared_countries) >= 2:
-        boost = max(boost, 0.22)
+            boost = 0.05
 
     return boost
 
@@ -6999,13 +7002,15 @@ def group_headlines_into_story_clusters(
             shared_specific_tokens = spec_first.intersection(spec_second)
             entity_boost_score = 0.0
             if len(shared_specific_tokens) >= 2:
-                entity_boost_score = 0.18
+                entity_boost_score = 0.15
             elif len(shared_specific_tokens) == 1:
                 single_item = list(shared_specific_tokens)[0]
-                if single_item in GAZETTEER_KEY_PERSONS or single_item in GAZETTEER_HARDWARE_AND_PACTS or single_item in ent_first["proper_nouns"] or single_item in ent_first["organizations"]:
-                    entity_boost_score = 0.12
+                if single_item in OMNIPRESENT_POLITICAL_FIGURES:
+                    entity_boost_score = 0.03
+                elif single_item in GAZETTEER_KEY_PERSONS or single_item in GAZETTEER_HARDWARE_AND_PACTS or single_item in ent_first["proper_nouns"] or single_item in ent_first["organizations"]:
+                    entity_boost_score = 0.10
                 else:
-                    entity_boost_score = 0.06
+                    entity_boost_score = 0.05
 
             # 4e. Weighted Hybrid Formulation: Dominant Semantic Embeddings (85%) + Specific Entity Support (15%) + Boost
             # Crucial: Semantic similarity is primary. Lack of entity overlap must never penalize or pull down strong semantic similarity.

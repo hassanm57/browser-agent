@@ -9406,11 +9406,11 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         candidate_is_relevant = True
                     elif candidate_shares_locality and candidate_similarity >= 0.48:
                         candidate_is_relevant = True
-                    elif candidate_action_bigram and candidate_similarity >= 0.50:
+                    elif candidate_action_bigram and candidate_similarity >= 0.54:
                         candidate_is_relevant = True
-                    elif candidate_has_token_overlap and candidate_specific_tokens >= 2 and candidate_similarity >= 0.50:
+                    elif candidate_has_token_overlap and candidate_specific_tokens >= 2 and candidate_similarity >= 0.52:
                         candidate_is_relevant = True
-                    elif candidate_has_token_overlap and candidate_specific_tokens >= 1 and candidate_similarity >= 0.54:
+                    elif candidate_has_token_overlap and candidate_specific_tokens >= 1 and candidate_similarity >= 0.55:
                         candidate_is_relevant = True
 
                     if candidate_is_relevant:

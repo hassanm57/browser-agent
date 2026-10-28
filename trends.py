@@ -8634,9 +8634,16 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if clean_member_headline_lower in seen_tier_2_titles_set or clean_member_headline_lower in globally_claimed_source_titles:
                         continue
 
-                    # Check that this member headline does not represent another topic in the list
+                    # Check that this member headline does not represent another distinct topic in the list.
+                    # If it matches the current topic's own label or primary headline, it is valid for this topic.
                     norm_member_text = clean_headline_text_for_similarity(clean_member_headline_text)
-                    if norm_member_text in all_other_topic_labels_normalized_set and norm_member_text != clean_headline_text_for_similarity(primary_tier_2_headline):
+                    current_topic_label_norm = clean_headline_text_for_similarity(str(topic_item.get("label", "")))
+                    current_topic_primary_norm = clean_headline_text_for_similarity(primary_tier_2_headline)
+                    if (
+                        norm_member_text in all_other_topic_labels_normalized_set
+                        and norm_member_text != current_topic_primary_norm
+                        and norm_member_text != current_topic_label_norm
+                    ):
                         continue
 
                     # Exclude multi-story roundups and historical analysis from Tier 2 cluster members

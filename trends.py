@@ -9123,9 +9123,17 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if check_military_branch_and_domain_conflict(topic_label_string, clean_cluster_headline):
                         continue
 
-                    # Disqualify if this cluster headline is another topic in the list
+                    # Disqualify if this cluster headline represents another distinct topic in the list.
+                    # Crucial: If the cluster headline matches the current topic's own label or primary headline,
+                    # it is an authentic source for THIS topic and must never be disqualified.
                     norm_cluster_h = clean_headline_text_for_similarity(clean_cluster_headline)
-                    if norm_cluster_h in all_other_topic_labels_normalized_set and norm_cluster_h != clean_headline_text_for_similarity(primary_title):
+                    current_topic_label_norm = clean_headline_text_for_similarity(str(topic_item.get("label", "")))
+                    current_topic_primary_norm = clean_headline_text_for_similarity(primary_title)
+                    if (
+                        norm_cluster_h in all_other_topic_labels_normalized_set
+                        and norm_cluster_h != current_topic_primary_norm
+                        and norm_cluster_h != current_topic_label_norm
+                    ):
                         continue
 
                     cluster_meta = headline_sources_metadata_map.get(cluster_headline, {})

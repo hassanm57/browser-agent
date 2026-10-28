@@ -75,17 +75,18 @@ def recompute_and_save_pipeline_intelligence():
         json.dump(keywords_data, f, indent=2)
     print(f"Updated {keywords_path} with {len(updated_topics)} topics.")
 
-    # 4. Update the latest run in SQLite database
+    # 4. Update the latest run in SQLite database with sanitized intelligence data
+    # We use update_pipeline_run_intelligence_data so the run's original execution timestamps are not corrupted
     all_runs = backend_database.get_all_pipeline_runs()
     if len(all_runs) > 0:
         latest_run_id = all_runs[0]["id"]
-        backend_database.complete_pipeline_run_with_data(
+        backend_database.update_pipeline_run_intelligence_data(
             run_identifier=latest_run_id,
             raw_sources_string=json.dumps(raw_sources_data),
             keywords_string=json.dumps(keywords_data),
             log_output_string="Recomputed with precision NER gazetteers and clustering guardrails."
         )
-        print(f"Updated SQLite pipeline run #{latest_run_id} with sanitized intelligence.")
+        print(f"Updated SQLite pipeline run #{latest_run_id} with sanitized intelligence without mutating timestamps.")
 
     # Verify Gwadar topic in updated keywords
     for idx, t in enumerate(updated_topics):

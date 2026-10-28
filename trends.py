@@ -9496,14 +9496,16 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             source_is_fresh = bool(source_meta.get("is_new", False))
             source_first_seen = source_meta.get("first_seen_at", "") or source_entry.get("first_seen_at", "")
 
-            if source_canonical_url and source_canonical_url not in seen_final_urls and source_title_lower not in seen_final_titles:
-                seen_final_urls.add(source_canonical_url)
+            source_url_to_use = source_canonical_url if source_canonical_url else source_raw_url
+
+            if source_url_to_use and source_url_to_use not in seen_final_urls and source_title_lower not in seen_final_titles:
+                seen_final_urls.add(source_url_to_use)
                 seen_final_titles.add(source_title_lower)
                 seen_final_publishers.add(pub_key)
                 deduplicated_final_sources.append({
                     "title": source_title,
                     "source_name": source_clean_pub,
-                    "url": source_canonical_url,
+                    "url": source_url_to_use,
                     "is_fresh": source_is_fresh,
                     "first_seen_at": source_first_seen
                 })

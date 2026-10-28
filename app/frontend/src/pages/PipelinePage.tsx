@@ -50,6 +50,11 @@ export function formatPipelineDuration(startedAt?: string | null, finishedAt?: s
   }
 
   const totalElapsedSeconds = Math.max(0, Math.round((finishTimestamp - startTimestamp) / 1000));
+  // A pipeline run never exceeds 4 hours under normal execution. Multi-hour gaps represent interrupted / overnight server restarts
+  if (totalElapsedSeconds > 4 * 3600) {
+    return "";
+  }
+
   const elapsedHours = Math.floor(totalElapsedSeconds / 3600);
   const elapsedMinutes = Math.floor((totalElapsedSeconds % 3600) / 60);
   const remainingSeconds = totalElapsedSeconds % 60;

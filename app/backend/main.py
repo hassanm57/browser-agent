@@ -2714,6 +2714,17 @@ def get_pipeline_status_endpoint():
             elif latest_run_status == "error":
                 reported_phase = "Error"
 
+    # Determine cohesive start and finish timestamps so timestamps from different days/runs are never mixed
+    if current_pipeline_progress_state["is_running"]:
+        reported_started_at = current_pipeline_progress_state["started_at"]
+        reported_finished_at = None
+    elif current_pipeline_progress_state["started_at"] is not None and current_pipeline_progress_state["finished_at"] is not None:
+        reported_started_at = current_pipeline_progress_state["started_at"]
+        reported_finished_at = current_pipeline_progress_state["finished_at"]
+    else:
+        reported_started_at = latest_run_started_at
+        reported_finished_at = latest_run_finished_at
+
     return {
         "is_running": current_pipeline_progress_state["is_running"],
         "status": reported_status,
@@ -2722,8 +2733,8 @@ def get_pipeline_status_endpoint():
         "total_steps": current_pipeline_progress_state["total_steps"],
         "progress_percentage": reported_percentage,
         "detail": reported_detail,
-        "started_at": current_pipeline_progress_state["started_at"] or latest_run_started_at,
-        "finished_at": current_pipeline_progress_state["finished_at"] or latest_run_finished_at,
+        "started_at": reported_started_at,
+        "finished_at": reported_finished_at,
         "latest_run_id": latest_run_id,
         "latest_run_finished_at": latest_run_finished_at,
         "scheduler": current_pipeline_scheduler_state

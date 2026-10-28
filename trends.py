@@ -8583,6 +8583,14 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         if check_military_branch_and_domain_conflict(primary_title_str, source_title):
                             continue
 
+                        # Check hardware, space mission, and pact compatibility
+                        # Distinct systems (e.g. BrahMos vs Su-30, or Chandrayaan vs Gaganyaan) must not cross-contaminate
+                        prim_hw = extract_entities_from_headline(primary_title_str)["hardware_and_pacts"]
+                        cand_hw = extract_entities_from_headline(source_title)["hardware_and_pacts"]
+                        if len(prim_hw) > 0 and len(cand_hw) > 0:
+                            if len(prim_hw.intersection(cand_hw)) == 0:
+                                continue
+
                         # If primary is a single-country military test or armed strike, candidate must share country or verified entity
                         is_prim_military_event = False
                         for mil_term in ["tests", "launched", "missile", "strikes", "attack", "army", "air force", "navy", "military"]:
@@ -8673,6 +8681,13 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         continue
                     if check_military_branch_and_domain_conflict(primary_tier_2_headline, clean_member_headline_text):
                         continue
+
+                    # Check hardware, space mission, and pact compatibility
+                    primary_hw = extract_entities_from_headline(primary_tier_2_headline)["hardware_and_pacts"]
+                    member_hw = extract_entities_from_headline(clean_member_headline_text)["hardware_and_pacts"]
+                    if len(primary_hw) > 0 and len(member_hw) > 0:
+                        if len(primary_hw.intersection(member_hw)) == 0:
+                            continue
 
                     # Verify semantic relevance between primary headline and candidate cluster member
                     similarity_with_primary_tier_2 = compute_similarity_score_for_correlation(
@@ -9283,6 +9298,13 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     # Exclude conflicting military service branches or warfare domains
                     if check_military_branch_and_domain_conflict(topic_label_string, candidate_title_string):
                         continue
+
+                    # Check hardware, space mission, and pact compatibility
+                    topic_hw = extract_entities_from_headline(topic_label_string)["hardware_and_pacts"]
+                    cand_hw = extract_entities_from_headline(candidate_title_string)["hardware_and_pacts"]
+                    if len(topic_hw) > 0 and len(cand_hw) > 0:
+                        if len(topic_hw.intersection(cand_hw)) == 0:
+                            continue
 
                     raw_candidate_url = str(additional_candidate["url"]).strip()
                     candidate_canonical_url = resolve_canonical_article_url(raw_candidate_url)

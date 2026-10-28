@@ -8352,7 +8352,7 @@ def generate_extended_topics_from_remaining_clusters(
                     representative_headline,
                     candidate_headline_string
                 )
-                if similarity_with_primary >= 0.45:
+                if similarity_with_primary >= 0.52:
                     cluster_headlines_to_use.append(candidate_headline_string)
 
         if len(cluster_headlines_to_use) == 1:
@@ -8364,7 +8364,7 @@ def generate_extended_topics_from_remaining_clusters(
                             representative_headline,
                             article_headline_string
                         )
-                        if similarity_with_primary >= 0.45:
+                        if similarity_with_primary >= 0.52:
                             cluster_headlines_to_use.append(article_headline_string)
 
         cluster_fresh_sources_count = 0
@@ -8602,7 +8602,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                         # Strict semantic similarity check against primary headline
                         tier_2_sim = compute_similarity_score_for_correlation(primary_title_str, source_title)
-                        if tier_2_sim < 0.46:
+                        if tier_2_sim < 0.52:
                             continue
 
                     if canonical_src_url in seen_tier_2_urls_set:
@@ -8679,8 +8679,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         primary_tier_2_headline,
                         clean_member_headline_text
                     )
-                    # Genuine multi-source coverage of the same event with matching actors typically scores >= 0.47
-                    if similarity_with_primary_tier_2 < 0.47:
+                    # Genuine multi-source coverage of the same event with matching actors typically scores >= 0.52
+                    if similarity_with_primary_tier_2 < 0.52:
                         continue
 
                     # Verify country actor compatibility between primary headline and candidate member

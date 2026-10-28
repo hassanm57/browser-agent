@@ -245,6 +245,37 @@ def initialize_database():
             WHERE id = ?
         """, (finish_time_to_use, run_id_val))
 
+    # Sanitize and repair any historically corrupted pipeline run finish timestamps (e.g. Run #12)
+    # where an external maintenance script overwrote finished_at with a timestamp from a subsequent day
+    cursor.execute("SELECT id, started_at, finished_at, keywords_json FROM pipeline_runs WHERE status = 'completed'")
+    completed_runs_list = cursor.fetchall()
+    for completed_run in completed_runs_list:
+        run_id_val = completed_run["id"]
+        started_at_str = completed_run["started_at"]
+        finished_at_str = completed_run["finished_at"]
+        kw_json_str = completed_run["keywords_json"]
+
+        if started_at_str and finished_at_str and kw_json_str:
+            try:
+                start_dt = datetime.fromisoformat(started_at_str)
+                finish_dt = datetime.fromisoformat(finished_at_str)
+                diff_seconds = (finish_dt - start_dt).total_seconds()
+
+                parsed_kw_obj = json.loads(kw_json_str)
+                if isinstance(parsed_kw_obj, dict) and parsed_kw_obj.get("generated_at"):
+                    actual_gen_at = str(parsed_kw_obj["generated_at"]).strip()
+                    gen_dt = datetime.fromisoformat(actual_gen_at)
+                    bump_seconds = (finish_dt - gen_dt).total_seconds()
+                    # If duration exceeds 2 hours or finished_at was bumped > 15 minutes after generation
+                    if diff_seconds > 7200 or bump_seconds > 900:
+                        if gen_dt >= start_dt:
+                            cursor.execute(
+                                "UPDATE pipeline_runs SET finished_at = ? WHERE id = ?",
+                                (actual_gen_at, run_id_val)
+                            )
+            except Exception:
+                pass
+
     # Create table for Twitter/X handles list
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS twitter_handles (

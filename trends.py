@@ -7043,10 +7043,9 @@ def group_headlines_into_story_clusters(
         try:
             user_threshold = float(similarity_threshold)
             if 0.05 <= user_threshold <= 0.95:
-                if user_threshold >= 0.30:
-                    clustering_dist_threshold = round(1.0 - user_threshold, 2)
-                else:
-                    clustering_dist_threshold = 0.48
+                calc_dist = round(1.0 - user_threshold, 2)
+                # Cap distance threshold at 0.50 to guarantee at least 50% hybrid similarity across clusters
+                clustering_dist_threshold = min(0.50, calc_dist)
         except Exception:
             clustering_dist_threshold = 0.48
 
@@ -10415,7 +10414,7 @@ def synthesize_topics_from_news_and_trends(
     if len(news_sources_intel_dictionary) > 0:
         story_clusters_list = group_headlines_into_story_clusters(
             news_sources_intel_dictionary,
-            similarity_threshold=0.44,
+            similarity_threshold=0.50,
             headline_sources_metadata_map=headline_sources_metadata_map
         )
 

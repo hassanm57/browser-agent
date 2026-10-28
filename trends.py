@@ -1493,6 +1493,15 @@ def clean_and_sanitize_raw_headline(raw_headline_text):
         flags=re.IGNORECASE
     ).strip()
 
+    # Strip trailing attribution colon tags (e.g. ': ISPR', ': ISRO Chairman', ': Report')
+    # These spokesperson tags or news agency stamps prevent exact matching across outlets reporting the same story
+    cleaned_headline_string = re.sub(
+        r'\s*:\s*(?:ISPR|ISRO\s*Chairman(?:\s+[A-Za-z\s]+)?|Report|reports?|Exclusive|Live\s*Updates?)\s*$',
+        '',
+        cleaned_headline_string,
+        flags=re.IGNORECASE
+    ).strip()
+
     # Strip trailing date artifacts left by CMS or RSS feeds (e.g. 'Oct 06, 2026', ' - Oct 07, 2026', ' | 08 October 2026')
     cleaned_headline_string = re.sub(
         r'\s+[\-\–\|\,]?\s*(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?,?\s*\d{4}\b.*$',

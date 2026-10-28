@@ -7827,10 +7827,21 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
 
                         # Verify locality compatibility (Geo TV liveblog covers multi-city regional updates)
                         src_localities = extract_specific_localities_from_text(src_title)
-                        if not is_geo_live_primary and len(prim_localities) > 0 and len(src_localities) > 0:
-                            if len(prim_localities.intersection(src_localities)) == 0:
+                        has_shared_locality = False
+                        if len(prim_localities) > 0 and len(src_localities) > 0:
+                            if len(prim_localities.intersection(src_localities)) > 0:
+                                has_shared_locality = True
+                            elif not is_geo_live_primary:
                                 continue
-                        if src_sim >= 0.40:
+
+                        prim_headline_sim = compute_similarity_score_for_correlation(
+                            str(primary_topic.get("source_headline", "")),
+                            src_title
+                        )
+                        effective_src_similarity = max(src_sim, prim_headline_sim)
+                        # Require genuine similarity (>= 0.50) or verified shared locality (>= 0.46)
+                        # so noisy sub-sources from duplicate topics do not contaminate the primary topic
+                        if effective_src_similarity >= 0.50 or (has_shared_locality and effective_src_similarity >= 0.46):
                             primary_sources.append(src)
                             existing_urls.append(src.get("url"))
 

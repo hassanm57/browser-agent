@@ -7013,7 +7013,11 @@ def group_headlines_into_story_clusters(
                     entity_boost_score = 0.05
 
             # 4e. Weighted Hybrid Formulation: Dominant Semantic Embeddings (85%) + Specific Entity Support (15%) + Boost
-            # Crucial: Semantic similarity is primary. Lack of entity overlap must never penalize or pull down strong semantic similarity.
+            # Crucial: Semantic similarity is primary. An entity boost should only assist headlines that already
+            # share a plausible baseline semantic connection (>= 0.40), preventing disparate stories from merging.
+            if base_sem_sim < 0.40:
+                entity_boost_score = 0.0
+
             if len(spec_first) > 0 and len(spec_second) > 0:
                 weighted_base = (0.85 * base_sem_sim) + (0.15 * entity_jaccard_score)
                 hybrid_sim = max(base_sem_sim, weighted_base) + entity_boost_score

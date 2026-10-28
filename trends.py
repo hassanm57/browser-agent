@@ -9256,9 +9256,17 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if not is_geo_frontpage_topic and ("geo.tv/liveblog" in candidate_canonical_url.lower() or "geo tv liveblog" in str(additional_candidate.get("source_name", "")).lower()):
                         continue
 
-                    # Disqualify if this candidate headline represents another topic in the list
+                    # Disqualify if this candidate headline represents another distinct topic in the list.
+                    # Crucial: If the candidate headline matches the current topic's own label or primary headline,
+                    # it is an authentic source for THIS topic and must never be disqualified.
                     norm_candidate_title = clean_headline_text_for_similarity(candidate_title_string)
-                    if norm_candidate_title in all_other_topic_labels_normalized_set and norm_candidate_title != clean_headline_text_for_similarity(primary_title):
+                    current_topic_label_norm = clean_headline_text_for_similarity(str(topic_item.get("label", "")))
+                    current_topic_primary_norm = clean_headline_text_for_similarity(primary_title)
+                    if (
+                        norm_candidate_title in all_other_topic_labels_normalized_set
+                        and norm_candidate_title != current_topic_primary_norm
+                        and norm_candidate_title != current_topic_label_norm
+                    ):
                         continue
 
                     is_candidate_another_topic = False

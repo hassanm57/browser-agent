@@ -1483,6 +1483,16 @@ def clean_and_sanitize_raw_headline(raw_headline_text):
     # Also strip any trailing '|Watch', '|Video', '|Photos' suffixes
     cleaned_headline_string = re.sub(r'[\s\|\-\–\—]+(?:Watch|Video|Photos|Photo|Live|Updated)$', '', cleaned_headline_string, flags=re.IGNORECASE).strip()
 
+    # Strip trailing portal section identifiers (e.g. '| World News', '| India News', '| HT Explainers')
+    # Outlets like Hindustan Times append section categories to every article title, which clutters headlines
+    # and prevents matching with articles covering the same event from other news outlets.
+    cleaned_headline_string = re.sub(
+        r'\s*[\-\–\|\—]\s*(?:World\s*News|India\s*News|Latest\s*News|Top\s*News|Breaking\s*News|Football\s*News|Sports\s*News|Cricket\s*News|Business\s*News|Entertainment\s*News|HT\s*Explainers|Explainers?|News\s*Analysis)\s*$',
+        '',
+        cleaned_headline_string,
+        flags=re.IGNORECASE
+    ).strip()
+
     # Strip trailing date artifacts left by CMS or RSS feeds (e.g. 'Oct 06, 2026', ' - Oct 07, 2026', ' | 08 October 2026')
     cleaned_headline_string = re.sub(
         r'\s+[\-\–\|\,]?\s*(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?,?\s*\d{4}\b.*$',

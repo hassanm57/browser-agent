@@ -1644,11 +1644,21 @@ def is_navigation_or_tagline_noise(candidate_headline_text):
     if re.match(r'^(volume\s+\d+|issue\s+\d+|edition\s+\d+)', cleaned_headline_lower):
         return True
 
-    # Section landing page titles (e.g. 'Latest Defence News | India Defence Updates | World Defence News')
-    if " | " in candidate_headline_text and ("latest" in cleaned_headline_lower or "updates" in cleaned_headline_lower or "news" in cleaned_headline_lower):
+    # Section landing page titles where multiple short category headers are joined with pipes
+    # (e.g. 'Latest Defence News | India Defence Updates | World Defence News')
+    # If any pipe segment is a substantial news headline (more than 5 words or over 35 characters),
+    # this is a genuine article headline with a trailing section identifier and must not be rejected.
+    if " | " in candidate_headline_text:
         pipe_parts = candidate_headline_text.split(" | ")
-        if len(pipe_parts) >= 2:
-            return True
+        all_parts_are_short_categories = True
+        for single_part in pipe_parts:
+            part_words_list = single_part.strip().split()
+            if len(part_words_list) > 5 or len(single_part.strip()) > 35:
+                all_parts_are_short_categories = False
+                break
+        if all_parts_are_short_categories and len(pipe_parts) >= 2:
+            if "latest" in cleaned_headline_lower or "updates" in cleaned_headline_lower or "news" in cleaned_headline_lower or "epaper" in cleaned_headline_lower:
+                return True
 
     # Known organization taglines, donation appeals, and website navigation text
     boilerplate_noise_phrases_list = [

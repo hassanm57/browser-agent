@@ -9285,11 +9285,21 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         continue
 
                     is_candidate_another_topic = False
+                    candidate_similarity_with_current = compute_similarity_score_for_correlation(
+                        candidate_title_string,
+                        topic_label_string
+                    )
                     for other_topic_check in topics_list:
                         if other_topic_check is topic_item:
                             continue
                         other_topic_lbl = str(other_topic_check.get("label", ""))
-                        if compute_similarity_score_for_correlation(candidate_title_string, other_topic_lbl) >= 0.65:
+                        similarity_with_other = compute_similarity_score_for_correlation(
+                            candidate_title_string,
+                            other_topic_lbl
+                        )
+                        # A candidate belongs to another topic only if it has a strong similarity to that
+                        # other topic AND is more relevant to that other topic than to the current topic
+                        if similarity_with_other >= 0.68 and similarity_with_other > (candidate_similarity_with_current + 0.05):
                             is_candidate_another_topic = True
                             break
                     if is_candidate_another_topic:

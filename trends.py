@@ -6765,8 +6765,11 @@ def group_headlines_into_story_clusters(
             clustering_text = clean_headline_text
             summary_text = meta_entry.get("summary", "")
             if summary_text and len(summary_text.strip()) > 15:
-                clean_summary = clean_dom_tags_and_markdown(summary_text).strip()[:200]
-                clustering_text = clean_headline_text + ". " + clean_summary
+                # Sanitize summary text so trailing publisher branding does not pollute clustering embeddings
+                clean_summary = clean_dom_tags_and_markdown(summary_text).strip()[:140]
+                clean_summary = clean_and_sanitize_raw_headline(clean_summary)
+                if len(clean_summary) > 15:
+                    clustering_text = clean_headline_text + ". " + clean_summary
             all_clustering_texts_list.append(clustering_text)
 
     total_headline_count = len(all_headlines_flat_list)

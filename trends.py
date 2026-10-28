@@ -4506,7 +4506,16 @@ GENERIC_DOMAIN_WORDS_SET = {
     "police", "cops", "cop", "personnel", "soldiers", "trooper", "troopers", "officer", "officers",
     "arrest", "arrests", "arrested", "detain", "detained", "custody", "seize", "seized",
     "pact", "accord", "agreement", "deal", "treaty", "sign", "signs", "signed", "signing",
-    "ongoing", "update", "updates", "alert", "breaking", "report", "reports", "reported"
+    "ongoing", "update", "updates", "alert", "breaking", "report", "reports", "reported",
+    # Generic political, administrative, and reporting words that appear across many distinct stories
+    "admin", "administration", "administrations", "source", "sources",
+    "defend", "defends", "defending", "defense", "defenses",
+    "oppose", "opposes", "opposed", "opposing", "support", "supports", "supported", "supporting",
+    "claim", "claims", "claimed", "claiming", "criticize", "criticizes", "criticized",
+    "slam", "slams", "slammed", "rebuke", "rebukes", "rebuked",
+    "party", "parties", "voter", "voters", "vote", "votes", "voting",
+    "election", "elections", "poll", "polls", "polling", "campaign", "campaigns",
+    "president", "presidential", "leader", "leaders", "leadership"
 }
 
 BANNED_QUERY_FLUFF_WORDS = {

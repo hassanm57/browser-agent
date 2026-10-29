@@ -3347,10 +3347,51 @@ def create_geo_frontpage_topic_record(geo_live_banner_info=None):
     })
     seen_urls_set.add(destination_live_url)
 
+    main_countries = extract_country_actors_from_text(main_headline_text)
+    main_entities = extract_entities_from_headline(main_headline_text)
+
     for sub_item in sub_articles_list:
         sub_headline = str(sub_item.get("headline", "")).strip()
         sub_url = str(sub_item.get("url", destination_live_url)).strip()
-        if sub_headline and sub_url not in seen_urls_set:
+        if not sub_headline or sub_url in seen_urls_set:
+            continue
+
+        # Exclude entertainment or essay noise from the liveblog
+        if is_entertainment_or_lifestyle_noise(sub_headline) or is_academic_essay_or_opinion_noise(sub_headline):
+            continue
+
+        # Check country actor compatibility with the main front page headline
+        sub_countries = extract_country_actors_from_text(sub_headline)
+        if len(main_countries) > 0 and len(sub_countries) > 0:
+            unshared_in_main = main_countries - sub_countries
+            unshared_in_sub = sub_countries - main_countries
+            if len(unshared_in_main) > 0 and len(unshared_in_sub) > 0:
+                continue
+
+        # Calculate semantic similarity between main headline and liveblog post
+        similarity_score = compute_similarity_score_for_correlation(main_headline_text, sub_headline)
+
+        # Check for shared specific named entities (cities, hardware, proper nouns)
+        sub_entities = extract_entities_from_headline(sub_headline)
+        shared_specific_entities_count = 0
+        for city in sub_entities.get("cities", []):
+            if city in main_entities.get("cities", []):
+                shared_specific_entities_count = shared_specific_entities_count + 1
+        for hardware in sub_entities.get("hardware_and_pacts", []):
+            if hardware in main_entities.get("hardware_and_pacts", []):
+                shared_specific_entities_count = shared_specific_entities_count + 1
+        for proper_noun in sub_entities.get("proper_nouns", []):
+            if proper_noun in main_entities.get("proper_nouns", []):
+                shared_specific_entities_count = shared_specific_entities_count + 1
+
+        # Only attach liveblog updates that are genuinely relevant to the main topic headline
+        is_relevant_update = False
+        if similarity_score >= 0.42:
+            is_relevant_update = True
+        elif shared_specific_entities_count > 0 and similarity_score >= 0.30:
+            is_relevant_update = True
+
+        if is_relevant_update:
             seen_urls_set.add(sub_url)
             sources_for_topic.append({
                 "title": sub_headline,

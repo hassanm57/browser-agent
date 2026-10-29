@@ -8914,6 +8914,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             # Exclude daily newsletters, podcasts, and multi-topic digest roundups
             if is_roundup_or_newsletter_title(headline_text):
                 continue
+            # Exclude academic essays, policy briefs, and philosophical opinions from operational news
+            if is_academic_essay_or_opinion_noise(headline_text):
+                continue
             # Exclude historical retrospectives (e.g. 1973 Arab-Israeli War) from modern operational news
             if is_historical_or_archival_analysis(headline_text) and not is_historical_or_archival_analysis(topic_label_string):
                 continue
@@ -9242,6 +9245,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     # Exclude multi-story roundups and historical analysis from modern operational topics
                     if is_roundup_or_newsletter_title(clean_cluster_headline):
                         continue
+                    # Exclude academic essays, policy opinion pieces, and think-tank columns from operational breaking topics
+                    if is_academic_essay_or_opinion_noise(clean_cluster_headline):
+                        continue
                     if is_historical_or_archival_analysis(clean_cluster_headline) and not is_historical_or_archival_analysis(topic_label_string):
                         continue
                     # Exclude conflicting military service branches or warfare domains
@@ -9376,6 +9382,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     # Exclude multi-story roundups, podcasts, and historical analysis from modern operational topics
                     raw_candidate_url = str(additional_candidate.get("url", "")).strip()
                     if is_roundup_or_newsletter_title(candidate_title_string) or ("/pod/" in raw_candidate_url.lower() or "/podcast/" in raw_candidate_url.lower()):
+                        continue
+                    # Exclude academic essays, policy opinion pieces, and think-tank columns from operational breaking topics
+                    if is_academic_essay_or_opinion_noise(candidate_title_string):
                         continue
                     if candidate_title_string.endswith("?") and not topic_label_string.endswith("?"):
                         continue

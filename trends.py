@@ -6833,6 +6833,56 @@ def check_media_censorship_vs_privacy_conflict(headline_first, headline_second):
 
     return False
 
+
+def check_environmental_climate_vs_commercial_oil_conflict(headline_first, headline_second):
+    # Procedurally detects if one headline is about domestic environmental climate or emissions regulation
+    # and the other headline is about international commercial crude oil tankers, shipments, or OPEC quotas.
+    # Prevents environmental agency emission rules from falsely attaching to commercial oil tanker deals.
+    first_text = str(headline_first or "").lower()
+    second_text = str(headline_second or "").lower()
+
+    climate_regulation_tokens = [
+        "methane", "emissions rule", "epa rule", "climate pledge",
+        "carbon tax", "emissions standard", "climate deregulation",
+        "green transition", "clean air act", "carbon footprint"
+    ]
+    commercial_oil_trade_tokens = [
+        "tanker", "crude shipment", "opec quota", "oil export",
+        "oil shipment", "brent crude", "crude oil barrel", "oil tanker",
+        "crude import", "refinery deal", "petroleum reserves release"
+    ]
+
+    first_has_climate = False
+    for token in climate_regulation_tokens:
+        if token in first_text:
+            first_has_climate = True
+            break
+
+    second_has_climate = False
+    for token in climate_regulation_tokens:
+        if token in second_text:
+            second_has_climate = True
+            break
+
+    first_has_trade = False
+    for token in commercial_oil_trade_tokens:
+        if token in first_text:
+            first_has_trade = True
+            break
+
+    second_has_trade = False
+    for token in commercial_oil_trade_tokens:
+        if token in second_text:
+            second_has_trade = True
+            break
+
+    if first_has_climate and second_has_trade and not (first_has_trade or second_has_climate):
+        return True
+    if second_has_climate and first_has_trade and not (first_has_climate or second_has_trade):
+        return True
+
+    return False
+
 def compute_entity_jaccard_similarity(set_one, set_two):
     if len(set_one) == 0 or len(set_two) == 0:
         return 0.0
@@ -7107,6 +7157,15 @@ def group_headlines_into_story_clusters(
             # 4ab. Media Censorship vs Data Privacy Legislation Conflict Check
             # Film/documentary censorship disputes must never cluster with digital data privacy legislation
             if check_media_censorship_vs_privacy_conflict(all_headlines_flat_list[first_idx], all_headlines_flat_list[second_idx]):
+                hybrid_distance_matrix[first_idx, second_idx] = 1.0
+                hybrid_distance_matrix[second_idx, first_idx] = 1.0
+                hybrid_similarity_matrix[first_idx, second_idx] = 0.0
+                hybrid_similarity_matrix[second_idx, first_idx] = 0.0
+                continue
+
+            # 4ac. Environmental Climate Regulation vs Commercial Oil Trade Conflict Check
+            # Domestic climate/emissions rules must never cluster with international crude oil tanker trade
+            if check_environmental_climate_vs_commercial_oil_conflict(all_headlines_flat_list[first_idx], all_headlines_flat_list[second_idx]):
                 hybrid_distance_matrix[first_idx, second_idx] = 1.0
                 hybrid_distance_matrix[second_idx, first_idx] = 1.0
                 hybrid_similarity_matrix[first_idx, second_idx] = 0.0
@@ -8789,6 +8848,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                             continue
                         if check_media_censorship_vs_privacy_conflict(primary_title_str, source_title):
                             continue
+                        if check_environmental_climate_vs_commercial_oil_conflict(primary_title_str, source_title):
+                            continue
 
                         # Check hardware, space mission, and pact compatibility
                         # Distinct systems (e.g. BrahMos vs Su-30, or Chandrayaan vs Gaganyaan) must not cross-contaminate
@@ -8896,6 +8957,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if check_military_branch_and_domain_conflict(primary_tier_2_headline, clean_member_headline_text):
                         continue
                     if check_media_censorship_vs_privacy_conflict(primary_tier_2_headline, clean_member_headline_text):
+                        continue
+                    if check_environmental_climate_vs_commercial_oil_conflict(primary_tier_2_headline, clean_member_headline_text):
                         continue
 
                     # Check hardware, space mission, and pact compatibility
@@ -9065,6 +9128,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             if check_military_branch_and_domain_conflict(topic_label_string, headline_text):
                 continue
             if check_media_censorship_vs_privacy_conflict(topic_label_string, headline_text):
+                continue
+            if check_environmental_climate_vs_commercial_oil_conflict(topic_label_string, headline_text):
                 continue
 
             # Clean headline tokens using same normalization so synonyms and transliterations match
@@ -9401,6 +9466,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         continue
                     if check_media_censorship_vs_privacy_conflict(topic_label_string, clean_cluster_headline):
                         continue
+                    if check_environmental_climate_vs_commercial_oil_conflict(topic_label_string, clean_cluster_headline):
+                        continue
 
                     # Disqualify if this cluster headline represents another distinct topic in the list.
                     # Crucial: If the cluster headline matches the current topic's own label or primary headline,
@@ -9542,6 +9609,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if check_military_branch_and_domain_conflict(topic_label_string, candidate_title_string):
                         continue
                     if check_media_censorship_vs_privacy_conflict(topic_label_string, candidate_title_string):
+                        continue
+                    if check_environmental_climate_vs_commercial_oil_conflict(topic_label_string, candidate_title_string):
                         continue
 
                     # Check hardware, space mission, and pact compatibility

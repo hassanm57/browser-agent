@@ -1586,10 +1586,25 @@ def is_academic_essay_or_opinion_noise(candidate_headline_text):
         "reflections on ",
         "perspectives on ",
         "lessons from the ",
-        "lessons of the "
+        "lessons of the ",
+        "the dilemmas facing ",
+        "a fateful choice:",
+        "in their words:",
+        "in their own words:"
     ]
     for prefix in academic_essay_prefixes:
         if text_lower.startswith(prefix):
+            return True
+
+    # Rhetorical speculation and philosophical essay markers
+    speculation_patterns = [
+        "the art of protest",
+        "will trump help",
+        "can diplomacy save",
+        "what does it mean for"
+    ]
+    for speculation_phrase in speculation_patterns:
+        if speculation_phrase in text_lower:
             return True
 
     # Event, webinar, panel, podcast, report markers
@@ -6793,10 +6808,12 @@ def group_headlines_into_story_clusters(
             if is_navigation_or_tagline_noise(clean_headline_text):
                 continue
 
-            # Exclude celebrity, sports noise, and daily roundups/podcasts from clustering
+            # Exclude celebrity, sports noise, academic essays, and daily roundups/podcasts from clustering
             if is_entertainment_or_lifestyle_noise(clean_headline_text):
                 continue
             if is_roundup_or_newsletter_title(clean_headline_text):
+                continue
+            if is_academic_essay_or_opinion_noise(clean_headline_text):
                 continue
 
             meta_entry = {}

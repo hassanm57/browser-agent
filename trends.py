@@ -6785,6 +6785,54 @@ def check_military_branch_and_domain_conflict(headline_first, headline_second):
 
     return False
 
+
+def check_media_censorship_vs_privacy_conflict(headline_first, headline_second):
+    # Procedurally detects if one headline is about entertainment media, film, or documentary censorship/bans
+    # and the other headline is about digital data privacy, cybersecurity, or surveillance legislation.
+    # Prevents entertainment/film censorship lawsuits from falsely clustering with tech data privacy legislation.
+    first_text = str(headline_first or "").lower()
+    second_text = str(headline_second or "").lower()
+
+    film_media_tokens = [
+        "documentary", "movie", "cinema", "film ban", "banned film",
+        "streaming service", "theatrical release", "censor board"
+    ]
+    tech_privacy_tokens = [
+        "data privacy", "cybersecurity", "encryption", "data protection",
+        "digital surveillance", "spyware", "personal data"
+    ]
+
+    first_has_film = False
+    for token in film_media_tokens:
+        if token in first_text:
+            first_has_film = True
+            break
+
+    second_has_film = False
+    for token in film_media_tokens:
+        if token in second_text:
+            second_has_film = True
+            break
+
+    first_has_privacy = False
+    for token in tech_privacy_tokens:
+        if token in first_text:
+            first_has_privacy = True
+            break
+
+    second_has_privacy = False
+    for token in tech_privacy_tokens:
+        if token in second_text:
+            second_has_privacy = True
+            break
+
+    if first_has_film and second_has_privacy and not (first_has_privacy or second_has_film):
+        return True
+    if second_has_film and first_has_privacy and not (first_has_film or second_has_privacy):
+        return True
+
+    return False
+
 def compute_entity_jaccard_similarity(set_one, set_two):
     if len(set_one) == 0 or len(set_two) == 0:
         return 0.0
@@ -7050,6 +7098,15 @@ def group_headlines_into_story_clusters(
             # 4aa. Military Service Branch and Tactical Domain Conflict Check
             # Disjoint military services (e.g. Marine Corps vs Army) or disjoint warfare domains (cyber vs naval kinetic) evaluate to distance 1.0
             if check_military_branch_and_domain_conflict(all_headlines_flat_list[first_idx], all_headlines_flat_list[second_idx]):
+                hybrid_distance_matrix[first_idx, second_idx] = 1.0
+                hybrid_distance_matrix[second_idx, first_idx] = 1.0
+                hybrid_similarity_matrix[first_idx, second_idx] = 0.0
+                hybrid_similarity_matrix[second_idx, first_idx] = 0.0
+                continue
+
+            # 4ab. Media Censorship vs Data Privacy Legislation Conflict Check
+            # Film/documentary censorship disputes must never cluster with digital data privacy legislation
+            if check_media_censorship_vs_privacy_conflict(all_headlines_flat_list[first_idx], all_headlines_flat_list[second_idx]):
                 hybrid_distance_matrix[first_idx, second_idx] = 1.0
                 hybrid_distance_matrix[second_idx, first_idx] = 1.0
                 hybrid_similarity_matrix[first_idx, second_idx] = 0.0
@@ -8730,6 +8787,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         # Exclude conflicting military service branches or warfare domains
                         if check_military_branch_and_domain_conflict(primary_title_str, source_title):
                             continue
+                        if check_media_censorship_vs_privacy_conflict(primary_title_str, source_title):
+                            continue
 
                         # Check hardware, space mission, and pact compatibility
                         # Distinct systems (e.g. BrahMos vs Su-30, or Chandrayaan vs Gaganyaan) must not cross-contaminate
@@ -8835,6 +8894,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if is_historical_or_archival_analysis(clean_member_headline_text) and not is_historical_or_archival_analysis(primary_tier_2_headline):
                         continue
                     if check_military_branch_and_domain_conflict(primary_tier_2_headline, clean_member_headline_text):
+                        continue
+                    if check_media_censorship_vs_privacy_conflict(primary_tier_2_headline, clean_member_headline_text):
                         continue
 
                     # Check hardware, space mission, and pact compatibility
@@ -9002,6 +9063,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
             # Exclude conflicting military service branches or warfare domains (e.g. Marine Corps vs Army cyber)
             if check_military_branch_and_domain_conflict(topic_label_string, headline_text):
+                continue
+            if check_media_censorship_vs_privacy_conflict(topic_label_string, headline_text):
                 continue
 
             # Clean headline tokens using same normalization so synonyms and transliterations match
@@ -9336,6 +9399,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     # Exclude conflicting military service branches or warfare domains
                     if check_military_branch_and_domain_conflict(topic_label_string, clean_cluster_headline):
                         continue
+                    if check_media_censorship_vs_privacy_conflict(topic_label_string, clean_cluster_headline):
+                        continue
 
                     # Disqualify if this cluster headline represents another distinct topic in the list.
                     # Crucial: If the cluster headline matches the current topic's own label or primary headline,
@@ -9475,6 +9540,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         continue
                     # Exclude conflicting military service branches or warfare domains
                     if check_military_branch_and_domain_conflict(topic_label_string, candidate_title_string):
+                        continue
+                    if check_media_censorship_vs_privacy_conflict(topic_label_string, candidate_title_string):
                         continue
 
                     # Check hardware, space mission, and pact compatibility

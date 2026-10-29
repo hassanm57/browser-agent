@@ -6931,6 +6931,56 @@ def check_dam_protest_vs_engineering_study_conflict(headline_first, headline_sec
 
     return False
 
+
+def check_diplomatic_talks_vs_oil_market_conflict(headline_first, headline_second):
+    # Procedurally detects if one headline is about bilateral peace talks or diplomatic negotiations
+    # and the other headline is about commodity market price movements or stock index drops.
+    # Prevents financial oil/market movements from falsely attaching to high-level diplomatic delegations.
+    first_text = str(headline_first or "").lower()
+    second_text = str(headline_second or "").lower()
+
+    diplomatic_talks_tokens = [
+        "peace talks", "bilateral talks", "diplomatic summit", "envoy arrives",
+        "foreign minister meets", "diplomatic mission", "ceasefire negotiations",
+        "dialogue resumes", "peace envoy", "delegation arrives", "ministerial talks"
+    ]
+    market_price_tokens = [
+        "oil prices drop", "crude tumbles", "brent drops", "stocks slide",
+        "market falls", "wall street sinks", "oil slips", "crude sinks",
+        "treasury yields", "oil prices fall", "crude falls", "shares tumble"
+    ]
+
+    first_has_diplomacy = False
+    for token in diplomatic_talks_tokens:
+        if token in first_text:
+            first_has_diplomacy = True
+            break
+
+    second_has_diplomacy = False
+    for token in diplomatic_talks_tokens:
+        if token in second_text:
+            second_has_diplomacy = True
+            break
+
+    first_has_market = False
+    for token in market_price_tokens:
+        if token in first_text:
+            first_has_market = True
+            break
+
+    second_has_market = False
+    for token in market_price_tokens:
+        if token in second_text:
+            second_has_market = True
+            break
+
+    if first_has_diplomacy and second_has_market and not (first_has_market or second_has_diplomacy):
+        return True
+    if second_has_diplomacy and first_has_market and not (first_has_diplomacy or second_has_market):
+        return True
+
+    return False
+
 def compute_entity_jaccard_similarity(set_one, set_two):
     if len(set_one) == 0 or len(set_two) == 0:
         return 0.0
@@ -7223,6 +7273,15 @@ def group_headlines_into_story_clusters(
             # 4ad. Dam Civil Protest vs Engineering Hydrology Study Conflict Check
             # Civil rights dam protests must never cluster with academic dam flood engineering models
             if check_dam_protest_vs_engineering_study_conflict(all_headlines_flat_list[first_idx], all_headlines_flat_list[second_idx]):
+                hybrid_distance_matrix[first_idx, second_idx] = 1.0
+                hybrid_distance_matrix[second_idx, first_idx] = 1.0
+                hybrid_similarity_matrix[first_idx, second_idx] = 0.0
+                hybrid_similarity_matrix[second_idx, first_idx] = 0.0
+                continue
+
+            # 4ae. Diplomatic Peace Talks vs Commodity Oil Market Conflict Check
+            # Bilateral peace talks must never cluster with financial commodity market price drops
+            if check_diplomatic_talks_vs_oil_market_conflict(all_headlines_flat_list[first_idx], all_headlines_flat_list[second_idx]):
                 hybrid_distance_matrix[first_idx, second_idx] = 1.0
                 hybrid_distance_matrix[second_idx, first_idx] = 1.0
                 hybrid_similarity_matrix[first_idx, second_idx] = 0.0
@@ -8909,6 +8968,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                             continue
                         if check_dam_protest_vs_engineering_study_conflict(primary_title_str, source_title):
                             continue
+                        if check_diplomatic_talks_vs_oil_market_conflict(primary_title_str, source_title):
+                            continue
 
                         # Check hardware, space mission, and pact compatibility
                         # Distinct systems (e.g. BrahMos vs Su-30, or Chandrayaan vs Gaganyaan) must not cross-contaminate
@@ -9020,6 +9081,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if check_environmental_climate_vs_commercial_oil_conflict(primary_tier_2_headline, clean_member_headline_text):
                         continue
                     if check_dam_protest_vs_engineering_study_conflict(primary_tier_2_headline, clean_member_headline_text):
+                        continue
+                    if check_diplomatic_talks_vs_oil_market_conflict(primary_tier_2_headline, clean_member_headline_text):
                         continue
 
                     # Check hardware, space mission, and pact compatibility
@@ -9193,6 +9256,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             if check_environmental_climate_vs_commercial_oil_conflict(topic_label_string, headline_text):
                 continue
             if check_dam_protest_vs_engineering_study_conflict(topic_label_string, headline_text):
+                continue
+            if check_diplomatic_talks_vs_oil_market_conflict(topic_label_string, headline_text):
                 continue
 
             # Clean headline tokens using same normalization so synonyms and transliterations match
@@ -9533,6 +9598,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         continue
                     if check_dam_protest_vs_engineering_study_conflict(topic_label_string, clean_cluster_headline):
                         continue
+                    if check_diplomatic_talks_vs_oil_market_conflict(topic_label_string, clean_cluster_headline):
+                        continue
 
                     # Disqualify if this cluster headline represents another distinct topic in the list.
                     # Crucial: If the cluster headline matches the current topic's own label or primary headline,
@@ -9678,6 +9745,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if check_environmental_climate_vs_commercial_oil_conflict(topic_label_string, candidate_title_string):
                         continue
                     if check_dam_protest_vs_engineering_study_conflict(topic_label_string, candidate_title_string):
+                        continue
+                    if check_diplomatic_talks_vs_oil_market_conflict(topic_label_string, candidate_title_string):
                         continue
 
                     # Check hardware, space mission, and pact compatibility

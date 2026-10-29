@@ -4716,7 +4716,15 @@ COUNTRY_ALIASES_MAP = {
     "norway": ["norway", "norwegian", "oslo"],
     "finland": ["finland", "finnish", "helsinki"],
     "sweden": ["sweden", "swedish", "stockholm"],
-    "estonia": ["estonia", "estonian", "tallinn"]
+    "estonia": ["estonia", "estonian", "tallinn"],
+    "sri lanka": ["sri lanka", "sri lankan", "colombo"],
+    "nepal": ["nepal", "nepalese", "nepali", "kathmandu"],
+    "maldives": ["maldives", "maldivian", "male"],
+    "kazakhstan": ["kazakhstan", "kazakh", "astana"],
+    "uzbekistan": ["uzbekistan", "uzbek", "tashkent"],
+    "armenia": ["armenia", "armenian", "yerevan"],
+    "azerbaijan": ["azerbaijan", "azerbaijani", "baku"],
+    "georgia": ["georgia", "georgian", "tbilisi"]
 }
 
 

@@ -193,3 +193,26 @@ When adding features or modifying code in this repository, strictly adhere to th
 
 
 
+---
+
+## 10. Multi-Outlet Story Clustering & Precision Noise Guardrails
+
+- **Purpose**: Ensures that every source attached to a news topic is strictly relevant to that specific news story, capturing authentic cross-outlet reporting across independent publications without introducing noise or dropping legitimate sources.
+- **Unicode & Entity Sanitization**:
+  - `clean_and_sanitize_raw_headline()` strips invisible zero-width unicode characters (`\u2060`, `\u200b`, `\u200c`, `\u200d`, `\u200e`, `\u200f`, `\ufeff`) and normalizes non-breaking spaces (`\xa0`) to prevent regex word-boundary failures.
+- **Expanded Sovereign Country Gazetteers (`COUNTRY_ALIASES_MAP`)**:
+  - Includes Myanmar (Burma), Venezuela, Nordic nations (Sweden, Finland, Norway, Denmark), Central Asian nations (Kazakhstan, Uzbekistan, Kyrgyzstan, Tajikistan, Turkmenistan), South Asian nations (Sri Lanka, Bangladesh, Nepal, Bhutan, Maldives), Latin American, African, and Middle Eastern nations, and common abbreviations (`Pak` -> Pakistan).
+- **Asymmetric Sovereign Country Conflict Isolation**:
+  - When one headline specifies sovereign foreign nation actors that are not mentioned in the other headline, the pair is prevented from clustering or correlating (e.g. Philippine-Indian naval talks vs Myanmar ASEAN mission).
+- **Academic Essay & Think-Tank Column Filtering**:
+  - `is_academic_essay_or_opinion_noise()` identifies essay-style phrasing ("have perfected the art of", "why we should", "reflections on", "look back at") and excludes them from breaking news topics.
+- **Domain-Specific Tactical Conflict Checkers**:
+  - `check_military_branch_and_domain_conflict`: Disjoint military branches (e.g. Marine Corps vs Army cyber).
+  - `check_media_censorship_vs_privacy_conflict`: Documentary/film censorship court orders vs digital data privacy legislation.
+  - `check_environmental_climate_vs_commercial_oil_conflict`: Domestic EPA methane emissions rules vs international crude oil tanker trade.
+  - `check_dam_protest_vs_engineering_study_conflict`: Civil rights/indigenous dam protests vs technical engineering hydrology models.
+  - `check_diplomatic_talks_vs_oil_market_conflict`: Bilateral peace negotiations vs commodity price/stock market fluctuations.
+  - `check_domestic_inflation_vs_naval_security_conflict`: Domestic CPI/grocery inflation vs naval chokepoint warfare and warship escorts.
+- **Pipeline Execution Duration & Timestamp Immutability**:
+  - `update_pipeline_run_intelligence_data()` updates keywords and story clusters without mutating `started_at` or `finished_at`.
+  - Automated repair migration heals past pipeline runs (e.g. Run #12, Run #15) by restoring authentic finish timestamps from keywords metadata.

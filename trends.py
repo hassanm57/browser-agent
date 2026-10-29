@@ -1453,6 +1453,26 @@ def clean_and_sanitize_raw_headline(raw_headline_text):
 
     cleaned_headline_string = clean_dom_tags_and_markdown(raw_headline_text).strip()
 
+    # Strip invisible zero-width unicode characters and normalize non-breaking spaces.
+    # Outlets like Al Jazeera sometimes insert word-joiners or zero-width spaces inside words
+    # (e.g. 'Saudi\u2060Arabia'), which breaks regex word boundaries and string comparisons.
+    invisible_unicode_characters_list = [
+        '\u2060',  # Word Joiner
+        '\u200b',  # Zero-Width Space
+        '\u200c',  # Zero-Width Non-Joiner
+        '\u200d',  # Zero-Width Joiner
+        '\u200e',  # Left-to-Right Mark
+        '\u200f',  # Right-to-Left Mark
+        '\ufeff'   # Zero-Width No-Break Space / BOM
+    ]
+    for invisible_char in invisible_unicode_characters_list:
+        if invisible_char in cleaned_headline_string:
+            cleaned_headline_string = cleaned_headline_string.replace(invisible_char, "")
+
+    # Replace non-breaking spaces with standard space
+    if '\xa0' in cleaned_headline_string:
+        cleaned_headline_string = cleaned_headline_string.replace('\xa0', ' ')
+
     # Browser DOM scroll element artifacts should be rejected immediately
     if "scroll element" in cleaned_headline_string.lower():
         return ""

@@ -4710,7 +4710,13 @@ COUNTRY_ALIASES_MAP = {
     "spain": ["spain", "spanish", "madrid"],
     "brazil": ["brazil", "brazilian", "brasilia"],
     "serbia": ["serbia", "serbian", "belgrade"],
-    "bangladesh": ["bangladesh", "bangladeshi", "dhaka"]
+    "bangladesh": ["bangladesh", "bangladeshi", "dhaka"],
+    "myanmar": ["myanmar", "burma", "burmese", "naypyidaw", "yangon"],
+    "venezuela": ["venezuela", "venezuelan", "caracas", "maduro"],
+    "norway": ["norway", "norwegian", "oslo"],
+    "finland": ["finland", "finnish", "helsinki"],
+    "sweden": ["sweden", "swedish", "stockholm"],
+    "estonia": ["estonia", "estonian", "tallinn"]
 }
 
 

@@ -4663,7 +4663,7 @@ BUZZWORD_COUNTRY_NORMALIZATION_MAP = {
 COUNTRY_ALIASES_MAP = {
     "india": ["india", "indian", "indias", "indians", "new delhi", "modi", "rajnath", "jaishankar", "bsf", "iaf", "drdo", "punjab"],
     "pakistan": [
-        "pakistan", "pakistani", "pakistans", "islamabad", "munir", "ispr",
+        "pakistan", "pakistani", "pakistans", "pak", "islamabad", "munir", "ispr",
         "shehbaz", "paf", "balochistan", "kohat", "kurram", "kpk", "kp", "k p",
         "khyber pakhtunkhwa", "peshawar", "karachi", "lahore", "rawalpindi",
         "quetta", "gwadar", "washuk", "sindh", "tarar"

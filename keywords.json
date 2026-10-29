@@ -914,13 +914,6 @@
           "first_seen_at": "2026-10-28T10:21:00.191625"
         },
         {
-          "title": "In their words: Global leaders congratulate Trump critic Lula on reelection in Brazil",
-          "source_name": "AP News Wire RSS",
-          "url": "https://apnews.com/article/brazil-election-lula-bolsonaro-reaction-48a6cc3d030ba2c5c52c757447a9e704",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        },
-        {
           "title": "Lula mobilized millions to win Brazil's election, while Bolsonaro contests loss and Trump cries foul",
           "source_name": "AP News Wire RSS",
           "url": "https://apnews.com/article/brazil-election-lula-bolsonaro-annul-contested-voting-0ef0b7b949fea74ff119c3f81453416b",
@@ -946,7 +939,7 @@
       "source_name": "Geo TV",
       "source_url": "https://www.geo.tv/latest/688290-brazils-lula-wins-historic-fourth-term-rebuffing-right-wing-wave-and-trumps-agenda",
       "is_fresh": true,
-      "fresh_sources_count": 5
+      "fresh_sources_count": 4
     },
     {
       "label": "Arunachal's Gen Z is protesting against India\u2019s mega dam to counter China",
@@ -999,76 +992,6 @@
       "fresh_sources_count": 3
     },
     {
-      "label": "Ambani, Adani outlets among Indian publishers contesting Modi\u2019s privacy law",
-      "category": "politics",
-      "boolean_query": "Ambani Adani outlets among Indian",
-      "terms": [
-        "ambani adani outlets among",
-        "ambani adani indian publishers contesting",
-        "ambani adani contesting modis privacy",
-        "ambani adani privacy law",
-        "indian court police investigation judicial custody order",
-        "indian court judicial custody proceedings inquiry",
-        "indian court hit and run case judicial custody"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Ambani, Adani outlets among Indian publishers contesting Modi\u2019s privacy law",
-          "source_name": "Express Tribune",
-          "url": "https://tribune.com.pk/story/2637042/ambani-adani-outlets-among-indian-publishers-contesting-modis-privacy-law",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        },
-        {
-          "title": "Indian court orders takedown of documentary on Adani, Modi",
-          "source_name": "Geo TV",
-          "url": "https://www.geo.tv/latest/688526-indian-court-orders-takedown-of-documentary-on-adani-modi",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Ambani, Adani outlets among Indian publishers contesting Modi\u2019s privacy law",
-      "source_name": "Express Tribune",
-      "source_url": "https://tribune.com.pk/story/2637042/ambani-adani-outlets-among-indian-publishers-contesting-modis-privacy-law",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
-      "label": "Security high as France braces for new protests",
-      "category": "politics",
-      "boolean_query": "high France braces new protests",
-      "terms": [
-        "security high as france braces",
-        "security high braces new protests",
-        "french perfected art protest not",
-        "french perfected not end one",
-        "french perfected one firstpost"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Security high as France braces for new protests",
-          "source_name": "Geo TV",
-          "url": "https://www.geo.tv/latest/688074-security-high-as-france-braces-for-new-protests",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-26T11:53:43.584470"
-        },
-        {
-          "title": "French have perfected the art of protest, not how to end one",
-          "source_name": "Firstpost",
-          "url": "https://www.firstpost.com/opinion/french-have-perfected-the-art-of-protest-not-how-to-end-one-14055443.html",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "Security high as France braces for new protests",
-      "source_name": "Geo TV",
-      "source_url": "https://www.geo.tv/latest/688074-security-high-as-france-braces-for-new-protests",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
       "label": "Trump promotes Venezuela oil deal in Texas amid rising fuel prices and election pressure",
       "category": "defense",
       "boolean_query": "Trump promotes Venezuela oil deal",
@@ -1103,6 +1026,61 @@
       "source_url": "https://www.thenews.com.pk/latest/category/world",
       "is_fresh": true,
       "fresh_sources_count": 2
+    },
+    {
+      "label": "Pakistan, US agree to enhance cooperation in energy sector",
+      "category": "economic",
+      "boolean_query": "Pakistan US agree enhance energy",
+      "terms": [
+        "pakistan us agree enhance cooperation",
+        "pakistan us cooperation energy sector",
+        "pakistan us economic growth GDP forecast update",
+        "pakistan us currency exchange rate financial trend",
+        "pakistan us national economic development forecast update",
+        "pakistan us economic growth rating agency",
+        "pakistan us financial forecast economic growth projection"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Pakistan, US agree to enhance cooperation in energy sector",
+          "source_name": "Express Tribune",
+          "url": "https://tribune.com.pk/story/2637045/pakistan-us-agree-to-enhance-cooperation-in-energy-sector",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        }
+      ],
+      "source_headline": "Pakistan, US agree to enhance cooperation in energy sector",
+      "source_name": "Express Tribune",
+      "source_url": "https://tribune.com.pk/story/2637045/pakistan-us-agree-to-enhance-cooperation-in-energy-sector",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Pakistan plans $500m Panda bond without ADB, AIIB guarantees",
+      "category": "defense",
+      "boolean_query": "Pakistan $500m without ADB AIIB",
+      "terms": [
+        "pakistan plans $500m panda",
+        "pakistan panda bond",
+        "pakistan without adb aiib",
+        "pakistan aiib guarantees"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Pakistan plans $500m Panda bond without ADB, AIIB guarantees",
+          "source_name": "Geo TV",
+          "url": "https://www.geo.tv/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Pakistan plans $500m Panda bond without ADB, AIIB guarantees",
+      "source_name": "Geo TV",
+      "source_url": "https://www.geo.tv/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
     },
     {
       "label": "Pakistan's last antique restorers give old treasures new life",
@@ -1158,57 +1136,29 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Pakistan, US agree to enhance cooperation in energy sector",
-      "category": "economic",
-      "boolean_query": "Pakistan US agree enhance energy",
+      "label": "Security high as France braces for new protests",
+      "category": "politics",
+      "boolean_query": "high France braces new protests",
       "terms": [
-        "pakistan us agree enhance cooperation",
-        "pakistan us cooperation energy sector",
-        "pakistan us economic growth GDP forecast update",
-        "pakistan us currency exchange rate financial trend",
-        "pakistan us national economic development forecast update",
-        "pakistan us economic growth rating agency",
-        "pakistan us financial forecast economic growth projection"
+        "security high as france braces",
+        "security high braces new protests",
+        "french perfected art protest not",
+        "french perfected not end one",
+        "french perfected one firstpost"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Pakistan, US agree to enhance cooperation in energy sector",
-          "source_name": "Express Tribune",
-          "url": "https://tribune.com.pk/story/2637045/pakistan-us-agree-to-enhance-cooperation-in-energy-sector",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "Pakistan, US agree to enhance cooperation in energy sector",
-      "source_name": "Express Tribune",
-      "source_url": "https://tribune.com.pk/story/2637045/pakistan-us-agree-to-enhance-cooperation-in-energy-sector",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Pakistan plans $500m Panda bond without ADB, AIIB guarantees",
-      "category": "defense",
-      "boolean_query": "Pakistan $500m without ADB AIIB",
-      "terms": [
-        "pakistan plans $500m panda",
-        "pakistan panda bond",
-        "pakistan without adb aiib",
-        "pakistan aiib guarantees"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Pakistan plans $500m Panda bond without ADB, AIIB guarantees",
+          "title": "Security high as France braces for new protests",
           "source_name": "Geo TV",
-          "url": "https://www.geo.tv/",
+          "url": "https://www.geo.tv/latest/688074-security-high-as-france-braces-for-new-protests",
           "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
+          "first_seen_at": "2026-10-26T11:53:43.584470"
         }
       ],
-      "source_headline": "Pakistan plans $500m Panda bond without ADB, AIIB guarantees",
+      "source_headline": "Security high as France braces for new protests",
       "source_name": "Geo TV",
-      "source_url": "https://www.geo.tv/",
+      "source_url": "https://www.geo.tv/latest/688074-security-high-as-france-braces-for-new-protests",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -1362,6 +1312,42 @@
       "fresh_sources_count": 3
     },
     {
+      "label": "Ambani, Adani outlets among Indian publishers contesting Modi\u2019s privacy law",
+      "category": "politics",
+      "boolean_query": "Ambani Adani outlets among Indian",
+      "terms": [
+        "ambani adani outlets among",
+        "ambani adani indian publishers contesting",
+        "ambani adani contesting modis privacy",
+        "ambani adani privacy law",
+        "indian court police investigation judicial custody order",
+        "indian court judicial custody proceedings inquiry",
+        "indian court hit and run case judicial custody"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Ambani, Adani outlets among Indian publishers contesting Modi\u2019s privacy law",
+          "source_name": "Express Tribune",
+          "url": "https://tribune.com.pk/story/2637042/ambani-adani-outlets-among-indian-publishers-contesting-modis-privacy-law",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        },
+        {
+          "title": "How India's privacy law could affect journalism and why media groups oppose it",
+          "source_name": "News Wire",
+          "url": "",
+          "is_fresh": false,
+          "first_seen_at": ""
+        }
+      ],
+      "source_headline": "Ambani, Adani outlets among Indian publishers contesting Modi\u2019s privacy law",
+      "source_name": "Express Tribune",
+      "source_url": "https://tribune.com.pk/story/2637042/ambani-adani-outlets-among-indian-publishers-contesting-modis-privacy-law",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
       "label": "Russia, Ukraine agree to ceasefire in Ukrainian city hit by food crisis, brokered by Melania Trump",
       "category": "defense",
       "boolean_query": "Russia Ukraine agree ceasefire Ukrainian",
@@ -1451,56 +1437,13 @@
           "url": "https://www.bbc.co.uk/news/videos/ck240dg5n4gjo?at_medium=RSS&at_campaign=rss",
           "is_fresh": true,
           "first_seen_at": "2026-10-28T10:21:00.191625"
-        },
-        {
-          "title": "The Dilemmas Facing Palestinian Citizens in Israel\u2019s Elections",
-          "source_name": "International Crisis Group",
-          "url": "https://www.crisisgroup.org/opd/middle-east-north-africa/israelpalestine/dilemmas-facing-palestinian-citizens-israels-elections",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        },
-        {
-          "title": "A Fateful Choice: Will This Election Change Israel?",
-          "source_name": "International Crisis Group",
-          "url": "https://www.crisisgroup.org/evt/middle-east-north-africa/israelpalestine/fateful-choice-will-election-change-israel",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
         }
       ],
       "source_headline": "\u2018Election is about the identity of Israel\u2019: What\u2019s at stake as the country goes to the polls today?",
       "source_name": "Firstpost",
       "source_url": "https://www.firstpost.com/explainers/israel-elections-benjamin-netanyahu-gadi-eisenkot-importance-analysis-14055576.html",
       "is_fresh": true,
-      "fresh_sources_count": 6
-    },
-    {
-      "label": "Zelenskyy calls out Pete Hegseth over Ukraine missile delays amid tensions with Trump",
-      "category": "defense",
-      "boolean_query": "Zelenskyy Pete Hegseth Ukraine missile",
-      "terms": [
-        "zelenskyy calls out pete hegseth",
-        "zelenskyy calls hegseth ukraine missile",
-        "zelenskyy calls missile delays tensions",
-        "zelenskyy calls tensions trump"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Zelenskyy calls out Pete Hegseth over Ukraine missile delays amid tensions with Trump",
-          "source_name": "The News",
-          "url": "https://www.thenews.com.pk/latest/1421394-zelenskyy-calls-out-pete-hegseth-over-ukraine-missile-delays-amid-tensions-with-trump",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "Zelenskyy calls out Pete Hegseth over Ukraine missile delays amid tensions with Trump",
-      "source_name": "The News",
-      "source_url": "https://www.thenews.com.pk/latest/1421394-zelenskyy-calls-out-pete-hegseth-over-ukraine-missile-delays-amid-tensions-with-trump",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[OSINTdefender | @sentdefender | 18h] Finnish President Alexander Stubb and Norwegian Prime Minister Jonas Gahr St\u00f8re held phone calls with Russian President Vladimir Putin and then Ukrainian President Volodymyr Zelenskyy on Tuesday, Reuters reports. Stubb\u2019s office said the call with Putin related to upcoming"
-      ]
+      "fresh_sources_count": 4
     },
     {
       "label": "Russia to host world's first olympic federation event since Ukraine invasion: what to know",
@@ -1554,6 +1497,89 @@
       "source_headline": "Ukraine extends martial law as war with Russia continues",
       "source_name": "The News",
       "source_url": "https://www.thenews.com.pk/latest/1421370-ukraine-extends-martial-law-as-war-with-russia-continues",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Zelenskyy calls out Pete Hegseth over Ukraine missile delays amid tensions with Trump",
+      "category": "defense",
+      "boolean_query": "Zelenskyy Pete Hegseth Ukraine missile",
+      "terms": [
+        "zelenskyy calls out pete hegseth",
+        "zelenskyy calls hegseth ukraine missile",
+        "zelenskyy calls missile delays tensions",
+        "zelenskyy calls tensions trump"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Zelenskyy calls out Pete Hegseth over Ukraine missile delays amid tensions with Trump",
+          "source_name": "The News",
+          "url": "https://www.thenews.com.pk/latest/1421394-zelenskyy-calls-out-pete-hegseth-over-ukraine-missile-delays-amid-tensions-with-trump",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        }
+      ],
+      "source_headline": "Zelenskyy calls out Pete Hegseth over Ukraine missile delays amid tensions with Trump",
+      "source_name": "The News",
+      "source_url": "https://www.thenews.com.pk/latest/1421394-zelenskyy-calls-out-pete-hegseth-over-ukraine-missile-delays-amid-tensions-with-trump",
+      "is_fresh": true,
+      "fresh_sources_count": 1,
+      "sample_tweets": [
+        "[OSINTdefender | @sentdefender | 18h] Finnish President Alexander Stubb and Norwegian Prime Minister Jonas Gahr St\u00f8re held phone calls with Russian President Vladimir Putin and then Ukrainian President Volodymyr Zelenskyy on Tuesday, Reuters reports. Stubb\u2019s office said the call with Putin related to upcoming"
+      ]
+    },
+    {
+      "label": "Casualties reported after 7.0 quake strikes China's Tibet: state media",
+      "category": "defense",
+      "boolean_query": "Casualties 7.0 quake strikes China",
+      "terms": [
+        "china casualties reported 7.0",
+        "china 7.0 quake strikes",
+        "china strikes chinas tibet",
+        "china tibet state media"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Casualties reported after 7.0 quake strikes China's Tibet: state media",
+          "source_name": "Geo TV",
+          "url": "https://www.geo.tv/latest/687845-casualties-reported-after-70-quake-strikes-chinas-tibet-state-media",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        }
+      ],
+      "source_headline": "Casualties reported after 7.0 quake strikes China's Tibet: state media",
+      "source_name": "Geo TV",
+      "source_url": "https://www.geo.tv/latest/687845-casualties-reported-after-70-quake-strikes-chinas-tibet-state-media",
+      "is_fresh": true,
+      "fresh_sources_count": 1,
+      "sample_tweets": [
+        "[Idrees Ali | @idreesali114 | Sep 24] WASHINGTON, Sept 24 (Reuters) - Politico, MS NOW and CNN reporters were barred from the White House on Thursday, just hours after a judge deemed President Donald Trump's ban of the three news \u200coutlets likely unconstitutional and ordered their access immediately restored."
+      ]
+    },
+    {
+      "label": "El Salvador rushes some 1,000 troops to Haiti after gang ambush, source",
+      "category": "defense",
+      "boolean_query": "El Salvador rushes troops Haiti",
+      "terms": [
+        "el salvador rushes 1000 troops",
+        "el salvador troops haiti gang",
+        "el salvador gang ambush source"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "El Salvador rushes some 1,000 troops to Haiti after gang ambush, source says",
+          "source_name": "Reuters",
+          "url": "https://www.reuters.com/world/americas/around-1000-soldiers-el-salvador-have-deployed-haiti-source-says-2026-10-27/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "El Salvador rushes some 1,000 troops to Haiti after gang ambush, source says",
+      "source_name": "Reuters",
+      "source_url": "https://www.reuters.com/world/americas/around-1000-soldiers-el-salvador-have-deployed-haiti-source-says-2026-10-27/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -1616,60 +1642,6 @@
       ]
     },
     {
-      "label": "Casualties reported after 7.0 quake strikes China's Tibet: state media",
-      "category": "defense",
-      "boolean_query": "Casualties 7.0 quake strikes China",
-      "terms": [
-        "china casualties reported 7.0",
-        "china 7.0 quake strikes",
-        "china strikes chinas tibet",
-        "china tibet state media"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Casualties reported after 7.0 quake strikes China's Tibet: state media",
-          "source_name": "Geo TV",
-          "url": "https://www.geo.tv/latest/687845-casualties-reported-after-70-quake-strikes-chinas-tibet-state-media",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        }
-      ],
-      "source_headline": "Casualties reported after 7.0 quake strikes China's Tibet: state media",
-      "source_name": "Geo TV",
-      "source_url": "https://www.geo.tv/latest/687845-casualties-reported-after-70-quake-strikes-chinas-tibet-state-media",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[Idrees Ali | @idreesali114 | Sep 24] WASHINGTON, Sept 24 (Reuters) - Politico, MS NOW and CNN reporters were barred from the White House on Thursday, just hours after a judge deemed President Donald Trump's ban of the three news \u200coutlets likely unconstitutional and ordered their access immediately restored."
-      ]
-    },
-    {
-      "label": "El Salvador rushes some 1,000 troops to Haiti after gang ambush, source",
-      "category": "defense",
-      "boolean_query": "El Salvador rushes troops Haiti",
-      "terms": [
-        "el salvador rushes 1000 troops",
-        "el salvador troops haiti gang",
-        "el salvador gang ambush source"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "El Salvador rushes some 1,000 troops to Haiti after gang ambush, source says",
-          "source_name": "Reuters",
-          "url": "https://www.reuters.com/world/americas/around-1000-soldiers-el-salvador-have-deployed-haiti-source-says-2026-10-27/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "El Salvador rushes some 1,000 troops to Haiti after gang ambush, source says",
-      "source_name": "Reuters",
-      "source_url": "https://www.reuters.com/world/americas/around-1000-soldiers-el-salvador-have-deployed-haiti-source-says-2026-10-27/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
       "label": "Canada-US trade negotiations reportedly restart as Trump faces pressure ahead of midterms",
       "category": "diplomacy",
       "boolean_query": "Canada-US trade negotiations reportedly restart",
@@ -1702,6 +1674,63 @@
       "source_url": "https://www.thenews.com.pk/latest/category/world",
       "is_fresh": true,
       "fresh_sources_count": 2
+    },
+    {
+      "label": "Pope's cancer is a 'gamechanger' for papacy, Vatican foreign minister",
+      "category": "diplomacy",
+      "boolean_query": "Pope cancer papacy Vatican minister",
+      "terms": [
+        "popes cancer gamechanger papacy vatican",
+        "popes cancer vatican foreign minister"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Pope's cancer is a 'gamechanger' for papacy, Vatican foreign minister says",
+          "source_name": "Reuters",
+          "url": "https://www.reuters.com/world/europe/popes-cancer-is-gamechanger-papacy-vatican-foreign-minister-says-2026-10-27/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Pope's cancer is a 'gamechanger' for papacy, Vatican foreign minister says",
+      "source_name": "Reuters",
+      "source_url": "https://www.reuters.com/world/europe/popes-cancer-is-gamechanger-papacy-vatican-foreign-minister-says-2026-10-27/",
+      "is_fresh": true,
+      "fresh_sources_count": 1,
+      "sample_tweets": [
+        "[jacopo barigazzi | @jacopobarigazzi | 9h] Compliments! A good moment for Brussels ambassadors, last week D\u0103nu\u021b Sebastian Necul\u0103escu, a Romanian career diplomat, has been elected Foreign Affairs minister after serving as Permanent Representative of Romania to NATO",
+        "[jacopo barigazzi | @jacopobarigazzi | 10h] Compliments! A good moment for Brussels ambassadors, last week D\u0103nu\u021b Sebastian Necul\u0103escu, a Romanian career diplomat, has been elected Foreign Affairs minister after serving as Permanent Representative of Romania to NATO"
+      ]
+    },
+    {
+      "label": "Iran hosts Makkah Pact trio for rare talks",
+      "category": "defense",
+      "boolean_query": "Iran hosts Makkah Pact trio",
+      "terms": [
+        "iran landmark defense agreement",
+        "iran bilateral security pact",
+        "iran military cooperation agreement",
+        "iran joint security agreement",
+        "iran houthis landmark defense agreement",
+        "iran houthis bilateral security pact",
+        "iran houthis military cooperation agreement"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Iran hosts Makkah Pact trio for rare talks",
+          "source_name": "Express Tribune",
+          "url": "https://tribune.com.pk/story/2637105/iran-hosts-makkah-pact-trio-for-rare-talks",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        }
+      ],
+      "source_headline": "Iran hosts Makkah Pact trio for rare talks",
+      "source_name": "Express Tribune",
+      "source_url": "https://tribune.com.pk/story/2637105/iran-hosts-makkah-pact-trio-for-rare-talks",
+      "is_fresh": true,
+      "fresh_sources_count": 1
     },
     {
       "label": "Nordic leaders break diplomatic taboo with Putin call; urge de-escalation before debriefing Zelenskiy",
@@ -1783,63 +1812,6 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Pope's cancer is a 'gamechanger' for papacy, Vatican foreign minister",
-      "category": "diplomacy",
-      "boolean_query": "Pope cancer papacy Vatican minister",
-      "terms": [
-        "popes cancer gamechanger papacy vatican",
-        "popes cancer vatican foreign minister"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Pope's cancer is a 'gamechanger' for papacy, Vatican foreign minister says",
-          "source_name": "Reuters",
-          "url": "https://www.reuters.com/world/europe/popes-cancer-is-gamechanger-papacy-vatican-foreign-minister-says-2026-10-27/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Pope's cancer is a 'gamechanger' for papacy, Vatican foreign minister says",
-      "source_name": "Reuters",
-      "source_url": "https://www.reuters.com/world/europe/popes-cancer-is-gamechanger-papacy-vatican-foreign-minister-says-2026-10-27/",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[jacopo barigazzi | @jacopobarigazzi | 9h] Compliments! A good moment for Brussels ambassadors, last week D\u0103nu\u021b Sebastian Necul\u0103escu, a Romanian career diplomat, has been elected Foreign Affairs minister after serving as Permanent Representative of Romania to NATO",
-        "[jacopo barigazzi | @jacopobarigazzi | 10h] Compliments! A good moment for Brussels ambassadors, last week D\u0103nu\u021b Sebastian Necul\u0103escu, a Romanian career diplomat, has been elected Foreign Affairs minister after serving as Permanent Representative of Romania to NATO"
-      ]
-    },
-    {
-      "label": "Iran hosts Makkah Pact trio for rare talks",
-      "category": "defense",
-      "boolean_query": "Iran hosts Makkah Pact trio",
-      "terms": [
-        "iran landmark defense agreement",
-        "iran bilateral security pact",
-        "iran military cooperation agreement",
-        "iran joint security agreement",
-        "iran houthis landmark defense agreement",
-        "iran houthis bilateral security pact",
-        "iran houthis military cooperation agreement"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Iran hosts Makkah Pact trio for rare talks",
-          "source_name": "Express Tribune",
-          "url": "https://tribune.com.pk/story/2637105/iran-hosts-makkah-pact-trio-for-rare-talks",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "Iran hosts Makkah Pact trio for rare talks",
-      "source_name": "Express Tribune",
-      "source_url": "https://tribune.com.pk/story/2637105/iran-hosts-makkah-pact-trio-for-rare-talks",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
       "label": "Flavio Bolsonaro and family to receive US visas after leaving Brazil, State Department",
       "category": "politics",
       "boolean_query": "Flavio Bolsonaro family receive US",
@@ -1899,58 +1871,6 @@
         "[jacopo barigazzi | @jacopobarigazzi | Oct 27] Israel, after Brazil, will be key to understand if there\u2019s for real a Trump effect, meaning that he is very good at galvanizing opponents (and if there\u2019s this effect then it will be key that he backs Le Pen\u2026)",
         "[OSINTdefender | @sentdefender | 11h] Early reports from Reuters, citing allies of Flavio Bolsonaro, have now said that the Brazilian political figure has fled the country for the U.S., following his opponent Brazilian President Lula\u2019s decision to restrict his travel documents after his loss to Lula in the elections."
       ]
-    },
-    {
-      "label": "Shackled, shaved and in uniform: first inmates arrive at Costa Rica mega-prison",
-      "category": "politics",
-      "boolean_query": "Shackled shaved uniform inmates arrive",
-      "terms": [
-        "shackled shaved uniform first inmates",
-        "shackled shaved inmates arrive costa",
-        "shackled shaved costa rica mega-prison"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Shackled, shaved and in uniform: first inmates arrive at Costa Rica mega-prison",
-          "source_name": "Reuters",
-          "url": "https://www.reuters.com/world/americas/shackled-shaved-uniform-first-inmates-arrive-costa-rica-mega-prison-2026-10-27/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Shackled, shaved and in uniform: first inmates arrive at Costa Rica mega-prison",
-      "source_name": "Reuters",
-      "source_url": "https://www.reuters.com/world/americas/shackled-shaved-uniform-first-inmates-arrive-costa-rica-mega-prison-2026-10-27/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Centre plans $18bn investment for strategic water infrastructure over next decade",
-      "category": "defense",
-      "boolean_query": "Centre $18bn investment water infrastructure",
-      "terms": [
-        "centre plans naval warship maritime collision incident",
-        "centre plans international waters naval collision response",
-        "centre plans diplomatic envoy summoned naval incident",
-        "centre plans maritime boundary naval ship encounter",
-        "centre plans international waters naval patrol altercation"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Centre plans $18bn investment for strategic water infrastructure over next decade",
-          "source_name": "Geo TV",
-          "url": "https://www.geo.tv/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Centre plans $18bn investment for strategic water infrastructure over next decade",
-      "source_name": "Geo TV",
-      "source_url": "https://www.geo.tv/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
     },
     {
       "label": "Indonesia beefs up security presence to prepare for student protests",
@@ -2624,6 +2544,58 @@
       "source_headline": "DeepSeek AI model shows safety gaps in independent tests",
       "source_name": "Geo TV",
       "source_url": "https://www.geo.tv/latest/688514-deepseek-ai-model-shows-safety-gaps-in-independent-tests",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Shackled, shaved and in uniform: first inmates arrive at Costa Rica mega-prison",
+      "category": "politics",
+      "boolean_query": "Shackled shaved uniform inmates arrive",
+      "terms": [
+        "shackled shaved uniform first inmates",
+        "shackled shaved inmates arrive costa",
+        "shackled shaved costa rica mega-prison"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Shackled, shaved and in uniform: first inmates arrive at Costa Rica mega-prison",
+          "source_name": "Reuters",
+          "url": "https://www.reuters.com/world/americas/shackled-shaved-uniform-first-inmates-arrive-costa-rica-mega-prison-2026-10-27/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Shackled, shaved and in uniform: first inmates arrive at Costa Rica mega-prison",
+      "source_name": "Reuters",
+      "source_url": "https://www.reuters.com/world/americas/shackled-shaved-uniform-first-inmates-arrive-costa-rica-mega-prison-2026-10-27/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Centre plans $18bn investment for strategic water infrastructure over next decade",
+      "category": "defense",
+      "boolean_query": "Centre $18bn investment water infrastructure",
+      "terms": [
+        "centre plans naval warship maritime collision incident",
+        "centre plans international waters naval collision response",
+        "centre plans diplomatic envoy summoned naval incident",
+        "centre plans maritime boundary naval ship encounter",
+        "centre plans international waters naval patrol altercation"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Centre plans $18bn investment for strategic water infrastructure over next decade",
+          "source_name": "Geo TV",
+          "url": "https://www.geo.tv/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Centre plans $18bn investment for strategic water infrastructure over next decade",
+      "source_name": "Geo TV",
+      "source_url": "https://www.geo.tv/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -8243,47 +8215,6 @@
       "fresh_sources_count": 3
     },
     {
-      "label": "\u2018New privacy law violates freedom of speech, threatens journalistic activity\u2019: Digital news body may move",
-      "category": "politics",
-      "boolean_query": "New privacy law violates freedom",
-      "terms": [
-        "new privacy law violates freedom",
-        "new privacy freedom speech",
-        "new privacy threatens journalistic activity",
-        "new privacy activity digital news",
-        "new privacy news body move"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "\u2018New privacy law violates freedom of speech, threatens journalistic activity\u2019: Digital news body may move",
-          "source_name": "Times of India",
-          "url": "https://timesofindia.indiatimes.com/india/new-privacy-law-violates-freedom-of-speech-threatens-journalistic-activity-digital-news-body-may-move-sc/articleshow/135219195.cms",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        },
-        {
-          "title": "How India's privacy law could affect journalism and why media groups oppose it - Telegraph India",
-          "source_name": "Telegraph India",
-          "url": "https://www.telegraphindia.com/india/how-indias-privacy-law-could-affect-journalism-and-why-media-groups-oppose-it/cid/2186500",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T11:29:07.285610"
-        },
-        {
-          "title": "How India's privacy law could affect journalism and why media groups oppose it",
-          "source_name": "News Wire",
-          "url": "",
-          "is_fresh": false,
-          "first_seen_at": ""
-        }
-      ],
-      "source_headline": "\u2018New privacy law violates freedom of speech, threatens journalistic activity\u2019: Digital news body may move",
-      "source_name": "Times of India",
-      "source_url": "https://timesofindia.indiatimes.com/india/new-privacy-law-violates-freedom-of-speech-threatens-journalistic-activity-digital-news-body-may-move-sc/articleshow/135219195.cms",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
       "label": "Archive - New India Samachar",
       "category": "defense",
       "boolean_query": "Archive New India Samachar",
@@ -8316,6 +8247,40 @@
       "source_headline": "Archive - New India Samachar",
       "source_name": "New India Samachar",
       "source_url": "https://newindiasamachar.pib.gov.in/archive.aspx",
+      "is_fresh": true,
+      "fresh_sources_count": 2
+    },
+    {
+      "label": "\u2018New privacy law violates freedom of speech, threatens journalistic activity\u2019: Digital news body may move",
+      "category": "politics",
+      "boolean_query": "New privacy law violates freedom",
+      "terms": [
+        "new privacy law violates freedom",
+        "new privacy freedom speech",
+        "new privacy threatens journalistic activity",
+        "new privacy activity digital news",
+        "new privacy news body move"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "\u2018New privacy law violates freedom of speech, threatens journalistic activity\u2019: Digital news body may move",
+          "source_name": "Times of India",
+          "url": "https://timesofindia.indiatimes.com/india/new-privacy-law-violates-freedom-of-speech-threatens-journalistic-activity-digital-news-body-may-move-sc/articleshow/135219195.cms",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        },
+        {
+          "title": "How India's privacy law could affect journalism and why media groups oppose it - Telegraph India",
+          "source_name": "Telegraph India",
+          "url": "https://www.telegraphindia.com/india/how-indias-privacy-law-could-affect-journalism-and-why-media-groups-oppose-it/cid/2186500",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T11:29:07.285610"
+        }
+      ],
+      "source_headline": "\u2018New privacy law violates freedom of speech, threatens journalistic activity\u2019: Digital news body may move",
+      "source_name": "Times of India",
+      "source_url": "https://timesofindia.indiatimes.com/india/new-privacy-law-violates-freedom-of-speech-threatens-journalistic-activity-digital-news-body-may-move-sc/articleshow/135219195.cms",
       "is_fresh": true,
       "fresh_sources_count": 2
     },
@@ -9319,6 +9284,40 @@
       ]
     },
     {
+      "label": "Royal Australian Navy\u2019s Ghost Shark UUVs Will Have Minelaying, UAV Payloads",
+      "category": "defense",
+      "boolean_query": "Royal Australian Shark UUVs UAV",
+      "terms": [
+        "royal australian naval warship maritime collision incident",
+        "royal australian international waters naval collision response",
+        "royal australian diplomatic envoy summoned naval incident",
+        "royal australian maritime boundary naval ship encounter",
+        "royal australian international waters naval patrol altercation"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Royal Australian Navy\u2019s Ghost Shark UUVs Will Have Minelaying, UAV Payloads",
+          "source_name": "USNI News (U.S. Naval Institute)",
+          "url": "https://news.usni.org/2026/10/21/royal-australian-navys-ghost-shark-uuvs-will-have-minelaying-uav-payloads",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Ghost Shark Uncrewed Submarine Shown Launching Aerial Drones For The First Time",
+          "source_name": "The War Zone",
+          "url": "https://www.twz.com/sea/ghost-shark-uncrewed-submarine-shown-launching-aerial-drones-for-the-first-time",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-26T11:53:43.584470"
+        }
+      ],
+      "source_headline": "Royal Australian Navy\u2019s Ghost Shark UUVs Will Have Minelaying, UAV Payloads",
+      "source_name": "USNI News (U.S. Naval Institute)",
+      "source_url": "https://news.usni.org/2026/10/21/royal-australian-navys-ghost-shark-uuvs-will-have-minelaying-uav-payloads",
+      "is_fresh": true,
+      "fresh_sources_count": 2
+    },
+    {
       "label": "The Myth of Inevitable Russian Victory over Ukraine",
       "category": "defense",
       "boolean_query": "Myth Inevitable Russian Victory Ukraine",
@@ -9472,40 +9471,6 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "Royal Australian Navy\u2019s Ghost Shark UUVs Will Have Minelaying, UAV Payloads",
-      "category": "defense",
-      "boolean_query": "Royal Australian Shark UUVs UAV",
-      "terms": [
-        "royal australian naval warship maritime collision incident",
-        "royal australian international waters naval collision response",
-        "royal australian diplomatic envoy summoned naval incident",
-        "royal australian maritime boundary naval ship encounter",
-        "royal australian international waters naval patrol altercation"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Royal Australian Navy\u2019s Ghost Shark UUVs Will Have Minelaying, UAV Payloads",
-          "source_name": "USNI News (U.S. Naval Institute)",
-          "url": "https://news.usni.org/2026/10/21/royal-australian-navys-ghost-shark-uuvs-will-have-minelaying-uav-payloads",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Ghost Shark Uncrewed Submarine Shown Launching Aerial Drones For The First Time",
-          "source_name": "The War Zone",
-          "url": "https://www.twz.com/sea/ghost-shark-uncrewed-submarine-shown-launching-aerial-drones-for-the-first-time",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-26T11:53:43.584470"
-        }
-      ],
-      "source_headline": "Royal Australian Navy\u2019s Ghost Shark UUVs Will Have Minelaying, UAV Payloads",
-      "source_name": "USNI News (U.S. Naval Institute)",
-      "source_url": "https://news.usni.org/2026/10/21/royal-australian-navys-ghost-shark-uuvs-will-have-minelaying-uav-payloads",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
       "label": "IAEA Training Centre Builds Practical Skills for Nuclear Security",
       "category": "defense",
       "boolean_query": "IAEA Training Centre Builds Practical",
@@ -9582,6 +9547,75 @@
       "source_url": "https://www.navalnews.com/naval-news/2026/10/houthi-ballistic-missile-intercepted-near-belgian-minehunter-in-bab-el-mandeb/",
       "is_fresh": true,
       "fresh_sources_count": 1
+    },
+    {
+      "label": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
+      "category": "defense",
+      "boolean_query": "Farm Fork Nuclear Science Helps",
+      "terms": [
+        "farm fork nuclear science helps",
+        "farm fork helps put food",
+        "farm fork food tables",
+        "burkina faso grows rice nuclear",
+        "burkina faso nuclear science"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
+          "source_name": "IAEA News Centre",
+          "url": "http://www.iaea.org/newscenter/news/from-farm-to-fork-how-nuclear-science-helps-put-food-on-our-tables",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Burkina Faso Grows More Rice with Nuclear Science",
+          "source_name": "IAEA News Centre",
+          "url": "http://www.iaea.org/newscenter/news/burkina-faso-grows-more-rice-with-nuclear-science",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
+      "source_name": "IAEA News Centre",
+      "source_url": "http://www.iaea.org/newscenter/news/from-farm-to-fork-how-nuclear-science-helps-put-food-on-our-tables",
+      "is_fresh": true,
+      "fresh_sources_count": 2
+    },
+    {
+      "label": "The lack of a shared lexicon is undermining responsible AI-military integration",
+      "category": "defense",
+      "boolean_query": "lack shared lexicon undermining responsible",
+      "terms": [
+        "lack shared lexicon undermining responsible",
+        "lack shared responsible ai-military integration",
+        "need common way talk military",
+        "need common military aiacross services",
+        "need common services agencies indeed",
+        "need common indeed world"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "The lack of a shared lexicon is undermining responsible AI-military integration",
+          "source_name": "Defense One",
+          "url": "https://www.defenseone.com/ideas/2026/10/data-fragmentation-challenge-ai-military/416632/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Defense industry leaders weigh in: How to increase production and integrate AI",
+          "source_name": "C4ISRNET",
+          "url": "https://www.c4isrnet.com/video/2026/10/26/defense-industry-leaders-weigh-in-how-to-increase-production-and-integrate-ai/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        }
+      ],
+      "source_headline": "The lack of a shared lexicon is undermining responsible AI-military integration",
+      "source_name": "Defense One",
+      "source_url": "https://www.defenseone.com/ideas/2026/10/data-fragmentation-challenge-ai-military/416632/",
+      "is_fresh": true,
+      "fresh_sources_count": 2
     },
     {
       "label": "US braces for war: Military bases prepare to survive 90 days without outside help",
@@ -9723,75 +9757,6 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
-      "category": "defense",
-      "boolean_query": "Farm Fork Nuclear Science Helps",
-      "terms": [
-        "farm fork nuclear science helps",
-        "farm fork helps put food",
-        "farm fork food tables",
-        "burkina faso grows rice nuclear",
-        "burkina faso nuclear science"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
-          "source_name": "IAEA News Centre",
-          "url": "http://www.iaea.org/newscenter/news/from-farm-to-fork-how-nuclear-science-helps-put-food-on-our-tables",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Burkina Faso Grows More Rice with Nuclear Science",
-          "source_name": "IAEA News Centre",
-          "url": "http://www.iaea.org/newscenter/news/burkina-faso-grows-more-rice-with-nuclear-science",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
-      "source_name": "IAEA News Centre",
-      "source_url": "http://www.iaea.org/newscenter/news/from-farm-to-fork-how-nuclear-science-helps-put-food-on-our-tables",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
-      "label": "The lack of a shared lexicon is undermining responsible AI-military integration",
-      "category": "defense",
-      "boolean_query": "lack shared lexicon undermining responsible",
-      "terms": [
-        "lack shared lexicon undermining responsible",
-        "lack shared responsible ai-military integration",
-        "need common way talk military",
-        "need common military aiacross services",
-        "need common services agencies indeed",
-        "need common indeed world"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "The lack of a shared lexicon is undermining responsible AI-military integration",
-          "source_name": "Defense One",
-          "url": "https://www.defenseone.com/ideas/2026/10/data-fragmentation-challenge-ai-military/416632/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Defense industry leaders weigh in: How to increase production and integrate AI",
-          "source_name": "C4ISRNET",
-          "url": "https://www.c4isrnet.com/video/2026/10/26/defense-industry-leaders-weigh-in-how-to-increase-production-and-integrate-ai/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "The lack of a shared lexicon is undermining responsible AI-military integration",
-      "source_name": "Defense One",
-      "source_url": "https://www.defenseone.com/ideas/2026/10/data-fragmentation-challenge-ai-military/416632/",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
       "label": "Paper titled \u2018China\u2019s Stance on Enhancing Outer Space Governance\u2019 comes weeks after Pentagon confirmed deployment of weapons in space",
       "category": "defense",
       "boolean_query": "Paper titled China Stance Enhancing",
@@ -9906,42 +9871,6 @@
       "fresh_sources_count": 3
     },
     {
-      "label": "Iran-US war 2.0 begins? Iraq probes Israeli role in explosion at secret warehouse storing Chinese weapons in Baghdad",
-      "category": "politics",
-      "boolean_query": "Iran-US war 2.0 probes explosion",
-      "terms": [
-        "us china iran-us war 2.0",
-        "us china 2.0 begins iraq",
-        "us china iraq probes",
-        "us china israeli role explosion",
-        "us china explosion secret warehouse",
-        "us china warehouse storing",
-        "us china chinese weapons baghdad"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Iran-US war 2.0 begins? Iraq probes Israeli role in explosion at secret warehouse storing Chinese weapons in Baghdad",
-          "source_name": "The Week",
-          "url": "https://www.theweek.in/news/middle-east/2026/10/25/iran-us-war-20-begins-secret-warehouse-storing-chinese-weapons-explodes-in-iraq-baghdad-suspects-israel.html",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        },
-        {
-          "title": "CAM: Iran LEAKS Israeli Military Secrets; Watch Unseen Images, Troop Details, Combat Protocols",
-          "source_name": "Times of India",
-          "url": "https://timesofindia.indiatimes.com/videos/international/on-cam-iran-leaks-israeli-military-secrets-watch-unseen-images-troop-details-combat-protocols/videoshow/135227197.cms",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T11:29:07.285610"
-        }
-      ],
-      "source_headline": "Iran-US war 2.0 begins? Iraq probes Israeli role in explosion at secret warehouse storing Chinese weapons in Baghdad",
-      "source_name": "The Week",
-      "source_url": "https://www.theweek.in/news/middle-east/2026/10/25/iran-us-war-20-begins-secret-warehouse-storing-chinese-weapons-explodes-in-iraq-baghdad-suspects-israel.html",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
       "label": "Japan Reports Surge in Airspace Violations by Chinese, Russian Aircraft",
       "category": "defense",
       "boolean_query": "Japan Surge Violations Russian Aircraft",
@@ -10018,6 +9947,76 @@
       "sample_tweets": [
         "[OSINTdefender | @sentdefender | 13h] The Department of War, in coordination with Lockheed Martin and European allies, has selected Poland to host a European PAC-3 Missile Maintenance Facility, the Pentagon announced October 27th, on the margins of NATO\u2019s Conference of National Armaments Directors. Germany, the"
       ]
+    },
+    {
+      "label": "Iran-US war 2.0 begins? Iraq probes Israeli role in explosion at secret warehouse storing Chinese weapons in Baghdad",
+      "category": "politics",
+      "boolean_query": "Iran-US war 2.0 probes explosion",
+      "terms": [
+        "us china iran-us war 2.0",
+        "us china 2.0 begins iraq",
+        "us china iraq probes",
+        "us china israeli role explosion",
+        "us china explosion secret warehouse",
+        "us china warehouse storing",
+        "us china chinese weapons baghdad"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Iran-US war 2.0 begins? Iraq probes Israeli role in explosion at secret warehouse storing Chinese weapons in Baghdad",
+          "source_name": "The Week",
+          "url": "https://www.theweek.in/news/middle-east/2026/10/25/iran-us-war-20-begins-secret-warehouse-storing-chinese-weapons-explodes-in-iraq-baghdad-suspects-israel.html",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        },
+        {
+          "title": "CAM: Iran LEAKS Israeli Military Secrets; Watch Unseen Images, Troop Details, Combat Protocols",
+          "source_name": "Times of India",
+          "url": "https://timesofindia.indiatimes.com/videos/international/on-cam-iran-leaks-israeli-military-secrets-watch-unseen-images-troop-details-combat-protocols/videoshow/135227197.cms",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T11:29:07.285610"
+        }
+      ],
+      "source_headline": "Iran-US war 2.0 begins? Iraq probes Israeli role in explosion at secret warehouse storing Chinese weapons in Baghdad",
+      "source_name": "The Week",
+      "source_url": "https://www.theweek.in/news/middle-east/2026/10/25/iran-us-war-20-begins-secret-warehouse-storing-chinese-weapons-explodes-in-iraq-baghdad-suspects-israel.html",
+      "is_fresh": true,
+      "fresh_sources_count": 2
+    },
+    {
+      "label": "Is Iran planning attacks on Americans; why is the US on alert?",
+      "category": "defense",
+      "boolean_query": "Iran planning attacks Americans US",
+      "terms": [
+        "us iran air policing mission",
+        "us iran airspace patrol operation",
+        "us iran fighter jets deployment",
+        "us iran air defense alert mission",
+        "us iran military airspace patrol"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Is Iran planning attacks on Americans; why is the US on alert?",
+          "source_name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2026/10/24/is-iran-planning-attacks-on-americans-why-is-the-us-on-alert",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-26T11:53:43.584470"
+        },
+        {
+          "title": "America Humiliated, Iran New Superpower? Saudi Defence Chief Leads U.S. Allies At Tehran Talks",
+          "source_name": "Times of India",
+          "url": "https://timesofindia.indiatimes.com/videos/international/america-humiliated-iran-new-superpower-saudi-defence-chief-leads-u-s-allies-at-tehran-talks/videoshow/135217739.cms",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        }
+      ],
+      "source_headline": "Is Iran planning attacks on Americans; why is the US on alert?",
+      "source_name": "Al Jazeera",
+      "source_url": "https://www.aljazeera.com/news/2026/10/24/is-iran-planning-attacks-on-americans-why-is-the-us-on-alert",
+      "is_fresh": true,
+      "fresh_sources_count": 2
     },
     {
       "label": "Putin\u2019s Baltic Rhetoric and Cossack Buildup Signal Hybrid Threat",
@@ -10158,40 +10157,6 @@
       "source_headline": "ASEAN and the new geopolitics of the Indo-Pacific",
       "source_name": "East Asia Forum",
       "source_url": "https://eastasiaforum.org/2021/12/29/asean-and-the-new-geopolitics-of-the-indo-pacific/",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
-      "label": "Is Iran planning attacks on Americans; why is the US on alert?",
-      "category": "defense",
-      "boolean_query": "Iran planning attacks Americans US",
-      "terms": [
-        "us iran air policing mission",
-        "us iran airspace patrol operation",
-        "us iran fighter jets deployment",
-        "us iran air defense alert mission",
-        "us iran military airspace patrol"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Is Iran planning attacks on Americans; why is the US on alert?",
-          "source_name": "Al Jazeera",
-          "url": "https://www.aljazeera.com/news/2026/10/24/is-iran-planning-attacks-on-americans-why-is-the-us-on-alert",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-26T11:53:43.584470"
-        },
-        {
-          "title": "America Humiliated, Iran New Superpower? Saudi Defence Chief Leads U.S. Allies At Tehran Talks",
-          "source_name": "Times of India",
-          "url": "https://timesofindia.indiatimes.com/videos/international/america-humiliated-iran-new-superpower-saudi-defence-chief-leads-u-s-allies-at-tehran-talks/videoshow/135217739.cms",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "Is Iran planning attacks on Americans; why is the US on alert?",
-      "source_name": "Al Jazeera",
-      "source_url": "https://www.aljazeera.com/news/2026/10/24/is-iran-planning-attacks-on-americans-why-is-the-us-on-alert",
       "is_fresh": true,
       "fresh_sources_count": 2
     },
@@ -13455,76 +13420,6 @@
       "fresh_sources_count": 3
     },
     {
-      "label": "Space, Maritime Security, and Geopolitics in the South China Sea",
-      "category": "defense",
-      "boolean_query": "Space Maritime Geopolitics South China",
-      "terms": [
-        "china naval warship maritime collision incident",
-        "china international waters naval collision response",
-        "china diplomatic envoy summoned naval incident",
-        "china maritime boundary naval ship encounter",
-        "china international waters naval patrol altercation"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Space, Maritime Security, and Geopolitics in the South China Sea",
-          "source_name": "Air University (af.edu)",
-          "url": "https://www.airuniversity.af.edu/JIPA/Display/Article/4266924/space-maritime-security-and-geopolitics-in-the-south-china-sea/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "China loses strategic waters in the South China Sea",
-          "source_name": "East Asia Forum",
-          "url": "https://eastasiaforum.org/2024/03/15/china-loses-strategic-waters-in-the-south-china-sea/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "Space, Maritime Security, and Geopolitics in the South China Sea",
-      "source_name": "Air University (af.edu)",
-      "source_url": "https://www.airuniversity.af.edu/JIPA/Display/Article/4266924/space-maritime-security-and-geopolitics-in-the-south-china-sea/",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
-      "label": "Israel to Supply Cyprus with an Offshore Patrol Vessel Equipped with Advanced Naval Systems",
-      "category": "defense",
-      "boolean_query": "Israel Supply Cyprus Patrol Naval",
-      "terms": [
-        "israel air policing mission",
-        "israel airspace patrol operation",
-        "israel fighter jets deployment",
-        "israel air defense alert mission",
-        "israel military airspace patrol",
-        "israel naval warship maritime collision incident",
-        "israel international waters naval collision response"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Israel to Supply Cyprus with an Offshore Patrol Vessel Equipped with Advanced Naval Systems",
-          "source_name": "Naval News Global",
-          "url": "https://www.navalnews.com/naval-news/2026/10/israel-to-supply-cyprus-with-an-offshore-patrol-vessel-equipped-with-advanced-naval-systems/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        },
-        {
-          "title": "Cyprus to acquire new offshore patrol vessel with \u2018advanced\u2019 naval systems from Israel",
-          "source_name": "Breaking Defense",
-          "url": "https://breakingdefense.com/2026/10/cyprus-to-acquire-new-offshore-patrol-vessel-with-advanced-naval-systems-from-israel/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "Israel to Supply Cyprus with an Offshore Patrol Vessel Equipped with Advanced Naval Systems",
-      "source_name": "Naval News Global",
-      "source_url": "https://www.navalnews.com/naval-news/2026/10/israel-to-supply-cyprus-with-an-offshore-patrol-vessel-equipped-with-advanced-naval-systems/",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
       "label": "Where Are The Aircraft Carriers?",
       "category": "defense",
       "boolean_query": "Aircraft Carriers",
@@ -13595,164 +13490,74 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "\u2018I had a C-section 9 months ago and still haven\u2019t got my period. Is there anything to worry",
-      "category": "politics",
-      "boolean_query": "C-section 9 haven period anything",
-      "terms": [
-        "c-section months ago still havent",
-        "c-section months havent got period",
-        "c-section months period there anything",
-        "c-section months anything worry",
-        "c-section months indian express"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "\u2018I had a C-section 9 months ago and still haven\u2019t got my period. Is there anything to worry about?\u2019",
-          "source_name": "The Indian Express",
-          "url": "https://indianexpress.com/article/lifestyle/health/i-had-a-c-section-9-months-ago-and-still-havent-got-my-period-is-there-anything-to-worry-about-10913482/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "\u2018I had a C-section 9 months ago and still haven\u2019t got my period. Is there anything to worry about?\u2019",
-      "source_name": "The Indian Express",
-      "source_url": "https://indianexpress.com/article/lifestyle/health/i-had-a-c-section-9-months-ago-and-still-havent-got-my-period-is-there-anything-to-worry-about-10913482/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "The life and literary journey of Sylvia Plath",
+      "label": "Space, Maritime Security, and Geopolitics in the South China Sea",
       "category": "defense",
-      "boolean_query": "life literary journey Sylvia Plath",
+      "boolean_query": "Space Maritime Geopolitics South China",
       "terms": [
-        "life literary journey sylvia plath",
-        "life literary plath indian express"
+        "china naval warship maritime collision incident",
+        "china international waters naval collision response",
+        "china diplomatic envoy summoned naval incident",
+        "china maritime boundary naval ship encounter",
+        "china international waters naval patrol altercation"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "The life and literary journey of Sylvia Plath",
-          "source_name": "The Indian Express",
-          "url": "https://indianexpress.com/photos/lifestyle-gallery/facts-you-didnt-know-about-sylvia-plath-10938918/",
+          "title": "Space, Maritime Security, and Geopolitics in the South China Sea",
+          "source_name": "Air University (af.edu)",
+          "url": "https://www.airuniversity.af.edu/JIPA/Display/Article/4266924/space-maritime-security-and-geopolitics-in-the-south-china-sea/",
           "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "China loses strategic waters in the South China Sea",
+          "source_name": "East Asia Forum",
+          "url": "https://eastasiaforum.org/2024/03/15/china-loses-strategic-waters-in-the-south-china-sea/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
         }
       ],
-      "source_headline": "The life and literary journey of Sylvia Plath",
-      "source_name": "The Indian Express",
-      "source_url": "https://indianexpress.com/photos/lifestyle-gallery/facts-you-didnt-know-about-sylvia-plath-10938918/",
+      "source_headline": "Space, Maritime Security, and Geopolitics in the South China Sea",
+      "source_name": "Air University (af.edu)",
+      "source_url": "https://www.airuniversity.af.edu/JIPA/Display/Article/4266924/space-maritime-security-and-geopolitics-in-the-south-china-sea/",
       "is_fresh": true,
-      "fresh_sources_count": 1
+      "fresh_sources_count": 2
     },
     {
-      "label": "Soundarya Rajinikanth says she shares a different bond with father than sister: \u2018Very secure as children\u2019",
-      "category": "politics",
-      "boolean_query": "Soundarya Rajinikanth shares different bond",
+      "label": "Israel to Supply Cyprus with an Offshore Patrol Vessel Equipped with Advanced Naval Systems",
+      "category": "defense",
+      "boolean_query": "Israel Supply Cyprus Patrol Naval",
       "terms": [
-        "soundarya rajinikanth shares different bond",
-        "soundarya rajinikanth bond father than",
-        "soundarya rajinikanth than sister very",
-        "soundarya rajinikanth very secure",
-        "soundarya rajinikanth as children"
+        "israel air policing mission",
+        "israel airspace patrol operation",
+        "israel fighter jets deployment",
+        "israel air defense alert mission",
+        "israel military airspace patrol",
+        "israel naval warship maritime collision incident",
+        "israel international waters naval collision response"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Soundarya Rajinikanth says she shares a different bond with father than sister: \u2018Very secure as children\u2019",
-          "source_name": "The Indian Express",
-          "url": "https://indianexpress.com/article/lifestyle/soundarya-rajinikanth-bond-with-father-sibling-aishwarya-expert-10929217/",
+          "title": "Israel to Supply Cyprus with an Offshore Patrol Vessel Equipped with Advanced Naval Systems",
+          "source_name": "Naval News Global",
+          "url": "https://www.navalnews.com/naval-news/2026/10/israel-to-supply-cyprus-with-an-offshore-patrol-vessel-equipped-with-advanced-naval-systems/",
           "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Soundarya Rajinikanth says she shares a different bond with father than sister: \u2018Very secure as children\u2019",
-      "source_name": "The Indian Express",
-      "source_url": "https://indianexpress.com/article/lifestyle/soundarya-rajinikanth-bond-with-father-sibling-aishwarya-expert-10929217/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Can students use AI in exams? How IIMs, ISB and IISER Pune are rewriting rules",
-      "category": "politics",
-      "boolean_query": "students use AI ISB IISER",
-      "terms": [
-        "students use national entrance exam reform panel",
-        "students use education testing agency reform committee",
-        "students use entrance examination paper leak investigation",
-        "students use exam body reform recommendations panel",
-        "students use ai exams iims",
-        "students use iims isb iiser",
-        "students use iiser pune rewriting"
-      ],
-      "tier": 2,
-      "sources": [
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        },
         {
-          "title": "Can students use AI in exams? How IIMs, ISB and IISER Pune are rewriting rules",
-          "source_name": "The Indian Express",
-          "url": "https://indianexpress.com/article/education/can-students-use-ai-in-exams-how-iims-isb-and-iiser-pune-are-rewriting-rules-10937506/",
+          "title": "Cyprus to acquire new offshore patrol vessel with \u2018advanced\u2019 naval systems from Israel",
+          "source_name": "Breaking Defense",
+          "url": "https://breakingdefense.com/2026/10/cyprus-to-acquire-new-offshore-patrol-vessel-with-advanced-naval-systems-from-israel/",
           "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
+          "first_seen_at": "2026-10-27T11:11:05.409515"
         }
       ],
-      "source_headline": "Can students use AI in exams? How IIMs, ISB and IISER Pune are rewriting rules",
-      "source_name": "The Indian Express",
-      "source_url": "https://indianexpress.com/article/education/can-students-use-ai-in-exams-how-iims-isb-and-iiser-pune-are-rewriting-rules-10937506/",
+      "source_headline": "Israel to Supply Cyprus with an Offshore Patrol Vessel Equipped with Advanced Naval Systems",
+      "source_name": "Naval News Global",
+      "source_url": "https://www.navalnews.com/naval-news/2026/10/israel-to-supply-cyprus-with-an-offshore-patrol-vessel-equipped-with-advanced-naval-systems/",
       "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Mumbai engineering student suicide: How to help a young person during an emotional crisis",
-      "category": "politics",
-      "boolean_query": "Mumbai engineering student suicide help",
-      "terms": [
-        "mumbai engineering student suicide help",
-        "mumbai engineering help young person",
-        "mumbai engineering person emotional crisis",
-        "mumbai engineering crisis indian express"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Mumbai engineering student suicide: How to help a young person during an emotional crisis",
-          "source_name": "The Indian Express",
-          "url": "https://indianexpress.com/article/health-wellness/mumbai-ict-student-death-mental-health-warning-signs-depression-help-10938783/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Mumbai engineering student suicide: How to help a young person during an emotional crisis",
-      "source_name": "The Indian Express",
-      "source_url": "https://indianexpress.com/article/health-wellness/mumbai-ict-student-death-mental-health-warning-signs-depression-help-10938783/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "\u2018Demanded Thar, bike\u2019: Ludhiana man thrashes wife on road, viral CCTV catches act",
-      "category": "politics",
-      "boolean_query": "Demanded Thar bike man CCTV",
-      "terms": [
-        "demanded thar bike ludhiana man",
-        "demanded thar man thrashes wife",
-        "demanded thar wife road viral",
-        "demanded thar viral cctv catches",
-        "demanded thar catches act"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "\u2018Demanded Thar, bike\u2019: Ludhiana man thrashes wife on road, viral CCTV catches act",
-          "source_name": "The Indian Express",
-          "url": "https://indianexpress.com/article/cities/chandigarh/ludhiana-woman-assault-thar-bike-demand-cctv-10936151/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-26T11:53:43.584470"
-        }
-      ],
-      "source_headline": "\u2018Demanded Thar, bike\u2019: Ludhiana man thrashes wife on road, viral CCTV catches act",
-      "source_name": "The Indian Express",
-      "source_url": "https://indianexpress.com/article/cities/chandigarh/ludhiana-woman-assault-thar-bike-demand-cctv-10936151/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
+      "fresh_sources_count": 2
     },
     {
       "label": "50/30/20 budgeting rule: How to allocate your salary wisely",
@@ -14872,6 +14677,166 @@
       "sample_tweets": [
         "[Idrees Ali | @idreesali114 | Sep 30] Sept 30(Reuters)-The Israeli government believes an incident on a flight from the UAE to Israel, which diverted \u200cto Saudi Arabia after transmitting emergency signals on Wednesday, may have been an attempted \"terror attack\" by one of the pilots, according to two Israeli officials."
       ]
+    },
+    {
+      "label": "\u2018I had a C-section 9 months ago and still haven\u2019t got my period. Is there anything to worry",
+      "category": "politics",
+      "boolean_query": "C-section 9 haven period anything",
+      "terms": [
+        "c-section months ago still havent",
+        "c-section months havent got period",
+        "c-section months period there anything",
+        "c-section months anything worry",
+        "c-section months indian express"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "\u2018I had a C-section 9 months ago and still haven\u2019t got my period. Is there anything to worry about?\u2019",
+          "source_name": "The Indian Express",
+          "url": "https://indianexpress.com/article/lifestyle/health/i-had-a-c-section-9-months-ago-and-still-havent-got-my-period-is-there-anything-to-worry-about-10913482/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "\u2018I had a C-section 9 months ago and still haven\u2019t got my period. Is there anything to worry about?\u2019",
+      "source_name": "The Indian Express",
+      "source_url": "https://indianexpress.com/article/lifestyle/health/i-had-a-c-section-9-months-ago-and-still-havent-got-my-period-is-there-anything-to-worry-about-10913482/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "The life and literary journey of Sylvia Plath",
+      "category": "defense",
+      "boolean_query": "life literary journey Sylvia Plath",
+      "terms": [
+        "life literary journey sylvia plath",
+        "life literary plath indian express"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "The life and literary journey of Sylvia Plath",
+          "source_name": "The Indian Express",
+          "url": "https://indianexpress.com/photos/lifestyle-gallery/facts-you-didnt-know-about-sylvia-plath-10938918/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "The life and literary journey of Sylvia Plath",
+      "source_name": "The Indian Express",
+      "source_url": "https://indianexpress.com/photos/lifestyle-gallery/facts-you-didnt-know-about-sylvia-plath-10938918/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Soundarya Rajinikanth says she shares a different bond with father than sister: \u2018Very secure as children\u2019",
+      "category": "politics",
+      "boolean_query": "Soundarya Rajinikanth shares different bond",
+      "terms": [
+        "soundarya rajinikanth shares different bond",
+        "soundarya rajinikanth bond father than",
+        "soundarya rajinikanth than sister very",
+        "soundarya rajinikanth very secure",
+        "soundarya rajinikanth as children"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Soundarya Rajinikanth says she shares a different bond with father than sister: \u2018Very secure as children\u2019",
+          "source_name": "The Indian Express",
+          "url": "https://indianexpress.com/article/lifestyle/soundarya-rajinikanth-bond-with-father-sibling-aishwarya-expert-10929217/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Soundarya Rajinikanth says she shares a different bond with father than sister: \u2018Very secure as children\u2019",
+      "source_name": "The Indian Express",
+      "source_url": "https://indianexpress.com/article/lifestyle/soundarya-rajinikanth-bond-with-father-sibling-aishwarya-expert-10929217/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Can students use AI in exams? How IIMs, ISB and IISER Pune are rewriting rules",
+      "category": "politics",
+      "boolean_query": "students use AI ISB IISER",
+      "terms": [
+        "students use national entrance exam reform panel",
+        "students use education testing agency reform committee",
+        "students use entrance examination paper leak investigation",
+        "students use exam body reform recommendations panel",
+        "students use ai exams iims",
+        "students use iims isb iiser",
+        "students use iiser pune rewriting"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Can students use AI in exams? How IIMs, ISB and IISER Pune are rewriting rules",
+          "source_name": "The Indian Express",
+          "url": "https://indianexpress.com/article/education/can-students-use-ai-in-exams-how-iims-isb-and-iiser-pune-are-rewriting-rules-10937506/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Can students use AI in exams? How IIMs, ISB and IISER Pune are rewriting rules",
+      "source_name": "The Indian Express",
+      "source_url": "https://indianexpress.com/article/education/can-students-use-ai-in-exams-how-iims-isb-and-iiser-pune-are-rewriting-rules-10937506/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Mumbai engineering student suicide: How to help a young person during an emotional crisis",
+      "category": "politics",
+      "boolean_query": "Mumbai engineering student suicide help",
+      "terms": [
+        "mumbai engineering student suicide help",
+        "mumbai engineering help young person",
+        "mumbai engineering person emotional crisis",
+        "mumbai engineering crisis indian express"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Mumbai engineering student suicide: How to help a young person during an emotional crisis",
+          "source_name": "The Indian Express",
+          "url": "https://indianexpress.com/article/health-wellness/mumbai-ict-student-death-mental-health-warning-signs-depression-help-10938783/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Mumbai engineering student suicide: How to help a young person during an emotional crisis",
+      "source_name": "The Indian Express",
+      "source_url": "https://indianexpress.com/article/health-wellness/mumbai-ict-student-death-mental-health-warning-signs-depression-help-10938783/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "\u2018Demanded Thar, bike\u2019: Ludhiana man thrashes wife on road, viral CCTV catches act",
+      "category": "politics",
+      "boolean_query": "Demanded Thar bike man CCTV",
+      "terms": [
+        "demanded thar bike ludhiana man",
+        "demanded thar man thrashes wife",
+        "demanded thar wife road viral",
+        "demanded thar viral cctv catches",
+        "demanded thar catches act"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "\u2018Demanded Thar, bike\u2019: Ludhiana man thrashes wife on road, viral CCTV catches act",
+          "source_name": "The Indian Express",
+          "url": "https://indianexpress.com/article/cities/chandigarh/ludhiana-woman-assault-thar-bike-demand-cctv-10936151/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-26T11:53:43.584470"
+        }
+      ],
+      "source_headline": "\u2018Demanded Thar, bike\u2019: Ludhiana man thrashes wife on road, viral CCTV catches act",
+      "source_name": "The Indian Express",
+      "source_url": "https://indianexpress.com/article/cities/chandigarh/ludhiana-woman-assault-thar-bike-demand-cctv-10936151/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
     },
     {
       "label": "Posting & transfers at the level of Deputy Secretary & Director in MoD - mod.gov.in",

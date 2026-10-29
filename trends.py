@@ -9001,6 +9001,10 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
             if len(unshared_in_topic) > 0 and len(filtered_unshared_in_headline) > 0:
                 continue
+            if len(topic_country_actors_set) >= 2 and len(headline_country_actors_set) < 2 and len(unshared_in_topic) > 0:
+                continue
+            if len(headline_country_actors_set) >= 2 and len(topic_country_actors_set) < 2 and len(filtered_unshared_in_headline) > 0:
+                continue
 
             # If the topic is an explicit single-country military test or armed operation,
             # candidates must confirm connection to that nation or share verified specific named entities

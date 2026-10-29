@@ -7072,6 +7072,28 @@ def group_headlines_into_story_clusters(
                     hybrid_similarity_matrix[second_idx, first_idx] = 0.0
                     continue
 
+                # Asymmetric bilateral or multilateral conflict check:
+                # If one headline explicitly specifies a bilateral or multilateral relationship (2 or more countries)
+                # and the other headline mentions only a single country, they cannot cluster unless they explicitly
+                # share specific named entities (such as persons, hardware, organizations, or cities).
+                has_shared_specific_entity = False
+                if len(spec_first.intersection(spec_second)) > 0:
+                    has_shared_specific_entity = True
+
+                if not has_shared_specific_entity:
+                    if len(first_countries) >= 2 and len(second_countries) < 2 and len(filtered_unshared_in_first) > 0:
+                        hybrid_distance_matrix[first_idx, second_idx] = 1.0
+                        hybrid_distance_matrix[second_idx, first_idx] = 1.0
+                        hybrid_similarity_matrix[first_idx, second_idx] = 0.0
+                        hybrid_similarity_matrix[second_idx, first_idx] = 0.0
+                        continue
+                    if len(second_countries) >= 2 and len(first_countries) < 2 and len(filtered_unshared_in_second) > 0:
+                        hybrid_distance_matrix[first_idx, second_idx] = 1.0
+                        hybrid_distance_matrix[second_idx, first_idx] = 1.0
+                        hybrid_similarity_matrix[first_idx, second_idx] = 0.0
+                        hybrid_similarity_matrix[second_idx, first_idx] = 0.0
+                        continue
+
             # 4c. Specific Entity Jaccard Overlap (excluding broad country names)
             entity_jaccard_score = compute_entity_jaccard_similarity(
                 spec_first,

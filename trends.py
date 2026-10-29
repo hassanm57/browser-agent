@@ -4724,7 +4724,17 @@ COUNTRY_ALIASES_MAP = {
     "uzbekistan": ["uzbekistan", "uzbek", "tashkent"],
     "armenia": ["armenia", "armenian", "yerevan"],
     "azerbaijan": ["azerbaijan", "azerbaijani", "baku"],
-    "georgia": ["georgia", "georgian", "tbilisi"]
+    "georgia": ["georgia", "georgian", "tbilisi"],
+    "jordan": ["jordan", "jordanian", "amman"],
+    "singapore": ["singapore", "singaporean"],
+    "thailand": ["thailand", "thai", "bangkok"],
+    "mexico": ["mexico", "mexican", "mexico city"],
+    "colombia": ["colombia", "colombian", "bogota"],
+    "argentina": ["argentina", "argentine", "buenos aires", "milei"],
+    "nigeria": ["nigeria", "nigerian", "abuja"],
+    "kenya": ["kenya", "kenyan", "nairobi"],
+    "algeria": ["algeria", "algerian", "algiers"],
+    "morocco": ["morocco", "moroccan", "rabat"]
 }
 
 

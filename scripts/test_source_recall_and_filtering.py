@@ -295,12 +295,98 @@ def test_newly_added_sources_configuration():
         return False
 
 
+def test_precision_guardrails_and_domain_conflict_filters():
+    print("\n--- Running Test 4: Verification of Precision Guardrails and Domain Conflict Filters ---")
+    all_passed = True
+
+    # Check 1: Academic essay rejection
+    academic_essay_text = "The French have perfected the art of protest – others should take note"
+    is_essay = trends.is_academic_essay_or_opinion_noise(academic_essay_text)
+    if is_essay:
+        print("  [OK] Academic Essay Rejection: Correctly identified essay noise.")
+    else:
+        print("  [FAIL] Academic Essay Rejection: Failed to identify essay noise.")
+        all_passed = False
+
+    # Check 2: Media censorship vs digital data privacy legislation
+    h_media = "Court refuses to lift ban on controversial political documentary"
+    h_privacy = "Parliament passes landmark national digital data privacy legislation"
+    is_media_privacy_conflict = trends.check_media_censorship_vs_privacy_conflict(h_media, h_privacy)
+    if is_media_privacy_conflict:
+        print("  [OK] Media Censorship vs Privacy Legislation Conflict: Correctly rejected correlation.")
+    else:
+        print("  [FAIL] Media Censorship vs Privacy Legislation Conflict: Failed to detect conflict.")
+        all_passed = False
+
+    # Check 3: Environmental methane regulation vs commercial crude oil tanker trade
+    h_climate = "Environmental agency announces rollback of domestic methane emissions rule"
+    h_tanker = "Crude oil tanker fleet arrives under naval escort following crude import deal"
+    is_climate_tanker_conflict = trends.check_environmental_climate_vs_commercial_oil_conflict(h_climate, h_tanker)
+    if is_climate_tanker_conflict:
+        print("  [OK] Climate Regulation vs Crude Oil Tanker Conflict: Correctly rejected correlation.")
+    else:
+        print("  [FAIL] Climate Regulation vs Crude Oil Tanker Conflict: Failed to detect conflict.")
+        all_passed = False
+
+    # Check 4: Dam civil rights protest vs engineering hydrology study
+    h_protest = "Indigenous rights group and activists march against hydroelectric dam displacement"
+    h_study = "Technical hydrology study and flood risk model for regional dam safety"
+    is_dam_conflict = trends.check_dam_protest_vs_engineering_study_conflict(h_protest, h_study)
+    if is_dam_conflict:
+        print("  [OK] Dam Protest vs Engineering Hydrology Conflict: Correctly rejected correlation.")
+    else:
+        print("  [FAIL] Dam Protest vs Engineering Hydrology Conflict: Failed to detect conflict.")
+        all_passed = False
+
+    # Check 5: Diplomatic peace talks vs commodity oil market price drops
+    h_diplomacy = "Foreign minister meets counterpart as bilateral peace talks and envoy arrives"
+    h_market = "Crude tumbles as oil prices drop and global commodity market falls"
+    is_talks_market_conflict = trends.check_diplomatic_talks_vs_oil_market_conflict(h_diplomacy, h_market)
+    if is_talks_market_conflict:
+        print("  [OK] Diplomatic Peace Talks vs Commodity Oil Market Conflict: Correctly rejected correlation.")
+    else:
+        print("  [FAIL] Diplomatic Peace Talks vs Commodity Oil Market Conflict: Failed to detect conflict.")
+        all_passed = False
+
+    # Check 6: Domestic consumer inflation vs naval chokepoint security
+    h_inflation = "Retail inflation surges as grocery prices and cost of living household bills rise"
+    h_naval = "Warship escort patrols expand across Strait of Hormuz amid naval blockade threat"
+    is_inflation_naval_conflict = trends.check_domestic_inflation_vs_naval_security_conflict(h_inflation, h_naval)
+    if is_inflation_naval_conflict:
+        print("  [OK] Domestic Inflation vs Naval Security Conflict: Correctly rejected correlation.")
+    else:
+        print("  [FAIL] Domestic Inflation vs Naval Security Conflict: Failed to detect conflict.")
+        all_passed = False
+
+    # Check 7: Asymmetric sovereign country actors
+    h_philippines = "Indian Defence Minister concludes strategic naval talks in Philippines"
+    h_myanmar = "ASEAN special envoy departs for humanitarian mission to Myanmar"
+    countries_first = trends.extract_country_actors_from_text(h_philippines)
+    countries_second = trends.extract_country_actors_from_text(h_myanmar)
+    unshared_first = countries_first - countries_second
+    unshared_second = countries_second - countries_first
+    has_country_conflict = (len(unshared_first) > 0 and len(unshared_second) > 0)
+    if has_country_conflict:
+        print("  [OK] Sovereign Country Asymmetry (Myanmar vs Philippines): Correctly detected conflict.")
+    else:
+        print("  [FAIL] Sovereign Country Asymmetry (Myanmar vs Philippines): Failed to detect conflict.")
+        all_passed = False
+
+    if all_passed:
+        print("PASSED: All precision guardrails and domain conflict tests succeeded.")
+        return True
+    else:
+        print("FAILED: One or more precision guardrail tests failed.")
+        return False
+
+
 if __name__ == "__main__":
     test1_success = test_high_similarity_candidates_for_wrongful_drops()
     test2_success = test_cross_phrasing_recall_variations()
     test3_success = test_newly_added_sources_configuration()
+    test4_success = test_precision_guardrails_and_domain_conflict_filters()
 
-    if test1_success and test2_success and test3_success:
+    if test1_success and test2_success and test3_success and test4_success:
         print("\nALL VERIFICATION TESTS COMPLETED SUCCESSFULLY!")
         sys.exit(0)
     else:

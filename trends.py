@@ -8674,6 +8674,10 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                         if len(unshared_in_prim) > 0 and len(filtered_unshared_in_cand) > 0:
                             continue
+                        if len(prim_countries) >= 2 and len(cand_countries) < 2 and len(unshared_in_prim) > 0:
+                            continue
+                        if len(cand_countries) >= 2 and len(prim_countries) < 2 and len(filtered_unshared_in_cand) > 0:
+                            continue
 
                         # Exclude roundups, newsletters, podcasts, and historical analysis from Tier 2 topics
                         if is_roundup_or_newsletter_title(source_title) or (canonical_src_url and ("/pod/" in canonical_src_url.lower() or "/podcast/" in canonical_src_url.lower())):
@@ -8813,7 +8817,16 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     member_countries = extract_country_actors_from_text(clean_member_headline_text)
                     unshared_in_primary = primary_countries - member_countries
                     unshared_in_member = member_countries - primary_countries
-                    if len(unshared_in_primary) > 0 and len(unshared_in_member) > 0:
+                    filtered_unshared_in_member = set()
+                    for unshared_nation in unshared_in_member:
+                        if not check_is_country_casualty_or_detainee(clean_member_headline_text, unshared_nation):
+                            filtered_unshared_in_member.add(unshared_nation)
+
+                    if len(unshared_in_primary) > 0 and len(filtered_unshared_in_member) > 0:
+                        continue
+                    if len(primary_countries) >= 2 and len(member_countries) < 2 and len(unshared_in_primary) > 0:
+                        continue
+                    if len(member_countries) >= 2 and len(primary_countries) < 2 and len(filtered_unshared_in_member) > 0:
                         continue
 
                     # Verify locality compatibility between primary headline and candidate member

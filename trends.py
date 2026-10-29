@@ -8760,6 +8760,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     raw_member_url = str(member_metadata.get("url", "")).strip()
                     if is_roundup_or_newsletter_title(clean_member_headline_text) or ("/pod/" in raw_member_url.lower() or "/podcast/" in raw_member_url.lower()):
                         continue
+                    # Exclude academic essays, policy opinion pieces, and think-tank columns from Tier 2 cluster members
+                    if is_academic_essay_or_opinion_noise(clean_member_headline_text):
+                        continue
                     if clean_member_headline_text.endswith("?") and not primary_tier_2_headline.endswith("?"):
                         continue
                     if is_historical_or_archival_analysis(clean_member_headline_text) and not is_historical_or_archival_analysis(primary_tier_2_headline):

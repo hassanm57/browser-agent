@@ -6883,6 +6883,54 @@ def check_environmental_climate_vs_commercial_oil_conflict(headline_first, headl
 
     return False
 
+
+def check_dam_protest_vs_engineering_study_conflict(headline_first, headline_second):
+    # Procedurally detects if one headline is about civil protests or activist demonstrations against a dam
+    # and the other headline is an academic engineering study, hydrological flood risk report, or feasibility analysis.
+    # Prevents academic hydrology studies from attaching to civil rights dam protest news.
+    first_text = str(headline_first or "").lower()
+    second_text = str(headline_second or "").lower()
+
+    activist_protest_tokens = [
+        "indigenous", "protest", "activist", "march against",
+        "demonstrators", "rallies against", "displacement protest", "human rights group"
+    ]
+    engineering_study_tokens = [
+        "hydrology study", "flood risk model", "dam safety report",
+        "feasibility study", "sediment analysis", "discharge study", "engineering assessment"
+    ]
+
+    first_has_protest = False
+    for token in activist_protest_tokens:
+        if token in first_text:
+            first_has_protest = True
+            break
+
+    second_has_protest = False
+    for token in activist_protest_tokens:
+        if token in second_text:
+            second_has_protest = True
+            break
+
+    first_has_study = False
+    for token in engineering_study_tokens:
+        if token in first_text:
+            first_has_study = True
+            break
+
+    second_has_study = False
+    for token in engineering_study_tokens:
+        if token in second_text:
+            second_has_study = True
+            break
+
+    if first_has_protest and second_has_study and not (first_has_study or second_has_protest):
+        return True
+    if second_has_protest and first_has_study and not (first_has_protest or second_has_study):
+        return True
+
+    return False
+
 def compute_entity_jaccard_similarity(set_one, set_two):
     if len(set_one) == 0 or len(set_two) == 0:
         return 0.0
@@ -7166,6 +7214,15 @@ def group_headlines_into_story_clusters(
             # 4ac. Environmental Climate Regulation vs Commercial Oil Trade Conflict Check
             # Domestic climate/emissions rules must never cluster with international crude oil tanker trade
             if check_environmental_climate_vs_commercial_oil_conflict(all_headlines_flat_list[first_idx], all_headlines_flat_list[second_idx]):
+                hybrid_distance_matrix[first_idx, second_idx] = 1.0
+                hybrid_distance_matrix[second_idx, first_idx] = 1.0
+                hybrid_similarity_matrix[first_idx, second_idx] = 0.0
+                hybrid_similarity_matrix[second_idx, first_idx] = 0.0
+                continue
+
+            # 4ad. Dam Civil Protest vs Engineering Hydrology Study Conflict Check
+            # Civil rights dam protests must never cluster with academic dam flood engineering models
+            if check_dam_protest_vs_engineering_study_conflict(all_headlines_flat_list[first_idx], all_headlines_flat_list[second_idx]):
                 hybrid_distance_matrix[first_idx, second_idx] = 1.0
                 hybrid_distance_matrix[second_idx, first_idx] = 1.0
                 hybrid_similarity_matrix[first_idx, second_idx] = 0.0
@@ -8850,6 +8907,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                             continue
                         if check_environmental_climate_vs_commercial_oil_conflict(primary_title_str, source_title):
                             continue
+                        if check_dam_protest_vs_engineering_study_conflict(primary_title_str, source_title):
+                            continue
 
                         # Check hardware, space mission, and pact compatibility
                         # Distinct systems (e.g. BrahMos vs Su-30, or Chandrayaan vs Gaganyaan) must not cross-contaminate
@@ -8959,6 +9018,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if check_media_censorship_vs_privacy_conflict(primary_tier_2_headline, clean_member_headline_text):
                         continue
                     if check_environmental_climate_vs_commercial_oil_conflict(primary_tier_2_headline, clean_member_headline_text):
+                        continue
+                    if check_dam_protest_vs_engineering_study_conflict(primary_tier_2_headline, clean_member_headline_text):
                         continue
 
                     # Check hardware, space mission, and pact compatibility
@@ -9130,6 +9191,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             if check_media_censorship_vs_privacy_conflict(topic_label_string, headline_text):
                 continue
             if check_environmental_climate_vs_commercial_oil_conflict(topic_label_string, headline_text):
+                continue
+            if check_dam_protest_vs_engineering_study_conflict(topic_label_string, headline_text):
                 continue
 
             # Clean headline tokens using same normalization so synonyms and transliterations match
@@ -9468,6 +9531,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         continue
                     if check_environmental_climate_vs_commercial_oil_conflict(topic_label_string, clean_cluster_headline):
                         continue
+                    if check_dam_protest_vs_engineering_study_conflict(topic_label_string, clean_cluster_headline):
+                        continue
 
                     # Disqualify if this cluster headline represents another distinct topic in the list.
                     # Crucial: If the cluster headline matches the current topic's own label or primary headline,
@@ -9611,6 +9676,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if check_media_censorship_vs_privacy_conflict(topic_label_string, candidate_title_string):
                         continue
                     if check_environmental_climate_vs_commercial_oil_conflict(topic_label_string, candidate_title_string):
+                        continue
+                    if check_dam_protest_vs_engineering_study_conflict(topic_label_string, candidate_title_string):
                         continue
 
                     # Check hardware, space mission, and pact compatibility

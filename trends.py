@@ -6799,7 +6799,8 @@ def check_media_censorship_vs_privacy_conflict(headline_first, headline_second):
     ]
     tech_privacy_tokens = [
         "data privacy", "cybersecurity", "encryption", "data protection",
-        "digital surveillance", "spyware", "personal data"
+        "digital surveillance", "spyware", "personal data", "privacy law",
+        "privacy bill", "privacy act", "privacy rules", "digital privacy"
     ]
 
     first_has_film = False
@@ -8779,6 +8780,22 @@ def generate_extended_topics_from_remaining_clusters(
         for candidate_headline_item in cluster_data.get("headlines", []):
             candidate_headline_string = str(candidate_headline_item).strip()
             if candidate_headline_string != representative_headline and candidate_headline_string not in cluster_headlines_to_use:
+                # Exclude academic essays, policy opinion pieces, and think-tank columns from extended topics
+                if is_academic_essay_or_opinion_noise(candidate_headline_string):
+                    continue
+                if is_roundup_or_newsletter_title(candidate_headline_string):
+                    continue
+                if check_media_censorship_vs_privacy_conflict(representative_headline, candidate_headline_string):
+                    continue
+                if check_environmental_climate_vs_commercial_oil_conflict(representative_headline, candidate_headline_string):
+                    continue
+                if check_dam_protest_vs_engineering_study_conflict(representative_headline, candidate_headline_string):
+                    continue
+                if check_diplomatic_talks_vs_oil_market_conflict(representative_headline, candidate_headline_string):
+                    continue
+                if check_domestic_inflation_vs_naval_security_conflict(representative_headline, candidate_headline_string):
+                    continue
+
                 # We verify that the fellow cluster headline is genuinely about the same story
                 # This prevents noisy headlines from loose clustering being attached to the topic
                 similarity_with_primary = compute_similarity_score_for_correlation(
@@ -8793,6 +8810,21 @@ def generate_extended_topics_from_remaining_clusters(
                 if isinstance(article_record_item, dict) and "headline" in article_record_item:
                     article_headline_string = str(article_record_item["headline"]).strip()
                     if article_headline_string != representative_headline and article_headline_string not in cluster_headlines_to_use:
+                        if is_academic_essay_or_opinion_noise(article_headline_string):
+                            continue
+                        if is_roundup_or_newsletter_title(article_headline_string):
+                            continue
+                        if check_media_censorship_vs_privacy_conflict(representative_headline, article_headline_string):
+                            continue
+                        if check_environmental_climate_vs_commercial_oil_conflict(representative_headline, article_headline_string):
+                            continue
+                        if check_dam_protest_vs_engineering_study_conflict(representative_headline, article_headline_string):
+                            continue
+                        if check_diplomatic_talks_vs_oil_market_conflict(representative_headline, article_headline_string):
+                            continue
+                        if check_domestic_inflation_vs_naval_security_conflict(representative_headline, article_headline_string):
+                            continue
+
                         similarity_with_primary = compute_similarity_score_for_correlation(
                             representative_headline,
                             article_headline_string
@@ -9013,6 +9045,9 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                         # Exclude roundups, newsletters, podcasts, and historical analysis from Tier 2 topics
                         if is_roundup_or_newsletter_title(source_title) or (canonical_src_url and ("/pod/" in canonical_src_url.lower() or "/podcast/" in canonical_src_url.lower())):
+                            continue
+                        # Exclude academic essays, policy opinion pieces, and think-tank columns from Tier 2 topics
+                        if is_academic_essay_or_opinion_noise(source_title):
                             continue
                         if source_title.endswith("?") and not primary_title_str.endswith("?"):
                             continue

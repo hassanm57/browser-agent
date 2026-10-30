@@ -9997,10 +9997,14 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
         # For the dedicated Geo TV Front Page topic, preserve all its liveblog and sub-article sources
         if topic_item.get("is_geo_frontpage_topic"):
+            geo_topic_label = str(topic_item.get("label", "")).strip()
+            geo_topic_countries = extract_country_actors_from_text(geo_topic_label)
+            geo_topic_entities = extract_entities_from_headline(geo_topic_label)
             existing_geo_sources = topic_item.get("sources", [])
             cleaned_geo_sources = []
             seen_geo_source_urls = set()
             seen_geo_titles = set()
+
             for s_entry in existing_geo_sources:
                 if isinstance(s_entry, dict) and s_entry.get("url"):
                     resolved_geo_url = resolve_canonical_article_url(str(s_entry.get("url", "")).strip())
@@ -10008,16 +10012,65 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     geo_title_lower = geo_title.lower()
                     raw_sname = s_entry.get("source_name", "Geo TV Front Page")
                     clean_sname = get_canonical_publisher_display_name(raw_sname, geo_title, resolved_geo_url)
-                    if resolved_geo_url and resolved_geo_url not in seen_geo_source_urls and geo_title_lower not in seen_geo_titles:
-                        seen_geo_source_urls.add(resolved_geo_url)
-                        seen_geo_titles.add(geo_title_lower)
-                        globally_claimed_source_urls.add(resolved_geo_url)
-                        globally_claimed_source_titles.add(geo_title_lower)
-                        cleaned_geo_sources.append({
-                            "title": geo_title,
-                            "source_name": clean_sname,
-                            "url": resolved_geo_url
-                        })
+
+                    if not resolved_geo_url or resolved_geo_url in seen_geo_source_urls or geo_title_lower in seen_geo_titles:
+                        continue
+
+                    # Always keep the primary anchor liveblog source
+                    is_anchor_liveblog = (len(cleaned_geo_sources) == 0) or ("liveblog" in resolved_geo_url.lower() and not "/latest/" in resolved_geo_url.lower())
+                    if not is_anchor_liveblog and geo_topic_label:
+                        # Exclude academic essays, newsletters, or off-topic opinion pieces
+                        if is_academic_essay_or_opinion_noise(geo_title) or is_roundup_or_newsletter_title(geo_title):
+                            continue
+
+                        # Check country actor compatibility with the main breaking headline
+                        sub_countries = extract_country_actors_from_text(geo_title)
+                        if len(geo_topic_countries) > 0 and len(sub_countries) > 0:
+                            unshared_in_geo = geo_topic_countries - sub_countries
+                            unshared_in_sub = sub_countries - geo_topic_countries
+                            if len(unshared_in_geo) > 0 and len(unshared_in_sub) > 0:
+                                continue
+
+                        # Check domain conflicts
+                        if check_military_branch_and_domain_conflict(geo_topic_label, geo_title):
+                            continue
+                        if check_domestic_inflation_vs_naval_security_conflict(geo_topic_label, geo_title):
+                            continue
+
+                        # Calculate semantic similarity
+                        sub_similarity_score = compute_similarity_score_for_correlation(geo_topic_label, geo_title)
+
+                        # Check for shared specific entities
+                        sub_entities = extract_entities_from_headline(geo_title)
+                        shared_named_entities_count = 0
+                        for city in sub_entities.get("cities", []):
+                            if city in geo_topic_entities.get("cities", []):
+                                shared_named_entities_count = shared_named_entities_count + 1
+                        for hardware in sub_entities.get("hardware_and_pacts", []):
+                            if hardware in geo_topic_entities.get("hardware_and_pacts", []):
+                                shared_named_entities_count = shared_named_entities_count + 1
+                        for proper_noun in sub_entities.get("proper_nouns", []):
+                            if proper_noun in geo_topic_entities.get("proper_nouns", []):
+                                shared_named_entities_count = shared_named_entities_count + 1
+
+                        is_relevant_sub_article = False
+                        if sub_similarity_score >= 0.40:
+                            is_relevant_sub_article = True
+                        elif shared_named_entities_count > 0 and sub_similarity_score >= 0.30:
+                            is_relevant_sub_article = True
+
+                        if not is_relevant_sub_article:
+                            continue
+
+                    seen_geo_source_urls.add(resolved_geo_url)
+                    seen_geo_titles.add(geo_title_lower)
+                    globally_claimed_source_urls.add(resolved_geo_url)
+                    globally_claimed_source_titles.add(geo_title_lower)
+                    cleaned_geo_sources.append({
+                        "title": geo_title,
+                        "source_name": clean_sname,
+                        "url": resolved_geo_url
+                    })
 
             if len(cleaned_geo_sources) > 0:
                 final_matched_sources_list = cleaned_geo_sources

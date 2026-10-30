@@ -7027,7 +7027,7 @@ def check_domestic_inflation_vs_naval_security_conflict(headline_first, headline
 
     if first_has_inflation and second_has_naval and not (first_has_naval or second_has_inflation):
         return True
-    if second_has_naval and first_has_inflation and not (first_has_inflation or second_has_naval):
+    if first_has_naval and second_has_inflation and not (first_has_inflation or second_has_naval):
         return True
 
     return False

@@ -473,6 +473,81 @@ def test_bidirectional_naval_vs_inflation_conflict():
     return True
 
 
+def test_geo_liveblog_sub_article_filtering():
+    # Verify that the Geo TV Front Page breaking topic preserves its main liveblog
+    # and relevant military updates, but filters out completely unrelated sub-articles
+    # such as Israeli domestic elections or Yemen internal skirmishes.
+    main_geo_topic = {
+        "label": "US plans 'short, intense' military campaign against Iran after midterm elections",
+        "category": "defense",
+        "is_geo_frontpage_topic": True,
+        "is_live_breaking_banner": True,
+        "tier": 1,
+        "sources": [
+            {
+                "title": "US plans 'short, intense' military campaign against Iran after midterm elections",
+                "source_name": "Geo TV Front Page",
+                "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates"
+            },
+            {
+                "title": "US military assets mobilize in Gulf ahead of planned Iran operations",
+                "source_name": "Geo TV Liveblog",
+                "url": "https://www.geo.tv/latest/688001-us-mobilizes-assets"
+            },
+            {
+                "title": "Netanyahu, Eisenkot stake rival claims to lead Israel after deadlocked vote",
+                "source_name": "Geo TV Liveblog",
+                "url": "https://www.geo.tv/latest/688002-netanyahu-eisenkot-deadlock"
+            },
+            {
+                "title": "Yemen's army accuses Houthis of disfiguring soldiers' bodies",
+                "source_name": "Geo TV Liveblog",
+                "url": "https://www.geo.tv/latest/688003-yemen-army-accuses-houthis"
+            }
+        ]
+    }
+
+    mock_metadata = {
+        "US plans 'short, intense' military campaign against Iran after midterm elections": {
+            "source_name": "Geo TV",
+            "url": "https://www.geo.tv/liveblog/israeliran-war-live-updates"
+        }
+    }
+
+    correlated_topics = trends.correlate_topics_with_sources(
+        topics_list=[main_geo_topic],
+        headline_sources_metadata_map=mock_metadata
+    )
+
+    if len(correlated_topics) == 0:
+        print("FAILED: No correlated topics returned for Geo Front Page!")
+        return False
+
+    final_sources = correlated_topics[0].get("sources", [])
+    attached_titles = [s.get("title") for s in final_sources]
+
+    # Verify that unrelated articles are NOT present
+    for title in attached_titles:
+        title_lower = title.lower()
+        if "netanyahu" in title_lower or "eisenkot" in title_lower or "disfiguring" in title_lower:
+            print(f"FAILED: Unrelated sub-article was not filtered out: {title}")
+            return False
+
+    # Verify that the main anchor source is preserved
+    has_anchor = False
+    for title in attached_titles:
+        if "military campaign against iran" in title.lower():
+            has_anchor = True
+            break
+
+    if not has_anchor:
+        print("FAILED: Main anchor headline was unexpectedly removed!")
+        return False
+
+    print("PASSED: Unrelated liveblog sub-articles successfully filtered from Geo Front Page topic.")
+    return True
+
+
 if __name__ == "__main__":
     first_test_passed = test_gwadar_versus_karak_clustering_separation()
     second_test_passed = test_country_pact_actor_conflict()
@@ -483,10 +558,12 @@ if __name__ == "__main__":
     seventh_test_passed = test_geo_position_two_duplicate_purging_and_source_consolidation()
     eighth_test_passed = test_correlate_topics_with_cluster_members_country_actors()
     ninth_test_passed = test_bidirectional_naval_vs_inflation_conflict()
+    tenth_test_passed = test_geo_liveblog_sub_article_filtering()
 
     if (first_test_passed and second_test_passed and third_test_passed and
             fourth_test_passed and fifth_test_passed and sixth_test_passed and
-            seventh_test_passed and eighth_test_passed and ninth_test_passed):
+            seventh_test_passed and eighth_test_passed and ninth_test_passed and
+            tenth_test_passed):
         print("\nALL PRECISION CLUSTERING TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

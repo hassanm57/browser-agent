@@ -446,6 +446,33 @@ def test_correlate_topics_with_cluster_members_country_actors():
     return True
 
 
+def test_bidirectional_naval_vs_inflation_conflict():
+    # Verify that naval military actions and domestic inflation/economic complaints do not cluster,
+    # regardless of which headline is passed first or second.
+    naval_security_headline = "US Navy destroyer intercepts missile attack in Red Sea and Strait of Hormuz"
+    domestic_inflation_headline = "US Congressman Suhas Subramanyam calls for end to Iran war to curb domestic inflation"
+
+    forward_conflict_result = trends.check_domestic_inflation_vs_naval_security_conflict(
+        domestic_inflation_headline,
+        naval_security_headline
+    )
+    reverse_conflict_result = trends.check_domestic_inflation_vs_naval_security_conflict(
+        naval_security_headline,
+        domestic_inflation_headline
+    )
+
+    if not forward_conflict_result:
+        print("FAILED: check_domestic_inflation_vs_naval_security_conflict failed in forward direction!")
+        return False
+
+    if not reverse_conflict_result:
+        print("FAILED: check_domestic_inflation_vs_naval_security_conflict failed in reverse direction!")
+        return False
+
+    print("PASSED: Bidirectional naval security vs domestic inflation conflict correctly detected.")
+    return True
+
+
 if __name__ == "__main__":
     first_test_passed = test_gwadar_versus_karak_clustering_separation()
     second_test_passed = test_country_pact_actor_conflict()
@@ -455,10 +482,11 @@ if __name__ == "__main__":
     sixth_test_passed = test_military_branch_and_domain_conflict()
     seventh_test_passed = test_geo_position_two_duplicate_purging_and_source_consolidation()
     eighth_test_passed = test_correlate_topics_with_cluster_members_country_actors()
+    ninth_test_passed = test_bidirectional_naval_vs_inflation_conflict()
 
     if (first_test_passed and second_test_passed and third_test_passed and
             fourth_test_passed and fifth_test_passed and sixth_test_passed and
-            seventh_test_passed and eighth_test_passed):
+            seventh_test_passed and eighth_test_passed and ninth_test_passed):
         print("\nALL PRECISION CLUSTERING TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

@@ -1513,10 +1513,10 @@ def clean_and_sanitize_raw_headline(raw_headline_text):
         flags=re.IGNORECASE
     ).strip()
 
-    # Strip trailing attribution colon tags (e.g. ': ISPR', ': ISRO Chairman', ': Report')
+    # Strip trailing attribution colon tags (e.g. ': ISPR', ': ISRO Chairman', ': Report', ', says report')
     # These spokesperson tags or news agency stamps prevent exact matching across outlets reporting the same story
     cleaned_headline_string = re.sub(
-        r'\s*:\s*(?:ISPR|ISRO\s*Chairman(?:\s+[A-Za-z\s]+)?|Report|reports?|Exclusive|Live\s*Updates?)\s*$',
+        r'\s*[:\,]\s*(?:ISPR|ISRO\s*Chairman(?:\s+[A-Za-z\s]+)?|Reports?|says\s+reports?|says\s+state\s+media|state\s+media(?:\s+says)?|Exclusive|Live\s*Updates?)\s*$',
         '',
         cleaned_headline_string,
         flags=re.IGNORECASE
@@ -5995,6 +5995,7 @@ def clean_headline_text_for_similarity(raw_headline_text):
     cleaned_text = re.sub(r'^on\s+(?=[A-Z0-9])', '', cleaned_text)
     cleaned_text = re.sub(r'\?(Video|Photos?|Audio|Updated|Reports?|Watch)\b', '?', cleaned_text, flags=re.IGNORECASE)
     cleaned_text = re.sub(r'\s*[-–—|/]?\s*\b(Video|Photos?|Audio|Live\s+Updates?|Updated|Reports?|Watch|Analysis|Factbox)\b\s*$', '', cleaned_text, flags=re.IGNORECASE)
+    cleaned_text = re.sub(r'\s*[:\,]\s*(?:says\s+reports?|says\s+state\s+media|state\s+media(?:\s+says)?|reports?)\s*$', '', cleaned_text, flags=re.IGNORECASE)
 
     # Strip trailing publisher branding suffixes so different articles from the same outlet do not cluster based on brand names
     cleaned_text = re.sub(

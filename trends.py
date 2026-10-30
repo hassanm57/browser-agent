@@ -7287,6 +7287,18 @@ def group_headlines_into_story_clusters(
 
             base_sem_sim = float(semantic_similarity_matrix[first_idx, second_idx])
 
+            # Performance short-circuit: If base semantic similarity is below 0.25,
+            # this pair is far below the complete-linkage clustering threshold (0.48/0.50).
+            # Entity boosts only apply when base similarity is >= 0.40, so this pair can never cluster.
+            # Skipping expensive regex conflict checks for distant pairs avoids hundreds of thousands of redundant regex calls.
+            if base_sem_sim < 0.25:
+                calc_dist = 1.0 - base_sem_sim
+                hybrid_distance_matrix[first_idx, second_idx] = calc_dist
+                hybrid_distance_matrix[second_idx, first_idx] = calc_dist
+                hybrid_similarity_matrix[first_idx, second_idx] = base_sem_sim
+                hybrid_similarity_matrix[second_idx, first_idx] = base_sem_sim
+                continue
+
             # 4a. Hard Locality Conflict (e.g. Quetta vs Karachi -> distance 1.0)
             if check_location_conflict(ent_first, ent_second):
                 hybrid_distance_matrix[first_idx, second_idx] = 1.0

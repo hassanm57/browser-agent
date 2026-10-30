@@ -548,6 +548,75 @@ def test_geo_liveblog_sub_article_filtering():
     return True
 
 
+def test_tier_2_cross_cluster_candidate_matching():
+    # Verify that a Tier 2 topic with a single source is able to find and attach
+    # high-similarity matching articles from other outlets when they cover the exact same event.
+    sample_tier_2_topic = {
+        "label": "Saudi’s Risky Houthi Gamble: Tehran Talks, Pakistani General, And A $1 Billion Houthi Package",
+        "tier": 2,
+        "source_headline": "Saudi’s Risky Houthi Gamble: Tehran Talks, Pakistani General, And A $1 Billion Houthi Package",
+        "sources": [
+            {
+                "title": "Saudi’s Risky Houthi Gamble: Tehran Talks, Pakistani General, And A $1 Billion Houthi Package",
+                "source_name": "The Diplomat",
+                "url": "https://thediplomat.com/2026/10/saudi-houthi-gamble"
+            }
+        ]
+    }
+
+    mock_metadata = {
+        "Saudi’s Risky Houthi Gamble: Tehran Talks, Pakistani General, And A $1 Billion Houthi Package": {
+            "source_name": "The Diplomat",
+            "url": "https://thediplomat.com/2026/10/saudi-houthi-gamble"
+        },
+        "Saudi Arabia offered Houthis $1 billion in Iran-mediated ceasefire proposal: Report | World News": {
+            "source_name": "Hindustan Times",
+            "url": "https://hindustantimes.com/world-news/saudi-houthis-1-billion"
+        },
+        "Unrelated Story: Japan unveils new high-speed bullet train line": {
+            "source_name": "Japan Times",
+            "url": "https://japantimes.co.jp/train"
+        }
+    }
+
+    correlated_topics = trends.correlate_topics_with_sources(
+        topics_list=[sample_tier_2_topic],
+        headline_sources_metadata_map=mock_metadata
+    )
+
+    if len(correlated_topics) == 0:
+        print("FAILED: No correlated topics returned for Tier 2 candidate matching!")
+        return False
+
+    sources = correlated_topics[0].get("sources", [])
+    attached_titles = [s.get("title") for s in sources]
+
+    # Verify that the high-similarity Hindustan Times sister article was attached
+    has_ht_article = False
+    for title in attached_titles:
+        if "1 billion in iran-mediated ceasefire proposal" in title.lower():
+            has_ht_article = True
+            break
+
+    if not has_ht_article:
+        print("FAILED: Hindustan Times sister article was not attached to Tier 2 topic!")
+        return False
+
+    # Verify that the unrelated Japan story was NOT attached
+    has_japan_article = False
+    for title in attached_titles:
+        if "bullet train" in title.lower():
+            has_japan_article = True
+            break
+
+    if has_japan_article:
+        print("FAILED: Unrelated Japan story was wrongfully attached to Saudi-Houthi topic!")
+        return False
+
+    print("PASSED: Verified cross-cluster candidate matching successfully attached sister article to Tier 2 topic.")
+    return True
+
+
 if __name__ == "__main__":
     first_test_passed = test_gwadar_versus_karak_clustering_separation()
     second_test_passed = test_country_pact_actor_conflict()
@@ -559,11 +628,12 @@ if __name__ == "__main__":
     eighth_test_passed = test_correlate_topics_with_cluster_members_country_actors()
     ninth_test_passed = test_bidirectional_naval_vs_inflation_conflict()
     tenth_test_passed = test_geo_liveblog_sub_article_filtering()
+    eleventh_test_passed = test_tier_2_cross_cluster_candidate_matching()
 
     if (first_test_passed and second_test_passed and third_test_passed and
             fourth_test_passed and fifth_test_passed and sixth_test_passed and
             seventh_test_passed and eighth_test_passed and ninth_test_passed and
-            tenth_test_passed):
+            tenth_test_passed and eleventh_test_passed):
         print("\nALL PRECISION CLUSTERING TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

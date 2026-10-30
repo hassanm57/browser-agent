@@ -10150,8 +10150,8 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     if not resolved_geo_url or resolved_geo_url in seen_geo_source_urls or geo_title_lower in seen_geo_titles:
                         continue
 
-                    # Always keep the primary anchor liveblog source
-                    is_anchor_liveblog = (len(cleaned_geo_sources) == 0) or ("liveblog" in resolved_geo_url.lower() and not "/latest/" in resolved_geo_url.lower())
+                    # Always keep the primary anchor liveblog source (first entry)
+                    is_anchor_liveblog = (len(cleaned_geo_sources) == 0)
                     if not is_anchor_liveblog and geo_topic_label:
                         # Exclude academic essays, newsletters, or off-topic opinion pieces
                         if is_academic_essay_or_opinion_noise(geo_title) or is_roundup_or_newsletter_title(geo_title):

@@ -8203,13 +8203,17 @@ def deduplicate_synthesized_topics_using_cosine_similarity(topics_list, similari
                             geo_terms.append(clean_cand)
                             geo_terms_lower.append(clean_cand.lower())
 
-                    # Merge sources from primary into Geo TV topic
+                    # Merge sources from primary into Geo TV topic only if genuinely relevant
                     geo_sources = duplicate_topic.get("sources", [])
                     existing_geo_urls = [s.get("url") for s in geo_sources if isinstance(s, dict)]
+                    geo_label_text = str(duplicate_topic.get("label", ""))
                     for src in primary_topic.get("sources", []):
                         if isinstance(src, dict) and src.get("url") not in existing_geo_urls:
-                            geo_sources.append(src)
-                            existing_geo_urls.append(src.get("url"))
+                            source_headline_text = str(src.get("title", ""))
+                            source_similarity_to_geo = compute_similarity_score_for_correlation(geo_label_text, source_headline_text)
+                            if source_similarity_to_geo >= 0.45:
+                                geo_sources.append(src)
+                                existing_geo_urls.append(src.get("url"))
 
                     duplicate_indices_set.add(outer_idx)
                     break

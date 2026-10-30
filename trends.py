@@ -9923,11 +9923,11 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                             "url": cluster_url
                         })
 
-            # If after cluster expansion there is room for more sources, inspect other top matching candidates
-            # Limit candidate expansion to 8 sources maximum
-            if len(final_matched_sources_list) < 8:
+            # If after cluster expansion there is room for more sources, inspect other top matching candidates.
+            # Allow up to 15 sources if candidates are genuine matches, preventing multi-outlet coverage from being truncated.
+            if len(final_matched_sources_list) < 15:
                 for additional_candidate in scored_candidates_list[1:]:
-                    if len(final_matched_sources_list) >= 8:
+                    if len(final_matched_sources_list) >= 15:
                         break
 
                     candidate_title_string = str(additional_candidate["title"]).strip()

@@ -7252,38 +7252,36 @@ def group_headlines_into_story_clusters(
     hybrid_distance_matrix = np.zeros((total_headline_count, total_headline_count), dtype=np.float64)
     hybrid_similarity_matrix = np.zeros((total_headline_count, total_headline_count), dtype=np.float64)
 
-    # Pre-compute historical and roundup flags once per headline to avoid 1.4 million redundant regex calls
+    # Pre-compute historical, roundup, and specific named entity sets once per headline
+    # to avoid hundreds of thousands of redundant regex calls and set allocations inside the loop
     headline_is_historical_list = []
     headline_is_roundup_list = []
-    for clean_headline_item in all_headlines_flat_list:
+    headline_specific_entities_list = []
+    for clean_headline_pos in range(total_headline_count):
+        clean_headline_item = all_headlines_flat_list[clean_headline_pos]
         headline_is_historical_list.append(is_historical_or_archival_analysis(clean_headline_item))
         headline_is_roundup_list.append(is_roundup_or_newsletter_title(clean_headline_item))
+
+        ent_rec = headline_entity_records_list[clean_headline_pos]
+        spec_set = set()
+        spec_set.update(ent_rec["cities"])
+        spec_set.update(ent_rec["organizations"])
+        spec_set.update(ent_rec["persons"])
+        spec_set.update(ent_rec["hardware_and_pacts"])
+        spec_set.update(ent_rec["proper_nouns"])
+        headline_specific_entities_list.append(spec_set)
 
     for first_idx in range(total_headline_count):
         ent_first = headline_entity_records_list[first_idx]
         first_is_historical = headline_is_historical_list[first_idx]
         first_is_roundup = headline_is_roundup_list[first_idx]
-        # Specific named entities exclude broad country names so generic countries do not inflate similarity
-        spec_first = set()
-        spec_first.update(ent_first["cities"])
-        spec_first.update(ent_first["organizations"])
-        spec_first.update(ent_first["persons"])
-        spec_first.update(ent_first["hardware_and_pacts"])
-        spec_first.update(ent_first["proper_nouns"])
+        spec_first = headline_specific_entities_list[first_idx]
 
         for second_idx in range(first_idx, total_headline_count):
             if first_idx == second_idx:
                 hybrid_distance_matrix[first_idx, second_idx] = 0.0
                 hybrid_similarity_matrix[first_idx, second_idx] = 1.0
                 continue
-
-            ent_second = headline_entity_records_list[second_idx]
-            spec_second = set()
-            spec_second.update(ent_second["cities"])
-            spec_second.update(ent_second["organizations"])
-            spec_second.update(ent_second["persons"])
-            spec_second.update(ent_second["hardware_and_pacts"])
-            spec_second.update(ent_second["proper_nouns"])
 
             base_sem_sim = float(semantic_similarity_matrix[first_idx, second_idx])
 
@@ -7298,6 +7296,9 @@ def group_headlines_into_story_clusters(
                 hybrid_similarity_matrix[first_idx, second_idx] = base_sem_sim
                 hybrid_similarity_matrix[second_idx, first_idx] = base_sem_sim
                 continue
+
+            ent_second = headline_entity_records_list[second_idx]
+            spec_second = headline_specific_entities_list[second_idx]
 
             # 4a. Hard Locality Conflict (e.g. Quetta vs Karachi -> distance 1.0)
             if check_location_conflict(ent_first, ent_second):

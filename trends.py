@@ -9247,8 +9247,115 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         "first_seen_at": member_metadata.get("first_seen_at", "")
                     })
 
-            # Strictly avoid cross-cluster padding: Tier 2 topics contain ONLY authentic articles
-            # belonging to their own story cluster. No headlines are grabbed from other clusters.
+            # If the Tier 2 topic has room for additional sources (fewer than 5),
+            # check unassigned candidate headlines from metadata map that strictly match
+            # the primary headline with high similarity (>= 0.58) and compatible entities.
+            if len(cleaned_tier_2_sources_list) < 5 and headline_sources_metadata_map is not None:
+                for candidate_headline_text, cand_meta in headline_sources_metadata_map.items():
+                    if len(cleaned_tier_2_sources_list) >= 5:
+                        break
+
+                    clean_cand_hl = str(candidate_headline_text).strip()
+                    clean_cand_hl_lower = clean_cand_hl.lower()
+
+                    # Skip if already claimed
+                    if clean_cand_hl_lower in seen_tier_2_titles_set or clean_cand_hl_lower in globally_claimed_source_titles:
+                        continue
+
+                    raw_cand_url = str(cand_meta.get("url", "")).strip()
+                    canonical_cand_url = resolve_canonical_article_url(raw_cand_url)
+                    if canonical_cand_url and (canonical_cand_url in seen_tier_2_urls_set or canonical_cand_url in globally_claimed_source_urls):
+                        continue
+
+                    # Ensure candidate does not belong to another topic label
+                    norm_cand_text = clean_headline_text_for_similarity(clean_cand_hl)
+                    current_topic_label_norm = clean_headline_text_for_similarity(str(topic_item.get("label", "")))
+                    current_topic_prim_norm = clean_headline_text_for_similarity(primary_tier_2_headline)
+                    if norm_cand_text in all_other_topic_labels_normalized_set and norm_cand_text != current_topic_prim_norm and norm_cand_text != current_topic_label_norm:
+                        continue
+
+                    # Exclude multi-story roundups, podcasts, academic essays, and historical retrospectives
+                    if is_roundup_or_newsletter_title(clean_cand_hl) or ("/pod/" in raw_cand_url.lower() or "/podcast/" in raw_cand_url.lower()):
+                        continue
+                    if is_academic_essay_or_opinion_noise(clean_cand_hl):
+                        continue
+                    if clean_cand_hl.endswith("?") and not primary_tier_2_headline.endswith("?"):
+                        continue
+                    if is_historical_or_archival_analysis(clean_cand_hl) and not is_historical_or_archival_analysis(primary_tier_2_headline):
+                        continue
+
+                    # Conflict guardrails
+                    if check_military_branch_and_domain_conflict(primary_tier_2_headline, clean_cand_hl):
+                        continue
+                    if check_media_censorship_vs_privacy_conflict(primary_tier_2_headline, clean_cand_hl):
+                        continue
+                    if check_environmental_climate_vs_commercial_oil_conflict(primary_tier_2_headline, clean_cand_hl):
+                        continue
+                    if check_dam_protest_vs_engineering_study_conflict(primary_tier_2_headline, clean_cand_hl):
+                        continue
+                    if check_diplomatic_talks_vs_oil_market_conflict(primary_tier_2_headline, clean_cand_hl):
+                        continue
+                    if check_domestic_inflation_vs_naval_security_conflict(primary_tier_2_headline, clean_cand_hl):
+                        continue
+
+                    # Hardware, space mission, and pact compatibility
+                    prim_hw_set = extract_entities_from_headline(primary_tier_2_headline)["hardware_and_pacts"]
+                    cand_hw_set = extract_entities_from_headline(clean_cand_hl)["hardware_and_pacts"]
+                    if len(prim_hw_set) > 0 and len(cand_hw_set) > 0:
+                        if len(prim_hw_set.intersection(cand_hw_set)) == 0:
+                            continue
+
+                    # Country actor compatibility
+                    prim_nations = extract_country_actors_from_text(primary_tier_2_headline)
+                    cand_nations = extract_country_actors_from_text(clean_cand_hl)
+                    unshared_in_prim = prim_nations - cand_nations
+                    unshared_in_cand = cand_nations - prim_nations
+                    filtered_unshared_in_cand = set()
+                    for unshared_nation in unshared_in_cand:
+                        if not check_is_country_casualty_or_detainee(clean_cand_hl, unshared_nation):
+                            filtered_unshared_in_cand.add(unshared_nation)
+
+                    if len(unshared_in_prim) > 0 and len(filtered_unshared_in_cand) > 0:
+                        continue
+                    if len(prim_nations) >= 2 and len(cand_nations) < 2 and len(unshared_in_prim) > 0:
+                        continue
+                    if len(cand_nations) >= 2 and len(prim_nations) < 2 and len(filtered_unshared_in_cand) > 0:
+                        continue
+
+                    # Locality compatibility
+                    prim_locs = extract_specific_localities_from_text(primary_tier_2_headline)
+                    cand_locs = extract_specific_localities_from_text(clean_cand_hl)
+                    if len(prim_locs) > 0 and len(cand_locs) > 0:
+                        if len(prim_locs.intersection(cand_locs)) == 0:
+                            continue
+
+                    # High semantic similarity requirement across story cluster boundaries
+                    sim_score_with_primary = compute_similarity_score_for_correlation(
+                        primary_tier_2_headline,
+                        clean_cand_hl
+                    )
+                    if sim_score_with_primary < 0.58:
+                        continue
+
+                    cand_pub_name = get_canonical_publisher_display_name(
+                        cand_meta.get("source_name", "News Wire"),
+                        clean_cand_hl,
+                        canonical_cand_url
+                    )
+
+                    if canonical_cand_url:
+                        seen_tier_2_urls_set.add(canonical_cand_url)
+                        globally_claimed_source_urls.add(canonical_cand_url)
+                    seen_tier_2_titles_set.add(clean_cand_hl_lower)
+                    globally_claimed_source_titles.add(clean_cand_hl_lower)
+
+                    cleaned_tier_2_sources_list.append({
+                        "title": clean_cand_hl,
+                        "source_name": cand_pub_name,
+                        "url": canonical_cand_url,
+                        "is_fresh": bool(cand_meta.get("is_new", False)),
+                        "first_seen_at": cand_meta.get("first_seen_at", "")
+                    })
 
             if len(cleaned_tier_2_sources_list) > 0:
                 topic_item["sources"] = cleaned_tier_2_sources_list

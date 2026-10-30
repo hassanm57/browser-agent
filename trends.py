@@ -9268,12 +9268,18 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
             # check unassigned candidate headlines from metadata map that strictly match
             # the primary headline with high similarity (>= 0.58) and compatible entities.
             if len(cleaned_tier_2_sources_list) < 5 and headline_sources_metadata_map is not None:
+                primary_tier_2_words_set = set(w for w in primary_tier_2_headline.lower().split() if len(w) >= 3 and not is_generic_fluff_term(w))
                 for candidate_headline_text, cand_meta in headline_sources_metadata_map.items():
                     if len(cleaned_tier_2_sources_list) >= 5:
                         break
 
                     clean_cand_hl = str(candidate_headline_text).strip()
                     clean_cand_hl_lower = clean_cand_hl.lower()
+
+                    # Performance & precision gate: Candidates must share at least 2 substantive words
+                    cand_words_set = set(w for w in clean_cand_hl_lower.split() if len(w) >= 3 and not is_generic_fluff_term(w))
+                    if len(primary_tier_2_words_set.intersection(cand_words_set)) < 2:
+                        continue
 
                     # Skip if already claimed
                     if clean_cand_hl_lower in seen_tier_2_titles_set or clean_cand_hl_lower in globally_claimed_source_titles:

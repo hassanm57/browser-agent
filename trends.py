@@ -8943,6 +8943,10 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                         cluster_headlines_to_index.append(article_entry["headline"])
             for member_headline in cluster_headlines_to_index:
                 headline_to_story_cluster_map[member_headline] = cluster_record
+                headline_to_story_cluster_map[str(member_headline).strip()] = cluster_record
+                normalized_member_headline = clean_headline_text_for_similarity(str(member_headline))
+                if len(normalized_member_headline) > 0:
+                    headline_to_story_cluster_map[normalized_member_headline] = cluster_record
 
     # Pre-resolve Google News URLs in parallel so all subsequent lookups are instantaneous cache hits
     if headline_sources_metadata_map is not None:
@@ -9904,6 +9908,14 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                 primary_localities_set = extract_specific_localities_from_text(primary_title)
                 effective_topic_localities_set.update(primary_localities_set)
                 primary_cluster = headline_to_story_cluster_map.get(primary_title, None)
+                if primary_cluster is None:
+                    primary_cluster = headline_to_story_cluster_map.get(primary_title.strip(), None)
+                if primary_cluster is None:
+                    primary_cluster = headline_to_story_cluster_map.get(clean_headline_text_for_similarity(primary_title), None)
+                if primary_cluster is None:
+                    primary_cluster = headline_to_story_cluster_map.get(topic_label_string, None)
+                if primary_cluster is None:
+                    primary_cluster = headline_to_story_cluster_map.get(clean_headline_text_for_similarity(topic_label_string), None)
             else:
                 primary_cluster = None
             if primary_cluster is not None:

@@ -722,6 +722,54 @@ def test_asymmetric_country_actor_sister_article_attachment():
     return True
 
 
+def test_apostrophe_and_contraction_preservation_in_queries():
+    # Verify that contractions and apostrophes are cleanly preserved and never split into separate fluff words
+    headline_with_curly_quotes = (
+        "‘We’re technology-savvy’: DG ISPR says Pakistan ahead of India, "
+        "Afghan Taliban in operational readiness"
+    )
+    terms_list = [
+        "dg ispr pakistan technology-savvy ahead india",
+        "dg ispr pakistan india afghan taliban",
+        "dg ispr pakistan taliban operational readiness"
+    ]
+    extracted_query = trends.extract_high_action_words_for_query(
+        label_text_string=headline_with_curly_quotes,
+        terms_list=terms_list
+    )
+
+    if "We re" in extracted_query:
+        print(f"FAILED: Contraction was improperly split into 'We re': {extracted_query!r}")
+        return False
+
+    if "We're" not in extracted_query:
+        print(f"FAILED: 'We\\'re' was not preserved in query: {extracted_query!r}")
+        return False
+
+    # Verify possessives like Pakistan's or Israel's
+    possessive_headline = "Pakistan's air force intercepts hostile surveillance drone"
+    possessive_query = trends.extract_high_action_words_for_query(possessive_headline)
+    if "Pakistan's" not in possessive_query:
+        print(f"FAILED: Possessive 'Pakistan\\'s' was lost: {possessive_query!r}")
+        return False
+
+    # Verify repair helper
+    test_repair_cases = [
+        ("We re technology-savvy DG ISPR", "We're technology-savvy DG ISPR"),
+        ("don t launch missile", "don't launch missile"),
+        ("it s operational", "it's operational"),
+        ("Pakistan ' s defense", "Pakistan's defense")
+    ]
+    for broken_input, expected_repair in test_repair_cases:
+        actual_repair = trends.repair_split_contractions_and_apostrophes(broken_input)
+        if actual_repair != expected_repair:
+            print(f"FAILED: repair_split_contractions_and_apostrophes({broken_input!r}) -> {actual_repair!r}, expected {expected_repair!r}")
+            return False
+
+    print("PASSED: English contractions and apostrophes are cleanly preserved in search queries.")
+    return True
+
+
 if __name__ == "__main__":
     first_test_passed = test_gwadar_versus_karak_clustering_separation()
     second_test_passed = test_country_pact_actor_conflict()
@@ -736,12 +784,13 @@ if __name__ == "__main__":
     eleventh_test_passed = test_tier_2_cross_cluster_candidate_matching()
     twelfth_test_passed = test_institutional_defense_apparatus_country_extraction()
     thirteenth_test_passed = test_asymmetric_country_actor_sister_article_attachment()
+    fourteenth_test_passed = test_apostrophe_and_contraction_preservation_in_queries()
 
     if (first_test_passed and second_test_passed and third_test_passed and
             fourth_test_passed and fifth_test_passed and sixth_test_passed and
             seventh_test_passed and eighth_test_passed and ninth_test_passed and
             tenth_test_passed and eleventh_test_passed and twelfth_test_passed and
-            thirteenth_test_passed):
+            thirteenth_test_passed and fourteenth_test_passed):
         print("\nALL PRECISION CLUSTERING TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

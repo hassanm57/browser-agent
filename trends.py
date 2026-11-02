@@ -9064,10 +9064,35 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                         if len(unshared_in_prim) > 0 and len(filtered_unshared_in_cand) > 0:
                             continue
+
+                        # If primary headline mentions multiple countries but candidate mentions fewer, allow matching
+                        # only if candidate introduces zero conflicting nations AND has high semantic similarity
+                        # or shares specific named entities (prevents dropping legitimate sister articles).
                         if len(prim_countries) >= 2 and len(cand_countries) < 2 and len(unshared_in_prim) > 0:
-                            continue
+                            prim_entities = extract_entities_from_headline(primary_title_str)
+                            cand_entities = extract_entities_from_headline(source_title)
+                            shared_specific_entities = prim_entities["hardware_and_pacts"].intersection(cand_entities["hardware_and_pacts"])
+                            shared_specific_entities.update(prim_entities["proper_nouns"].intersection(cand_entities["proper_nouns"]))
+
+                            cand_sim_score = compute_similarity_score_for_correlation(primary_title_str, source_title)
+                            has_high_semantic_match = (cand_sim_score >= 0.58 and len(filtered_unshared_in_cand) == 0)
+                            has_specific_entity_match = (len(shared_specific_entities) > 0 and len(filtered_unshared_in_cand) == 0)
+
+                            if not has_high_semantic_match and not has_specific_entity_match:
+                                continue
+
                         if len(cand_countries) >= 2 and len(prim_countries) < 2 and len(filtered_unshared_in_cand) > 0:
-                            continue
+                            prim_entities = extract_entities_from_headline(primary_title_str)
+                            cand_entities = extract_entities_from_headline(source_title)
+                            shared_specific_entities = prim_entities["hardware_and_pacts"].intersection(cand_entities["hardware_and_pacts"])
+                            shared_specific_entities.update(prim_entities["proper_nouns"].intersection(cand_entities["proper_nouns"]))
+
+                            cand_sim_score = compute_similarity_score_for_correlation(primary_title_str, source_title)
+                            has_high_semantic_match = (cand_sim_score >= 0.58 and len(unshared_in_prim) == 0)
+                            has_specific_entity_match = (len(shared_specific_entities) > 0 and len(unshared_in_prim) == 0)
+
+                            if not has_high_semantic_match and not has_specific_entity_match:
+                                continue
 
                         # Exclude roundups, newsletters, podcasts, and historical analysis from Tier 2 topics
                         if is_roundup_or_newsletter_title(source_title) or (canonical_src_url and ("/pod/" in canonical_src_url.lower() or "/podcast/" in canonical_src_url.lower())):

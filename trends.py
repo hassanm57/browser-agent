@@ -9262,10 +9262,33 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                     if len(unshared_in_primary) > 0 and len(filtered_unshared_in_member) > 0:
                         continue
+
+                    # If primary headline mentions multiple countries but cluster member mentions fewer, allow matching
+                    # only if member introduces zero conflicting nations AND has high semantic similarity
+                    # or shares specific named entities (prevents dropping legitimate sister articles).
                     if len(primary_countries) >= 2 and len(member_countries) < 2 and len(unshared_in_primary) > 0:
-                        continue
+                        prim_entities = extract_entities_from_headline(primary_tier_2_headline)
+                        member_entities = extract_entities_from_headline(clean_member_headline_text)
+                        shared_specific_entities = prim_entities["hardware_and_pacts"].intersection(member_entities["hardware_and_pacts"])
+                        shared_specific_entities.update(prim_entities["proper_nouns"].intersection(member_entities["proper_nouns"]))
+
+                        has_high_semantic_match = (similarity_with_primary_tier_2 >= 0.58 and len(filtered_unshared_in_member) == 0)
+                        has_specific_entity_match = (len(shared_specific_entities) > 0 and len(filtered_unshared_in_member) == 0)
+
+                        if not has_high_semantic_match and not has_specific_entity_match:
+                            continue
+
                     if len(member_countries) >= 2 and len(primary_countries) < 2 and len(filtered_unshared_in_member) > 0:
-                        continue
+                        prim_entities = extract_entities_from_headline(primary_tier_2_headline)
+                        member_entities = extract_entities_from_headline(clean_member_headline_text)
+                        shared_specific_entities = prim_entities["hardware_and_pacts"].intersection(member_entities["hardware_and_pacts"])
+                        shared_specific_entities.update(prim_entities["proper_nouns"].intersection(member_entities["proper_nouns"]))
+
+                        has_high_semantic_match = (similarity_with_primary_tier_2 >= 0.58 and len(unshared_in_primary) == 0)
+                        has_specific_entity_match = (len(shared_specific_entities) > 0 and len(unshared_in_primary) == 0)
+
+                        if not has_high_semantic_match and not has_specific_entity_match:
+                            continue
 
                     # Verify locality compatibility between primary headline and candidate member
                     primary_localities = extract_specific_localities_from_text(primary_tier_2_headline)
@@ -9377,10 +9400,35 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                     if len(unshared_in_prim) > 0 and len(filtered_unshared_in_cand) > 0:
                         continue
+
+                    # If primary headline mentions multiple countries but candidate mentions fewer, allow matching
+                    # only if candidate introduces zero conflicting nations AND has high semantic similarity
+                    # or shares specific named entities (prevents dropping legitimate sister articles).
                     if len(prim_nations) >= 2 and len(cand_nations) < 2 and len(unshared_in_prim) > 0:
-                        continue
+                        prim_entities = extract_entities_from_headline(primary_tier_2_headline)
+                        cand_entities = extract_entities_from_headline(clean_cand_hl)
+                        shared_specific_entities = prim_entities["hardware_and_pacts"].intersection(cand_entities["hardware_and_pacts"])
+                        shared_specific_entities.update(prim_entities["proper_nouns"].intersection(cand_entities["proper_nouns"]))
+
+                        cross_sim = compute_similarity_score_for_correlation(primary_tier_2_headline, clean_cand_hl)
+                        has_high_semantic_match = (cross_sim >= 0.58 and len(filtered_unshared_in_cand) == 0)
+                        has_specific_entity_match = (len(shared_specific_entities) > 0 and len(filtered_unshared_in_cand) == 0)
+
+                        if not has_high_semantic_match and not has_specific_entity_match:
+                            continue
+
                     if len(cand_nations) >= 2 and len(prim_nations) < 2 and len(filtered_unshared_in_cand) > 0:
-                        continue
+                        prim_entities = extract_entities_from_headline(primary_tier_2_headline)
+                        cand_entities = extract_entities_from_headline(clean_cand_hl)
+                        shared_specific_entities = prim_entities["hardware_and_pacts"].intersection(cand_entities["hardware_and_pacts"])
+                        shared_specific_entities.update(prim_entities["proper_nouns"].intersection(cand_entities["proper_nouns"]))
+
+                        cross_sim = compute_similarity_score_for_correlation(primary_tier_2_headline, clean_cand_hl)
+                        has_high_semantic_match = (cross_sim >= 0.58 and len(unshared_in_prim) == 0)
+                        has_specific_entity_match = (len(shared_specific_entities) > 0 and len(unshared_in_prim) == 0)
+
+                        if not has_high_semantic_match and not has_specific_entity_match:
+                            continue
 
                     # Locality compatibility
                     prim_locs = extract_specific_localities_from_text(primary_tier_2_headline)

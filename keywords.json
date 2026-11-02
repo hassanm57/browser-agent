@@ -108,6 +108,13 @@
           "first_seen_at": "2026-10-28T11:29:07.285610"
         },
         {
+          "title": "Netanyahu, Eisenkot stake rival claims to lead Israel after deadlocked vote",
+          "source_name": "Business Recorder",
+          "url": "https://www.brecorder.com/news/40446295/netanyahu-eisenkot-stake-rival-claims-to-lead-israel-after-deadlocked-vote",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        },
+        {
           "title": "Netanyahu and Eisenkot stake rival claims to lead Israel following deadlocked election",
           "source_name": "Daily Times",
           "url": "https://dailytimes.com.pk/1573367/netanyahu-and-eisenkot-stake-rival-claims-to-lead-israel-following-deadlocked-election/",
@@ -195,13 +202,6 @@
           "title": "Israelis head to polls to decide Netanyahu's fate",
           "source_name": "Geo TV",
           "url": "https://www.geo.tv/latest/688481-israelis-head-to-polls-to-decide-netanyahus-fate",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        },
-        {
-          "title": "Netanyahu's Bloc Ahead Of Opposition, But Falls Short Of Majority: Exit Polls",
-          "source_name": "NDTV World",
-          "url": "https://www.ndtv.com/world-news/no-clear-winner-in-israel-with-netanyahu-fighting-for-a-tie-exit-polls-show-12245942#publisher=newsstand",
           "is_fresh": true,
           "first_seen_at": "2026-10-28T10:21:00.191625"
         }
@@ -470,7 +470,7 @@
         "pentagon us $47 billion according",
         "pentagon us according estimate"
       ],
-      "fresh_sources_count": 4,
+      "fresh_sources_count": 7,
       "is_fresh": true,
       "tier": 1,
       "sources": [
@@ -489,9 +489,23 @@
           "first_seen_at": "2026-10-28T10:21:00.191625"
         },
         {
-          "title": "US Cost Of Iran War Rises Over $47 Billion, 25% More Than Estimated",
-          "source_name": "NDTV World",
-          "url": "https://www.ndtv.com/world-news/us-cost-of-iran-war-rises-over-47-billion-25-more-than-estimated-pentagon-defence-department-12246112#publisher=newsstand",
+          "title": "Iran war bill tops $47 billion as Pentagon estimates billions in weapons losses",
+          "source_name": "Geo TV",
+          "url": "https://www.geo.tv/category/world",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        },
+        {
+          "title": "Iran war bill tops $47 billion as Pentagon estimates billions in weapons losses Updated 5 hours ago",
+          "source_name": "Geo TV",
+          "url": "https://www.geo.tv/latest/688605-iran-war-bill-tops-47-billion-as-pentagon-estimates-billions-in-weapons-losses",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T11:29:07.285610"
+        },
+        {
+          "title": "Pentagon estimates Iran war bill exceeds $47 billion amid heavy weapon losses",
+          "source_name": "Daily Times",
+          "url": "https://dailytimes.com.pk/1573288/pentagon-estimates-iran-war-bill-exceeds-47-billion-amid-heavy-weapon-losses/",
           "is_fresh": true,
           "first_seen_at": "2026-10-28T10:21:00.191625"
         },
@@ -499,6 +513,13 @@
           "title": "US military's Iran war costs exceed $47 billion, up over 25% since July",
           "source_name": "Profit by Pakistan Today",
           "url": "https://profit.pakistantoday.com.pk/2026/10/28/us-militarys-iran-war-costs-exceed-dollar47-billion-up-over-25percent-since-july",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        },
+        {
+          "title": "US Cost Of Iran War Rises Over $47 Billion, 25% More Than Estimated",
+          "source_name": "NDTV World",
+          "url": "https://www.ndtv.com/world-news/us-cost-of-iran-war-rises-over-47-billion-25-more-than-estimated-pentagon-defence-department-12246112#publisher=newsstand",
           "is_fresh": true,
           "first_seen_at": "2026-10-28T10:21:00.191625"
         }
@@ -1153,13 +1174,20 @@
           "url": "",
           "is_fresh": false,
           "first_seen_at": ""
+        },
+        {
+          "title": "Lula limits Trump\u2019s Latin American ambition",
+          "source_name": "Lowy Institute",
+          "url": "https://www.lowyinstitute.org/the-interpreter/lula-limits-trump-s-latin-american-ambition",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
         }
       ],
       "source_headline": "Brazil's Lula wins historic 4th term, rebuffing right-wing wave and Trump's regional agenda",
       "source_name": "Geo TV",
       "source_url": "https://www.geo.tv/latest/688290-brazils-lula-wins-historic-fourth-term-rebuffing-right-wing-wave-and-trumps-agenda",
       "is_fresh": true,
-      "fresh_sources_count": 4
+      "fresh_sources_count": 5
     },
     {
       "label": "Arunachal's Gen Z is protesting against India\u2019s mega dam to counter China",
@@ -1203,13 +1231,77 @@
           "url": "",
           "is_fresh": false,
           "first_seen_at": ""
+        },
+        {
+          "title": "Siang dam project: Planned to \u2018counter China\u2019, why it is being opposed in Arunachal",
+          "source_name": "The Indian Express",
+          "url": "https://indianexpress.com/article/explained/siang-dam-project-china-opposed-arunachal-10938952/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
         }
       ],
       "source_headline": "Why Arunachal's Gen Z is protesting against India\u2019s mega dam to counter China",
       "source_name": "Firstpost",
       "source_url": "https://www.firstpost.com/explainers/why-arunachals-gen-z-is-protesting-against-indias-mega-dam-to-counter-china-14055587.html",
       "is_fresh": true,
-      "fresh_sources_count": 3
+      "fresh_sources_count": 4
+    },
+    {
+      "label": "US News: US News, Top News in India, US election news, Business news, Sports & International News",
+      "category": "politics",
+      "boolean_query": "US Top India election Business",
+      "terms": [
+        "india us news top election",
+        "india us election business sports",
+        "india us sports international",
+        "international news latest breaking",
+        "india hindu latest news",
+        "india news today world",
+        "india world breaking"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "US News: US News, Top News in India, US election news, Business news, Sports & International News",
+          "source_name": "Times of India",
+          "url": "https://timesofindia.indiatimes.com/us",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "International News, Latest News, Breaking News",
+          "source_name": "News Wire",
+          "url": "",
+          "is_fresh": false,
+          "first_seen_at": ""
+        },
+        {
+          "title": "International News, Latest News, Breaking News | The Express Tribune",
+          "source_name": "Express Tribune",
+          "url": "https://tribune.com.pk/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "The Hindu: Latest News today from India and the World, Breaking news, Top Headlines and Trending News Videos.",
+          "source_name": "The Hindu",
+          "url": "https://www.thehindu.com/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "TOI - Breaking News, Latest News, India News, World News, Bollywood, Sports, Business and Political News | The Times of India",
+          "source_name": "Times of India",
+          "url": "https://timesofindia.indiatimes.com/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        }
+      ],
+      "source_headline": "US News: US News, Top News in India, US election news, Business news, Sports & International News",
+      "source_name": "Times of India",
+      "source_url": "https://timesofindia.indiatimes.com/us",
+      "is_fresh": true,
+      "fresh_sources_count": 4
     },
     {
       "label": "Trump promotes Venezuela oil deal in Texas amid rising fuel prices and election pressure",
@@ -1246,32 +1338,6 @@
       "source_url": "https://www.thenews.com.pk/latest/category/world",
       "is_fresh": true,
       "fresh_sources_count": 2
-    },
-    {
-      "label": "Pakistan's last antique restorers give old treasures new life",
-      "category": "politics",
-      "boolean_query": "Pakistan last antique restorers give",
-      "terms": [
-        "pakistan pakistans last antique",
-        "pakistan antique restorers give",
-        "pakistan give old treasures",
-        "pakistan treasures new life"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Pakistan's last antique restorers give old treasures new life",
-          "source_name": "Geo TV",
-          "url": "https://www.geo.tv/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Pakistan's last antique restorers give old treasures new life",
-      "source_name": "Geo TV",
-      "source_url": "https://www.geo.tv/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
     },
     {
       "label": "LPG price 'may fall further' as supplies 'resume' via Pakistan-Iran border",
@@ -1350,6 +1416,32 @@
         }
       ],
       "source_headline": "Pakistan plans $500m Panda bond without ADB, AIIB guarantees",
+      "source_name": "Geo TV",
+      "source_url": "https://www.geo.tv/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Pakistan's last antique restorers give old treasures new life",
+      "category": "politics",
+      "boolean_query": "Pakistan last antique restorers give",
+      "terms": [
+        "pakistan pakistans last antique",
+        "pakistan antique restorers give",
+        "pakistan give old treasures",
+        "pakistan treasures new life"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Pakistan's last antique restorers give old treasures new life",
+          "source_name": "Geo TV",
+          "url": "https://www.geo.tv/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Pakistan's last antique restorers give old treasures new life",
       "source_name": "Geo TV",
       "source_url": "https://www.geo.tv/",
       "is_fresh": true,
@@ -1523,11 +1615,61 @@
           "url": "https://www.brecorder.com/news/40446294/us-and-asean-working-on-defence-cooperation-deal-says-hegseth",
           "is_fresh": true,
           "first_seen_at": "2026-10-28T11:29:07.285610"
+        },
+        {
+          "title": "Hegseth heads to Manila to shore up US ties with Asia-Pacific partners",
+          "source_name": "Al Jazeera",
+          "url": "https://www.aljazeera.com/news/2026/10/27/hegseth-heads-to-manila-to-shore-up-us-ties-with-asia-pacific-partners",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
         }
       ],
       "source_headline": "Pete Hegseth To Face Questions On US Role In Indo-Pacific At ASEAN Summit",
       "source_name": "NDTV World",
       "source_url": "https://www.ndtv.com/world-news/pete-hegseth-to-face-questions-on-us-role-in-indo-pacific-at-asean-summit-12245838#publisher=newsstand",
+      "is_fresh": true,
+      "fresh_sources_count": 4
+    },
+    {
+      "label": "Nordic leaders break diplomatic taboo with Putin call; urge de-escalation before debriefing Zelenskiy",
+      "category": "defense",
+      "boolean_query": "Nordic leaders break diplomatic taboo",
+      "terms": [
+        "nordic leaders break diplomatic taboo",
+        "nordic leaders taboo putin call",
+        "nordic leaders call urge de-escalation",
+        "nordic leaders de-escalation debriefing zelenskiy",
+        "russia UN sanctions monitoring panel vote",
+        "russia UN resolution sanctions vote abstention",
+        "russia diplomatic vote sanctions panel resolution"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Nordic leaders break diplomatic taboo with Putin call; urge de-escalation before debriefing Zelenskiy",
+          "source_name": "The News",
+          "url": "https://www.thenews.com.pk/latest/category/world",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        },
+        {
+          "title": "Norway and Finland leaders hold rare call with Putin",
+          "source_name": "BBC",
+          "url": "https://www.bbc.co.uk/news/articles/c6vgj813mlelo?at_medium=RSS&at_campaign=rss",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        },
+        {
+          "title": "Norway, Finland leaders hold 'frank and substantive' talk with Putin",
+          "source_name": "The Hindu",
+          "url": "https://www.thehindu.com/news/international/norway-finland-leaders-hold-frank-and-substantive-talk-with-putin/article71632960.ece",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T11:29:07.285610"
+        }
+      ],
+      "source_headline": "Nordic leaders break diplomatic taboo with Putin call; urge de-escalation before debriefing Zelenskiy",
+      "source_name": "The News",
+      "source_url": "https://www.thenews.com.pk/latest/category/world",
       "is_fresh": true,
       "fresh_sources_count": 3
     },
@@ -1628,6 +1770,42 @@
       "source_url": "https://www.geo.tv/latest/687971-russia-ukraine-agree-to-oleshky-ceasefire-brokered-by-melania-trump-white-house",
       "is_fresh": true,
       "fresh_sources_count": 4
+    },
+    {
+      "label": "'Ukraine violated Starlink terms': Musk admits role in restricting internet access",
+      "category": "defense",
+      "boolean_query": "Ukraine violated Starlink terms Musk",
+      "terms": [
+        "ukraine violated starlink terms musk",
+        "ukraine violated musk admits role",
+        "ukraine violated role restricting internet",
+        "ukraine violated internet access",
+        "sudden imposition restrictions ukraines satellite",
+        "sudden imposition satellite internet highlights",
+        "sudden imposition highlights risk relying"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "'Ukraine violated Starlink terms': Musk admits role in restricting internet access",
+          "source_name": "Firstpost",
+          "url": "https://www.firstpost.com/tech/musk-admits-role-in-restricting-starlink-in-ukraine-as-zelenskyy-confirms-restoration-of-services-14055104.html",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-26T11:53:43.584470"
+        },
+        {
+          "title": "Trump presses Musk to ease Starlink restrictions on Ukraine: WSJ",
+          "source_name": "Geo TV",
+          "url": "https://www.geo.tv/latest/687867-trump-presses-musk-to-ease-starlink-restrictions-on-ukraine-wsj",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        }
+      ],
+      "source_headline": "'Ukraine violated Starlink terms': Musk admits role in restricting internet access",
+      "source_name": "Firstpost",
+      "source_url": "https://www.firstpost.com/tech/musk-admits-role-in-restricting-starlink-in-ukraine-as-zelenskyy-confirms-restoration-of-services-14055104.html",
+      "is_fresh": true,
+      "fresh_sources_count": 2
     },
     {
       "label": "\u2018Election is about the identity of Israel\u2019: What\u2019s at stake as the country goes to the polls today?",
@@ -1771,35 +1949,6 @@
       ]
     },
     {
-      "label": "Casualties reported after 7.0 quake strikes China's Tibet: state media",
-      "category": "defense",
-      "boolean_query": "Casualties 7.0 quake strikes China",
-      "terms": [
-        "china casualties reported 7.0",
-        "china 7.0 quake strikes",
-        "china strikes chinas tibet",
-        "china tibet state media"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Casualties reported after 7.0 quake strikes China's Tibet: state media",
-          "source_name": "Geo TV",
-          "url": "https://www.geo.tv/latest/687845-casualties-reported-after-70-quake-strikes-chinas-tibet-state-media",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
-        }
-      ],
-      "source_headline": "Casualties reported after 7.0 quake strikes China's Tibet: state media",
-      "source_name": "Geo TV",
-      "source_url": "https://www.geo.tv/latest/687845-casualties-reported-after-70-quake-strikes-chinas-tibet-state-media",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[Idrees Ali | @idreesali114 | Sep 24] WASHINGTON, Sept 24 (Reuters) - Politico, MS NOW and CNN reporters were barred from the White House on Thursday, just hours after a judge deemed President Donald Trump's ban of the three news \u200coutlets likely unconstitutional and ordered their access immediately restored."
-      ]
-    },
-    {
       "label": "El Salvador rushes some 1,000 troops to Haiti after gang ambush, source",
       "category": "defense",
       "boolean_query": "El Salvador rushes troops Haiti",
@@ -1883,6 +2032,71 @@
       ]
     },
     {
+      "label": "Casualties reported after 7.0 quake strikes China's Tibet: state media",
+      "category": "defense",
+      "boolean_query": "Casualties 7.0 quake strikes China",
+      "terms": [
+        "china casualties reported 7.0",
+        "china 7.0 quake strikes",
+        "china strikes chinas tibet",
+        "china tibet state media"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Casualties reported after 7.0 quake strikes China's Tibet: state media",
+          "source_name": "Geo TV",
+          "url": "https://www.geo.tv/latest/687845-casualties-reported-after-70-quake-strikes-chinas-tibet-state-media",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        }
+      ],
+      "source_headline": "Casualties reported after 7.0 quake strikes China's Tibet: state media",
+      "source_name": "Geo TV",
+      "source_url": "https://www.geo.tv/latest/687845-casualties-reported-after-70-quake-strikes-chinas-tibet-state-media",
+      "is_fresh": true,
+      "fresh_sources_count": 1,
+      "sample_tweets": [
+        "[Idrees Ali | @idreesali114 | Sep 24] WASHINGTON, Sept 24 (Reuters) - Politico, MS NOW and CNN reporters were barred from the White House on Thursday, just hours after a judge deemed President Donald Trump's ban of the three news \u200coutlets likely unconstitutional and ordered their access immediately restored."
+      ]
+    },
+    {
+      "label": "Iran hosts Makkah Pact trio for rare talks",
+      "category": "defense",
+      "boolean_query": "Iran hosts Makkah Pact trio",
+      "terms": [
+        "iran landmark defense agreement",
+        "iran bilateral security pact",
+        "iran military cooperation agreement",
+        "iran joint security agreement",
+        "iran houthis landmark defense agreement",
+        "iran houthis bilateral security pact",
+        "iran houthis military cooperation agreement"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Iran hosts Makkah Pact trio for rare talks",
+          "source_name": "Express Tribune",
+          "url": "https://tribune.com.pk/story/2637105/iran-hosts-makkah-pact-trio-for-rare-talks",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        },
+        {
+          "title": "Makkah pact states hold talks with Iran as Houthis launch more attacks",
+          "source_name": "The Nation",
+          "url": "https://www.nation.com.pk/27-Oct-2026/makkah-pact-states-hold-talks-iran-houthis-launch-attacks",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        }
+      ],
+      "source_headline": "Iran hosts Makkah Pact trio for rare talks",
+      "source_name": "Express Tribune",
+      "source_url": "https://tribune.com.pk/story/2637105/iran-hosts-makkah-pact-trio-for-rare-talks",
+      "is_fresh": true,
+      "fresh_sources_count": 2
+    },
+    {
       "label": "Canada-US trade negotiations reportedly restart as Trump faces pressure ahead of midterms",
       "category": "diplomacy",
       "boolean_query": "Canada-US trade negotiations reportedly restart",
@@ -1915,92 +2129,6 @@
       "source_url": "https://www.thenews.com.pk/latest/category/world",
       "is_fresh": true,
       "fresh_sources_count": 2
-    },
-    {
-      "label": "Pope's cancer is a 'gamechanger' for papacy, Vatican foreign minister",
-      "category": "diplomacy",
-      "boolean_query": "Pope cancer papacy Vatican minister",
-      "terms": [
-        "popes cancer gamechanger papacy vatican",
-        "popes cancer vatican foreign minister"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Pope's cancer is a 'gamechanger' for papacy, Vatican foreign minister says",
-          "source_name": "Reuters",
-          "url": "https://www.reuters.com/world/europe/popes-cancer-is-gamechanger-papacy-vatican-foreign-minister-says-2026-10-27/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Pope's cancer is a 'gamechanger' for papacy, Vatican foreign minister says",
-      "source_name": "Reuters",
-      "source_url": "https://www.reuters.com/world/europe/popes-cancer-is-gamechanger-papacy-vatican-foreign-minister-says-2026-10-27/",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[jacopo barigazzi | @jacopobarigazzi | 9h] Compliments! A good moment for Brussels ambassadors, last week D\u0103nu\u021b Sebastian Necul\u0103escu, a Romanian career diplomat, has been elected Foreign Affairs minister after serving as Permanent Representative of Romania to NATO",
-        "[jacopo barigazzi | @jacopobarigazzi | 10h] Compliments! A good moment for Brussels ambassadors, last week D\u0103nu\u021b Sebastian Necul\u0103escu, a Romanian career diplomat, has been elected Foreign Affairs minister after serving as Permanent Representative of Romania to NATO"
-      ]
-    },
-    {
-      "label": "Iran hosts Makkah Pact trio for rare talks",
-      "category": "defense",
-      "boolean_query": "Iran hosts Makkah Pact trio",
-      "terms": [
-        "iran landmark defense agreement",
-        "iran bilateral security pact",
-        "iran military cooperation agreement",
-        "iran joint security agreement",
-        "iran houthis landmark defense agreement",
-        "iran houthis bilateral security pact",
-        "iran houthis military cooperation agreement"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Iran hosts Makkah Pact trio for rare talks",
-          "source_name": "Express Tribune",
-          "url": "https://tribune.com.pk/story/2637105/iran-hosts-makkah-pact-trio-for-rare-talks",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "Iran hosts Makkah Pact trio for rare talks",
-      "source_name": "Express Tribune",
-      "source_url": "https://tribune.com.pk/story/2637105/iran-hosts-makkah-pact-trio-for-rare-talks",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Nordic leaders break diplomatic taboo with Putin call; urge de-escalation before debriefing Zelenskiy",
-      "category": "defense",
-      "boolean_query": "Nordic leaders break diplomatic taboo",
-      "terms": [
-        "nordic leaders break diplomatic taboo",
-        "nordic leaders taboo putin call",
-        "nordic leaders call urge de-escalation",
-        "nordic leaders de-escalation debriefing zelenskiy",
-        "russia UN sanctions monitoring panel vote",
-        "russia UN resolution sanctions vote abstention",
-        "russia diplomatic vote sanctions panel resolution"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Nordic leaders break diplomatic taboo with Putin call; urge de-escalation before debriefing Zelenskiy",
-          "source_name": "The News",
-          "url": "https://www.thenews.com.pk/latest/category/world",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Nordic leaders break diplomatic taboo with Putin call; urge de-escalation before debriefing Zelenskiy",
-      "source_name": "The News",
-      "source_url": "https://www.thenews.com.pk/latest/category/world",
-      "is_fresh": true,
-      "fresh_sources_count": 1
     },
     {
       "label": "Targeted by Trump, ICC wins top EU rights prize",
@@ -2051,6 +2179,34 @@
       "source_url": "https://www.thenews.com.pk/latest/category/world",
       "is_fresh": true,
       "fresh_sources_count": 1
+    },
+    {
+      "label": "Pope's cancer is a 'gamechanger' for papacy, Vatican foreign minister",
+      "category": "diplomacy",
+      "boolean_query": "Pope cancer papacy Vatican minister",
+      "terms": [
+        "popes cancer gamechanger papacy vatican",
+        "popes cancer vatican foreign minister"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Pope's cancer is a 'gamechanger' for papacy, Vatican foreign minister says",
+          "source_name": "Reuters",
+          "url": "https://www.reuters.com/world/europe/popes-cancer-is-gamechanger-papacy-vatican-foreign-minister-says-2026-10-27/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Pope's cancer is a 'gamechanger' for papacy, Vatican foreign minister says",
+      "source_name": "Reuters",
+      "source_url": "https://www.reuters.com/world/europe/popes-cancer-is-gamechanger-papacy-vatican-foreign-minister-says-2026-10-27/",
+      "is_fresh": true,
+      "fresh_sources_count": 1,
+      "sample_tweets": [
+        "[jacopo barigazzi | @jacopobarigazzi | 9h] Compliments! A good moment for Brussels ambassadors, last week D\u0103nu\u021b Sebastian Necul\u0103escu, a Romanian career diplomat, has been elected Foreign Affairs minister after serving as Permanent Representative of Romania to NATO",
+        "[jacopo barigazzi | @jacopobarigazzi | 10h] Compliments! A good moment for Brussels ambassadors, last week D\u0103nu\u021b Sebastian Necul\u0103escu, a Romanian career diplomat, has been elected Foreign Affairs minister after serving as Permanent Representative of Romania to NATO"
+      ]
     },
     {
       "label": "Flavio Bolsonaro and family to receive US visas after leaving Brazil, State Department",
@@ -2112,6 +2268,142 @@
         "[jacopo barigazzi | @jacopobarigazzi | Oct 27] Israel, after Brazil, will be key to understand if there\u2019s for real a Trump effect, meaning that he is very good at galvanizing opponents (and if there\u2019s this effect then it will be key that he backs Le Pen\u2026)",
         "[OSINTdefender | @sentdefender | 11h] Early reports from Reuters, citing allies of Flavio Bolsonaro, have now said that the Brazilian political figure has fled the country for the U.S., following his opponent Brazilian President Lula\u2019s decision to restrict his travel documents after his loss to Lula in the elections."
       ]
+    },
+    {
+      "label": "Central bank to announce policy rate today",
+      "category": "politics",
+      "boolean_query": "Central bank announce rate",
+      "terms": [
+        "central bank announce policy rate",
+        "central bank rate today",
+        "central bank rate today express",
+        "central bank express tribune"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Central bank to announce policy rate today",
+          "source_name": "Express Tribune",
+          "url": "https://tribune.com.pk/story/2636968/sbp-raises-policy-rate-by-50bps-to-12",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Central bank to announce policy rate today",
+      "source_name": "Express Tribune",
+      "source_url": "https://tribune.com.pk/story/2636968/sbp-raises-policy-rate-by-50bps-to-12",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Trump administration makes third attempt to prosecute former FBI director James Comey",
+      "category": "politics",
+      "boolean_query": "Trump administration prosecute former FBI",
+      "terms": [
+        "trump administration makes third attempt",
+        "trump administration attempt prosecute former",
+        "trump administration former fbi director",
+        "trump administration director james comey"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Trump administration makes third attempt to prosecute former FBI director James Comey",
+          "source_name": "The News",
+          "url": "https://www.thenews.com.pk/latest/1421439-trump-administration-makes-third-attempt-to-prosecute-former-fbi-director-james-comey",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        }
+      ],
+      "source_headline": "Trump administration makes third attempt to prosecute former FBI director James Comey",
+      "source_name": "The News",
+      "source_url": "https://www.thenews.com.pk/latest/1421439-trump-administration-makes-third-attempt-to-prosecute-former-fbi-director-james-comey",
+      "is_fresh": true,
+      "fresh_sources_count": 1,
+      "sample_tweets": [
+        "[OSINTdefender | @sentdefender | 10h] Amidst reports that the U.S. may be considering loosening sanctions on Russia\u2019s Direct Investment Fund, the Financial Times, citing people with knowledge on the matter, has reported that the Trump administration has discussed with the Kremlin the possibility of resuming eastward",
+        "[OSINTdefender | @sentdefender | 11h] The Trump administration is considering lifting sanctions on Russia\u2019s sovereign wealth fund, the Russian Direct Investment Fund, according to The New York Times. A U.S. official confirmed the administration is assessing the fund\u2019s application for removal \u201cthrough established",
+        "[OSINTdefender | @sentdefender | Oct 27] Former FBI Director James Comey has been charged with two federal counts over the alleged disclosure of national defense information to a reporter in 2016. The criminal information was filed under seal October 5th and unsealed Today by U.S. District Judge Trevor McFadden at"
+      ]
+    },
+    {
+      "label": "Stocks get AI lift, kiwi slides on RBNZ's surprise hold",
+      "category": "politics",
+      "boolean_query": "Stocks get AI kiwi RBNZ",
+      "terms": [
+        "stocks get ai lift kiwi",
+        "stocks get kiwi slides rbnzs",
+        "stocks get rbnzs surprise hold"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Stocks get AI lift, kiwi slides on RBNZ's surprise hold",
+          "source_name": "Reuters",
+          "url": "https://www.reuters.com/world/china/global-markets-global-markets-2026-10-28/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T11:29:07.285610"
+        }
+      ],
+      "source_headline": "Stocks get AI lift, kiwi slides on RBNZ's surprise hold",
+      "source_name": "Reuters",
+      "source_url": "https://www.reuters.com/world/china/global-markets-global-markets-2026-10-28/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Netherlands pulls out of Eurovision again over Israel participation",
+      "category": "politics",
+      "boolean_query": "Netherlands pulls Eurovision Israel participation",
+      "terms": [
+        "israel netherlands pulls out",
+        "israel out eurovision again",
+        "israel again participation",
+        "israel dutch broadcaster reverses",
+        "israel reverses decision take",
+        "israel take part citing",
+        "israel citing sensitivities israels"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Netherlands pulls out of Eurovision again over Israel participation",
+          "source_name": "BBC",
+          "url": "https://www.bbc.co.uk/news/articles/cmr4y5dvlzneo?at_medium=RSS&at_campaign=rss",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Netherlands pulls out of Eurovision again over Israel participation",
+      "source_name": "BBC",
+      "source_url": "https://www.bbc.co.uk/news/articles/cmr4y5dvlzneo?at_medium=RSS&at_campaign=rss",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Fact-check: Old protest footage falsely linked to emergency in KP",
+      "category": "politics",
+      "boolean_query": "Fact-check Old protest falsely KP",
+      "terms": [
+        "fact-check old protest footage falsely",
+        "fact-check old falsely linked emergency",
+        "fact-check old emergency kp"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Fact-check: Old protest footage falsely linked to emergency in KP",
+          "source_name": "Geo TV",
+          "url": "https://www.geo.tv/latest/688516-fact-check-old-protest-footage-falsely-linked-to-emergency-in-khyber-pakhtunkhwa",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Fact-check: Old protest footage falsely linked to emergency in KP",
+      "source_name": "Geo TV",
+      "source_url": "https://www.geo.tv/latest/688516-fact-check-old-protest-footage-falsely-linked-to-emergency-in-khyber-pakhtunkhwa",
+      "is_fresh": true,
+      "fresh_sources_count": 1
     },
     {
       "label": "Cheaper house loans a growth driver",
@@ -2705,142 +2997,6 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Central bank to announce policy rate today",
-      "category": "politics",
-      "boolean_query": "Central bank announce rate",
-      "terms": [
-        "central bank announce policy rate",
-        "central bank rate today",
-        "central bank rate today express",
-        "central bank express tribune"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Central bank to announce policy rate today",
-          "source_name": "Express Tribune",
-          "url": "https://tribune.com.pk/story/2636968/sbp-raises-policy-rate-by-50bps-to-12",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Central bank to announce policy rate today",
-      "source_name": "Express Tribune",
-      "source_url": "https://tribune.com.pk/story/2636968/sbp-raises-policy-rate-by-50bps-to-12",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Trump administration makes third attempt to prosecute former FBI director James Comey",
-      "category": "politics",
-      "boolean_query": "Trump administration prosecute former FBI",
-      "terms": [
-        "trump administration makes third attempt",
-        "trump administration attempt prosecute former",
-        "trump administration former fbi director",
-        "trump administration director james comey"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Trump administration makes third attempt to prosecute former FBI director James Comey",
-          "source_name": "The News",
-          "url": "https://www.thenews.com.pk/latest/1421439-trump-administration-makes-third-attempt-to-prosecute-former-fbi-director-james-comey",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "Trump administration makes third attempt to prosecute former FBI director James Comey",
-      "source_name": "The News",
-      "source_url": "https://www.thenews.com.pk/latest/1421439-trump-administration-makes-third-attempt-to-prosecute-former-fbi-director-james-comey",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[OSINTdefender | @sentdefender | 10h] Amidst reports that the U.S. may be considering loosening sanctions on Russia\u2019s Direct Investment Fund, the Financial Times, citing people with knowledge on the matter, has reported that the Trump administration has discussed with the Kremlin the possibility of resuming eastward",
-        "[OSINTdefender | @sentdefender | 11h] The Trump administration is considering lifting sanctions on Russia\u2019s sovereign wealth fund, the Russian Direct Investment Fund, according to The New York Times. A U.S. official confirmed the administration is assessing the fund\u2019s application for removal \u201cthrough established",
-        "[OSINTdefender | @sentdefender | Oct 27] Former FBI Director James Comey has been charged with two federal counts over the alleged disclosure of national defense information to a reporter in 2016. The criminal information was filed under seal October 5th and unsealed Today by U.S. District Judge Trevor McFadden at"
-      ]
-    },
-    {
-      "label": "Stocks get AI lift, kiwi slides on RBNZ's surprise hold",
-      "category": "politics",
-      "boolean_query": "Stocks get AI kiwi RBNZ",
-      "terms": [
-        "stocks get ai lift kiwi",
-        "stocks get kiwi slides rbnzs",
-        "stocks get rbnzs surprise hold"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Stocks get AI lift, kiwi slides on RBNZ's surprise hold",
-          "source_name": "Reuters",
-          "url": "https://www.reuters.com/world/china/global-markets-global-markets-2026-10-28/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T11:29:07.285610"
-        }
-      ],
-      "source_headline": "Stocks get AI lift, kiwi slides on RBNZ's surprise hold",
-      "source_name": "Reuters",
-      "source_url": "https://www.reuters.com/world/china/global-markets-global-markets-2026-10-28/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Netherlands pulls out of Eurovision again over Israel participation",
-      "category": "politics",
-      "boolean_query": "Netherlands pulls Eurovision Israel participation",
-      "terms": [
-        "israel netherlands pulls out",
-        "israel out eurovision again",
-        "israel again participation",
-        "israel dutch broadcaster reverses",
-        "israel reverses decision take",
-        "israel take part citing",
-        "israel citing sensitivities israels"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Netherlands pulls out of Eurovision again over Israel participation",
-          "source_name": "BBC",
-          "url": "https://www.bbc.co.uk/news/articles/cmr4y5dvlzneo?at_medium=RSS&at_campaign=rss",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Netherlands pulls out of Eurovision again over Israel participation",
-      "source_name": "BBC",
-      "source_url": "https://www.bbc.co.uk/news/articles/cmr4y5dvlzneo?at_medium=RSS&at_campaign=rss",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Fact-check: Old protest footage falsely linked to emergency in KP",
-      "category": "politics",
-      "boolean_query": "Fact-check Old protest falsely KP",
-      "terms": [
-        "fact-check old protest footage falsely",
-        "fact-check old falsely linked emergency",
-        "fact-check old emergency kp"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Fact-check: Old protest footage falsely linked to emergency in KP",
-          "source_name": "Geo TV",
-          "url": "https://www.geo.tv/latest/688516-fact-check-old-protest-footage-falsely-linked-to-emergency-in-khyber-pakhtunkhwa",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Fact-check: Old protest footage falsely linked to emergency in KP",
-      "source_name": "Geo TV",
-      "source_url": "https://www.geo.tv/latest/688516-fact-check-old-protest-footage-falsely-linked-to-emergency-in-khyber-pakhtunkhwa",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
       "label": "Iran's supreme leader calls for tighter control of Strait of Hormuz to end US war",
       "category": "general",
       "boolean_query": "Iran supreme control US war",
@@ -2971,33 +3127,46 @@
       "fresh_sources_count": 3
     },
     {
-      "label": "Hangor-Class vs Kalvari-Class: How Do Pakistan\u2019s and India\u2019s Newest Submarines Compare?",
+      "label": "Pakistan boosts defense budget 18% amid regional security challenges",
       "category": "defense",
-      "boolean_query": "Hangor-Class vs Kalvari-Class Pakistan India",
+      "boolean_query": "Pakistan boosts budget regional challenges",
       "terms": [
-        "pakistan india hangor-class vs kalvari-class",
-        "pakistan india kalvari-class do pakistans",
-        "pakistan india pakistans indias newest",
-        "pakistan india newest submarines compare",
-        "india bigger better indias",
-        "india indias 3rd boomer",
-        "india boomer ins aridhaman"
+        "pakistan boosts defense budget",
+        "pakistan budget 18% regional",
+        "pakistan regional security challenges",
+        "defence spending challenges budget beyond",
+        "pakistan challenges arab news",
+        "pakistan news pk"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Hangor-Class vs Kalvari-Class: How Do Pakistan\u2019s and India\u2019s Newest Submarines Compare?",
-          "source_name": "DefenceXP",
-          "url": "https://www.defencexp.com/",
+          "title": "Pakistan boosts defense budget 18% amid regional security challenges",
+          "source_name": "Arab News PK",
+          "url": "https://www.arabnews.pk/pakistan/pakistan-boosts-defense-budget-18-amid-regional-security-challenges-2646968",
           "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Defence Spending: Challenges for the Budget and Beyond",
+          "source_name": "RUSI",
+          "url": "https://www.rusi.org/explore-our-research/publications/commentary/defence-spending-challenges-budget-and-beyond",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        },
+        {
+          "title": "Pakistan army chief, Erdo\u011fan discuss regional security, deeper defense cooperation in Turkiye",
+          "source_name": "Arab News PK",
+          "url": "https://www.arabnews.pk/pakistan/pakistan-army-chief-erdoan-discuss-regional-security-deeper-defense-cooperation-in-turkiye-2650864",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "Hangor-Class vs Kalvari-Class: How Do Pakistan\u2019s and India\u2019s Newest Submarines Compare?",
-      "source_name": "DefenceXP",
-      "source_url": "https://www.defencexp.com/",
+      "source_headline": "Pakistan boosts defense budget 18% amid regional security challenges",
+      "source_name": "Arab News PK",
+      "source_url": "https://www.arabnews.pk/pakistan/pakistan-boosts-defense-budget-18-amid-regional-security-challenges-2646968",
       "is_fresh": true,
-      "fresh_sources_count": 1
+      "fresh_sources_count": 3
     },
     {
       "label": "Former army chief Gen Abdul Waheed Kakar passes away in Rawalpindi",
@@ -3059,6 +3228,35 @@
       "fresh_sources_count": 1
     },
     {
+      "label": "Hangor-Class vs Kalvari-Class: How Do Pakistan\u2019s and India\u2019s Newest Submarines Compare?",
+      "category": "defense",
+      "boolean_query": "Hangor-Class vs Kalvari-Class Pakistan India",
+      "terms": [
+        "pakistan india hangor-class vs kalvari-class",
+        "pakistan india kalvari-class do pakistans",
+        "pakistan india pakistans indias newest",
+        "pakistan india newest submarines compare",
+        "india bigger better indias",
+        "india indias 3rd boomer",
+        "india boomer ins aridhaman"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Hangor-Class vs Kalvari-Class: How Do Pakistan\u2019s and India\u2019s Newest Submarines Compare?",
+          "source_name": "DefenceXP",
+          "url": "https://www.defencexp.com/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Hangor-Class vs Kalvari-Class: How Do Pakistan\u2019s and India\u2019s Newest Submarines Compare?",
+      "source_name": "DefenceXP",
+      "source_url": "https://www.defencexp.com/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
       "label": "India-China Hold 25th Round of Special Representatives Talks on Boundary Question",
       "category": "defense",
       "boolean_query": "India-China Hold Round Representatives Talks",
@@ -3109,31 +3307,6 @@
       "fresh_sources_count": 4
     },
     {
-      "label": "PAF establishes center for Artificial Intelligence",
-      "category": "defense",
-      "boolean_query": "PAF establishes center Artificial Intelligence",
-      "terms": [
-        "pakistan air force paf establishes center",
-        "pakistan air force center artificial intelligence",
-        "pakistan air force intelligence profit today"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "PAF establishes center for Artificial Intelligence",
-          "source_name": "Profit by Pakistan Today",
-          "url": "https://profit.pakistantoday.com.pk/2020/08/31/paf-establishes-center-for-artificial-intelligence",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "PAF establishes center for Artificial Intelligence",
-      "source_name": "Profit by Pakistan Today",
-      "source_url": "https://profit.pakistantoday.com.pk/2020/08/31/paf-establishes-center-for-artificial-intelligence",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
       "label": "The JF-17 Illusion: How Narrative is Replacing Reality",
       "category": "defense",
       "boolean_query": "JF-17 Illusion Narrative Replacing Reality",
@@ -3159,46 +3332,29 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Five terrorists killed in joint security operation in Balochistan\u2019s Khuzdar",
-      "category": "politics",
-      "boolean_query": "terrorists killed operation Balochistan Khuzdar",
+      "label": "PAF establishes center for Artificial Intelligence",
+      "category": "defense",
+      "boolean_query": "PAF establishes center Artificial Intelligence",
       "terms": [
-        "security forces kill terrorists n-25 highway",
-        "security forces recover abductees n-25",
-        "counter terrorism operation n-25 highway",
-        "security forces operation 5 terrorists killed",
-        "pakistan security forces operation balochistan",
-        "n-25 highway operation terrorists abductees"
+        "pakistan air force paf establishes center",
+        "pakistan air force center artificial intelligence",
+        "pakistan air force intelligence profit today"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Five terrorists killed in joint security operation in Balochistan\u2019s Khuzdar",
-          "source_name": "Pakistan Today",
-          "url": "https://www.pakistantoday.com.pk/2026/10/28/five-terrorists-killed-in-joint-security-operation-in-balochistans-khuzdar",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        },
-        {
-          "title": "Defence Day, Pakistan Reaffirms Its Regional Security Role as Balochistan Honours Its Heroes",
-          "source_name": "Balochistan Pulse",
-          "url": "https://balochistanpulse.com/defence-day-2026-pakistan-regional-security-balochistan-heroes/",
+          "title": "PAF establishes center for Artificial Intelligence",
+          "source_name": "Profit by Pakistan Today",
+          "url": "https://profit.pakistantoday.com.pk/2020/08/31/paf-establishes-center-for-artificial-intelligence",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Over 80 Pakistani Personnel Killed During 'Operation Almas' In Gwadar Offensive By Balochistan Liberation Front",
-          "source_name": "Indian Defence News",
-          "url": "https://www.indiandefensenews.in/2026/10/over-80-pakistani-personnel-killed.html",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
         }
       ],
-      "source_headline": "Five terrorists killed in joint security operation in Balochistan\u2019s Khuzdar",
-      "source_name": "Pakistan Today",
-      "source_url": "https://www.pakistantoday.com.pk/2026/10/28/five-terrorists-killed-in-joint-security-operation-in-balochistans-khuzdar",
+      "source_headline": "PAF establishes center for Artificial Intelligence",
+      "source_name": "Profit by Pakistan Today",
+      "source_url": "https://profit.pakistantoday.com.pk/2020/08/31/paf-establishes-center-for-artificial-intelligence",
       "is_fresh": true,
-      "fresh_sources_count": 3
+      "fresh_sources_count": 1
     },
     {
       "label": "Kuwait defense deal deepens Pakistan\u2019s growing role in Gulf security",
@@ -3242,41 +3398,6 @@
           "url": "https://www.aljazeera.com/news/2026/8/28/with-kuwait-deal-pakistan-expands-defence-umbrella-across-middle-east",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Kuwait defense deal deepens Pakistan\u2019s growing role in Gulf security",
-      "source_name": "Amwaj.media",
-      "source_url": "https://amwaj.media/en/article/kuwait-defense-deal-deepens-pakistans-growing-role-in-gulf-security",
-      "is_fresh": true,
-      "fresh_sources_count": 4
-    },
-    {
-      "label": "Pakistan boosts defense budget 18% amid regional security challenges",
-      "category": "defense",
-      "boolean_query": "Pakistan boosts budget regional challenges",
-      "terms": [
-        "pakistan boosts defense budget",
-        "pakistan budget 18% regional",
-        "pakistan regional security challenges",
-        "defence spending challenges budget beyond",
-        "pakistan challenges arab news",
-        "pakistan news pk"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Pakistan boosts defense budget 18% amid regional security challenges",
-          "source_name": "Arab News PK",
-          "url": "https://www.arabnews.pk/pakistan/pakistan-boosts-defense-budget-18-amid-regional-security-challenges-2646968",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Defence Spending: Challenges for the Budget and Beyond",
-          "source_name": "RUSI",
-          "url": "https://www.rusi.org/explore-our-research/publications/commentary/defence-spending-challenges-budget-and-beyond",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
         },
         {
           "title": "Pakistan\u2019s Expanding Security Role In The Gulf \u2013 OpEd",
@@ -3286,9 +3407,51 @@
           "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "Pakistan boosts defense budget 18% amid regional security challenges",
-      "source_name": "Arab News PK",
-      "source_url": "https://www.arabnews.pk/pakistan/pakistan-boosts-defense-budget-18-amid-regional-security-challenges-2646968",
+      "source_headline": "Kuwait defense deal deepens Pakistan\u2019s growing role in Gulf security",
+      "source_name": "Amwaj.media",
+      "source_url": "https://amwaj.media/en/article/kuwait-defense-deal-deepens-pakistans-growing-role-in-gulf-security",
+      "is_fresh": true,
+      "fresh_sources_count": 5
+    },
+    {
+      "label": "Five terrorists killed in joint security operation in Balochistan\u2019s Khuzdar",
+      "category": "politics",
+      "boolean_query": "terrorists killed operation Balochistan Khuzdar",
+      "terms": [
+        "security forces kill terrorists n-25 highway",
+        "security forces recover abductees n-25",
+        "counter terrorism operation n-25 highway",
+        "security forces operation 5 terrorists killed",
+        "pakistan security forces operation balochistan",
+        "n-25 highway operation terrorists abductees"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Five terrorists killed in joint security operation in Balochistan\u2019s Khuzdar",
+          "source_name": "Pakistan Today",
+          "url": "https://www.pakistantoday.com.pk/2026/10/28/five-terrorists-killed-in-joint-security-operation-in-balochistans-khuzdar",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        },
+        {
+          "title": "Defence Day, Pakistan Reaffirms Its Regional Security Role as Balochistan Honours Its Heroes",
+          "source_name": "Balochistan Pulse",
+          "url": "https://balochistanpulse.com/defence-day-2026-pakistan-regional-security-balochistan-heroes/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Over 80 Pakistani Personnel Killed During 'Operation Almas' In Gwadar Offensive By Balochistan Liberation Front",
+          "source_name": "Indian Defence News",
+          "url": "https://www.indiandefensenews.in/2026/10/over-80-pakistani-personnel-killed.html",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Five terrorists killed in joint security operation in Balochistan\u2019s Khuzdar",
+      "source_name": "Pakistan Today",
+      "source_url": "https://www.pakistantoday.com.pk/2026/10/28/five-terrorists-killed-in-joint-security-operation-in-balochistans-khuzdar",
       "is_fresh": true,
       "fresh_sources_count": 3
     },
@@ -3753,6 +3916,49 @@
       "fresh_sources_count": 4
     },
     {
+      "label": "In a first since Operation Sindoor, India invites Pakistan to SCO meet in Delhi",
+      "category": "politics",
+      "boolean_query": "Operation Sindoor India invites SCO",
+      "terms": [
+        "pakistan india first since operation",
+        "pakistan india operation sindoor invites",
+        "pakistan india invites sco meet",
+        "pakistan india meet delhi",
+        "pakistan india invites sco forum",
+        "pakistan india forum first high-level",
+        "pakistan india high-level outreach since"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "In a first since Operation Sindoor, India invites Pakistan to SCO meet in Delhi",
+          "source_name": "The Indian Express",
+          "url": "https://indianexpress.com/article/india/india-invites-pakistan-culture-minister-aurangzeb-khan-khichi-sco-civilisational-dialogue-forum-new-delhi-10939359/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        },
+        {
+          "title": "India Invites Pakistan For SCO Forum In First High-Level Outreach Since Operation Sindoor",
+          "source_name": "Indian Defence News",
+          "url": "https://www.indiandefensenews.in/2026/10/india-invites-pakistan-for-sco-forum-in.html",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        },
+        {
+          "title": "In a first since 2023, Delhi invites Pakistan Minister for inaugural SCO Civilisational Dialogue in November",
+          "source_name": "The Hindu",
+          "url": "https://www.thehindu.com/news/national/in-a-first-since-2023-delhi-invites-pakistan-minister-for-inaugural-sco-civilisational-dialogue-in-november/article71630539.ece",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "In a first since Operation Sindoor, India invites Pakistan to SCO meet in Delhi",
+      "source_name": "The Indian Express",
+      "source_url": "https://indianexpress.com/article/india/india-invites-pakistan-culture-minister-aurangzeb-khan-khichi-sco-civilisational-dialogue-forum-new-delhi-10939359/",
+      "is_fresh": true,
+      "fresh_sources_count": 3
+    },
+    {
       "label": "SIR row: Supreme Court defers hearing, grants petitioner 10 days to reply to EC's counter-affidavit",
       "category": "politics",
       "boolean_query": "SIR row Supreme Court EC",
@@ -3783,42 +3989,6 @@
       "source_headline": "SIR row: Supreme Court defers hearing, grants petitioner 10 days to reply to EC's counter-affidavit",
       "source_name": "Times of India",
       "source_url": "https://timesofindia.indiatimes.com/india/eci-sir-row-supreme-court-defers-hearing-grants-petitioner-10-days-to-reply/articleshow/135227805.cms",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
-      "label": "In a first since Operation Sindoor, India invites Pakistan to SCO meet in Delhi",
-      "category": "politics",
-      "boolean_query": "Operation Sindoor India invites SCO",
-      "terms": [
-        "pakistan india first since operation",
-        "pakistan india operation sindoor invites",
-        "pakistan india invites sco meet",
-        "pakistan india meet delhi",
-        "pakistan india invites sco forum",
-        "pakistan india forum first high-level",
-        "pakistan india high-level outreach since"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "In a first since Operation Sindoor, India invites Pakistan to SCO meet in Delhi",
-          "source_name": "The Indian Express",
-          "url": "https://indianexpress.com/article/india/india-invites-pakistan-culture-minister-aurangzeb-khan-khichi-sco-civilisational-dialogue-forum-new-delhi-10939359/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        },
-        {
-          "title": "India Invites Pakistan For SCO Forum In First High-Level Outreach Since Operation Sindoor",
-          "source_name": "Indian Defence News",
-          "url": "https://www.indiandefensenews.in/2026/10/india-invites-pakistan-for-sco-forum-in.html",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "In a first since Operation Sindoor, India invites Pakistan to SCO meet in Delhi",
-      "source_name": "The Indian Express",
-      "source_url": "https://indianexpress.com/article/india/india-invites-pakistan-culture-minister-aurangzeb-khan-khichi-sco-civilisational-dialogue-forum-new-delhi-10939359/",
       "is_fresh": true,
       "fresh_sources_count": 2
     },
@@ -4713,13 +4883,20 @@
           "url": "https://inss.ndu.edu/Media/News/Article/4601404/inss-discusses-us-india-defense-relations-and-indo-pacific-security-in-new-delhi/",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Akash Missile Exports Could Propel India's Defence Ambitions, But Financing Remains The Missing Link",
+          "source_name": "Indian Defence News",
+          "url": "https://www.indiandefensenews.in/2026/10/akash-missile-exports-could-propel.html",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
         }
       ],
       "source_headline": "India\u2019s BrahMos, Akash Defence Push In Brazil: Can Delhi Enter America\u2019s Strategic Backyard?",
       "source_name": "Times of India",
       "source_url": "https://timesofindia.indiatimes.com/short-videos/briefs/indias-brahmos-akash-defence-push-in-brazil-can-delhi-enter-americas-strategic-backyard/videoshow/135225311.cms",
       "is_fresh": true,
-      "fresh_sources_count": 4
+      "fresh_sources_count": 5
     },
     {
       "label": "Tejas Mk1A in Advanced Stage of Certification Ahead of IAF Deliveries, Mk2 First Flight Targeted for Q3 2027: HAL CMD",
@@ -4823,6 +5000,48 @@
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2319551&reg=3&lang=1",
       "is_fresh": true,
       "fresh_sources_count": 5
+    },
+    {
+      "label": "DAC Clears High Mobility Vehicles, Light Multi Role Helicopters , Gun Systems and Drones for Indian Army - idrw.org",
+      "category": "defense",
+      "boolean_query": "DAC Clears High Vehicles Drones",
+      "terms": [
+        "indian army dac clears",
+        "indian army high mobility vehicles",
+        "indian army vehicles light multi",
+        "indian army multi role helicopters",
+        "indian army helicopters gun systems",
+        "indian army systems drones idrworg"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "DAC Clears High Mobility Vehicles, Light Multi Role Helicopters , Gun Systems and Drones for Indian Army - idrw.org",
+          "source_name": "IDRW",
+          "url": "https://idrw.org/dac-clears-high-mobility-vehicles-light-multi-role-helicopters-gun-systems-and-drones-for-indian-army/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        },
+        {
+          "title": "Indian Army's new LLLR-I radars can detect tiny drones to fighter jets: A major upgrade in air defence",
+          "source_name": "The Week",
+          "url": "https://www.theweek.in/news/defence/2026/10/21/indian-armys-new-lllr-i-radars-can-detect-tiny-drones-to-fighter-jets-a-major-upgrade-in-air-defence.html",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Drones, guns and missile shields: DAC clears Rs 2.12 lakh crore defence proposals for Armed Forces",
+          "source_name": "Times of India",
+          "url": "https://timesofindia.indiatimes.com/defence/news/drones-guns-and-missile-shields-dac-clears-rs-2-12-lakh-crore-defence-proposals-for-armed-forces/articleshow/135210101.cms",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        }
+      ],
+      "source_headline": "DAC Clears High Mobility Vehicles, Light Multi Role Helicopters , Gun Systems and Drones for Indian Army - idrw.org",
+      "source_name": "IDRW",
+      "source_url": "https://idrw.org/dac-clears-high-mobility-vehicles-light-multi-role-helicopters-gun-systems-and-drones-for-indian-army/",
+      "is_fresh": true,
+      "fresh_sources_count": 3
     },
     {
       "label": "INDIAN NAVY SET TO COMMISSION SECOND INDIGENOUS DIVING SUPPORT VESSEL 'NIPUN",
@@ -5072,41 +5291,6 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "DAC Clears High Mobility Vehicles, Light Multi Role Helicopters , Gun Systems and Drones for Indian Army - idrw.org",
-      "category": "defense",
-      "boolean_query": "DAC Clears High Vehicles Drones",
-      "terms": [
-        "indian army dac clears",
-        "indian army high mobility vehicles",
-        "indian army vehicles light multi",
-        "indian army multi role helicopters",
-        "indian army helicopters gun systems",
-        "indian army systems drones idrworg"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "DAC Clears High Mobility Vehicles, Light Multi Role Helicopters , Gun Systems and Drones for Indian Army - idrw.org",
-          "source_name": "IDRW",
-          "url": "https://idrw.org/dac-clears-high-mobility-vehicles-light-multi-role-helicopters-gun-systems-and-drones-for-indian-army/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        },
-        {
-          "title": "Drones, guns and missile shields: DAC clears Rs 2.12 lakh crore defence proposals for Armed Forces",
-          "source_name": "Times of India",
-          "url": "https://timesofindia.indiatimes.com/defence/news/drones-guns-and-missile-shields-dac-clears-rs-2-12-lakh-crore-defence-proposals-for-armed-forces/articleshow/135210101.cms",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "DAC Clears High Mobility Vehicles, Light Multi Role Helicopters , Gun Systems and Drones for Indian Army - idrw.org",
-      "source_name": "IDRW",
-      "source_url": "https://idrw.org/dac-clears-high-mobility-vehicles-light-multi-role-helicopters-gun-systems-and-drones-for-indian-army/",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
       "label": "AIR MARSHAL HARDEEP BAINS, TAKES OVER AS AIR OFFICER-IN-CHARGE PERSONNEL, INDIAN AIR FORCE",
       "category": "defense",
       "boolean_query": "MARSHAL HARDEEP BAINS OFFICER-IN-CHARGE PERSONNEL",
@@ -5197,6 +5381,92 @@
       "sample_tweets": [
         "[Idrees Ali | @idreesali114 | Sep 25] ISLAMABAD, Sept 25 (Reuters) - Pakistan, Saudi Arabia and Turkey will discuss assisting Riyadh under a joint defence pact and plan an urgent meeting of military chiefs, Pakistan's foreign ministry said on Friday."
       ]
+    },
+    {
+      "label": "India, Japan sign maritime security pact to deepen defence cooperation",
+      "category": "defense",
+      "boolean_query": "India Japan sign maritime pact",
+      "terms": [
+        "india japan landmark defense agreement",
+        "india japan bilateral security pact",
+        "india japan military cooperation agreement",
+        "india japan joint security agreement",
+        "japan landmark defense agreement",
+        "japan bilateral security pact",
+        "japan military cooperation agreement"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "India, Japan sign maritime security pact to deepen defence cooperation",
+          "source_name": "The New Indian Express",
+          "url": "https://www.newindianexpress.com/india/2026/Aug/20/india-japan-sign-maritime-security-pact-to-deepen-defence-cooperation",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Japanese Military Delegation Visits India to Strengthen Bilateral Defence Ties and Strategic Indo-Pacific Cooperation",
+          "source_name": "Defence.in",
+          "url": "https://defence.in/threads/japanese-military-delegation-visits-india-to-strengthen-bilateral-defence-ties-and-strategic-indo-pacific-cooperation.18855/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "India and Greece Deepen Defence Ties During High Level Discussions on Coastal Security and Shipbuilding",
+          "source_name": "Defence.in",
+          "url": "https://defence.in/threads/india-and-greece-deepen-defence-ties-during-high-level-discussions-on-coastal-security-and-shipbuilding.18851/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "India, Japan sign maritime security pact to deepen defence cooperation",
+      "source_name": "The New Indian Express",
+      "source_url": "https://www.newindianexpress.com/india/2026/Aug/20/india-japan-sign-maritime-security-pact-to-deepen-defence-cooperation",
+      "is_fresh": true,
+      "fresh_sources_count": 3
+    },
+    {
+      "label": "China\u2019s Military Rise and Its Implications for India and the World",
+      "category": "defense",
+      "boolean_query": "China Rise India World",
+      "terms": [
+        "india china chinas military rise",
+        "india china rise implications world",
+        "india halting turn indias",
+        "india indias military transformation",
+        "india as global military",
+        "india military expenditure surges",
+        "india surges bucks trend"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "China\u2019s Military Rise and Its Implications for India and the World",
+          "source_name": "Observer Research Foundation",
+          "url": "https://www.orfonline.org/research/china-s-military-rise-and-its-implications-for-india-and-the-world",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "No tailwinds for India: US and China are squeezing India\u2019s rise",
+          "source_name": "Firstpost",
+          "url": "https://www.firstpost.com/opinion/no-tailwinds-for-india-us-and-china-are-squeezing-indias-rise-14055315.html",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-26T15:29:13.498381"
+        },
+        {
+          "title": "As Global Military Expenditure Surges, India Bucks the Trend",
+          "source_name": "TheWire",
+          "url": "https://m.thewire.in/article/security/global-military-expenditure-rises-india-exception",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-26T15:29:13.498381"
+        }
+      ],
+      "source_headline": "China\u2019s Military Rise and Its Implications for India and the World",
+      "source_name": "Observer Research Foundation",
+      "source_url": "https://www.orfonline.org/research/china-s-military-rise-and-its-implications-for-india-and-the-world",
+      "is_fresh": true,
+      "fresh_sources_count": 3
     },
     {
       "label": "Indian Army must explore innovative ways to upgrade its existing combat platforms, says GOC-in-C, Western Command",
@@ -5305,6 +5575,42 @@
       "fresh_sources_count": 2
     },
     {
+      "label": "From Software Power to Defence Power: India\u2019s Defence-Tech Industrial Transformation and US Strategic Calculus",
+      "category": "defense",
+      "boolean_query": "Software Power Defence-Tech Industrial US",
+      "terms": [
+        "india us software power defence",
+        "india us defence indias defence-tech",
+        "india us defence-tech industrial transformation",
+        "india us transformation strategic calculus",
+        "india us article dr sudhanshu",
+        "india us sudhanshu kumar 1991",
+        "india us 1991 india8217s software"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "From Software Power to Defence Power: India\u2019s Defence-Tech Industrial Transformation and US Strategic Calculus",
+          "source_name": "IADNews Indian Aerospace & Defence RSS",
+          "url": "https://iadnews.in/from-software-power-to-defence-power-indias-defence-tech-industrial-transformation-and-us-strategic-calculus/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Reforming India's Higher Defence Organisation",
+          "source_name": "Observer Research Foundation",
+          "url": "https://www.orfonline.org/research/reforming-india-s-higher-defence-organisation",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "From Software Power to Defence Power: India\u2019s Defence-Tech Industrial Transformation and US Strategic Calculus",
+      "source_name": "IADNews Indian Aerospace & Defence RSS",
+      "source_url": "https://iadnews.in/from-software-power-to-defence-power-indias-defence-tech-industrial-transformation-and-us-strategic-calculus/",
+      "is_fresh": true,
+      "fresh_sources_count": 2
+    },
+    {
       "label": "Indian Air Force: Touch The Sky With Glory",
       "category": "defense",
       "boolean_query": "Indian Touch Sky Glory",
@@ -5349,33 +5655,6 @@
       "source_url": "https://www.indianairforce.nic.in/",
       "is_fresh": true,
       "fresh_sources_count": 3
-    },
-    {
-      "label": "Before Tejas, India Explored a Different LCA Design - idrw.org",
-      "category": "defense",
-      "boolean_query": "Tejas India Explored Different LCA",
-      "terms": [
-        "HAL LCA Mk2 airframe assembly Indian Air Force",
-        "Tejas LCA Mk2 fighter jet HAL development",
-        "Indian Air Force LCA Mk2 ground run 2027",
-        "HAL Tejas Mk2 fighter aircraft assembly",
-        "IAF Tejas Mark 2 airframe completed"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Before Tejas, India Explored a Different LCA Design - idrw.org",
-          "source_name": "IDRW",
-          "url": "https://idrw.org/india-lca-t5802-1979-fighter-design/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Before Tejas, India Explored a Different LCA Design - idrw.org",
-      "source_name": "IDRW",
-      "source_url": "https://idrw.org/india-lca-t5802-1979-fighter-design/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
     },
     {
       "label": "F-35 vs Su-57: Why Former US Pilots Say Su-57 Could Make Sense for India more then F-35 - idrw.org",
@@ -5432,74 +5711,65 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "China\u2019s Military Rise and Its Implications for India and the World",
+      "label": "Before Tejas, India Explored a Different LCA Design - idrw.org",
       "category": "defense",
-      "boolean_query": "China Rise India World",
+      "boolean_query": "Tejas India Explored Different LCA",
       "terms": [
-        "india china chinas military rise",
-        "india china rise implications world",
-        "india halting turn indias",
-        "india indias military transformation",
-        "india as global military",
-        "india military expenditure surges",
-        "india surges bucks trend"
+        "HAL LCA Mk2 airframe assembly Indian Air Force",
+        "Tejas LCA Mk2 fighter jet HAL development",
+        "Indian Air Force LCA Mk2 ground run 2027",
+        "HAL Tejas Mk2 fighter aircraft assembly",
+        "IAF Tejas Mark 2 airframe completed"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "China\u2019s Military Rise and Its Implications for India and the World",
-          "source_name": "Observer Research Foundation",
-          "url": "https://www.orfonline.org/research/china-s-military-rise-and-its-implications-for-india-and-the-world",
+          "title": "Before Tejas, India Explored a Different LCA Design - idrw.org",
+          "source_name": "IDRW",
+          "url": "https://idrw.org/india-lca-t5802-1979-fighter-design/",
           "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "No tailwinds for India: US and China are squeezing India\u2019s rise",
-          "source_name": "Firstpost",
-          "url": "https://www.firstpost.com/opinion/no-tailwinds-for-india-us-and-china-are-squeezing-indias-rise-14055315.html",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-26T15:29:13.498381"
+          "first_seen_at": "2026-10-28T10:21:00.191625"
         }
       ],
-      "source_headline": "China\u2019s Military Rise and Its Implications for India and the World",
-      "source_name": "Observer Research Foundation",
-      "source_url": "https://www.orfonline.org/research/china-s-military-rise-and-its-implications-for-india-and-the-world",
+      "source_headline": "Before Tejas, India Explored a Different LCA Design - idrw.org",
+      "source_name": "IDRW",
+      "source_url": "https://idrw.org/india-lca-t5802-1979-fighter-design/",
       "is_fresh": true,
-      "fresh_sources_count": 2
+      "fresh_sources_count": 1
     },
     {
-      "label": "India, Japan sign maritime security pact to deepen defence cooperation",
+      "label": "INDIAN NAVY\u2013US NAVY EXPLOSIVE ORDNANCE DISPOSAL EXERCISE 2026 TO COMMENCE AT SOUTHERN NAVAL COMMAND, KOCHI - www.pib.gov.in",
       "category": "defense",
-      "boolean_query": "India Japan sign maritime pact",
+      "boolean_query": "INDIAN US EXPLOSIVE ORDNANCE DISPOSAL",
       "terms": [
-        "india japan landmark defense agreement",
-        "india japan bilateral security pact",
-        "india japan military cooperation agreement",
-        "india japan joint security agreement",
-        "japan landmark defense agreement",
-        "japan bilateral security pact",
-        "japan military cooperation agreement"
+        "indian navy us naval warship maritime collision incident",
+        "indian navy us international waters naval collision response",
+        "indian navy us diplomatic envoy summoned naval incident",
+        "indian navy us maritime boundary naval ship encounter",
+        "indian navy us international waters naval patrol altercation",
+        "indian navy us joint military training exercise",
+        "indian navy us armed forces defense drills"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "India, Japan sign maritime security pact to deepen defence cooperation",
-          "source_name": "The New Indian Express",
-          "url": "https://www.newindianexpress.com/india/2026/Aug/20/india-japan-sign-maritime-security-pact-to-deepen-defence-cooperation",
+          "title": "INDIAN NAVY\u2013US NAVY EXPLOSIVE ORDNANCE DISPOSAL EXERCISE 2026 TO COMMENCE AT SOUTHERN NAVAL COMMAND, KOCHI - www.pib.gov.in",
+          "source_name": "Indian Navy",
+          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2296842&reg=48&lang=1",
           "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
+          "first_seen_at": "2026-10-28T10:21:00.191625"
         },
         {
-          "title": "Japanese Military Delegation Visits India to Strengthen Bilateral Defence Ties and Strategic Indo-Pacific Cooperation",
-          "source_name": "Defence.in",
-          "url": "https://defence.in/threads/japanese-military-delegation-visits-india-to-strengthen-bilateral-defence-ties-and-strategic-indo-pacific-cooperation.18855/",
+          "title": "OPERATION SOUTHERN READINESS 26-2 CONCLUDES AT SOUTHERN NAVAL COMMAND, KOCHI",
+          "source_name": "Indian Navy",
+          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2288511",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "India, Japan sign maritime security pact to deepen defence cooperation",
-      "source_name": "The New Indian Express",
-      "source_url": "https://www.newindianexpress.com/india/2026/Aug/20/india-japan-sign-maritime-security-pact-to-deepen-defence-cooperation",
+      "source_headline": "INDIAN NAVY\u2013US NAVY EXPLOSIVE ORDNANCE DISPOSAL EXERCISE 2026 TO COMMENCE AT SOUTHERN NAVAL COMMAND, KOCHI - www.pib.gov.in",
+      "source_name": "Indian Navy",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2296842&reg=48&lang=1",
       "is_fresh": true,
       "fresh_sources_count": 2
     },
@@ -5536,6 +5806,40 @@
       "source_headline": "Securing the LAC: Why military buildup is not enough to counter China",
       "source_name": "The Week",
       "source_url": "https://www.theweek.in/news/defence/2026/10/23/securing-the-lac-why-military-buildup-is-not-enough-to-counter-china.html",
+      "is_fresh": true,
+      "fresh_sources_count": 2
+    },
+    {
+      "label": "India & Singapore explore new avenues to strengthen strategic ties during 16\u1d57\u02b0 Defence Policy Dialogue",
+      "category": "defense",
+      "boolean_query": "India Singapore explore new avenues",
+      "terms": [
+        "india singapore explore",
+        "india new avenues strengthen",
+        "india strengthen strategic ties",
+        "india ties 16 defence",
+        "india defence policy dialogue"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "India & Singapore explore new avenues to strengthen strategic ties during 16\u1d57\u02b0 Defence Policy Dialogue",
+          "source_name": "Press Information Bureau",
+          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2266391&reg=3&lang=1",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Beyond the Quad: How India is expanding its defence arc across the Indo-Pacific",
+          "source_name": "Times of India",
+          "url": "https://timesofindia.indiatimes.com/defence/news/beyond-the-quad-how-india-is-expanding-its-defence-arc-across-the-indo-pacific/articleshow/132341378.cms",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T11:29:07.285610"
+        }
+      ],
+      "source_headline": "India & Singapore explore new avenues to strengthen strategic ties during 16\u1d57\u02b0 Defence Policy Dialogue",
+      "source_name": "Press Information Bureau",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2266391&reg=3&lang=1",
       "is_fresh": true,
       "fresh_sources_count": 2
     },
@@ -5871,37 +6175,38 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "The Paradox of Aatmanirbharta in Indias Defence Policies",
+      "label": "Raksha Mantri to lead Indian delegation at 13th ADMM-Plus in Philippines",
       "category": "defense",
-      "boolean_query": "Aatmanirbharta Indias",
+      "boolean_query": "Raksha Mantri lead Indian delegation",
       "terms": [
-        "paradox aatmanirbharta indias defence policies",
-        "rajnath singh calls aatmanirbharta 2.0",
-        "rajnath singh 2.0 defence stresses",
-        "rajnath singh stresses advanced technologies",
-        "rajnath singh technologies resilient supply",
-        "rajnath singh supply chains"
+        "raksha mantri lead indian delegation",
+        "raksha mantri delegation 13th admm-plus",
+        "raksha mantri admm-plus philippines",
+        "india raksha mantri unveils",
+        "india unveils defence diplomacy",
+        "india diplomacy document outlining",
+        "india outlining indias strategic"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "The Paradox of Aatmanirbharta in Indias Defence Policies",
-          "source_name": "TheWire",
-          "url": "https://m.thewire.in/article/security/the-paradox-of-aatmanirbharta-in-indias-defence-policies",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Rajnath Singh calls for \u2018Aatmanirbharta 2.0\u2019 in defence, stresses advanced technologies and resilient supply chains",
-          "source_name": "The Hindu",
-          "url": "https://www.thehindu.com/news/national/rajnath-singh-calls-for-aatmanirbharta-20-in-defence-stresses-advanced-technologies-and-resilient-supply-chains/article71627117.ece",
+          "title": "Raksha Mantri to lead Indian delegation at 13th ADMM-Plus in Philippines",
+          "source_name": "Indian Navy",
+          "url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2328397&reg=6&lang=1",
           "is_fresh": true,
           "first_seen_at": "2026-10-27T11:11:05.409515"
+        },
+        {
+          "title": "Need to operate with long-term strategic vision and remain equally prepared to respond to immediate & emerging challenges: Raksha Mantri to Army Commanders",
+          "source_name": "Press Information Bureau India",
+          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2327474&reg=48&lang=2",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-26T11:53:43.584470"
         }
       ],
-      "source_headline": "The Paradox of Aatmanirbharta in Indias Defence Policies",
-      "source_name": "TheWire",
-      "source_url": "https://m.thewire.in/article/security/the-paradox-of-aatmanirbharta-in-indias-defence-policies",
+      "source_headline": "Raksha Mantri to lead Indian delegation at 13th ADMM-Plus in Philippines",
+      "source_name": "Indian Navy",
+      "source_url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2328397&reg=6&lang=1",
       "is_fresh": true,
       "fresh_sources_count": 2
     },
@@ -5940,34 +6245,39 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "Defence Minister to Commission 'INS Tushil' Stealth Frigate in Russia This December",
+      "label": "The Paradox of Aatmanirbharta in Indias Defence Policies",
       "category": "defense",
-      "boolean_query": "Minister Commission INS Tushil Stealth",
+      "boolean_query": "Aatmanirbharta Indias",
       "terms": [
-        "russia defence minister commission",
-        "russia commission ins tushil",
-        "russia tushil stealth frigate",
-        "russia frigate december",
-        "russia frigate december defencein"
+        "paradox aatmanirbharta indias defence policies",
+        "rajnath singh calls aatmanirbharta 2.0",
+        "rajnath singh 2.0 defence stresses",
+        "rajnath singh stresses advanced technologies",
+        "rajnath singh technologies resilient supply",
+        "rajnath singh supply chains"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Defence Minister to Commission 'INS Tushil' Stealth Frigate in Russia This December",
-          "source_name": "Defence.in",
-          "url": "https://defence.in/threads/defence-minister-to-commission-ins-tushil-stealth-frigate-in-russia-this-december.10812/",
+          "title": "The Paradox of Aatmanirbharta in Indias Defence Policies",
+          "source_name": "TheWire",
+          "url": "https://m.thewire.in/article/security/the-paradox-of-aatmanirbharta-in-indias-defence-policies",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Rajnath Singh calls for \u2018Aatmanirbharta 2.0\u2019 in defence, stresses advanced technologies and resilient supply chains",
+          "source_name": "The Hindu",
+          "url": "https://www.thehindu.com/news/national/rajnath-singh-calls-for-aatmanirbharta-20-in-defence-stresses-advanced-technologies-and-resilient-supply-chains/article71627117.ece",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
         }
       ],
-      "source_headline": "Defence Minister to Commission 'INS Tushil' Stealth Frigate in Russia This December",
-      "source_name": "Defence.in",
-      "source_url": "https://defence.in/threads/defence-minister-to-commission-ins-tushil-stealth-frigate-in-russia-this-december.10812/",
+      "source_headline": "The Paradox of Aatmanirbharta in Indias Defence Policies",
+      "source_name": "TheWire",
+      "source_url": "https://m.thewire.in/article/security/the-paradox-of-aatmanirbharta-in-indias-defence-policies",
       "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[OSINTdefender | @sentdefender | 18h] Finnish President Alexander Stubb and Norwegian Prime Minister Jonas Gahr St\u00f8re held phone calls with Russian President Vladimir Putin and then Ukrainian President Volodymyr Zelenskyy on Tuesday, Reuters reports. Stubb\u2019s office said the call with Putin related to upcoming"
-      ]
+      "fresh_sources_count": 2
     },
     {
       "label": "INDIAN AIR FORCE CELEBRATES 94TH AIR FORCE DAY AT AIR FORCE STATION HINDAN - www.pib.gov.in",
@@ -6057,6 +6367,36 @@
       "source_url": "https://defence.in/threads/defence-minister-rajnath-singh-signals-partnership-with-french-safran-for-amca-engine-co-development.15321/",
       "is_fresh": true,
       "fresh_sources_count": 1
+    },
+    {
+      "label": "Defence Minister to Commission 'INS Tushil' Stealth Frigate in Russia This December",
+      "category": "defense",
+      "boolean_query": "Minister Commission INS Tushil Stealth",
+      "terms": [
+        "russia defence minister commission",
+        "russia commission ins tushil",
+        "russia tushil stealth frigate",
+        "russia frigate december",
+        "russia frigate december defencein"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Defence Minister to Commission 'INS Tushil' Stealth Frigate in Russia This December",
+          "source_name": "Defence.in",
+          "url": "https://defence.in/threads/defence-minister-to-commission-ins-tushil-stealth-frigate-in-russia-this-december.10812/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Defence Minister to Commission 'INS Tushil' Stealth Frigate in Russia This December",
+      "source_name": "Defence.in",
+      "source_url": "https://defence.in/threads/defence-minister-to-commission-ins-tushil-stealth-frigate-in-russia-this-december.10812/",
+      "is_fresh": true,
+      "fresh_sources_count": 1,
+      "sample_tweets": [
+        "[OSINTdefender | @sentdefender | 18h] Finnish President Alexander Stubb and Norwegian Prime Minister Jonas Gahr St\u00f8re held phone calls with Russian President Vladimir Putin and then Ukrainian President Volodymyr Zelenskyy on Tuesday, Reuters reports. Stubb\u2019s office said the call with Putin related to upcoming"
+      ]
     },
     {
       "label": "Around 1,200 Palestinians are displaced in Hebron as Israel begins military operation",
@@ -6211,13 +6551,27 @@
           "url": "https://www.thehindu.com/news/international/signs-point-to-renewed-major-us-military-operations-against-iran/article71618967.ece",
           "is_fresh": true,
           "first_seen_at": "2026-10-26T11:53:43.584470"
+        },
+        {
+          "title": "Four scenarios for geopolitics after the Iran war",
+          "source_name": "Atlantic Council",
+          "url": "https://www.atlanticcouncil.org/dispatches/four-scenarios-for-geopolitics-after-the-iran-war/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "How War is Reshaping Iran\u2019s \u201cAxis of Resistance\u201d",
+          "source_name": "International Crisis Group",
+          "url": "https://www.crisisgroup.org/cmt/middle-east-north-africa/iran/how-war-reshaping-irans-axis-resistance",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-26T11:53:43.584470"
         }
       ],
       "source_headline": "Iran-US conflict: Is a new war in the Middle East about to trigger a global recession?",
       "source_name": "The Week",
       "source_url": "https://www.theweek.in/news/middle-east/2026/10/23/iran-us-conflict-is-a-new-war-in-the-middle-east-about-to-trigger-a-global-recession.html",
       "is_fresh": true,
-      "fresh_sources_count": 3
+      "fresh_sources_count": 5
     },
     {
       "label": "Bioweapons, Blackmail, Risks To Humanity In Anthropic's Pre-IPO Warning",
@@ -6297,149 +6651,6 @@
       "source_url": "https://defencecapital.in/2026/10/05/bharat-forge-signs-long-term-contract-with-pratt-whitney-for-aeroengine-components/",
       "is_fresh": true,
       "fresh_sources_count": 2
-    },
-    {
-      "label": "INDIAN NAVY\u2013US NAVY EXPLOSIVE ORDNANCE DISPOSAL EXERCISE 2026 TO COMMENCE AT SOUTHERN NAVAL COMMAND, KOCHI - www.pib.gov.in",
-      "category": "defense",
-      "boolean_query": "INDIAN US EXPLOSIVE ORDNANCE DISPOSAL",
-      "terms": [
-        "indian navy us naval warship maritime collision incident",
-        "indian navy us international waters naval collision response",
-        "indian navy us diplomatic envoy summoned naval incident",
-        "indian navy us maritime boundary naval ship encounter",
-        "indian navy us international waters naval patrol altercation",
-        "indian navy us joint military training exercise",
-        "indian navy us armed forces defense drills"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "INDIAN NAVY\u2013US NAVY EXPLOSIVE ORDNANCE DISPOSAL EXERCISE 2026 TO COMMENCE AT SOUTHERN NAVAL COMMAND, KOCHI - www.pib.gov.in",
-          "source_name": "Indian Navy",
-          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2296842&reg=48&lang=1",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "INDIAN NAVY\u2013US NAVY EXPLOSIVE ORDNANCE DISPOSAL EXERCISE 2026 TO COMMENCE AT SOUTHERN NAVAL COMMAND, KOCHI - www.pib.gov.in",
-      "source_name": "Indian Navy",
-      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2296842&reg=48&lang=1",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Beyond Safran: India\u2019s Search for a Homegrown Fighter Engine - idrw.org",
-      "category": "politics",
-      "boolean_query": "Beyond Safran India Search Homegrown",
-      "terms": [
-        "india beyond safran indias",
-        "india indias search homegrown",
-        "india homegrown fighter engine",
-        "india engine idrworg",
-        "india indias next fighter",
-        "india fighter trainer just",
-        "india just opened crowded"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Beyond Safran: India\u2019s Search for a Homegrown Fighter Engine - idrw.org",
-          "source_name": "IDRW",
-          "url": "https://idrw.org/beyond-safran-indias-search-for-a-homegrown-fighter-engine/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Beyond Safran: India\u2019s Search for a Homegrown Fighter Engine - idrw.org",
-      "source_name": "IDRW",
-      "source_url": "https://idrw.org/beyond-safran-indias-search-for-a-homegrown-fighter-engine/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "From 5% to 97% Indigenisation: How BEML\u2019s High Mobility Trucks Became the Backbone of India\u2019s Strategic Defence and Missile Systems",
-      "category": "defense",
-      "boolean_query": "BEML High Mobility Trucks Missile",
-      "terms": [
-        "india 5% 97% indigenisation",
-        "india indigenisation bemls",
-        "india high mobility trucks",
-        "india trucks became backbone",
-        "india backbone indias strategic",
-        "india strategic defence missile",
-        "india missile systems"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "From 5% to 97% Indigenisation: How BEML\u2019s High Mobility Trucks Became the Backbone of India\u2019s Strategic Defence and Missile Systems",
-          "source_name": "Defence.in",
-          "url": "https://defence.in/threads/from-5-to-97-indigenisation-how-bemls-high-mobility-trucks-became-the-backbone-of-indias-strategic-defence-and-missile-systems.18197/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "From 5% to 97% Indigenisation: How BEML\u2019s High Mobility Trucks Became the Backbone of India\u2019s Strategic Defence and Missile Systems",
-      "source_name": "Defence.in",
-      "source_url": "https://defence.in/threads/from-5-to-97-indigenisation-how-bemls-high-mobility-trucks-became-the-backbone-of-indias-strategic-defence-and-missile-systems.18197/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Startup EyeROV Delivers Military-Grade Remotely-Operated Vehicles to Indian Navy",
-      "category": "defense",
-      "boolean_query": "Startup EyeROV Military-Grade Remotely-Operated Indian",
-      "terms": [
-        "indian navy naval warship maritime collision incident",
-        "indian navy international waters naval collision response",
-        "indian navy diplomatic envoy summoned naval incident",
-        "indian navy maritime boundary naval ship encounter",
-        "indian navy international waters naval patrol altercation"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Startup EyeROV Delivers Military-Grade Remotely-Operated Vehicles to Indian Navy",
-          "source_name": "Defence Capital",
-          "url": "https://defencecapital.in/2026/10/07/startup-eyerov-delivers-military-grade-remotely-operated-vehicles-to-indian-navy/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Startup EyeROV Delivers Military-Grade Remotely-Operated Vehicles to Indian Navy",
-      "source_name": "Defence Capital",
-      "source_url": "https://defencecapital.in/2026/10/07/startup-eyerov-delivers-military-grade-remotely-operated-vehicles-to-indian-navy/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "From Software Power to Defence Power: India\u2019s Defence-Tech Industrial Transformation and US Strategic Calculus",
-      "category": "defense",
-      "boolean_query": "Software Power Defence-Tech Industrial US",
-      "terms": [
-        "india us software power defence",
-        "india us defence indias defence-tech",
-        "india us defence-tech industrial transformation",
-        "india us transformation strategic calculus",
-        "india us article dr sudhanshu",
-        "india us sudhanshu kumar 1991",
-        "india us 1991 india8217s software"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "From Software Power to Defence Power: India\u2019s Defence-Tech Industrial Transformation and US Strategic Calculus",
-          "source_name": "IADNews Indian Aerospace & Defence RSS",
-          "url": "https://iadnews.in/from-software-power-to-defence-power-indias-defence-tech-industrial-transformation-and-us-strategic-calculus/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "From Software Power to Defence Power: India\u2019s Defence-Tech Industrial Transformation and US Strategic Calculus",
-      "source_name": "IADNews Indian Aerospace & Defence RSS",
-      "source_url": "https://iadnews.in/from-software-power-to-defence-power-indias-defence-tech-industrial-transformation-and-us-strategic-calculus/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
     },
     {
       "label": "INS Arihant\u2019s First Captain Tells The Full Story",
@@ -6814,85 +7025,87 @@
       ]
     },
     {
-      "label": "Project 18: Navy Confirms Design Ready, Clearance Expected Soon - idrw.org",
+      "label": "From 5% to 97% Indigenisation: How BEML\u2019s High Mobility Trucks Became the Backbone of India\u2019s Strategic Defence and Missile Systems",
       "category": "defense",
-      "boolean_query": "Project Design Ready Clearance Expected",
+      "boolean_query": "BEML High Mobility Trucks Missile",
       "terms": [
-        "project 18 naval warship maritime collision incident",
-        "project 18 international waters naval collision response",
-        "project 18 diplomatic envoy summoned naval incident",
-        "project 18 maritime boundary naval ship encounter",
-        "project 18 international waters naval patrol altercation"
+        "india 5% 97% indigenisation",
+        "india indigenisation bemls",
+        "india high mobility trucks",
+        "india trucks became backbone",
+        "india backbone indias strategic",
+        "india strategic defence missile",
+        "india missile systems"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Project 18: Navy Confirms Design Ready, Clearance Expected Soon - idrw.org",
-          "source_name": "IDRW",
-          "url": "https://idrw.org/project-18-navy-confirms-design-ready-clearance-expected-soon/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Project 18: Navy Confirms Design Ready, Clearance Expected Soon - idrw.org",
-      "source_name": "IDRW",
-      "source_url": "https://idrw.org/project-18-navy-confirms-design-ready-clearance-expected-soon/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "\u2018OPERATION BRAHMA\u2019 \u2013 MEDICAL ASSISTANCE TO MYANMAR EARTHQUAKE VICTIMS BY INDIAN ARMY",
-      "category": "defense",
-      "boolean_query": "OPERATION BRAHMA MEDICAL ASSISTANCE MYANMAR",
-      "terms": [
-        "indian army operation brahma medical",
-        "indian army medical assistance myanmar",
-        "indian army myanmar earthquake victims",
-        "myanmars education crisis deepens military",
-        "myanmars education military rule"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "\u2018OPERATION BRAHMA\u2019 \u2013 MEDICAL ASSISTANCE TO MYANMAR EARTHQUAKE VICTIMS BY INDIAN ARMY",
-          "source_name": "Ministry of External Affairs India",
-          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116635",
+          "title": "From 5% to 97% Indigenisation: How BEML\u2019s High Mobility Trucks Became the Backbone of India\u2019s Strategic Defence and Missile Systems",
+          "source_name": "Defence.in",
+          "url": "https://defence.in/threads/from-5-to-97-indigenisation-how-bemls-high-mobility-trucks-became-the-backbone-of-indias-strategic-defence-and-missile-systems.18197/",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "\u2018OPERATION BRAHMA\u2019 \u2013 MEDICAL ASSISTANCE TO MYANMAR EARTHQUAKE VICTIMS BY INDIAN ARMY",
-      "source_name": "Ministry of External Affairs India",
-      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116635",
+      "source_headline": "From 5% to 97% Indigenisation: How BEML\u2019s High Mobility Trucks Became the Backbone of India\u2019s Strategic Defence and Missile Systems",
+      "source_name": "Defence.in",
+      "source_url": "https://defence.in/threads/from-5-to-97-indigenisation-how-bemls-high-mobility-trucks-became-the-backbone-of-indias-strategic-defence-and-missile-systems.18197/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
     {
-      "label": "INDIAN AIR FORCE RESPONDS SWIFTLY TO JAMMU AND PUNJAB FLOODS",
+      "label": "Startup EyeROV Delivers Military-Grade Remotely-Operated Vehicles to Indian Navy",
       "category": "defense",
-      "boolean_query": "INDIAN RESPONDS SWIFTLY JAMMU PUNJAB",
+      "boolean_query": "Startup EyeROV Military-Grade Remotely-Operated Indian",
       "terms": [
-        "indian air force responds swiftly jammu",
-        "indian air force jammu punjab floods",
-        "flood drones monsoon rainfall climate impact forecast",
-        "flood drones weather forecast agricultural season impact",
-        "flood drones climate pattern monsoon drought forecast",
-        "flood drones nepal command problem",
-        "flood drones problem disaster response"
+        "indian navy naval warship maritime collision incident",
+        "indian navy international waters naval collision response",
+        "indian navy diplomatic envoy summoned naval incident",
+        "indian navy maritime boundary naval ship encounter",
+        "indian navy international waters naval patrol altercation"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "INDIAN AIR FORCE RESPONDS SWIFTLY TO JAMMU AND PUNJAB FLOODS",
-          "source_name": "Indian Air Force",
-          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2161332",
+          "title": "Startup EyeROV Delivers Military-Grade Remotely-Operated Vehicles to Indian Navy",
+          "source_name": "Defence Capital",
+          "url": "https://defencecapital.in/2026/10/07/startup-eyerov-delivers-military-grade-remotely-operated-vehicles-to-indian-navy/",
           "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
+          "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "INDIAN AIR FORCE RESPONDS SWIFTLY TO JAMMU AND PUNJAB FLOODS",
-      "source_name": "Indian Air Force",
-      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2161332",
+      "source_headline": "Startup EyeROV Delivers Military-Grade Remotely-Operated Vehicles to Indian Navy",
+      "source_name": "Defence Capital",
+      "source_url": "https://defencecapital.in/2026/10/07/startup-eyerov-delivers-military-grade-remotely-operated-vehicles-to-indian-navy/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Beyond Safran: India\u2019s Search for a Homegrown Fighter Engine - idrw.org",
+      "category": "politics",
+      "boolean_query": "Beyond Safran India Search Homegrown",
+      "terms": [
+        "india beyond safran indias",
+        "india indias search homegrown",
+        "india homegrown fighter engine",
+        "india engine idrworg",
+        "india indias next fighter",
+        "india fighter trainer just",
+        "india just opened crowded"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Beyond Safran: India\u2019s Search for a Homegrown Fighter Engine - idrw.org",
+          "source_name": "IDRW",
+          "url": "https://idrw.org/beyond-safran-indias-search-for-a-homegrown-fighter-engine/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Beyond Safran: India\u2019s Search for a Homegrown Fighter Engine - idrw.org",
+      "source_name": "IDRW",
+      "source_url": "https://idrw.org/beyond-safran-indias-search-for-a-homegrown-fighter-engine/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -6926,29 +7139,29 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "India & Singapore explore new avenues to strengthen strategic ties during 16\u1d57\u02b0 Defence Policy Dialogue",
+      "label": "Project 18: Navy Confirms Design Ready, Clearance Expected Soon - idrw.org",
       "category": "defense",
-      "boolean_query": "India Singapore explore new avenues",
+      "boolean_query": "Project Design Ready Clearance Expected",
       "terms": [
-        "india singapore explore",
-        "india new avenues strengthen",
-        "india strengthen strategic ties",
-        "india ties 16 defence",
-        "india defence policy dialogue"
+        "project 18 naval warship maritime collision incident",
+        "project 18 international waters naval collision response",
+        "project 18 diplomatic envoy summoned naval incident",
+        "project 18 maritime boundary naval ship encounter",
+        "project 18 international waters naval patrol altercation"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "India & Singapore explore new avenues to strengthen strategic ties during 16\u1d57\u02b0 Defence Policy Dialogue",
-          "source_name": "Press Information Bureau",
-          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2266391&reg=3&lang=1",
+          "title": "Project 18: Navy Confirms Design Ready, Clearance Expected Soon - idrw.org",
+          "source_name": "IDRW",
+          "url": "https://idrw.org/project-18-navy-confirms-design-ready-clearance-expected-soon/",
           "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
+          "first_seen_at": "2026-10-28T10:21:00.191625"
         }
       ],
-      "source_headline": "India & Singapore explore new avenues to strengthen strategic ties during 16\u1d57\u02b0 Defence Policy Dialogue",
-      "source_name": "Press Information Bureau",
-      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2266391&reg=3&lang=1",
+      "source_headline": "Project 18: Navy Confirms Design Ready, Clearance Expected Soon - idrw.org",
+      "source_name": "IDRW",
+      "source_url": "https://idrw.org/project-18-navy-confirms-design-ready-clearance-expected-soon/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -7440,60 +7653,58 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Microsoft offers voluntary exit to 60,000 employees: What it means for India staff",
-      "category": "politics",
-      "boolean_query": "Microsoft offers voluntary exit employees",
+      "label": "\u2018OPERATION BRAHMA\u2019 \u2013 MEDICAL ASSISTANCE TO MYANMAR EARTHQUAKE VICTIMS BY INDIAN ARMY",
+      "category": "defense",
+      "boolean_query": "OPERATION BRAHMA MEDICAL ASSISTANCE MYANMAR",
       "terms": [
-        "india microsoft offers voluntary",
-        "india voluntary exit 60000",
-        "india 60000 employees means",
-        "india means staff",
-        "microsoft offers voluntary exit 60000",
-        "microsoft offers 60000 employees indians",
-        "microsoft offers indians affected"
+        "indian army operation brahma medical",
+        "indian army medical assistance myanmar",
+        "indian army myanmar earthquake victims",
+        "myanmars education crisis deepens military",
+        "myanmars education military rule"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Microsoft offers voluntary exit to 60,000 employees: What it means for India staff",
-          "source_name": "The Indian Express",
-          "url": "https://indianexpress.com/article/explained/explained-sci-tech/microsoft-india-voluntary-exit-offer-eligibility-deadline-10938408/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Microsoft offers voluntary exit to 60,000 employees: What it means for India staff",
-      "source_name": "The Indian Express",
-      "source_url": "https://indianexpress.com/article/explained/explained-sci-tech/microsoft-india-voluntary-exit-offer-eligibility-deadline-10938408/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "India-US Disenchantment: The Romance Is Over, The Stakes Remain",
-      "category": "politics",
-      "boolean_query": "India-US Disenchantment Romance Stakes Remain",
-      "terms": [
-        "india us india-us disenchantment romance",
-        "india us romance stakes remain",
-        "india al-qaeda eyes vanguard",
-        "india vanguard doctrine",
-        "india as seeks revive",
-        "india revive bin ladens",
-        "india ladens legacy idrworg"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "India-US Disenchantment: The Romance Is Over, The Stakes Remain",
-          "source_name": "DefenceXP",
-          "url": "https://www.defencexp.com/",
+          "title": "\u2018OPERATION BRAHMA\u2019 \u2013 MEDICAL ASSISTANCE TO MYANMAR EARTHQUAKE VICTIMS BY INDIAN ARMY",
+          "source_name": "Ministry of External Affairs India",
+          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116635",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "India-US Disenchantment: The Romance Is Over, The Stakes Remain",
-      "source_name": "DefenceXP",
-      "source_url": "https://www.defencexp.com/",
+      "source_headline": "\u2018OPERATION BRAHMA\u2019 \u2013 MEDICAL ASSISTANCE TO MYANMAR EARTHQUAKE VICTIMS BY INDIAN ARMY",
+      "source_name": "Ministry of External Affairs India",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2116635",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "INDIAN AIR FORCE RESPONDS SWIFTLY TO JAMMU AND PUNJAB FLOODS",
+      "category": "defense",
+      "boolean_query": "INDIAN RESPONDS SWIFTLY JAMMU PUNJAB",
+      "terms": [
+        "indian air force responds swiftly jammu",
+        "indian air force jammu punjab floods",
+        "flood drones monsoon rainfall climate impact forecast",
+        "flood drones weather forecast agricultural season impact",
+        "flood drones climate pattern monsoon drought forecast",
+        "flood drones nepal command problem",
+        "flood drones problem disaster response"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "INDIAN AIR FORCE RESPONDS SWIFTLY TO JAMMU AND PUNJAB FLOODS",
+          "source_name": "Indian Air Force",
+          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2161332",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        }
+      ],
+      "source_headline": "INDIAN AIR FORCE RESPONDS SWIFTLY TO JAMMU AND PUNJAB FLOODS",
+      "source_name": "Indian Air Force",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2161332",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -7864,60 +8075,60 @@
       ]
     },
     {
-      "label": "Adani Defence & Aerospace Wins SIDM Champion Award 2026 for Excellence in Arms Export",
-      "category": "defense",
-      "boolean_query": "Adani Aerospace Wins SIDM Champion",
+      "label": "Microsoft offers voluntary exit to 60,000 employees: What it means for India staff",
+      "category": "politics",
+      "boolean_query": "Microsoft offers voluntary exit employees",
       "terms": [
-        "adani defence aerospace wins sidm",
-        "adani defence sidm champion award",
-        "adani defence award 2026 excellence",
-        "adani defence excellence arms export",
-        "prof anil bhardwaj director prl",
-        "prof anil prl awarded 2024",
-        "prof anil 2024 cospar vikram"
+        "india microsoft offers voluntary",
+        "india voluntary exit 60000",
+        "india 60000 employees means",
+        "india means staff",
+        "microsoft offers voluntary exit 60000",
+        "microsoft offers 60000 employees indians",
+        "microsoft offers indians affected"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Adani Defence & Aerospace Wins SIDM Champion Award 2026 for Excellence in Arms Export",
-          "source_name": "Defence Capital",
-          "url": "https://defencecapital.in/2026/10/10/adani-defence-aerospace-wins-sidm-champion-award-2026-for-excellence-in-arms-export/",
+          "title": "Microsoft offers voluntary exit to 60,000 employees: What it means for India staff",
+          "source_name": "The Indian Express",
+          "url": "https://indianexpress.com/article/explained/explained-sci-tech/microsoft-india-voluntary-exit-offer-eligibility-deadline-10938408/",
           "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
+          "first_seen_at": "2026-10-28T10:21:00.191625"
         }
       ],
-      "source_headline": "Adani Defence & Aerospace Wins SIDM Champion Award 2026 for Excellence in Arms Export",
-      "source_name": "Defence Capital",
-      "source_url": "https://defencecapital.in/2026/10/10/adani-defence-aerospace-wins-sidm-champion-award-2026-for-excellence-in-arms-export/",
+      "source_headline": "Microsoft offers voluntary exit to 60,000 employees: What it means for India staff",
+      "source_name": "The Indian Express",
+      "source_url": "https://indianexpress.com/article/explained/explained-sci-tech/microsoft-india-voluntary-exit-offer-eligibility-deadline-10938408/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
     {
-      "label": "BRICS parliamentary forum expresses \u2018deep concern\u2019 about West Asian hostilities",
-      "category": "defense",
-      "boolean_query": "BRICS parliamentary forum expresses deep",
+      "label": "India-US Disenchantment: The Romance Is Over, The Stakes Remain",
+      "category": "politics",
+      "boolean_query": "India-US Disenchantment Romance Stakes Remain",
       "terms": [
-        "brics parliamentary forum expresses deep",
-        "brics parliamentary deep concern",
-        "brics parliamentary west asian hostilities",
-        "parliamentary push brics agenda",
-        "israel joint declaration calls",
-        "israel calls two-state solution",
-        "israel solution israel-palestinan conflict"
+        "india us india-us disenchantment romance",
+        "india us romance stakes remain",
+        "india al-qaeda eyes vanguard",
+        "india vanguard doctrine",
+        "india as seeks revive",
+        "india revive bin ladens",
+        "india ladens legacy idrworg"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "BRICS parliamentary forum expresses \u2018deep concern\u2019 about West Asian hostilities",
-          "source_name": "The Hindu",
-          "url": "https://www.thehindu.com/news/national/brics-parliamentary-forum-expresses-deep-concern-about-west-asian-hostilities/article71632561.ece",
+          "title": "India-US Disenchantment: The Romance Is Over, The Stakes Remain",
+          "source_name": "DefenceXP",
+          "url": "https://www.defencexp.com/",
           "is_fresh": true,
-          "first_seen_at": "2026-10-28T11:29:07.285610"
+          "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "BRICS parliamentary forum expresses \u2018deep concern\u2019 about West Asian hostilities",
-      "source_name": "The Hindu",
-      "source_url": "https://www.thehindu.com/news/national/brics-parliamentary-forum-expresses-deep-concern-about-west-asian-hostilities/article71632561.ece",
+      "source_headline": "India-US Disenchantment: The Romance Is Over, The Stakes Remain",
+      "source_name": "DefenceXP",
+      "source_url": "https://www.defencexp.com/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -8244,6 +8455,64 @@
       "source_headline": "A Russian Military Satellite Came Within 500 Meters of a U.S. Spacecraft, Leaving Tracking Systems Struggling to Tell Them Apart",
       "source_name": "Indian Defence Review RSS",
       "source_url": "https://indiandefencereview.com/russian-military-satellite-u-s-spacecraft/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "Adani Defence & Aerospace Wins SIDM Champion Award 2026 for Excellence in Arms Export",
+      "category": "defense",
+      "boolean_query": "Adani Aerospace Wins SIDM Champion",
+      "terms": [
+        "adani defence aerospace wins sidm",
+        "adani defence sidm champion award",
+        "adani defence award 2026 excellence",
+        "adani defence excellence arms export",
+        "prof anil bhardwaj director prl",
+        "prof anil prl awarded 2024",
+        "prof anil 2024 cospar vikram"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Adani Defence & Aerospace Wins SIDM Champion Award 2026 for Excellence in Arms Export",
+          "source_name": "Defence Capital",
+          "url": "https://defencecapital.in/2026/10/10/adani-defence-aerospace-wins-sidm-champion-award-2026-for-excellence-in-arms-export/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        }
+      ],
+      "source_headline": "Adani Defence & Aerospace Wins SIDM Champion Award 2026 for Excellence in Arms Export",
+      "source_name": "Defence Capital",
+      "source_url": "https://defencecapital.in/2026/10/10/adani-defence-aerospace-wins-sidm-champion-award-2026-for-excellence-in-arms-export/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
+    },
+    {
+      "label": "BRICS parliamentary forum expresses \u2018deep concern\u2019 about West Asian hostilities",
+      "category": "defense",
+      "boolean_query": "BRICS parliamentary forum expresses deep",
+      "terms": [
+        "brics parliamentary forum expresses deep",
+        "brics parliamentary deep concern",
+        "brics parliamentary west asian hostilities",
+        "parliamentary push brics agenda",
+        "israel joint declaration calls",
+        "israel calls two-state solution",
+        "israel solution israel-palestinan conflict"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "BRICS parliamentary forum expresses \u2018deep concern\u2019 about West Asian hostilities",
+          "source_name": "The Hindu",
+          "url": "https://www.thehindu.com/news/national/brics-parliamentary-forum-expresses-deep-concern-about-west-asian-hostilities/article71632561.ece",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T11:29:07.285610"
+        }
+      ],
+      "source_headline": "BRICS parliamentary forum expresses \u2018deep concern\u2019 about West Asian hostilities",
+      "source_name": "The Hindu",
+      "source_url": "https://www.thehindu.com/news/national/brics-parliamentary-forum-expresses-deep-concern-about-west-asian-hostilities/article71632561.ece",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -8641,65 +8910,6 @@
       "source_headline": "India\u2019s Long-Range Guided Rocket: The Next Evolution of Pinaka",
       "source_name": "Alpha Defense RSS",
       "source_url": "https://alphadefense.in/2026/08/23/indias-long-range-guided-rocket-the-next-evolution-of-pinaka/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "CSIR & Ministry of External Affairs Jointly Hosted Ambassadors from Global South for \u201cCapabilities Discovery Session\u201d in New Delhi",
-      "category": "diplomacy",
-      "boolean_query": "CSIR External Affairs Jointly Hosted",
-      "terms": [
-        "csir ministry external affairs jointly",
-        "csir ministry jointly hosted ambassadors",
-        "csir ministry ambassadors global",
-        "csir ministry south capabilities discovery",
-        "csir ministry discovery session",
-        "csir ministry new delhi"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "CSIR & Ministry of External Affairs Jointly Hosted Ambassadors from Global South for \u201cCapabilities Discovery Session\u201d in New Delhi",
-          "source_name": "Ministry of External Affairs India",
-          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244565&reg=3&lang=1",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "CSIR & Ministry of External Affairs Jointly Hosted Ambassadors from Global South for \u201cCapabilities Discovery Session\u201d in New Delhi",
-      "source_name": "Ministry of External Affairs India",
-      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244565&reg=3&lang=1",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[jacopo barigazzi | @jacopobarigazzi | 9h] Compliments! A good moment for Brussels ambassadors, last week D\u0103nu\u021b Sebastian Necul\u0103escu, a Romanian career diplomat, has been elected Foreign Affairs minister after serving as Permanent Representative of Romania to NATO",
-        "[jacopo barigazzi | @jacopobarigazzi | 10h] Compliments! A good moment for Brussels ambassadors, last week D\u0103nu\u021b Sebastian Necul\u0103escu, a Romanian career diplomat, has been elected Foreign Affairs minister after serving as Permanent Representative of Romania to NATO"
-      ]
-    },
-    {
-      "label": "Union Education Minister Shri Pralhad Joshi Inaugurates CBSE Experience Centre in New Delhi",
-      "category": "politics",
-      "boolean_query": "Union Education Minister Pralhad CBSE",
-      "terms": [
-        "union education minister shri pralhad",
-        "union education pralhad joshi inaugurates",
-        "union education inaugurates cbse experience",
-        "union education experience centre",
-        "union education new delhi"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Union Education Minister Shri Pralhad Joshi Inaugurates CBSE Experience Centre in New Delhi",
-          "source_name": "Indian Navy",
-          "url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2329199&reg=3&lang=1",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Union Education Minister Shri Pralhad Joshi Inaugurates CBSE Experience Centre in New Delhi",
-      "source_name": "Indian Navy",
-      "source_url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2329199&reg=3&lang=1",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -9258,60 +9468,61 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "US News: US News, Top News in India, US election news, Business news, Sports & International News",
-      "category": "politics",
-      "boolean_query": "US Top India election Business",
+      "label": "CSIR & Ministry of External Affairs Jointly Hosted Ambassadors from Global South for \u201cCapabilities Discovery Session\u201d in New Delhi",
+      "category": "diplomacy",
+      "boolean_query": "CSIR External Affairs Jointly Hosted",
       "terms": [
-        "india us news top election",
-        "india us election business sports",
-        "india us sports international",
-        "international news latest breaking",
-        "india hindu latest news",
-        "india news today world",
-        "india world breaking"
+        "csir ministry external affairs jointly",
+        "csir ministry jointly hosted ambassadors",
+        "csir ministry ambassadors global",
+        "csir ministry south capabilities discovery",
+        "csir ministry discovery session",
+        "csir ministry new delhi"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "US News: US News, Top News in India, US election news, Business news, Sports & International News",
-          "source_name": "Times of India",
-          "url": "https://timesofindia.indiatimes.com/us",
+          "title": "CSIR & Ministry of External Affairs Jointly Hosted Ambassadors from Global South for \u201cCapabilities Discovery Session\u201d in New Delhi",
+          "source_name": "Ministry of External Affairs India",
+          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244565&reg=3&lang=1",
           "is_fresh": true,
-          "first_seen_at": "2026-10-23T10:56:47.723679"
+          "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "US News: US News, Top News in India, US election news, Business news, Sports & International News",
-      "source_name": "Times of India",
-      "source_url": "https://timesofindia.indiatimes.com/us",
+      "source_headline": "CSIR & Ministry of External Affairs Jointly Hosted Ambassadors from Global South for \u201cCapabilities Discovery Session\u201d in New Delhi",
+      "source_name": "Ministry of External Affairs India",
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244565&reg=3&lang=1",
       "is_fresh": true,
-      "fresh_sources_count": 1
+      "fresh_sources_count": 1,
+      "sample_tweets": [
+        "[jacopo barigazzi | @jacopobarigazzi | 9h] Compliments! A good moment for Brussels ambassadors, last week D\u0103nu\u021b Sebastian Necul\u0103escu, a Romanian career diplomat, has been elected Foreign Affairs minister after serving as Permanent Representative of Romania to NATO",
+        "[jacopo barigazzi | @jacopobarigazzi | 10h] Compliments! A good moment for Brussels ambassadors, last week D\u0103nu\u021b Sebastian Necul\u0103escu, a Romanian career diplomat, has been elected Foreign Affairs minister after serving as Permanent Representative of Romania to NATO"
+      ]
     },
     {
-      "label": "Raksha Mantri to lead Indian delegation at 13th ADMM-Plus in Philippines",
-      "category": "defense",
-      "boolean_query": "Raksha Mantri lead Indian delegation",
+      "label": "Union Education Minister Shri Pralhad Joshi Inaugurates CBSE Experience Centre in New Delhi",
+      "category": "politics",
+      "boolean_query": "Union Education Minister Pralhad CBSE",
       "terms": [
-        "raksha mantri lead indian delegation",
-        "raksha mantri delegation 13th admm-plus",
-        "raksha mantri admm-plus philippines",
-        "india raksha mantri unveils",
-        "india unveils defence diplomacy",
-        "india diplomacy document outlining",
-        "india outlining indias strategic"
+        "union education minister shri pralhad",
+        "union education pralhad joshi inaugurates",
+        "union education inaugurates cbse experience",
+        "union education experience centre",
+        "union education new delhi"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Raksha Mantri to lead Indian delegation at 13th ADMM-Plus in Philippines",
+          "title": "Union Education Minister Shri Pralhad Joshi Inaugurates CBSE Experience Centre in New Delhi",
           "source_name": "Indian Navy",
-          "url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2328397&reg=6&lang=1",
+          "url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2329199&reg=3&lang=1",
           "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
+          "first_seen_at": "2026-10-28T10:21:00.191625"
         }
       ],
-      "source_headline": "Raksha Mantri to lead Indian delegation at 13th ADMM-Plus in Philippines",
+      "source_headline": "Union Education Minister Shri Pralhad Joshi Inaugurates CBSE Experience Centre in New Delhi",
       "source_name": "Indian Navy",
-      "source_url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2328397&reg=6&lang=1",
+      "source_url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2329199&reg=3&lang=1",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -9590,42 +9801,56 @@
       ]
     },
     {
-      "label": "US assigns nuclear submarine to Australia under AUKUS as China expands Pacific footprint",
+      "label": "Tracing Russian Linkages in North Korea\u2019s Expanding Nuclear Complex",
       "category": "defense",
-      "boolean_query": "US assigns nuclear Australia AUKUS",
+      "boolean_query": "Tracing Russian Linkages North Korea",
       "terms": [
-        "us china assigns nuclear submarine",
-        "us china submarine australia aukus",
-        "us china aukus",
-        "us china expands pacific footprint",
-        "naval submarine uss colorado announced",
-        "naval submarine announced",
-        "naval submarine first srf"
+        "russia north korea tracing russian linkages",
+        "russia north korea linkages koreas expanding",
+        "russia north korea expanding nuclear complex",
+        "north korea joint military training exercise",
+        "north korea armed forces defense drills",
+        "north korea bilateral tactical exercise",
+        "north korea emphasises kpa company"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "US assigns nuclear submarine to Australia under AUKUS as China expands Pacific footprint",
-          "source_name": "Times of India",
-          "url": "https://timesofindia.indiatimes.com/defence/international/us-assigns-nuclear-submarine-to-australia-under-aukus-as-china-expands-pacific-footprint/articleshow/135237104.cms",
+          "title": "Tracing Russian Linkages in North Korea\u2019s Expanding Nuclear Complex",
+          "source_name": "38 North",
+          "url": "https://www.38north.org/2026/05/tracing-russian-linkages-in-north-koreas-expanding-nuclear-complex/",
           "is_fresh": true,
-          "first_seen_at": "2026-10-28T11:29:07.285610"
+          "first_seen_at": "2026-10-27T11:11:05.409515"
         },
         {
-          "title": "UPDATED: U.S. Navy Taps Attack Boat for 2027 Australian AUKUS Assignment",
-          "source_name": "USNI News (U.S. Naval Institute)",
-          "url": "https://news.usni.org/2026/10/26/u-s-navy-taps-attack-boat-for-2027-australian-aukus-assignment",
+          "title": "North Korea\u2019s Punggye-ri Nuclear Test Site: Media Report of Intensified Activity Cannot be Corroborated",
+          "source_name": "38 North",
+          "url": "https://www.38north.org/2017/06/punggye061317/",
           "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
+          "first_seen_at": "2026-10-27T11:30:18.706793"
+        },
+        {
+          "title": "Revisiting North Korea\u2019s Nuclear Tests",
+          "source_name": "38 North",
+          "url": "https://www.38north.org/2026/02/revisiting-north-koreas-nuclear-tests/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:30:18.706793"
+        },
+        {
+          "title": "Assessing North Korea\u2019s Five-Year Effort to Develop 13 New Nuclear and Missile Systems",
+          "source_name": "38 North",
+          "url": "https://www.38north.org/2026/01/assessing-north-koreas-five-year-effort-to-develop-13-new-nuclear-and-missile-systems/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:30:18.706793"
         }
       ],
-      "source_headline": "US assigns nuclear submarine to Australia under AUKUS as China expands Pacific footprint",
-      "source_name": "Times of India",
-      "source_url": "https://timesofindia.indiatimes.com/defence/international/us-assigns-nuclear-submarine-to-australia-under-aukus-as-china-expands-pacific-footprint/articleshow/135237104.cms",
+      "source_headline": "Tracing Russian Linkages in North Korea\u2019s Expanding Nuclear Complex",
+      "source_name": "38 North",
+      "source_url": "https://www.38north.org/2026/05/tracing-russian-linkages-in-north-koreas-expanding-nuclear-complex/",
       "is_fresh": true,
-      "fresh_sources_count": 2,
+      "fresh_sources_count": 4,
       "sample_tweets": [
-        "[OSINTdefender | @sentdefender | Oct 13] Happy Birthday to the U.S. Navy who turns 251 today. On October 13, 1775, Congress authorized the formation of the Navy.\n\n251 years later, the Navy operates roughly 290 ships, including 11 nuclear powered aircraft carriers, dozens of submarines and well over 100 surface"
+        "[OSINTdefender | @sentdefender | Oct 27] In a recent post, NATO\u2019s Maritime Command announced that their Standing NATO Maritime Group 1 (SNMG1) observed a Russian Kilo-class submarine operating in the \u201chigh north,\u201d as NATO signaling surrounding the surveillance of Russian naval forces in the local region increases."
       ]
     },
     {
@@ -9741,6 +9966,45 @@
       ]
     },
     {
+      "label": "US assigns nuclear submarine to Australia under AUKUS as China expands Pacific footprint",
+      "category": "defense",
+      "boolean_query": "US assigns nuclear Australia AUKUS",
+      "terms": [
+        "us china assigns nuclear submarine",
+        "us china submarine australia aukus",
+        "us china aukus",
+        "us china expands pacific footprint",
+        "naval submarine uss colorado announced",
+        "naval submarine announced",
+        "naval submarine first srf"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "US assigns nuclear submarine to Australia under AUKUS as China expands Pacific footprint",
+          "source_name": "Times of India",
+          "url": "https://timesofindia.indiatimes.com/defence/international/us-assigns-nuclear-submarine-to-australia-under-aukus-as-china-expands-pacific-footprint/articleshow/135237104.cms",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T11:29:07.285610"
+        },
+        {
+          "title": "UPDATED: U.S. Navy Taps Attack Boat for 2027 Australian AUKUS Assignment",
+          "source_name": "USNI News (U.S. Naval Institute)",
+          "url": "https://news.usni.org/2026/10/26/u-s-navy-taps-attack-boat-for-2027-australian-aukus-assignment",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "US assigns nuclear submarine to Australia under AUKUS as China expands Pacific footprint",
+      "source_name": "Times of India",
+      "source_url": "https://timesofindia.indiatimes.com/defence/international/us-assigns-nuclear-submarine-to-australia-under-aukus-as-china-expands-pacific-footprint/articleshow/135237104.cms",
+      "is_fresh": true,
+      "fresh_sources_count": 2,
+      "sample_tweets": [
+        "[OSINTdefender | @sentdefender | Oct 13] Happy Birthday to the U.S. Navy who turns 251 today. On October 13, 1775, Congress authorized the formation of the Navy.\n\n251 years later, the Navy operates roughly 290 ships, including 11 nuclear powered aircraft carriers, dozens of submarines and well over 100 surface"
+      ]
+    },
+    {
       "label": "IAEA Training Centre Builds Practical Skills for Nuclear Security",
       "category": "defense",
       "boolean_query": "IAEA Training Centre Builds Practical",
@@ -9790,6 +10054,50 @@
       "fresh_sources_count": 4
     },
     {
+      "label": "China\u2019s Liaoning and US aircraft carrier may sail in Philippine Sea at same",
+      "category": "defense",
+      "boolean_query": "China Liaoning US aircraft carrier",
+      "terms": [
+        "us china naval warship maritime collision incident",
+        "us china international waters naval collision response",
+        "us china diplomatic envoy summoned naval incident",
+        "us china maritime boundary naval ship encounter",
+        "us china international waters naval patrol altercation"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "China\u2019s Liaoning and US aircraft carrier may sail in Philippine Sea at same time",
+          "source_name": "South China Morning Post",
+          "url": "https://www.scmp.com/news/china/military",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-26T11:53:43.584470"
+        },
+        {
+          "title": "Theodore Roosevelt Carrier Strike Group Sails in the Philippine Sea for Keen Sword Drills",
+          "source_name": "USNI News (U.S. Naval Institute)",
+          "url": "https://news.usni.org/2026/10/22/theodore-roosevelt-carrier-strike-group-sails-in-the-philippine-sea-for-keen-sword-drills",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-23T10:56:47.723679"
+        },
+        {
+          "title": "New Philippine Coast Guard Vessel Shadows Chinese Carrier Strike Group off Mindanao",
+          "source_name": "USNI News (U.S. Naval Institute)",
+          "url": "https://news.usni.org/2026/10/26/new-philippine-coast-guard-vessel-shadows-chinese-carrier-strike-group-off-mindanao",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        }
+      ],
+      "source_headline": "China\u2019s Liaoning and US aircraft carrier may sail in Philippine Sea at same time",
+      "source_name": "South China Morning Post",
+      "source_url": "https://www.scmp.com/news/china/military",
+      "is_fresh": true,
+      "fresh_sources_count": 3,
+      "sample_tweets": [
+        "[OSINTdefender | @sentdefender | Oct 13] Happy Birthday to the U.S. Navy who turns 251 today. On October 13, 1775, Congress authorized the formation of the Navy.\n\n251 years later, the Navy operates roughly 290 ships, including 11 nuclear powered aircraft carriers, dozens of submarines and well over 100 surface"
+      ]
+    },
+    {
       "label": "Houthi Ballistic Missile Intercepted Near Belgian Minehunter in Bab el-Mandeb",
       "category": "defense",
       "boolean_query": "Houthi Ballistic Missile Intercepted Near",
@@ -9819,107 +10127,47 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
+      "label": "Greenland security development depends on US, partner cooperation, Pentagon official",
       "category": "defense",
-      "boolean_query": "Farm Fork Nuclear Science Helps",
+      "boolean_query": "Greenland depends US partner Pentagon",
       "terms": [
-        "farm fork nuclear science helps",
-        "farm fork helps put food",
-        "farm fork food tables",
-        "burkina faso grows rice nuclear",
-        "burkina faso nuclear science"
+        "pentagon us greenland security development",
+        "pentagon us development depends partner",
+        "pentagon us partner cooperation official",
+        "us denmark greenland reached security",
+        "us denmark security deal heres",
+        "us denmark heres know",
+        "does greenland deal mean"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
-          "source_name": "IAEA News Centre",
-          "url": "http://www.iaea.org/newscenter/news/from-farm-to-fork-how-nuclear-science-helps-put-food-on-our-tables",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Burkina Faso Grows More Rice with Nuclear Science",
-          "source_name": "IAEA News Centre",
-          "url": "http://www.iaea.org/newscenter/news/burkina-faso-grows-more-rice-with-nuclear-science",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
-      "source_name": "IAEA News Centre",
-      "source_url": "http://www.iaea.org/newscenter/news/from-farm-to-fork-how-nuclear-science-helps-put-food-on-our-tables",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
-      "label": "The lack of a shared lexicon is undermining responsible AI-military integration",
-      "category": "defense",
-      "boolean_query": "lack shared lexicon undermining responsible",
-      "terms": [
-        "lack shared lexicon undermining responsible",
-        "lack shared responsible ai-military integration",
-        "need common way talk military",
-        "need common military aiacross services",
-        "need common services agencies indeed",
-        "need common indeed world"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "The lack of a shared lexicon is undermining responsible AI-military integration",
-          "source_name": "Defense One",
-          "url": "https://www.defenseone.com/ideas/2026/10/data-fragmentation-challenge-ai-military/416632/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "Defense industry leaders weigh in: How to increase production and integrate AI",
-          "source_name": "C4ISRNET",
-          "url": "https://www.c4isrnet.com/video/2026/10/26/defense-industry-leaders-weigh-in-how-to-increase-production-and-integrate-ai/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "The lack of a shared lexicon is undermining responsible AI-military integration",
-      "source_name": "Defense One",
-      "source_url": "https://www.defenseone.com/ideas/2026/10/data-fragmentation-challenge-ai-military/416632/",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
-      "label": "US braces for war: Military bases prepare to survive 90 days without outside help",
-      "category": "defense",
-      "boolean_query": "US braces war bases prepare",
-      "terms": [
-        "us braces war military",
-        "us military bases prepare",
-        "us prepare survive 90",
-        "us 90 days",
-        "us without outside help"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "US braces for war: Military bases prepare to survive 90 days without outside help",
-          "source_name": "Times of India",
-          "url": "https://timesofindia.indiatimes.com/defence/international/us-braces-for-war-military-bases-prepare-to-survive-90-days-without-outside-help/articleshow/135230490.cms",
+          "title": "Greenland security development depends on US, partner cooperation, Pentagon official says",
+          "source_name": "Janes",
+          "url": "https://www.janes.com/defence-intelligence-insights/all-defence-news",
           "is_fresh": true,
           "first_seen_at": "2026-10-28T10:21:00.191625"
         },
         {
-          "title": "Inside the doomsday plan to keep US military bases running for 90 days in isolation",
-          "source_name": "Firstpost",
-          "url": "https://www.firstpost.com/explainers/inside-the-doomsday-plan-to-keep-us-military-bases-running-for-90-days-in-isolation-14055411.html",
+          "title": "The U.S., Denmark, and Greenland Reached a Security Deal. Here\u2019s What to Know",
+          "source_name": "Council on Foreign Relations",
+          "url": "https://www.cfr.org/articles/greenlands-independence-what-would-mean-us-interests",
           "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
+          "first_seen_at": "2026-10-22T11:58:41.060764"
+        },
+        {
+          "title": "Pentagon to start expanding Greenland bases next year: official",
+          "source_name": "Defense One",
+          "url": "https://www.defenseone.com/policy/2026/10/pentagon-expand-greenland-bases/416706/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "US braces for war: Military bases prepare to survive 90 days without outside help",
-      "source_name": "Times of India",
-      "source_url": "https://timesofindia.indiatimes.com/defence/international/us-braces-for-war-military-bases-prepare-to-survive-90-days-without-outside-help/articleshow/135230490.cms",
+      "source_headline": "Greenland security development depends on US, partner cooperation, Pentagon official says",
+      "source_name": "Janes",
+      "source_url": "https://www.janes.com/defence-intelligence-insights/all-defence-news",
       "is_fresh": true,
-      "fresh_sources_count": 2
+      "fresh_sources_count": 3
     },
     {
       "label": "AFRL Targets New Hypersonic Engine Tech Prototypes Within 4 Years",
@@ -9993,73 +10241,180 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "Greenland security development depends on US, partner cooperation, Pentagon official",
+      "label": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
       "category": "defense",
-      "boolean_query": "Greenland depends US partner Pentagon",
+      "boolean_query": "Farm Fork Nuclear Science Helps",
       "terms": [
-        "pentagon us greenland security development",
-        "pentagon us development depends partner",
-        "pentagon us partner cooperation official",
-        "us denmark greenland reached security",
-        "us denmark security deal heres",
-        "us denmark heres know",
-        "does greenland deal mean"
+        "farm fork nuclear science helps",
+        "farm fork helps put food",
+        "farm fork food tables",
+        "burkina faso grows rice nuclear",
+        "burkina faso nuclear science"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Greenland security development depends on US, partner cooperation, Pentagon official says",
-          "source_name": "Janes",
-          "url": "https://www.janes.com/defence-intelligence-insights/all-defence-news",
+          "title": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
+          "source_name": "IAEA News Centre",
+          "url": "http://www.iaea.org/newscenter/news/from-farm-to-fork-how-nuclear-science-helps-put-food-on-our-tables",
           "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
+          "first_seen_at": "2026-10-22T11:58:41.060764"
         },
         {
-          "title": "The U.S., Denmark, and Greenland Reached a Security Deal. Here\u2019s What to Know",
-          "source_name": "Council on Foreign Relations",
-          "url": "https://www.cfr.org/articles/greenlands-independence-what-would-mean-us-interests",
+          "title": "Burkina Faso Grows More Rice with Nuclear Science",
+          "source_name": "IAEA News Centre",
+          "url": "http://www.iaea.org/newscenter/news/burkina-faso-grows-more-rice-with-nuclear-science",
           "is_fresh": true,
           "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "Greenland security development depends on US, partner cooperation, Pentagon official says",
-      "source_name": "Janes",
-      "source_url": "https://www.janes.com/defence-intelligence-insights/all-defence-news",
+      "source_headline": "From Farm to Fork: How Nuclear Science Helps Put Food on Our Tables",
+      "source_name": "IAEA News Centre",
+      "source_url": "http://www.iaea.org/newscenter/news/from-farm-to-fork-how-nuclear-science-helps-put-food-on-our-tables",
       "is_fresh": true,
       "fresh_sources_count": 2
     },
     {
-      "label": "Paper titled \u2018China\u2019s Stance on Enhancing Outer Space Governance\u2019 comes weeks after Pentagon confirmed deployment of weapons in space",
+      "label": "The lack of a shared lexicon is undermining responsible AI-military integration",
       "category": "defense",
-      "boolean_query": "Paper titled China Stance Enhancing",
+      "boolean_query": "lack shared lexicon undermining responsible",
       "terms": [
-        "pentagon china paper titled chinas",
-        "pentagon china chinas stance enhancing",
-        "pentagon china enhancing outer space",
-        "pentagon china space governance comes",
-        "pentagon china comes weeks confirmed",
-        "pentagon china confirmed deployment weapons"
+        "lack shared lexicon undermining responsible",
+        "lack shared responsible ai-military integration",
+        "need common way talk military",
+        "need common military aiacross services",
+        "need common services agencies indeed",
+        "need common indeed world"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "Paper titled \u2018China\u2019s Stance on Enhancing Outer Space Governance\u2019 comes weeks after Pentagon confirmed deployment of weapons in space",
-          "source_name": "South China Morning Post",
-          "url": "https://www.scmp.com/news/china/military",
+          "title": "The lack of a shared lexicon is undermining responsible AI-military integration",
+          "source_name": "Defense One",
+          "url": "https://www.defenseone.com/ideas/2026/10/data-fragmentation-challenge-ai-military/416632/",
           "is_fresh": true,
-          "first_seen_at": "2026-10-26T11:53:43.584470"
+          "first_seen_at": "2026-10-22T11:58:41.060764"
         },
         {
-          "title": "The paper expresses strong opposition to \u201cunilateral sanctions\u201d imposed on other nations\u2019 space activities. Photo: Shutterstock",
-          "source_name": "South China Morning Post",
-          "url": "https://www.scmp.com/news/china/diplomacy/article/3371975/china-warns-against-space-arms-race-urges-equal-rights-all-outer-space?module=top_story&pgtype=subsection",
+          "title": "Defense industry leaders weigh in: How to increase production and integrate AI",
+          "source_name": "C4ISRNET",
+          "url": "https://www.c4isrnet.com/video/2026/10/26/defense-industry-leaders-weigh-in-how-to-increase-production-and-integrate-ai/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        }
+      ],
+      "source_headline": "The lack of a shared lexicon is undermining responsible AI-military integration",
+      "source_name": "Defense One",
+      "source_url": "https://www.defenseone.com/ideas/2026/10/data-fragmentation-challenge-ai-military/416632/",
+      "is_fresh": true,
+      "fresh_sources_count": 2
+    },
+    {
+      "label": "Ukraine Talks in Oslo Fail Better",
+      "category": "defense",
+      "boolean_query": "Ukraine Talks Oslo Fail Better",
+      "terms": [
+        "ukraine talks oslo fail better",
+        "ukraine perils kyiv revived peace",
+        "ukraine perils peace talks",
+        "ukraine talks better jamestown foundation",
+        "moscow flurry diplomacy ukraine",
+        "moscow ukraine looks like",
+        "moscow like progress terms"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Ukraine Talks in Oslo Fail Better",
+          "source_name": "Jamestown Foundation",
+          "url": "https://jamestown.org/ukraine-talks-in-oslo-fail-better/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        },
+        {
+          "title": "Ukraine: Perils for Kyiv in revived peace talks",
+          "source_name": "Lowy Institute",
+          "url": "https://www.lowyinstitute.org/the-interpreter/ukraine-perils-for-kyiv-in-revived-peace-talks",
           "is_fresh": true,
           "first_seen_at": "2026-10-26T11:53:43.584470"
         }
       ],
-      "source_headline": "Paper titled \u2018China\u2019s Stance on Enhancing Outer Space Governance\u2019 comes weeks after Pentagon confirmed deployment of weapons in space",
-      "source_name": "South China Morning Post",
-      "source_url": "https://www.scmp.com/news/china/military",
+      "source_headline": "Ukraine Talks in Oslo Fail Better",
+      "source_name": "Jamestown Foundation",
+      "source_url": "https://jamestown.org/ukraine-talks-in-oslo-fail-better/",
+      "is_fresh": true,
+      "fresh_sources_count": 2
+    },
+    {
+      "label": "US taps Poland to host European PAC-3 missile maintenance facility",
+      "category": "defense",
+      "boolean_query": "US taps Poland PAC-3 missile",
+      "terms": [
+        "us taps poland host",
+        "us host european pac-3",
+        "us pac-3 missile maintenance",
+        "us maintenance facility",
+        "defense department selects poland",
+        "defense department new pac-3 maintenance",
+        "defense department maintenance facility"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "US taps Poland to host European PAC-3 missile maintenance facility",
+          "source_name": "Defense News",
+          "url": "https://www.defensenews.com/global/europe/2026/10/27/us-taps-poland-to-host-european-pac-3-missile-maintenance-facility/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        },
+        {
+          "title": "Defense Department selects Poland for new PAC-3 maintenance facility",
+          "source_name": "Breaking Defense",
+          "url": "https://breakingdefense.com/2026/10/defense-department-selects-poland-for-new-pac-3-maintenance-facility/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "US taps Poland to host European PAC-3 missile maintenance facility",
+      "source_name": "Defense News",
+      "source_url": "https://www.defensenews.com/global/europe/2026/10/27/us-taps-poland-to-host-european-pac-3-missile-maintenance-facility/",
+      "is_fresh": true,
+      "fresh_sources_count": 2,
+      "sample_tweets": [
+        "[OSINTdefender | @sentdefender | 13h] The Department of War, in coordination with Lockheed Martin and European allies, has selected Poland to host a European PAC-3 Missile Maintenance Facility, the Pentagon announced October 27th, on the margins of NATO\u2019s Conference of National Armaments Directors. Germany, the"
+      ]
+    },
+    {
+      "label": "US braces for war: Military bases prepare to survive 90 days without outside help",
+      "category": "defense",
+      "boolean_query": "US braces war bases prepare",
+      "terms": [
+        "us braces war military",
+        "us military bases prepare",
+        "us prepare survive 90",
+        "us 90 days",
+        "us without outside help"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "US braces for war: Military bases prepare to survive 90 days without outside help",
+          "source_name": "Times of India",
+          "url": "https://timesofindia.indiatimes.com/defence/international/us-braces-for-war-military-bases-prepare-to-survive-90-days-without-outside-help/articleshow/135230490.cms",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        },
+        {
+          "title": "Inside the doomsday plan to keep US military bases running for 90 days in isolation",
+          "source_name": "Firstpost",
+          "url": "https://www.firstpost.com/explainers/inside-the-doomsday-plan-to-keep-us-military-bases-running-for-90-days-in-isolation-14055411.html",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-27T11:11:05.409515"
+        }
+      ],
+      "source_headline": "US braces for war: Military bases prepare to survive 90 days without outside help",
+      "source_name": "Times of India",
+      "source_url": "https://timesofindia.indiatimes.com/defence/international/us-braces-for-war-military-bases-prepare-to-survive-90-days-without-outside-help/articleshow/135230490.cms",
       "is_fresh": true,
       "fresh_sources_count": 2
     },
@@ -10105,6 +10460,45 @@
       "source_url": "https://www.lowyinstitute.org/the-interpreter/drones-are-breaking-the-deal-that-once-kept-aid-workers-safe",
       "is_fresh": true,
       "fresh_sources_count": 3
+    },
+    {
+      "label": "Lockheed Martin unveils new PAC-3 Edge interceptor for Patriot systems",
+      "category": "defense",
+      "boolean_query": "Lockheed Martin unveils new PAC-3",
+      "terms": [
+        "lockheed martin unveils new pac-3",
+        "lockheed martin pac-3 edge interceptor",
+        "lockheed martin interceptor patriot systems",
+        "ballistic missile sc-19 anti-ballistic interceptor",
+        "demand rising advanced interceptors lockheed",
+        "demand rising lockheed debuts missile",
+        "demand rising missile improves earlier"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Lockheed Martin unveils new PAC-3 Edge interceptor for Patriot systems",
+          "source_name": "C4ISRNET",
+          "url": "https://www.c4isrnet.com/video/2026/10/15/lockheed-martin-unveils-new-pac-3-edge-interceptor-for-patriot-systems/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-26T11:53:43.584470"
+        },
+        {
+          "title": "SC-19 Anti-Ballistic Missile Interceptor",
+          "source_name": "GlobalSecurity.org",
+          "url": "https://www.globalsecurity.org/space/world/china/sc-19-abm.htm",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T11:29:07.285610"
+        }
+      ],
+      "source_headline": "Lockheed Martin unveils new PAC-3 Edge interceptor for Patriot systems",
+      "source_name": "C4ISRNET",
+      "source_url": "https://www.c4isrnet.com/video/2026/10/15/lockheed-martin-unveils-new-pac-3-edge-interceptor-for-patriot-systems/",
+      "is_fresh": true,
+      "fresh_sources_count": 2,
+      "sample_tweets": [
+        "[OSINTdefender | @sentdefender | 13h] The Department of War, in coordination with Lockheed Martin and European allies, has selected Poland to host a European PAC-3 Missile Maintenance Facility, the Pentagon announced October 27th, on the margins of NATO\u2019s Conference of National Armaments Directors. Germany, the"
+      ]
     },
     {
       "label": "Iran-US war 2.0 begins? Iraq probes Israeli role in explosion at secret warehouse storing Chinese weapons in Baghdad",
@@ -10179,45 +10573,6 @@
       "fresh_sources_count": 2,
       "sample_tweets": [
         "[OSINTdefender | @sentdefender | 18h] Finnish President Alexander Stubb and Norwegian Prime Minister Jonas Gahr St\u00f8re held phone calls with Russian President Vladimir Putin and then Ukrainian President Volodymyr Zelenskyy on Tuesday, Reuters reports. Stubb\u2019s office said the call with Putin related to upcoming"
-      ]
-    },
-    {
-      "label": "Lockheed Martin unveils new PAC-3 Edge interceptor for Patriot systems",
-      "category": "defense",
-      "boolean_query": "Lockheed Martin unveils new PAC-3",
-      "terms": [
-        "lockheed martin unveils new pac-3",
-        "lockheed martin pac-3 edge interceptor",
-        "lockheed martin interceptor patriot systems",
-        "ballistic missile sc-19 anti-ballistic interceptor",
-        "demand rising advanced interceptors lockheed",
-        "demand rising lockheed debuts missile",
-        "demand rising missile improves earlier"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Lockheed Martin unveils new PAC-3 Edge interceptor for Patriot systems",
-          "source_name": "C4ISRNET",
-          "url": "https://www.c4isrnet.com/video/2026/10/15/lockheed-martin-unveils-new-pac-3-edge-interceptor-for-patriot-systems/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-26T11:53:43.584470"
-        },
-        {
-          "title": "SC-19 Anti-Ballistic Missile Interceptor",
-          "source_name": "GlobalSecurity.org",
-          "url": "https://www.globalsecurity.org/space/world/china/sc-19-abm.htm",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T11:29:07.285610"
-        }
-      ],
-      "source_headline": "Lockheed Martin unveils new PAC-3 Edge interceptor for Patriot systems",
-      "source_name": "C4ISRNET",
-      "source_url": "https://www.c4isrnet.com/video/2026/10/15/lockheed-martin-unveils-new-pac-3-edge-interceptor-for-patriot-systems/",
-      "is_fresh": true,
-      "fresh_sources_count": 2,
-      "sample_tweets": [
-        "[OSINTdefender | @sentdefender | 13h] The Department of War, in coordination with Lockheed Martin and European allies, has selected Poland to host a European PAC-3 Missile Maintenance Facility, the Pentagon announced October 27th, on the margins of NATO\u2019s Conference of National Armaments Directors. Germany, the"
       ]
     },
     {
@@ -10422,67 +10777,6 @@
       "source_headline": "Russia\u2019s Unmanned Systems Forces Become Wildcard in Moscow\u2019s Military Modernization",
       "source_name": "Jamestown Foundation",
       "source_url": "https://jamestown.org/russias-unmanned-systems-forces-become-wildcard-in-moscows-military-modernization/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "British Typhoons Escort French Rafales in First Joint Nuclear Strike Drill",
-      "category": "defense",
-      "boolean_query": "British Typhoons Escort Rafales Strike",
-      "terms": [
-        "british typhoons escort french rafales",
-        "british typhoons rafales",
-        "british typhoons joint nuclear strike",
-        "british typhoons strike drill",
-        "first time joint military training exercise",
-        "first time armed forces defense drills",
-        "first time bilateral tactical exercise"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "British Typhoons Escort French Rafales in First Joint Nuclear Strike Drill",
-          "source_name": "The Aviationist",
-          "url": "https://theaviationist.com/2026/10/23/raf-typhoons-escort-french-rafales-joint-nuclear-drill/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-26T11:53:43.584470"
-        }
-      ],
-      "source_headline": "British Typhoons Escort French Rafales in First Joint Nuclear Strike Drill",
-      "source_name": "The Aviationist",
-      "source_url": "https://theaviationist.com/2026/10/23/raf-typhoons-escort-french-rafales-joint-nuclear-drill/",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[Idrees Ali | @idreesali114 | Sep 29] LONDON, Sept 29 (Reuters) - Britain's counter-terrorism police said on Tuesday that no improvised explosive devices had been found as part of an investigation into a suspected plot targeting a British airbase used by US forces to strike Iran."
-      ]
-    },
-    {
-      "label": "Canada modifies River-class Destroyer combat system design to focus on Aegis and MOTS solutions",
-      "category": "defense",
-      "boolean_query": "Canada modifies River-class combat MOTS",
-      "terms": [
-        "canada modifies river-class destroyer combat",
-        "canada modifies combat system design",
-        "canada modifies design focus aegis",
-        "canada modifies aegis mots solutions",
-        "canada updates naval warship maritime collision incident",
-        "canada updates international waters naval collision response",
-        "canada updates diplomatic envoy summoned naval incident"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Canada modifies River-class Destroyer combat system design to focus on Aegis and MOTS solutions",
-          "source_name": "Naval News Global",
-          "url": "https://www.navalnews.com/features/2026/10/canada-river-class-destroyer-aegis-mots/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "Canada modifies River-class Destroyer combat system design to focus on Aegis and MOTS solutions",
-      "source_name": "Naval News Global",
-      "source_url": "https://www.navalnews.com/features/2026/10/canada-river-class-destroyer-aegis-mots/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -10859,34 +11153,65 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "China\u2019s Liaoning and US aircraft carrier may sail in Philippine Sea at same",
+      "label": "British Typhoons Escort French Rafales in First Joint Nuclear Strike Drill",
       "category": "defense",
-      "boolean_query": "China Liaoning US aircraft carrier",
+      "boolean_query": "British Typhoons Escort Rafales Strike",
       "terms": [
-        "us china naval warship maritime collision incident",
-        "us china international waters naval collision response",
-        "us china diplomatic envoy summoned naval incident",
-        "us china maritime boundary naval ship encounter",
-        "us china international waters naval patrol altercation"
+        "british typhoons escort french rafales",
+        "british typhoons rafales",
+        "british typhoons joint nuclear strike",
+        "british typhoons strike drill",
+        "first time joint military training exercise",
+        "first time armed forces defense drills",
+        "first time bilateral tactical exercise"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "China\u2019s Liaoning and US aircraft carrier may sail in Philippine Sea at same time",
-          "source_name": "South China Morning Post",
-          "url": "https://www.scmp.com/news/china/military",
+          "title": "British Typhoons Escort French Rafales in First Joint Nuclear Strike Drill",
+          "source_name": "The Aviationist",
+          "url": "https://theaviationist.com/2026/10/23/raf-typhoons-escort-french-rafales-joint-nuclear-drill/",
           "is_fresh": true,
           "first_seen_at": "2026-10-26T11:53:43.584470"
         }
       ],
-      "source_headline": "China\u2019s Liaoning and US aircraft carrier may sail in Philippine Sea at same time",
-      "source_name": "South China Morning Post",
-      "source_url": "https://www.scmp.com/news/china/military",
+      "source_headline": "British Typhoons Escort French Rafales in First Joint Nuclear Strike Drill",
+      "source_name": "The Aviationist",
+      "source_url": "https://theaviationist.com/2026/10/23/raf-typhoons-escort-french-rafales-joint-nuclear-drill/",
       "is_fresh": true,
       "fresh_sources_count": 1,
       "sample_tweets": [
-        "[OSINTdefender | @sentdefender | Oct 13] Happy Birthday to the U.S. Navy who turns 251 today. On October 13, 1775, Congress authorized the formation of the Navy.\n\n251 years later, the Navy operates roughly 290 ships, including 11 nuclear powered aircraft carriers, dozens of submarines and well over 100 surface"
+        "[Idrees Ali | @idreesali114 | Sep 29] LONDON, Sept 29 (Reuters) - Britain's counter-terrorism police said on Tuesday that no improvised explosive devices had been found as part of an investigation into a suspected plot targeting a British airbase used by US forces to strike Iran."
       ]
+    },
+    {
+      "label": "Canada modifies River-class Destroyer combat system design to focus on Aegis and MOTS solutions",
+      "category": "defense",
+      "boolean_query": "Canada modifies River-class combat MOTS",
+      "terms": [
+        "canada modifies river-class destroyer combat",
+        "canada modifies combat system design",
+        "canada modifies design focus aegis",
+        "canada modifies aegis mots solutions",
+        "canada updates naval warship maritime collision incident",
+        "canada updates international waters naval collision response",
+        "canada updates diplomatic envoy summoned naval incident"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "Canada modifies River-class Destroyer combat system design to focus on Aegis and MOTS solutions",
+          "source_name": "Naval News Global",
+          "url": "https://www.navalnews.com/features/2026/10/canada-river-class-destroyer-aegis-mots/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "Canada modifies River-class Destroyer combat system design to focus on Aegis and MOTS solutions",
+      "source_name": "Naval News Global",
+      "source_url": "https://www.navalnews.com/features/2026/10/canada-river-class-destroyer-aegis-mots/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
     },
     {
       "label": "Hegseth Swears In Air Force General After Vaccine-Mandated Early Retirement",
@@ -11002,35 +11327,6 @@
       "sample_tweets": [
         "[OSINTdefender | @sentdefender | Oct 13] Happy Birthday to the U.S. Navy who turns 251 today. On October 13, 1775, Congress authorized the formation of the Navy.\n\n251 years later, the Navy operates roughly 290 ships, including 11 nuclear powered aircraft carriers, dozens of submarines and well over 100 surface"
       ]
-    },
-    {
-      "label": "Ukraine Talks in Oslo Fail Better",
-      "category": "defense",
-      "boolean_query": "Ukraine Talks Oslo Fail Better",
-      "terms": [
-        "ukraine talks oslo fail better",
-        "ukraine perils kyiv revived peace",
-        "ukraine perils peace talks",
-        "ukraine talks better jamestown foundation",
-        "moscow flurry diplomacy ukraine",
-        "moscow ukraine looks like",
-        "moscow like progress terms"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Ukraine Talks in Oslo Fail Better",
-          "source_name": "Jamestown Foundation",
-          "url": "https://jamestown.org/ukraine-talks-in-oslo-fail-better/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "Ukraine Talks in Oslo Fail Better",
-      "source_name": "Jamestown Foundation",
-      "source_url": "https://jamestown.org/ukraine-talks-in-oslo-fail-better/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
     },
     {
       "label": "US Army taps 9 companies to build next-gen command and control software",
@@ -12864,95 +13160,30 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "US taps Poland to host European PAC-3 missile maintenance facility",
+      "label": "Paper titled \u2018China\u2019s Stance on Enhancing Outer Space Governance\u2019 comes weeks after Pentagon confirmed deployment of weapons in space",
       "category": "defense",
-      "boolean_query": "US taps Poland PAC-3 missile",
+      "boolean_query": "Paper titled China Stance Enhancing",
       "terms": [
-        "us taps poland host",
-        "us host european pac-3",
-        "us pac-3 missile maintenance",
-        "us maintenance facility",
-        "defense department selects poland",
-        "defense department new pac-3 maintenance",
-        "defense department maintenance facility"
+        "pentagon china paper titled chinas",
+        "pentagon china chinas stance enhancing",
+        "pentagon china enhancing outer space",
+        "pentagon china space governance comes",
+        "pentagon china comes weeks confirmed",
+        "pentagon china confirmed deployment weapons"
       ],
       "tier": 2,
       "sources": [
         {
-          "title": "US taps Poland to host European PAC-3 missile maintenance facility",
-          "source_name": "Defense News",
-          "url": "https://www.defensenews.com/global/europe/2026/10/27/us-taps-poland-to-host-european-pac-3-missile-maintenance-facility/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        }
-      ],
-      "source_headline": "US taps Poland to host European PAC-3 missile maintenance facility",
-      "source_name": "Defense News",
-      "source_url": "https://www.defensenews.com/global/europe/2026/10/27/us-taps-poland-to-host-european-pac-3-missile-maintenance-facility/",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[OSINTdefender | @sentdefender | 13h] The Department of War, in coordination with Lockheed Martin and European allies, has selected Poland to host a European PAC-3 Missile Maintenance Facility, the Pentagon announced October 27th, on the margins of NATO\u2019s Conference of National Armaments Directors. Germany, the"
-      ]
-    },
-    {
-      "label": "Tracing Russian Linkages in North Korea\u2019s Expanding Nuclear Complex",
-      "category": "defense",
-      "boolean_query": "Tracing Russian Linkages North Korea",
-      "terms": [
-        "russia north korea tracing russian linkages",
-        "russia north korea linkages koreas expanding",
-        "russia north korea expanding nuclear complex",
-        "north korea joint military training exercise",
-        "north korea armed forces defense drills",
-        "north korea bilateral tactical exercise",
-        "north korea emphasises kpa company"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Tracing Russian Linkages in North Korea\u2019s Expanding Nuclear Complex",
-          "source_name": "38 North",
-          "url": "https://www.38north.org/2026/05/tracing-russian-linkages-in-north-koreas-expanding-nuclear-complex/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "Tracing Russian Linkages in North Korea\u2019s Expanding Nuclear Complex",
-      "source_name": "38 North",
-      "source_url": "https://www.38north.org/2026/05/tracing-russian-linkages-in-north-koreas-expanding-nuclear-complex/",
-      "is_fresh": true,
-      "fresh_sources_count": 1,
-      "sample_tweets": [
-        "[OSINTdefender | @sentdefender | Oct 27] In a recent post, NATO\u2019s Maritime Command announced that their Standing NATO Maritime Group 1 (SNMG1) observed a Russian Kilo-class submarine operating in the \u201chigh north,\u201d as NATO signaling surrounding the surveillance of Russian naval forces in the local region increases."
-      ]
-    },
-    {
-      "label": "'Ukraine violated Starlink terms': Musk admits role in restricting internet access",
-      "category": "defense",
-      "boolean_query": "Ukraine violated Starlink terms Musk",
-      "terms": [
-        "ukraine violated starlink terms musk",
-        "ukraine violated musk admits role",
-        "ukraine violated role restricting internet",
-        "ukraine violated internet access",
-        "sudden imposition restrictions ukraines satellite",
-        "sudden imposition satellite internet highlights",
-        "sudden imposition highlights risk relying"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "'Ukraine violated Starlink terms': Musk admits role in restricting internet access",
-          "source_name": "Firstpost",
-          "url": "https://www.firstpost.com/tech/musk-admits-role-in-restricting-starlink-in-ukraine-as-zelenskyy-confirms-restoration-of-services-14055104.html",
+          "title": "Paper titled \u2018China\u2019s Stance on Enhancing Outer Space Governance\u2019 comes weeks after Pentagon confirmed deployment of weapons in space",
+          "source_name": "South China Morning Post",
+          "url": "https://www.scmp.com/news/china/military",
           "is_fresh": true,
           "first_seen_at": "2026-10-26T11:53:43.584470"
         }
       ],
-      "source_headline": "'Ukraine violated Starlink terms': Musk admits role in restricting internet access",
-      "source_name": "Firstpost",
-      "source_url": "https://www.firstpost.com/tech/musk-admits-role-in-restricting-starlink-in-ukraine-as-zelenskyy-confirms-restoration-of-services-14055104.html",
+      "source_headline": "Paper titled \u2018China\u2019s Stance on Enhancing Outer Space Governance\u2019 comes weeks after Pentagon confirmed deployment of weapons in space",
+      "source_name": "South China Morning Post",
+      "source_url": "https://www.scmp.com/news/china/military",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -13484,49 +13715,6 @@
       "source_headline": "PARLIAMENT QUESTION: BHARATIYA ANTARIKSH STATION",
       "source_name": "ISRO India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2226233&reg=3&lang=2",
-      "is_fresh": true,
-      "fresh_sources_count": 3
-    },
-    {
-      "label": "The Final Hours Of Peace: Iran War And The Political Calculations",
-      "category": "defense",
-      "boolean_query": "Final Peace Iran War Political",
-      "terms": [
-        "iran final hours peace",
-        "iran peace war political",
-        "iran political calculations",
-        "iran four scenarios geopolitics",
-        "iran geopolitics war",
-        "us iran irans calculations as strait of hormuz",
-        "us iran as escalation looms strait of hormuz"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "The Final Hours Of Peace: Iran War And The Political Calculations Of",
-          "source_name": "The Friday Times",
-          "url": "https://thefridaytimes.com/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-28T10:21:00.191625"
-        },
-        {
-          "title": "Four scenarios for geopolitics after the Iran war",
-          "source_name": "Atlantic Council",
-          "url": "https://www.atlanticcouncil.org/dispatches/four-scenarios-for-geopolitics-after-the-iran-war/",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "How War is Reshaping Iran\u2019s \u201cAxis of Resistance\u201d",
-          "source_name": "International Crisis Group",
-          "url": "https://www.crisisgroup.org/cmt/middle-east-north-africa/iran/how-war-reshaping-irans-axis-resistance",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-26T11:53:43.584470"
-        }
-      ],
-      "source_headline": "The Final Hours Of Peace: Iran War And The Political Calculations Of",
-      "source_name": "The Friday Times",
-      "source_url": "https://thefridaytimes.com/",
       "is_fresh": true,
       "fresh_sources_count": 3
     },
@@ -15105,6 +15293,35 @@
         "[Jonathan Beale | @bealejonathan | Oct 13] Two former senior British Army Generals say that Government amendments to the Northern Ireland Troubles Bill still fails to address the injustice facing veterans . Generals Sir Peter Wall and Sir Nick Parker say veterans remain exposed to repeated investigations despite changes",
         "[OSINTdefender | @sentdefender | Oct 27] Former FBI Director James Comey has been charged with two federal counts over the alleged disclosure of national defense information to a reporter in 2016. The criminal information was filed under seal October 5th and unsealed Today by U.S. District Judge Trevor McFadden at"
       ]
+    },
+    {
+      "label": "The Final Hours Of Peace: Iran War And The Political Calculations",
+      "category": "defense",
+      "boolean_query": "Final Peace Iran War Political",
+      "terms": [
+        "iran final hours peace",
+        "iran peace war political",
+        "iran political calculations",
+        "iran four scenarios geopolitics",
+        "iran geopolitics war",
+        "us iran irans calculations as strait of hormuz",
+        "us iran as escalation looms strait of hormuz"
+      ],
+      "tier": 2,
+      "sources": [
+        {
+          "title": "The Final Hours Of Peace: Iran War And The Political Calculations Of",
+          "source_name": "The Friday Times",
+          "url": "https://thefridaytimes.com/",
+          "is_fresh": true,
+          "first_seen_at": "2026-10-28T10:21:00.191625"
+        }
+      ],
+      "source_headline": "The Final Hours Of Peace: Iran War And The Political Calculations Of",
+      "source_name": "The Friday Times",
+      "source_url": "https://thefridaytimes.com/",
+      "is_fresh": true,
+      "fresh_sources_count": 1
     },
     {
       "label": "\u2018New privacy law violates freedom of speech, threatens journalistic activity\u2019: Digital news body may move",

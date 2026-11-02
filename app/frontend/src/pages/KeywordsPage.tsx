@@ -839,7 +839,7 @@ export function KeywordsPage(props: KeywordsPageProps) {
                 title="Search Latest on X.com"
               >
                 <XLogoIcon className="w-2.5 h-2.5 fill-current shrink-0" />
-                <span>Test on X</span>
+                <span>View Tweets</span>
               </a>
               <a
                 href={"https://www.google.com/search?q=" + encodeURIComponent(topicItem.boolean_query) + "&tbm=nws"}
@@ -849,7 +849,7 @@ export function KeywordsPage(props: KeywordsPageProps) {
                 title="Search Google News section"
               >
                 <GoogleLogoIcon className="w-2.5 h-2.5 shrink-0" />
-                <span>Test on Google</span>
+                <span>View All Links</span>
               </a>
             </div>
 

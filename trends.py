@@ -4717,24 +4717,32 @@ BUZZWORD_COUNTRY_NORMALIZATION_MAP = {
 }
 
 COUNTRY_ALIASES_MAP = {
-    "india": ["india", "indian", "indias", "indians", "new delhi", "modi", "rajnath", "jaishankar", "bsf", "iaf", "drdo", "punjab"],
+    "india": [
+        "india", "indian", "indias", "indians", "new delhi", "modi", "rajnath",
+        "jaishankar", "bsf", "iaf", "drdo", "punjab", "raksha mantri", "pmo",
+        "lok sabha", "rajya sabha"
+    ],
     "pakistan": [
         "pakistan", "pakistani", "pakistans", "pak", "islamabad", "munir", "ispr",
         "shehbaz", "paf", "balochistan", "kohat", "kurram", "kpk", "kp", "k p",
         "khyber pakhtunkhwa", "peshawar", "karachi", "lahore", "rawalpindi",
-        "quetta", "gwadar", "washuk", "sindh", "tarar"
+        "quetta", "gwadar", "washuk", "sindh", "tarar", "dg ispr"
     ],
-    "us": ["us", "u.s.", "usa", "america", "american", "washington", "biden", "trump", "united states", "witkoff", "kushner", "hegseth"],
-    "china": ["china", "chinese", "beijing"],
-    "russia": ["russia", "russian", "moscow", "putin"],
+    "us": [
+        "us", "u.s.", "usa", "america", "american", "washington", "biden", "trump",
+        "united states", "witkoff", "kushner", "hegseth", "pentagon", "white house",
+        "state department", "state dept", "centcom"
+    ],
+    "china": ["china", "chinese", "beijing", "pla", "plaaf", "plan", "ccp"],
+    "russia": ["russia", "russian", "moscow", "putin", "kremlin"],
     "japan": ["japan", "japanese", "tokyo", "koizumi"],
     "vietnam": ["vietnam", "vietnamese", "hanoi"],
     "indonesia": ["indonesia", "indonesian", "jakarta"],
     "turkey": ["turkey", "turkiye", "turkish", "ankara"],
     "saudi": ["saudi", "saudi arabia", "riyadh"],
     "kuwait": ["kuwait", "kuwaiti"],
-    "iran": ["iran", "iranian", "tehran", "araghchi", "khamenei", "pezeshkian"],
-    "israel": ["israel", "israeli", "netanyahu"],
+    "iran": ["iran", "iranian", "tehran", "araghchi", "khamenei", "pezeshkian", "irgc"],
+    "israel": ["israel", "israeli", "netanyahu", "idf", "knesset", "mossad"],
     "ukraine": ["ukraine", "ukrainian", "kyiv", "kiev", "zelensky"],
     "greenland": ["greenland"],
     "denmark": ["denmark", "danish"],

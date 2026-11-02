@@ -4655,6 +4655,7 @@ BANNED_QUERY_FLUFF_WORDS = {
     "gets", "got", "turns", "turn", "turned", "moves", "move", "moved", "moving",
     "discloses", "disclose", "disclosed", "rumble", "rumbles", "edges", "edge",
     "read", "article", "special", "report", "industry", "details",
+    "re", "ve", "ll", "d", "t", "s", "m",
     "jan", "january", "feb", "february", "mar", "march", "apr", "april", "may", "jun", "june",
     "jul", "july", "aug", "august", "sep", "sept", "september", "oct", "october", "nov", "november",
     "dec", "december", "2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027", "2028", "2029", "2030",
@@ -4907,6 +4908,85 @@ def extract_specific_localities_from_text(input_text_string):
     return found_localities_set
 
 
+def repair_split_contractions_and_apostrophes(text_string):
+    # Procedurally repairs split English contractions and unifies typographic single quotes.
+    # Headlines and search queries often have typographic quotes (‘ or ’) stripped by naive regexes,
+    # leaving broken words like 'We re' instead of 'We\'re' or 'don t' instead of 'don\'t'.
+    # On search engines like X.com and Google, searching 'We re' misses posts with 'We\'re'.
+    if not text_string or not isinstance(text_string, str):
+        return ""
+
+    repaired_text = text_string
+
+    # Step 1: Replace typographic curly quotes, backticks, and modifier apostrophes with standard ASCII apostrophe
+    repaired_text = re.sub(r"[\u2018\u2019\u02bc\u0060\u00b4]", "'", repaired_text)
+
+    # Step 2: Fix detached apostrophes with spaces, such as "Pakistan ' s" or "Pakistan 's"
+    repaired_text = re.sub(r"([a-zA-Z0-9]+)\s+'\s*s\b", r"\1's", repaired_text)
+    repaired_text = re.sub(r"([a-zA-Z0-9]+)\s+'\s*t\b", r"\1't", repaired_text)
+    repaired_text = re.sub(r"([a-zA-Z0-9]+)\s+'\s*re\b", r"\1're", repaired_text)
+    repaired_text = re.sub(r"([a-zA-Z0-9]+)\s+'\s*ve\b", r"\1've", repaired_text)
+    repaired_text = re.sub(r"([a-zA-Z0-9]+)\s+'\s*ll\b", r"\1'll", repaired_text)
+    repaired_text = re.sub(r"([a-zA-Z0-9]+)\s+'\s*d\b", r"\1'd", repaired_text)
+    repaired_text = re.sub(r"([a-zA-Z0-9]+)\s+'\s*m\b", r"\1'm", repaired_text)
+
+    # Step 3: Fix common English contractions where the apostrophe was dropped and replaced by a space
+    split_contraction_patterns = [
+        # Pronoun + are
+        (r"\b([wW]e)\s+re\b", r"\1're"),
+        (r"\b([tT]hey)\s+re\b", r"\1're"),
+        (r"\b([yY]ou)\s+re\b", r"\1're"),
+        # Pronoun/adverb + is/has
+        (r"\b([iI]t)\s+s\b", r"\1's"),
+        (r"\b([tT]hat)\s+s\b", r"\1's"),
+        (r"\b([tT]here)\s+s\b", r"\1's"),
+        (r"\b([wW]hat)\s+s\b", r"\1's"),
+        (r"\b([wW]ho)\s+s\b", r"\1's"),
+        (r"\b([hH]e)\s+s\b", r"\1's"),
+        (r"\b([sS]he)\s+s\b", r"\1's"),
+        (r"\b([lL]et)\s+s\b", r"\1's"),
+        (r"\b([hH]ow)\s+s\b", r"\1's"),
+        (r"\b([wW]here)\s+s\b", r"\1's"),
+        # Negative contractions with not
+        (r"\b([dD]on)\s+t\b", r"\1't"),
+        (r"\b([dD]oesn)\s+t\b", r"\1't"),
+        (r"\b([dD]idn)\s+t\b", r"\1't"),
+        (r"\b([cC]an)\s+t\b", r"\1't"),
+        (r"\b([wW]on)\s+t\b", r"\1't"),
+        (r"\b([iI]sn)\s+t\b", r"\1't"),
+        (r"\b([aA]ren)\s+t\b", r"\1't"),
+        (r"\b([wW]asn)\s+t\b", r"\1't"),
+        (r"\b([wW]eren)\s+t\b", r"\1't"),
+        (r"\b([hH]asn)\s+t\b", r"\1't"),
+        (r"\b([hH]aven)\s+t\b", r"\1't"),
+        (r"\b([hH]adn)\s+t\b", r"\1't"),
+        (r"\b([wW]ouldn)\s+t\b", r"\1't"),
+        (r"\b([cC]ouldn)\s+t\b", r"\1't"),
+        (r"\b([sS]houldn)\s+t\b", r"\1't"),
+        # Pronoun + have
+        (r"\b([iI])\s+ve\b", r"\1've"),
+        (r"\b([wW]e)\s+ve\b", r"\1've"),
+        (r"\b([tT]hey)\s+ve\b", r"\1've"),
+        (r"\b([yY]ou)\s+ve\b", r"\1've"),
+        # Pronoun + will
+        (r"\b([iI])\s+ll\b", r"\1'll"),
+        (r"\b([wW]e)\s+ll\b", r"\1'll"),
+        (r"\b([tT]hey)\s+ll\b", r"\1'll"),
+        (r"\b([yY]ou)\s+ll\b", r"\1'll"),
+        (r"\b([hH]e)\s+ll\b", r"\1'll"),
+        (r"\b([sS]he)\s+ll\b", r"\1'll"),
+        (r"\b([iI]t)\s+ll\b", r"\1'll"),
+        # Pronoun + am
+        (r"\b([iI])\s+m\b", r"\1'm")
+    ]
+
+    for search_pattern, replacement_pattern in split_contraction_patterns:
+        repaired_text = re.sub(search_pattern, replacement_pattern, repaired_text)
+
+    repaired_text = re.sub(r"\s+", " ", repaired_text).strip()
+    return repaired_text
+
+
 def extract_high_action_words_for_query(label_text_string, candidate_query_string="", terms_list=None, primary_headline_string=""):
     # Procedurally extracts only high-action, high-salience words from the news topic,
     # stripping away all fluff, filler, attribution verbs, prepositions, and date stamps.
@@ -4918,6 +4998,9 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
         clean_label_text = str(candidate_query_string or "").strip()
     if len(clean_label_text) == 0:
         return "defense intelligence update"
+
+    # Procedurally normalize unicode curly quotes and modifier apostrophes into standard ASCII apostrophes
+    clean_label_text = re.sub(r'[\u2018\u2019\u02bc\u0060\u00b4]', "'", clean_label_text)
 
     # Procedurally clean trailing and leading dates from label text before tokenizing
     clean_label_text = re.sub(
@@ -4968,15 +5051,15 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
                 terms_tokens.append(single_term.lower())
         terms_reference_text = " ".join(terms_tokens)
 
-    # Tokenize words while preserving alphanumeric models, currencies, and numbers
-    raw_tokens_list = re.findall(r'[a-zA-Z0-9\-\$\€\£\%\,\.]+', clean_label_text)
+    # Tokenize words while preserving internal apostrophes, alphanumeric models, currencies, and numbers
+    raw_tokens_list = re.findall(r"[a-zA-Z0-9\-\$\€\£\%\,\.\']+", clean_label_text)
     if len(raw_tokens_list) == 0:
         return clean_label_text[:40].strip()
 
     # Detect if the headline is largely Title Cased so regular capitalized words are not mistaken for proper nouns
     title_case_capital_count = 0
     for raw_token in raw_tokens_list:
-        stripped_token = raw_token.strip('.,;:\'\"()[]{}').strip()
+        stripped_token = raw_token.strip('.,;:\'\"()[]{}‘’“”`').strip()
         if len(stripped_token) > 0 and stripped_token[0].isupper():
             title_case_capital_count = title_case_capital_count + 1
 
@@ -4989,7 +5072,7 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
 
     for token_index in range(len(raw_tokens_list)):
         current_token = raw_tokens_list[token_index]
-        cleaned_word = current_token.strip('.,;:\'\"()[]{}').strip()
+        cleaned_word = current_token.strip('.,;:\'\"()[]{}‘’“”`').strip()
         if len(cleaned_word) == 0:
             continue
 
@@ -5020,6 +5103,13 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
             elif char.isdigit():
                 has_digit = True
 
+        # Base clean word for entity and domain lookups (stripping possessive endings so base entities match)
+        lookup_base_word = lower_word
+        if lower_word.endswith("'s"):
+            lookup_base_word = lower_word[:-2]
+        elif lower_word.endswith("s'"):
+            lookup_base_word = lower_word[:-2]
+
         # Priority 1: Genuine alphanumeric military/hardware codes (must contain BOTH letters and digits, e.g. F-35, S-400, B-1, Su-57)
         if has_letter and has_digit:
             salience_score = 16
@@ -5029,15 +5119,15 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
             salience_score = 15
 
         # Priority 3: Substantive news nouns (e.g. pilot, copilot, training, crash, warrants, plague, quarantine, missile, drone)
-        elif lower_word in SUBSTANTIVE_NEWS_NOUNS:
+        elif lower_word in SUBSTANTIVE_NEWS_NOUNS or lookup_base_word in SUBSTANTIVE_NEWS_NOUNS:
             salience_score = 14
 
         # Priority 4: Words explicitly confirmed by the topic's synthesized terms list
-        elif len(terms_reference_text) > 0 and lower_word in terms_reference_text:
+        elif len(terms_reference_text) > 0 and (lower_word in terms_reference_text or lookup_base_word in terms_reference_text):
             salience_score = 13
 
         # Priority 5: Known proper nouns, national actors, leaders, and strategic locations
-        elif lower_word in KNOWN_QUERY_ENTITIES_SET:
+        elif lower_word in KNOWN_QUERY_ENTITIES_SET or lookup_base_word in KNOWN_QUERY_ENTITIES_SET:
             salience_score = 12
 
         # Priority 6: Capitalized proper nouns when headline is NOT title-cased
@@ -5049,11 +5139,11 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
             salience_score = 10
 
         # Priority 8: Core event action words
-        elif lower_word in CORE_EVENT_ACTION_WORDS_SET:
+        elif lower_word in CORE_EVENT_ACTION_WORDS_SET or lookup_base_word in CORE_EVENT_ACTION_WORDS_SET:
             salience_score = 9
 
         # Priority 9: Broad domain words have lower priority so specific event words win
-        elif lower_word in GENERIC_DOMAIN_WORDS_SET:
+        elif lower_word in GENERIC_DOMAIN_WORDS_SET or lookup_base_word in GENERIC_DOMAIN_WORDS_SET:
             salience_score = 3
 
         # Pure numbers (e.g. casualty counts '32', percentages '73%') get low score so substantive nouns take precedence
@@ -5104,7 +5194,8 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
     for candidate_record in selected_candidates_list:
         final_query_words_list.append(candidate_record["word"])
 
-    return " ".join(final_query_words_list)
+    raw_query_result = " ".join(final_query_words_list)
+    return repair_split_contractions_and_apostrophes(raw_query_result)
 
 
 def get_word_buzzword_weight(clean_word_string):
@@ -5152,12 +5243,13 @@ def get_primary_country_actor_from_label(label_text_string):
 
 def refine_boolean_query_with_buzzwords(candidate_query_string, label_text_string, terms_list=None, primary_headline_string=""):
     # Directly constructs a 3 to 5 word query containing only high-action words and named entities
-    return extract_high_action_words_for_query(
+    raw_query = extract_high_action_words_for_query(
         label_text_string=label_text_string,
         candidate_query_string=candidate_query_string,
         terms_list=terms_list,
         primary_headline_string=primary_headline_string
     )
+    return repair_split_contractions_and_apostrophes(raw_query)
 
 
 def validate_and_sanitize_synthesized_topics(raw_topics_data, default_country_name="Worldwide"):

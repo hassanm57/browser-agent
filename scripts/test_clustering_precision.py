@@ -654,6 +654,74 @@ def test_institutional_defense_apparatus_country_extraction():
     return True
 
 
+def test_asymmetric_country_actor_sister_article_attachment():
+    # Verify that a sister headline with zero conflicting countries and high semantic similarity
+    # successfully attaches to a multi-country topic instead of being dropped.
+    sample_multi_country_topic = {
+        "label": "US estimates Iran war cost could exceed $47 billion in prolonged conflict",
+        "topic": "US-Iran War Cost Estimate",
+        "sources": [
+            {
+                "title": "US estimates Iran war cost could exceed $47 billion in prolonged conflict",
+                "url": "https://www.reuters.com/world/us-iran-war-cost-47bn",
+                "source_name": "Reuters"
+            }
+        ]
+    }
+
+    mock_metadata = {
+        "Iran war bill could cross $47 billion: report": {
+            "source_name": "Geo TV",
+            "title": "Iran war bill could cross $47 billion: report",
+            "url": "https://www.geo.tv/world/iran-war-bill-cross-47bn",
+            "country": "international"
+        },
+        "Russia and China finalize Power of Siberia gas transit route": {
+            "source_name": "Dawn",
+            "title": "Russia and China finalize Power of Siberia gas transit route",
+            "url": "https://www.dawn.com/news/china-russia-gas-pipeline",
+            "country": "international"
+        }
+    }
+
+    correlated_topics = trends.correlate_topics_with_sources(
+        topics_list=[sample_multi_country_topic],
+        headline_sources_metadata_map=mock_metadata
+    )
+
+    if len(correlated_topics) == 0:
+        print("FAILED: No correlated topics returned for asymmetric country test!")
+        return False
+
+    sources = correlated_topics[0].get("sources", [])
+    attached_titles = [s.get("title") for s in sources]
+
+    # Verify that the Geo TV sister headline was attached
+    has_geo_article = False
+    for title in attached_titles:
+        if "iran war bill could cross" in title.lower():
+            has_geo_article = True
+            break
+
+    if not has_geo_article:
+        print("FAILED: Sister headline with zero conflicting countries was not attached to multi-country topic!")
+        return False
+
+    # Verify that the conflicting Russia-China story was NOT attached
+    has_russia_china = False
+    for title in attached_titles:
+        if "siberia gas transit" in title.lower():
+            has_russia_china = True
+            break
+
+    if has_russia_china:
+        print("FAILED: Conflicting Russia-China headline was wrongfully attached!")
+        return False
+
+    print("PASSED: Zero-conflict sister headline with high similarity attaches cleanly to multi-country topic.")
+    return True
+
+
 if __name__ == "__main__":
     first_test_passed = test_gwadar_versus_karak_clustering_separation()
     second_test_passed = test_country_pact_actor_conflict()
@@ -667,11 +735,13 @@ if __name__ == "__main__":
     tenth_test_passed = test_geo_liveblog_sub_article_filtering()
     eleventh_test_passed = test_tier_2_cross_cluster_candidate_matching()
     twelfth_test_passed = test_institutional_defense_apparatus_country_extraction()
+    thirteenth_test_passed = test_asymmetric_country_actor_sister_article_attachment()
 
     if (first_test_passed and second_test_passed and third_test_passed and
             fourth_test_passed and fifth_test_passed and sixth_test_passed and
             seventh_test_passed and eighth_test_passed and ninth_test_passed and
-            tenth_test_passed and eleventh_test_passed and twelfth_test_passed):
+            tenth_test_passed and eleventh_test_passed and twelfth_test_passed and
+            thirteenth_test_passed):
         print("\nALL PRECISION CLUSTERING TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

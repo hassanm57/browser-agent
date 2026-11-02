@@ -1513,10 +1513,18 @@ def clean_and_sanitize_raw_headline(raw_headline_text):
         flags=re.IGNORECASE
     ).strip()
 
+    # Strip trailing relative update timestamps (e.g. '| Updated 5 hours ago', '- Updated 20 mins ago', '| Updated:')
+    cleaned_headline_string = re.sub(
+        r'\s*[\-\–\|\—]\s*Updated(?:\s*:\s*.*|\s+\d+\s+(?:hours?|hrs?|mins?|minutes?|days?|secs?|seconds?)\s+ago)?\s*$',
+        '',
+        cleaned_headline_string,
+        flags=re.IGNORECASE
+    ).strip()
+
     # Strip trailing attribution colon tags (e.g. ': ISPR', ': ISRO Chairman', ': Report', ', says report')
     # These spokesperson tags or news agency stamps prevent exact matching across outlets reporting the same story
     cleaned_headline_string = re.sub(
-        r'\s*[:\,]\s*(?:ISPR|ISRO\s*Chairman(?:\s+[A-Za-z\s]+)?|Reports?|says\s+reports?|says\s+state\s+media|state\s+media(?:\s+says)?|Exclusive|Live\s*Updates?)\s*$',
+        r'\s*[:\,]\s*(?:ISPR|ISRO\s*Chairman(?:\s+[A-Za-z\s]+)?|Reports?|says\s+reports?|says\s+state\s+media|state\s+media(?:\s+says)?|sources\s+say|officials\s+say|Exclusive|Live\s*Updates?)\s*$',
         '',
         cleaned_headline_string,
         flags=re.IGNORECASE

@@ -9910,10 +9910,35 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
                     if len(unshared_in_topic) > 0 and len(filtered_unshared_in_cluster) > 0:
                         continue
+
+                    # If the topic mentions multiple countries but cluster headline mentions fewer, allow matching
+                    # only if the cluster headline introduces zero conflicting nations AND has high semantic similarity
+                    # or shares specific named entities (prevents dropping legitimate sister articles).
                     if len(topic_country_actors_set) >= 2 and len(cluster_countries) < 2 and len(unshared_in_topic) > 0:
-                        continue
+                        topic_entities = extract_entities_from_headline(topic_label_string)
+                        clust_entities = extract_entities_from_headline(cluster_headline)
+                        shared_specific_entities = topic_entities["hardware_and_pacts"].intersection(clust_entities["hardware_and_pacts"])
+                        shared_specific_entities.update(topic_entities["proper_nouns"].intersection(clust_entities["proper_nouns"]))
+
+                        cluster_quick_sim = compute_similarity_score_for_correlation(topic_label_string, cluster_headline)
+                        has_high_semantic_match = (cluster_quick_sim >= 0.58 and len(filtered_unshared_in_cluster) == 0)
+                        has_specific_entity_match = (len(shared_specific_entities) > 0 and len(filtered_unshared_in_cluster) == 0)
+
+                        if not has_high_semantic_match and not has_specific_entity_match:
+                            continue
+
                     if len(cluster_countries) >= 2 and len(topic_country_actors_set) < 2 and len(filtered_unshared_in_cluster) > 0:
-                        continue
+                        topic_entities = extract_entities_from_headline(topic_label_string)
+                        clust_entities = extract_entities_from_headline(cluster_headline)
+                        shared_specific_entities = topic_entities["hardware_and_pacts"].intersection(clust_entities["hardware_and_pacts"])
+                        shared_specific_entities.update(topic_entities["proper_nouns"].intersection(clust_entities["proper_nouns"]))
+
+                        cluster_quick_sim = compute_similarity_score_for_correlation(topic_label_string, cluster_headline)
+                        has_high_semantic_match = (cluster_quick_sim >= 0.58 and len(unshared_in_topic) == 0)
+                        has_specific_entity_match = (len(shared_specific_entities) > 0 and len(unshared_in_topic) == 0)
+
+                        if not has_high_semantic_match and not has_specific_entity_match:
+                            continue
 
                     # If topic is a single-country military test or strike, enforce country match or verified entity
                     if len(topic_country_actors_set) == 1 and is_national_military_event:

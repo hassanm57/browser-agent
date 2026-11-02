@@ -617,6 +617,43 @@ def test_tier_2_cross_cluster_candidate_matching():
     return True
 
 
+def test_institutional_defense_apparatus_country_extraction():
+    # Verify that defense apparatus, leadership titles, and institutional organs
+    # correctly map to their sovereign nation actors so country conflict checks are accurate.
+    pentagon_headline = "Pentagon estimates Iran war bill exceeds 47 billion dollars"
+    extracted_us_iran = trends.extract_country_actors_from_text(pentagon_headline)
+    if "us" not in extracted_us_iran or "iran" not in extracted_us_iran:
+        print(f"FAILED: Pentagon headline did not detect us and iran! Detected: {extracted_us_iran}")
+        return False
+
+    raksha_headline = "Raksha Mantri reviews border security readiness"
+    extracted_india = trends.extract_country_actors_from_text(raksha_headline)
+    if "india" not in extracted_india:
+        print(f"FAILED: Raksha Mantri headline did not detect india! Detected: {extracted_india}")
+        return False
+
+    kremlin_headline = "Kremlin issues statement on diplomatic talks"
+    extracted_russia = trends.extract_country_actors_from_text(kremlin_headline)
+    if "russia" not in extracted_russia:
+        print(f"FAILED: Kremlin headline did not detect russia! Detected: {extracted_russia}")
+        return False
+
+    idf_headline = "IDF conducts airstrikes following border incident"
+    extracted_israel = trends.extract_country_actors_from_text(idf_headline)
+    if "israel" not in extracted_israel:
+        print(f"FAILED: IDF headline did not detect israel! Detected: {extracted_israel}")
+        return False
+
+    pla_headline = "PLA naval taskforce enters Taiwan Strait"
+    extracted_china_taiwan = trends.extract_country_actors_from_text(pla_headline)
+    if "china" not in extracted_china_taiwan or "taiwan" not in extracted_china_taiwan:
+        print(f"FAILED: PLA headline did not detect china and taiwan! Detected: {extracted_china_taiwan}")
+        return False
+
+    print("PASSED: Institutional defense apparatus terms correctly extract sovereign country actors.")
+    return True
+
+
 if __name__ == "__main__":
     first_test_passed = test_gwadar_versus_karak_clustering_separation()
     second_test_passed = test_country_pact_actor_conflict()
@@ -629,11 +666,12 @@ if __name__ == "__main__":
     ninth_test_passed = test_bidirectional_naval_vs_inflation_conflict()
     tenth_test_passed = test_geo_liveblog_sub_article_filtering()
     eleventh_test_passed = test_tier_2_cross_cluster_candidate_matching()
+    twelfth_test_passed = test_institutional_defense_apparatus_country_extraction()
 
     if (first_test_passed and second_test_passed and third_test_passed and
             fourth_test_passed and fifth_test_passed and sixth_test_passed and
             seventh_test_passed and eighth_test_passed and ninth_test_passed and
-            tenth_test_passed and eleventh_test_passed):
+            tenth_test_passed and eleventh_test_passed and twelfth_test_passed):
         print("\nALL PRECISION CLUSTERING TESTS PASSED SUCCESSFULLY!")
         sys.exit(0)
     else:

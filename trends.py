@@ -9553,10 +9553,35 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
 
             if len(unshared_in_topic) > 0 and len(filtered_unshared_in_headline) > 0:
                 continue
+
+            # If the topic mentions multiple countries but candidate mentions fewer, allow matching
+            # only if the candidate introduces zero conflicting nations AND has high semantic similarity
+            # or shares specific named entities (prevents dropping legitimate sister articles).
             if len(topic_country_actors_set) >= 2 and len(headline_country_actors_set) < 2 and len(unshared_in_topic) > 0:
-                continue
+                topic_entities = extract_entities_from_headline(topic_label_string)
+                cand_entities = extract_entities_from_headline(headline_text)
+                shared_specific_entities = topic_entities["hardware_and_pacts"].intersection(cand_entities["hardware_and_pacts"])
+                shared_specific_entities.update(topic_entities["proper_nouns"].intersection(cand_entities["proper_nouns"]))
+
+                quick_semantic_score = compute_similarity_score_for_correlation(topic_label_string, headline_text)
+                has_high_semantic_match = (quick_semantic_score >= 0.58 and len(filtered_unshared_in_headline) == 0)
+                has_specific_entity_match = (len(shared_specific_entities) > 0 and len(filtered_unshared_in_headline) == 0)
+
+                if not has_high_semantic_match and not has_specific_entity_match:
+                    continue
+
             if len(headline_country_actors_set) >= 2 and len(topic_country_actors_set) < 2 and len(filtered_unshared_in_headline) > 0:
-                continue
+                topic_entities = extract_entities_from_headline(topic_label_string)
+                cand_entities = extract_entities_from_headline(headline_text)
+                shared_specific_entities = topic_entities["hardware_and_pacts"].intersection(cand_entities["hardware_and_pacts"])
+                shared_specific_entities.update(topic_entities["proper_nouns"].intersection(cand_entities["proper_nouns"]))
+
+                quick_semantic_score = compute_similarity_score_for_correlation(topic_label_string, headline_text)
+                has_high_semantic_match = (quick_semantic_score >= 0.58 and len(unshared_in_topic) == 0)
+                has_specific_entity_match = (len(shared_specific_entities) > 0 and len(unshared_in_topic) == 0)
+
+                if not has_high_semantic_match and not has_specific_entity_match:
+                    continue
 
             # If the topic is an explicit single-country military test or armed operation,
             # candidates must confirm connection to that nation or share verified specific named entities

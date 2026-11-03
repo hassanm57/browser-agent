@@ -58,3 +58,7 @@ credentials/
 *.tar
 *.tar.gz
 browser-agent-deploy/
+
+# Presentations and slides
+*.pptx
+*.ppt

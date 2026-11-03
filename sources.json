@@ -101,7 +101,7 @@
     "name": "Reuters World News",
     "category": "wire_services",
     "type": "web",
-    "url": "https://www.reuters.com/",
+    "url": "https://www.reuters.com/world/",
     "enabled": true
   },
   {

@@ -5021,6 +5021,50 @@ def repair_split_contractions_and_apostrophes(text_string):
     return repaired_text
 
 
+def identify_place_names_and_locations(raw_tokens_list):
+    # Procedurally detects place names, geographical locations, and compound places
+    # (such as "Qeshm Island", "Taiwan Strait", "Red Sea", "Strait of Hormuz")
+    # from a list of tokens so that critical geographic entities are never dropped from queries.
+    place_token_indices_set = set()
+
+    for token_index in range(len(raw_tokens_list)):
+        current_token = raw_tokens_list[token_index]
+        cleaned_token = current_token.strip('.,;:\'\"()[]{}‘’“”`').strip()
+        lower_token = cleaned_token.lower()
+
+        # Check if possessive ending
+        base_token = lower_token
+        if lower_token.endswith("'s") or lower_token.endswith("s'"):
+            base_token = lower_token[:-2]
+
+        # 1. Direct match with known strategic locations or country entities
+        if lower_token in KNOWN_QUERY_ENTITIES_SET or base_token in KNOWN_QUERY_ENTITIES_SET:
+            place_token_indices_set.add(token_index)
+
+        # 2. Compound place names: [Capitalized Word] [Geographic Feature]
+        # Example: "Qeshm Island", "Hormuz Strait", "Red Sea", "Gaza Strip"
+        if base_token in GEOGRAPHIC_FEATURE_NOUNS:
+            place_token_indices_set.add(token_index)
+            # If the preceding word is capitalized, mark it as the specific place name
+            if token_index > 0:
+                preceding_token = raw_tokens_list[token_index - 1]
+                clean_preceding = preceding_token.strip('.,;:\'\"()[]{}‘’“”`').strip()
+                if len(clean_preceding) > 0 and clean_preceding[0].isupper():
+                    place_token_indices_set.add(token_index - 1)
+
+        # 3. Compound place names: [Geographic Feature] of [Capitalized Word]
+        # Example: "Strait of Hormuz", "Gulf of Oman", "Sea of Japan"
+        if base_token in GEOGRAPHIC_FEATURE_NOUNS:
+            if token_index + 2 < len(raw_tokens_list):
+                middle_token = raw_tokens_list[token_index + 1].strip('.,;:\'\"()[]{}‘’“”`').lower()
+                next_token = raw_tokens_list[token_index + 2].strip('.,;:\'\"()[]{}‘’“”`')
+                if middle_token == "of" and len(next_token) > 0 and next_token[0].isupper():
+                    place_token_indices_set.add(token_index)
+                    place_token_indices_set.add(token_index + 2)
+
+    return place_token_indices_set
+
+
 def extract_high_action_words_for_query(label_text_string, candidate_query_string="", terms_list=None, primary_headline_string=""):
     # Procedurally extracts only high-action, high-salience words from the news topic,
     # stripping away all fluff, filler, attribution verbs, prepositions, and date stamps.

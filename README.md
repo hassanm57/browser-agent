@@ -371,7 +371,9 @@ Designed for headless production servers or automated environments where interac
 - [System Architecture](#-system-architecture)
 - [Repository Structure](#-repository-structure)
 - [Prerequisites](#-prerequisites)
-- [Installation & Setup](#-installation--setup)
+- [Quick Start (Automated Setup)](#-quick-start-automated-setup)
+- [Docker Deployment & Offline Sharing](#-docker-deployment--offline-sharing)
+- [Manual Installation & Setup](#️-manual-installation--setup)
 - [Running the CLI Pipeline](#-running-the-cli-pipeline)
 - [Running the Full-Stack Web Application](#-running-the-full-stack-web-application)
 - [Scraping Engine & Fallback Logic](#-scraping-engine--fallback-logic)
@@ -586,6 +588,77 @@ When deploying to a fresh PC or system where X.com is not yet logged in:
 4. The agent automatically detects your successful login within seconds, confirms it, and resumes scraping seamlessly.
 5. **Session Saved Permanently**: Your login session is saved in `~/.browser-agent/agent_profile` on that machine, so you will **never** need to log in again on future runs.
 6. **No Browser Lock Collisions**: The agent uses an independent browser profile, meaning you can keep Chrome open viewing the frontend dashboard simultaneously without encountering file-locking crashes.
+
+---
+
+## 🐳 Docker Deployment & Offline Sharing
+
+The entire Trendline platform can be packaged and deployed to any PC using Docker. No need to install Python, Node.js, C++ compilers, or browser binaries on the target machine.
+
+### Option A: Offline Zero-Setup Deployment (`.tar` Package — Recommended)
+This option allows you to build the images once on any machine with Docker and internet, export them into a single `browser-agent.tar` file, and deploy it onto any target PC without requiring internet access or compilation!
+
+#### Step 1: Package on Master PC
+Run the export automation script:
+* **Windows**: Double-click or run `docker-export.bat`
+* **Linux / macOS**: Run `./docker-export.sh`
+
+This builds both the backend (with Playwright Chromium and pre-cached SentenceTransformer AI models) and frontend (Nginx SPA), and exports them into `browser-agent.tar`.
+
+#### Step 2: Transfer to Target PC
+Copy the following files to the target PC (via USB drive, network share, or cloud):
+* `browser-agent.tar`
+* `docker-compose.yml`
+* `docker-import.bat` (Windows) or `docker-import.sh` (Linux)
+* `.env.example`
+* `cookies/` folder (with your authenticated accounts)
+* `sources.json`, `countries.json`, `keywords.json`, `raw_sources.json`
+
+#### Step 3: Run on Target PC
+On the target PC, simply run:
+* **Windows**: Double-click or run `docker-import.bat`
+* **Linux / macOS**: Run `./docker-import.sh`
+
+The script automatically loads the images, initializes volume placeholders, creates `.env`, and starts all containers in the background!
+
+* **Web Dashboard**: [`http://localhost:5173`](http://localhost:5173)
+* **FastAPI Backend**: [`http://localhost:8083`](http://localhost:8083)
+
+---
+
+### Option B: Standard Docker Compose (Build from Source)
+If the target PC has Docker and internet connectivity, you can build and launch directly:
+
+```bash
+# 1. Clone repository
+git clone https://github.com/hassanm57/browser-agent.git
+cd browser-agent
+
+# 2. Configure environment
+cp .env.example .env
+# Edit .env to set your VLLM_BASE_URL (e.g., http://host.docker.internal:8000/v1 or LAN IP)
+
+# 3. Build and launch services
+docker compose up -d --build
+```
+
+---
+
+### ⚙️ Docker Architecture & Features
+* **Playwright Pre-installed**: Uses `mcr.microsoft.com/playwright/python:v1.49.0-noble` with all Linux graphical and font libraries pre-configured.
+* **Pre-Baked AI Embeddings**: `all-MiniLM-L6-v2` is baked directly into the Docker image during build so it never attempts to connect to HuggingFace at runtime.
+* **2GB Shared Memory**: Configured with `shm_size: '2gb'` to prevent modern Chromium DOM rendering crashes.
+* **Persistent Volumes**: Databases (`trends.db`, `intelligence.db`, `pipeline_database.db`), datasets (`keywords.json`, `raw_sources.json`), and X.com login cookies (`cookies/`) are mounted directly from the host filesystem.
+* **Host Connectivity**: `extra_hosts: ["host.docker.internal:host-gateway"]` allows the container to seamlessly reach vLLM or proxies running on the host OS.
+
+To view container logs or stop services:
+```bash
+# View live logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```
 
 ---
 

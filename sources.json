@@ -479,35 +479,35 @@
     "name": "The Indian Express",
     "category": "national_regional",
     "type": "web",
-    "url": "https://indianexpress.com/",
+    "url": "https://indianexpress.com/section/india/",
     "enabled": true
   },
   {
     "name": "Hindustan Times",
     "category": "national_regional",
     "type": "web",
-    "url": "https://www.hindustantimes.com/",
+    "url": "https://www.hindustantimes.com/india-news",
     "enabled": true
   },
   {
     "name": "The Times of India",
     "category": "national_regional",
     "type": "web",
-    "url": "https://timesofindia.indiatimes.com/",
+    "url": "https://timesofindia.indiatimes.com/india",
     "enabled": true
   },
   {
     "name": "The Telegraph India",
     "category": "national_regional",
     "type": "web",
-    "url": "https://www.telegraphindia.com/",
+    "url": "https://www.telegraphindia.com/india",
     "enabled": true
   },
   {
     "name": "Firstpost",
     "category": "national_regional",
     "type": "web",
-    "url": "https://www.firstpost.com/",
+    "url": "https://www.firstpost.com/world",
     "enabled": true
   },
   {

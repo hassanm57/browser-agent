@@ -32,7 +32,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
 RUN playwright install chromium
 
 # Pre-download the default SentenceTransformer model so offline deployment needs no internet access
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
 
 # Copy application source files
 COPY . /app

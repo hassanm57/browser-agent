@@ -214,7 +214,6 @@ def load_sources_configuration_file(): # Load the news and intelligence sources 
 
 
 def get_configured_proxy_settings():
-    # Returns proxy configuration for requests and browser-use based on .env settings
     # When USE_PROXY=false (such as on a server with a system-wide VPN active), traffic connects directly
     use_proxy_value = os.getenv("USE_PROXY", "false").strip().lower()
 

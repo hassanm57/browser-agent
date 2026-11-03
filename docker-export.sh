@@ -24,26 +24,28 @@ echo ""
 echo "[2/3] Exporting images into browser-agent.tar (this may take 2-4 minutes)..."
 docker save -o browser-agent.tar browser-agent-backend:latest browser-agent-frontend:latest
 
-# Verify output
+# Assemble distribution folder
 echo ""
-echo "[3/3] Verifying generated archive..."
-if [ -f "browser-agent.tar" ]; then
-    ARCHIVE_SIZE=$(du -h browser-agent.tar | cut -f1)
-    echo "Archive created: browser-agent.tar ($ARCHIVE_SIZE)"
+echo "[3/3] Assembling ready-to-copy deployment bundle: browser-agent-deploy/"
+mkdir -p browser-agent-deploy
+cp browser-agent.tar browser-agent-deploy/
+cp docker-compose.yml browser-agent-deploy/
+cp docker-import.bat browser-agent-deploy/
+cp docker-import.sh browser-agent-deploy/
+if [ -f ".env.example" ]; then
+    cp .env.example browser-agent-deploy/
 fi
 
 echo ""
 echo "=============================================================================="
 echo "PACKAGING COMPLETE!"
 echo ""
-echo "To deploy on another PC without internet:"
-echo "1. Copy the following files/folders to the new PC:"
-echo "   - browser-agent.tar"
-echo "   - docker-compose.yml"
-echo "   - docker-import.sh"
-echo "   - .env.example"
-echo "   - cookies/ (folder with authenticated accounts)"
-echo "   - sources.json, countries.json, keywords.json, raw_sources.json"
+echo "You ONLY need to copy ONE folder to the target PC:"
+echo "   ==> browser-agent-deploy/"
 echo ""
-echo "2. On the new PC, run: bash docker-import.sh"
+echo "You DO NOT need to copy cookies, JSON files, or database files!"
+echo "The import script automatically extracts all pre-packaged datasets and"
+echo "creates the cookies folder on first run."
+echo ""
+echo "On the target PC, open 'browser-agent-deploy' and run: bash docker-import.sh"
 echo "=============================================================================="

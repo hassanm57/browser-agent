@@ -36,29 +36,28 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b %ERRORLEVEL%
 )
 
-:: Step 4: Summary of exported package
+:: Step 4: Assemble a self-contained deployment folder
 echo.
-echo [3/3] Verifying generated archive...
-if exist "browser-agent.tar" (
-    for %%F in ("browser-agent.tar") do set FILE_SIZE=%%~zF
-    set /a FILE_SIZE_MB=!FILE_SIZE! / 1048576
-    echo Archive created: browser-agent.tar (!FILE_SIZE_MB! MB)
-)
+echo [3/3] Assembling ready-to-copy deployment bundle: browser-agent-deploy\
+if not exist "browser-agent-deploy" mkdir browser-agent-deploy
+copy /y "browser-agent.tar" "browser-agent-deploy\browser-agent.tar" >nul
+copy /y "docker-compose.yml" "browser-agent-deploy\docker-compose.yml" >nul
+copy /y "docker-import.bat" "browser-agent-deploy\docker-import.bat" >nul
+copy /y "docker-import.sh" "browser-agent-deploy\docker-import.sh" >nul
+if exist ".env.example" copy /y ".env.example" "browser-agent-deploy\.env.example" >nul
 
 echo.
 echo ==============================================================================
 echo PACKAGING COMPLETE!
 echo.
-echo To deploy on another PC without internet:
-echo 1. Copy the following files/folders to the new PC:
-echo    - browser-agent.tar
-echo    - docker-compose.yml
-echo    - docker-import.bat (for Windows) or docker-import.sh (for Linux)
-echo    - .env.example
-echo    - cookies/ (folder with authenticated X.com accounts)
-echo    - sources.json, countries.json, keywords.json, raw_sources.json
+echo You ONLY need to copy ONE folder to the target PC:
+echo    ==^> browser-agent-deploy\
 echo.
-echo 2. On the new PC, double-click or run: docker-import.bat
+echo You DO NOT need to copy cookies, JSON files, or database files!
+echo The import script automatically extracts all pre-packaged datasets and
+echo creates the cookies folder on first run.
+echo.
+echo On the target PC, open 'browser-agent-deploy' and run: docker-import.bat
 echo ==============================================================================
 echo.
 pause

@@ -27,7 +27,7 @@ if [ ! -f ".env" ]; then
     if [ -f ".env.example" ]; then
         echo "[1/4] Creating .env from .env.example..."
         cp .env.example .env
-        echo "[NOTICE] Created .env. Please update VLLM_BASE_URL if your vLLM server is on another IP."
+        echo "[NOTICE] Created .env with default settings."
     else
         echo "[1/4] Generating default .env file..."
         cat <<EOF > .env
@@ -41,24 +41,45 @@ USE_PROXY=false
 EOF
     fi
 else
-    echo "[1/4] Existing .env file found."
-fi
-
-# Initialize persistent files to prevent Docker from creating them as directories
-echo "[2/4] Initializing volume placeholders..."
-mkdir -p cookies
-touch trends.db intelligence.db pipeline_database.db pipeline_runs.db
-if [ ! -f "keywords.json" ]; then
-    echo '{"generated_at": "", "topics": []}' > keywords.json
-fi
-if [ ! -f "raw_sources.json" ]; then
-    echo '{}' > raw_sources.json
+    echo "[1/4] Existing .env configuration detected."
 fi
 
 # Load images
 echo ""
-echo "[3/4] Loading Docker images from browser-agent.tar (this may take 1-2 minutes)..."
+echo "[2/4] Loading Docker images from browser-agent.tar (this may take 1-2 minutes)..."
 docker load -i browser-agent.tar
+
+# Automatically create cookies folder and extract pre-packaged JSON datasets
+echo ""
+echo "[3/4] Initializing local files and cookies folder..."
+if [ ! -d "cookies" ]; then
+    mkdir -p cookies
+    echo "  + Created empty cookies/ folder for Twitter/X credentials"
+fi
+
+# Extract baked JSON files from the image if they don't exist on host
+if docker create --name _tmp_agent_init browser-agent-backend:latest > /dev/null 2>&1; then
+    if [ ! -f "sources.json" ]; then
+        docker cp _tmp_agent_init:/app/sources.json ./sources.json > /dev/null 2>&1 || true
+        echo "  + Auto-extracted sources.json from Docker image"
+    fi
+    if [ ! -f "countries.json" ]; then
+        docker cp _tmp_agent_init:/app/countries.json ./countries.json > /dev/null 2>&1 || true
+        echo "  + Auto-extracted countries.json from Docker image"
+    fi
+    if [ ! -f "keywords.json" ]; then
+        docker cp _tmp_agent_init:/app/keywords.json ./keywords.json > /dev/null 2>&1 || true
+        echo "  + Auto-extracted keywords.json from Docker image"
+    fi
+    if [ ! -f "raw_sources.json" ]; then
+        docker cp _tmp_agent_init:/app/raw_sources.json ./raw_sources.json > /dev/null 2>&1 || true
+        echo "  + Auto-extracted raw_sources.json from Docker image"
+    fi
+    docker rm -f _tmp_agent_init > /dev/null 2>&1 || true
+fi
+
+# Ensure database file placeholders exist
+touch trends.db intelligence.db pipeline_database.db pipeline_runs.db
 
 # Start services
 echo ""

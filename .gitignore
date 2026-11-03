@@ -53,3 +53,8 @@ UI_PLAN.md
 *x_credentials.json
 credentials/
 
+
+# Docker export archives & deployment bundles
+*.tar
+*.tar.gz
+browser-agent-deploy/

@@ -22,13 +22,12 @@ if not exist "browser-agent.tar" (
     exit /b 1
 )
 
-:: Step 3: Ensure environment file exists
+:: Step 3: Ensure environment configuration file exists
 if not exist ".env" (
     if exist ".env.example" (
         echo [1/4] Creating .env from .env.example...
         copy .env.example .env >nul
         echo [NOTICE] Created .env with default settings.
-        echo Edit .env to customize VLLM_BASE_URL if your vLLM server is on another IP.
     ) else (
         echo [1/4] Generating default .env file...
         (
@@ -42,28 +41,54 @@ if not exist ".env" (
         ) > .env
     )
 ) else (
-    echo [1/4] Existing .env file found.
+    echo [1/4] Existing .env configuration detected.
 )
 
-:: Step 4: Ensure persistent database files and directories exist (prevents Docker from creating them as directories)
-echo [2/4] Initializing volume placeholders...
-if not exist "cookies" mkdir cookies
-if not exist "trends.db" type nul > "trends.db"
-if not exist "intelligence.db" type nul > "intelligence.db"
-if not exist "pipeline_database.db" type nul > "pipeline_database.db"
-if not exist "pipeline_runs.db" type nul > "pipeline_runs.db"
-if not exist "keywords.json" echo {"generated_at": "", "topics": []} > "keywords.json"
-if not exist "raw_sources.json" echo {} > "raw_sources.json"
-
-:: Step 5: Load images into Docker
+:: Step 4: Load Docker images from tarball
 echo.
-echo [3/4] Loading Docker images from browser-agent.tar (this may take 1-2 minutes)...
+echo [2/4] Loading Docker images from browser-agent.tar (this may take 1-2 minutes)...
 docker load -i browser-agent.tar
 if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] Failed to load Docker images.
     pause
     exit /b %ERRORLEVEL%
 )
+
+:: Step 5: Automatically create cookies directory and extract pre-packaged JSON datasets
+echo.
+echo [3/4] Initializing local files and cookies folder...
+if not exist "cookies" (
+    mkdir cookies
+    echo   + Created empty cookies/ folder for Twitter/X credentials
+)
+
+:: Extract pre-packaged datasets directly from the loaded Docker image if missing on the host
+docker create --name _tmp_agent_init browser-agent-backend:latest >nul 2>&1
+if %ERRORLEVEL% EQU 0 (
+    if not exist "sources.json" (
+        docker cp _tmp_agent_init:/app/sources.json ./sources.json >nul 2>&1
+        echo   + Auto-extracted sources.json from Docker image
+    )
+    if not exist "countries.json" (
+        docker cp _tmp_agent_init:/app/countries.json ./countries.json >nul 2>&1
+        echo   + Auto-extracted countries.json from Docker image
+    )
+    if not exist "keywords.json" (
+        docker cp _tmp_agent_init:/app/keywords.json ./keywords.json >nul 2>&1
+        echo   + Auto-extracted keywords.json from Docker image
+    )
+    if not exist "raw_sources.json" (
+        docker cp _tmp_agent_init:/app/raw_sources.json ./raw_sources.json >nul 2>&1
+        echo   + Auto-extracted raw_sources.json from Docker image
+    )
+    docker rm -f _tmp_agent_init >nul 2>&1
+)
+
+:: Ensure database file placeholders exist
+if not exist "trends.db" type nul > "trends.db"
+if not exist "intelligence.db" type nul > "intelligence.db"
+if not exist "pipeline_database.db" type nul > "pipeline_database.db"
+if not exist "pipeline_runs.db" type nul > "pipeline_runs.db"
 
 :: Step 6: Start the services
 echo.

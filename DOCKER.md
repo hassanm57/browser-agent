@@ -33,30 +33,33 @@ Use this option to package the entire project on a master machine and run it on 
    - **Linux / macOS**: Run `./docker-export.sh`
 3. This creates a single archive: `browser-agent.tar` (containing both backend and frontend images).
 
-### Step 2: Transfer Files to Target PC
-Copy the following files to a folder on the target PC (via USB drive, shared drive, or SFTP):
+### Step 2: Transfer the Deployment Bundle to Target PC
+The export script automatically packages everything into a clean folder: **`browser-agent-deploy/`**.
+You only need to copy this single folder to the target PC:
 ```
-target-pc-folder/
-├── browser-agent.tar          (The exported Docker images)
-├── docker-compose.yml         (The service definition)
-├── docker-import.bat          (Windows launcher) OR docker-import.sh (Linux launcher)
-├── .env.example               (Configuration template)
-├── cookies/                   (Folder containing authenticated X.com accounts)
-├── sources.json               (Configured news and RSS sources)
-├── countries.json             (Country mappings)
-├── keywords.json              (Synthesized intelligence dataset)
-└── raw_sources.json           (Ingested headlines and tweets)
+browser-agent-deploy/
+├── browser-agent.tar          (Both backend and frontend images)
+├── docker-compose.yml         (The multi-service orchestrator)
+├── docker-import.bat          (Windows launcher)
+├── docker-import.sh           (Linux/macOS launcher)
+└── .env.example               (Configuration template)
 ```
+
+> [!NOTE]
+> **No Need to Copy Cookies or JSON Files**:
+> - The `cookies/` folder is automatically created on first launch.
+> - Datasets (`sources.json`, `countries.json`, `keywords.json`, `raw_sources.json`) are already baked inside `browser-agent.tar`. The import script extracts them to the host automatically if missing.
 
 ### Step 3: Launch on Target PC
 1. Ensure Docker Desktop is installed on the target PC.
-2. Run the import script:
-   - **Windows**: Double-click or run `docker-import.bat`
+2. Open the `browser-agent-deploy/` folder and run the import script:
+   - **Windows**: Double-click `docker-import.bat`
    - **Linux / macOS**: Run `bash docker-import.sh`
 3. The script will automatically:
-   - Create `.env` from `.env.example` if not already present.
-   - Initialize database and cookie volume placeholders.
-   - Load the images (`docker load -i browser-agent.tar`).
+   - Create `.env` with default settings if missing.
+   - Load the Docker images from `browser-agent.tar`.
+   - Auto-create the `cookies/` directory.
+   - Auto-extract default `sources.json`, `countries.json`, etc. from the image.
    - Start the containers in the background (`docker compose up -d`).
 
 ### Step 4: Open Dashboard

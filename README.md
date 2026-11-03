@@ -606,20 +606,17 @@ Run the export automation script:
 This builds both the backend (with Playwright Chromium and pre-cached SentenceTransformer AI models) and frontend (Nginx SPA), and exports them into `browser-agent.tar`.
 
 #### Step 2: Transfer to Target PC
-Copy the following files to the target PC (via USB drive, network share, or cloud):
-* `browser-agent.tar`
-* `docker-compose.yml`
-* `docker-import.bat` (Windows) or `docker-import.sh` (Linux)
-* `.env.example`
-* `cookies/` folder (with your authenticated accounts)
-* `sources.json`, `countries.json`, `keywords.json`, `raw_sources.json`
+The export script automatically bundles everything into a single folder: **`browser-agent-deploy/`**.
+Simply copy this folder to the target PC (via USB drive, network share, or external drive):
+* **No need to copy `cookies/`**: The import script automatically creates it.
+* **No need to copy JSON files** (`sources.json`, `countries.json`, etc.): They are baked inside the Docker image and auto-extracted upon launch.
 
 #### Step 3: Run on Target PC
-On the target PC, simply run:
+On the target PC, open the `browser-agent-deploy/` folder and run:
 * **Windows**: Double-click or run `docker-import.bat`
 * **Linux / macOS**: Run `./docker-import.sh`
 
-The script automatically loads the images, initializes volume placeholders, creates `.env`, and starts all containers in the background!
+The script automatically loads the images, auto-extracts default datasets, creates the cookies folder, initializes `.env`, and starts all containers in the background!
 
 * **Web Dashboard**: [`http://localhost:5173`](http://localhost:5173)
 * **FastAPI Backend**: [`http://localhost:8083`](http://localhost:8083)

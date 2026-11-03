@@ -37,11 +37,19 @@ RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTr
 # Copy application source files
 COPY . /app
 
-# Ensure runtime directories for cookies and database files exist
-RUN mkdir -p /app/cookies /app/logs
+# Ensure runtime directories exist and store baked dataset defaults for automatic host recovery
+RUN mkdir -p /app/cookies /app/logs /app/defaults && \
+    cp /app/sources.json /app/defaults/ 2>/dev/null || true && \
+    cp /app/countries.json /app/defaults/ 2>/dev/null || true && \
+    cp /app/keywords.json /app/defaults/ 2>/dev/null || true && \
+    cp /app/raw_sources.json /app/defaults/ 2>/dev/null || true && \
+    chmod +x /app/docker-entrypoint.sh
 
 # Expose backend API and WebSocket telemetry port
 EXPOSE 8083
+
+# Set entrypoint to auto-initialize volume mounts and cookies
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
 
 # Run the FastAPI server via Uvicorn
 CMD ["python", "-u", "-m", "uvicorn", "app.backend.main:app", "--host", "0.0.0.0", "--port", "8083"]

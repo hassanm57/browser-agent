@@ -1314,7 +1314,8 @@ ENTERTAINMENT_SPORTS_NOISE = [
     "wedding", "married", "marriage", "surrogate", "fatherhood", "motherhood",
     "baby bump", "pregnancy", "pregnant", "ponzi scheme", "scam", "scammed",
     "viral video", "tiktok", "instagram", "fans who want", "secret connection",
-    "lottery", "jackpot",
+    "lottery", "jackpot", "marry lover", "climbs tower", "online nikah",
+    "elopes with", "eloped with", "wedding drama", "love triangle",
 
     # Ceremonial sports, recruitment, marathons & administrative PR
     "marathon", "half marathon", "half-marathon", "cyclothon", "walkathon", "10k run",

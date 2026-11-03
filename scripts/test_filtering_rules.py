@@ -17,6 +17,11 @@ def run_tests():
     print("Food Headline Filtered:", filtered_food)
     assert filtered_food is True, "Food headline should be filtered!"
 
+    viral_headline = "Indian woman climbs 100-foot tower to marry lover, comes down after online nikah"
+    filtered_viral = trends.is_entertainment_or_lifestyle_noise(viral_headline)
+    print("Viral Trivia Headline Filtered:", filtered_viral)
+    assert filtered_viral is True, "Viral trivia headline should be filtered!"
+
 if __name__ == "__main__":
     run_tests()
     print("ALL TESTS PASSED")

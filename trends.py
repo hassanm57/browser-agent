@@ -1321,7 +1321,14 @@ ENTERTAINMENT_SPORTS_NOISE = [
     "sports meet", "annual sports", "recruitment rally", "recruitment notification",
     "admit card", "hall ticket", "exam result", "job vacancy", "vacancies",
     "swachhata", "swachh bharat", "pakhwada", "yoga day", "flower show",
-    "dog show", "band concert", "cultural fest"
+    "dog show", "band concert", "cultural fest",
+
+    # Culinary, recipes, dining, food lifestyle & cooking
+    "recipe", "recipes", "food tribune", "cook", "cooking", "cooked", "cooks", "cuisine",
+    "culinary", "kitchen", "chef", "chefs", "baking", "bakery", "dish", "dishes",
+    "mutton kunna", "kunna recipe", "biryani", "karahi", "curry", "dessert", "desserts",
+    "lunch & dinner", "dinner recipe", "lunch recipe", "breakfast recipe", "tasty",
+    "delicious", "ingredients", "spices", "street food", "restaurant review"
 ]
 
 

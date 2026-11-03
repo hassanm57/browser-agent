@@ -1743,11 +1743,21 @@ def is_navigation_or_tagline_noise(candidate_headline_text):
         "register here",
         "topics - the international",
         "view all events",
-        "subscribe now"
+        "subscribe now",
+        "latest pakistan news, world, business, sports, lifestyle",
+        "latest pakistan news",
+        "watch live streaming",
+        "watch live tv",
+        "download our app"
     ]
 
     for noise_phrase in boilerplate_noise_phrases_list:
         if noise_phrase in cleaned_headline_lower:
+            return True
+
+    # Detect portal brand taglines that list generic navigation categories (e.g. "News, World, Sports, Lifestyle")
+    if ("sports" in cleaned_headline_lower or "lifestyle" in cleaned_headline_lower or "entertainment" in cleaned_headline_lower):
+        if ("latest" in cleaned_headline_lower or "breaking" in cleaned_headline_lower) and ("business" in cleaned_headline_lower or "world" in cleaned_headline_lower):
             return True
 
     return False

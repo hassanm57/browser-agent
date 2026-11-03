@@ -22,6 +22,11 @@ def run_tests():
     print("Viral Trivia Headline Filtered:", filtered_viral)
     assert filtered_viral is True, "Viral trivia headline should be filtered!"
 
+    tagline_headline = "Daily Times - Latest Pakistan News, World, Business, Sports, Lifestyle"
+    filtered_tagline = trends.is_navigation_or_tagline_noise(tagline_headline)
+    print("Tagline Noise Headline Filtered:", filtered_tagline)
+    assert filtered_tagline is True, "Website tagline banner headline should be filtered!"
+
 if __name__ == "__main__":
     run_tests()
     print("ALL TESTS PASSED")

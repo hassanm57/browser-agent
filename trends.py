@@ -11350,6 +11350,10 @@ CRITICAL DIRECTIVE:
 Do NOT output <think> tags. Do NOT engage in internal prose reasoning.
 Immediately output ONLY the valid JSON array starting directly with [ and ending with ].
 
+CRITICAL RELEVANCE GATE & DOMAIN FILTERING RULE:
+- You must synthesize topics EXCLUSIVELY related to defense, military affairs, weapons systems, foreign policy, diplomacy, and strategic geopolitics.
+- If a headline cluster or story in the dossier is purely local crime, sports/cricket, culinary/recipes, celebrity gossip, lifestyle, or domestic trivia, DISCARD IT COMPLETELY. Do NOT synthesize a topic for it. Under no circumstances should non-defense fluff be included.
+
 CRITICAL PRIORITY FOR STRATEGIC WEAPONS TESTS:
 Strategic weapons tests, nuclear-capable ballistic missile launches, hypersonic flight tests, and major military defense pacts MUST NEVER be ignored or omitted merely because they have brief or empty summaries, or are reported by a single wire outlet. Strategic military testing is inherently top-tier intelligence.
 

@@ -4670,6 +4670,7 @@ BANNED_QUERY_FLUFF_WORDS = {
     "keeps", "kept", "keeping", "leaves", "left", "leaving", "finds", "found", "finding",
     "discusses", "discuss", "discussed", "discussing", "bolster", "bolsters", "bolstering",
     "worry", "worries", "worrying", "hails", "hailed", "deeper", "part", "still", "like", "list",
+    "carries", "carry", "carried", "carrying", "conducts", "conduct", "conducted", "conducting", "despite",
     "air", "army", "navy", "forces", "force", "systems", "system", "defence", "defense", "military", "security",
     "portion", "link", "links", "linked", "completed", "completes", "complete", "completing",
     "witnesses", "witness", "spotted", "spot", "spots", "nearly", "puts", "put", "getting",

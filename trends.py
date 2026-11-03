@@ -5145,6 +5145,9 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
     if title_case_capital_count > (len(raw_tokens_list) * 0.5):
         is_headline_title_cased = True
 
+    # Identify any place names, islands, straits, or geographical entities in the tokens
+    detected_place_indices_set = identify_place_names_and_locations(raw_tokens_list)
+
     candidate_words_list = []
     seen_lower_words_set = set()
 
@@ -5190,35 +5193,35 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
 
         # Priority 1: Genuine alphanumeric military/hardware codes (must contain BOTH letters and digits, e.g. F-35, S-400, B-1, Su-57)
         if has_letter and has_digit:
+            salience_score = 18
+
+        # Priority 2: Recognized place names, islands, straits, and compound geographic locations
+        elif token_index in detected_place_indices_set or lookup_base_word in GEOGRAPHIC_FEATURE_NOUNS:
+            salience_score = 17
+
+        # Priority 3: All-uppercase acronyms of 2 or more characters (e.g. UNGA, US, IAF, INSS, NATO, IRGC, PNS, ICC)
+        elif cleaned_word.isupper() and len(cleaned_word) >= 2:
             salience_score = 16
 
-        # Priority 2: All-uppercase acronyms of 2 or more characters (e.g. UNGA, US, IAF, INSS, NATO, IRGC, PNS, ICC)
-        elif cleaned_word.isupper() and len(cleaned_word) >= 2:
+        # Priority 4: Substantive news nouns and core event action words (e.g. strike, strikes, attack, missile, drone, crash)
+        elif lower_word in SUBSTANTIVE_NEWS_NOUNS or lookup_base_word in SUBSTANTIVE_NEWS_NOUNS or lower_word in CORE_EVENT_ACTION_WORDS_SET or lookup_base_word in CORE_EVENT_ACTION_WORDS_SET:
             salience_score = 15
-
-        # Priority 3: Substantive news nouns (e.g. pilot, copilot, training, crash, warrants, plague, quarantine, missile, drone)
-        elif lower_word in SUBSTANTIVE_NEWS_NOUNS or lookup_base_word in SUBSTANTIVE_NEWS_NOUNS:
-            salience_score = 14
-
-        # Priority 4: Words explicitly confirmed by the topic's synthesized terms list
-        elif len(terms_reference_text) > 0 and (lower_word in terms_reference_text or lookup_base_word in terms_reference_text):
-            salience_score = 13
 
         # Priority 5: Known proper nouns, national actors, leaders, and strategic locations
         elif lower_word in KNOWN_QUERY_ENTITIES_SET or lookup_base_word in KNOWN_QUERY_ENTITIES_SET:
-            salience_score = 12
+            salience_score = 14
 
         # Priority 6: Capitalized proper nouns when headline is NOT title-cased
         elif cleaned_word[0].isupper() and not is_headline_title_cased:
+            salience_score = 13
+
+        # Priority 7: Words explicitly confirmed by the topic's synthesized terms list
+        elif len(terms_reference_text) > 0 and (lower_word in terms_reference_text or lookup_base_word in terms_reference_text):
             salience_score = 11
 
-        # Priority 7: Compound hyphenated nouns (e.g. co-pilot, anti-ship)
+        # Priority 8: Compound hyphenated nouns (e.g. co-pilot, anti-ship)
         elif lower_word.startswith(("co-", "anti-", "counter-")) or ("-" in lower_word and len(lower_word) > 4):
             salience_score = 10
-
-        # Priority 8: Core event action words
-        elif lower_word in CORE_EVENT_ACTION_WORDS_SET or lookup_base_word in CORE_EVENT_ACTION_WORDS_SET:
-            salience_score = 9
 
         # Priority 9: Broad domain words have lower priority so specific event words win
         elif lower_word in GENERIC_DOMAIN_WORDS_SET or lookup_base_word in GENERIC_DOMAIN_WORDS_SET:
@@ -5228,9 +5231,11 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
         if cleaned_word.isdigit() or (cleaned_word.endswith("%") and cleaned_word[:-1].isdigit()):
             salience_score = 2
 
-        # Early headline boost: The first 3 words of a headline usually state the primary subject/actor
+        # Early headline boost: The first 3 words of a headline usually state the primary subject/actor,
+        # but only apply boost to capitalized actors, detected places, or uppercase acronyms
         if token_index < 3:
-            salience_score = salience_score + 3
+            if cleaned_word[0].isupper() or token_index in detected_place_indices_set or lookup_base_word in KNOWN_QUERY_ENTITIES_SET:
+                salience_score = salience_score + 2
 
         if lower_word not in seen_lower_words_set:
             seen_lower_words_set.add(lower_word)

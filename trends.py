@@ -1293,7 +1293,11 @@ ENTERTAINMENT_SPORTS_NOISE = [
     "world cup", "worldcup", "match", "tournament", "wimbledon", "champions league",
     "premier league", "tennis", "atp", "wta", "grand slam", "golf", "pga", "formula 1",
     "f1", "nascar", "nba", "nfl", "mlb", "baseball", "basketball", "olympics", "athletics",
-    "wicket", "innings", "batsman", "bowler", "century",
+    "wicket", "wickets", "innings", "batsman", "batsmen", "batter", "batters", "bowler",
+    "bowlers", "bowling", "fielding", "century", "half-century", "match highlights",
+    "test match", "test series", "odi", "t20", "scorecard", "super over", "pitch report",
+    "stumps day", "back-to-back losses", "ind vs nz", "pak vs", "aus vs", "eng vs",
+    "shreyas iyer", "rohit sharma", "virat kohli", "babar azam", "badminton", "hockey",
 
     # Entertainment, movies, music, TV, streaming
     "album", "song", "music", "trailer", "movie", "cinema", "boxoffice", "box office",

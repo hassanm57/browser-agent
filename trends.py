@@ -5352,6 +5352,53 @@ def refine_boolean_query_with_buzzwords(candidate_query_string, label_text_strin
     return repair_split_contractions_and_apostrophes(raw_query)
 
 
+def is_topic_irrelevant_noise(topic_label_string, terms_list=None):
+    # Procedurally verifies that a synthesized topic is genuinely relevant to
+    # defense, military affairs, foreign relations, or geopolitics.
+    # Discards topics that are purely sports, recipes, entertainment gossip, or municipal oddities.
+    if not topic_label_string:
+        return True
+
+    clean_label_lower = str(topic_label_string).strip().lower()
+
+    # 1. Direct check against entertainment and sports noise filter
+    if is_entertainment_or_lifestyle_noise(clean_label_lower):
+        return True
+
+    # 2. Direct check against navigation and portal tagline noise
+    if is_navigation_or_tagline_noise(clean_label_lower):
+        return True
+
+    # 3. Check for specific sports and tournament terms in topic label
+    sports_indicators = [
+        "cricket", "ipl", "psl", "fifa", "uefa", "world cup", "match highlights",
+        "bowling", "fielding", "batsman", "bowler", "wicket", "innings", "century",
+        "scorecard", "super over", "test series", "ind vs nz", "pak vs"
+    ]
+    for sport_token in sports_indicators:
+        if sport_token in clean_label_lower:
+            return True
+
+    # 4. Check for culinary, recipe, and food terms in topic label
+    culinary_indicators = [
+        "recipe", "recipes", "food tribune", "mutton kunna", "kunna recipe",
+        "biryani", "karahi", "curry", "lunch & dinner", "dinner recipe", "cooking"
+    ]
+    for food_token in culinary_indicators:
+        if food_token in clean_label_lower:
+            return True
+
+    # 5. Check for viral human interest and domestic oddities
+    viral_indicators = [
+        "marry lover", "climbs tower", "online nikah", "wedding drama"
+    ]
+    for viral_token in viral_indicators:
+        if viral_token in clean_label_lower:
+            return True
+
+    return False
+
+
 def validate_and_sanitize_synthesized_topics(raw_topics_data, default_country_name="Worldwide"):
     # Validates and sanitizes topics returned by the language model to prevent
     # any injected scripts, malicious markdown, or malformed fields from reaching downstream consumers.

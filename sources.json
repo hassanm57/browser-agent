@@ -10,14 +10,14 @@
     "name": "The Express Tribune",
     "category": "national_regional",
     "type": "web",
-    "url": "https://tribune.com.pk/",
+    "url": "https://tribune.com.pk/pakistan",
     "enabled": true
   },
   {
     "name": "The Express Tribune Breaking RSS",
     "category": "national_regional",
     "type": "rss",
-    "url": "https://tribune.com.pk/feed/latest",
+    "url": "https://tribune.com.pk/feed/pakistan",
     "enabled": true
   },
   {
@@ -423,21 +423,21 @@
     "name": "The Nation",
     "category": "national_regional",
     "type": "rss",
-    "url": "https://news.google.com/rss/search?q=site:nation.com.pk&hl=en-PK&gl=PK&ceid=PK:en",
+    "url": "https://news.google.com/rss/search?q=site:nation.com.pk+national+OR+defence+OR+security&hl=en-PK&gl=PK&ceid=PK:en",
     "enabled": true
   },
   {
     "name": "Pakistan Today",
     "category": "national_regional",
     "type": "web",
-    "url": "https://www.pakistantoday.com.pk/",
+    "url": "https://www.pakistantoday.com.pk/category/national/",
     "enabled": true
   },
   {
     "name": "Daily Times",
     "category": "national_regional",
     "type": "rss",
-    "url": "https://dailytimes.com.pk/feed/",
+    "url": "https://news.google.com/rss/search?q=site:dailytimes.com.pk+national+OR+defence+OR+pakistan&hl=en-PK&gl=PK&ceid=PK:en",
     "enabled": true
   },
   {

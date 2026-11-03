@@ -5425,6 +5425,10 @@ def validate_and_sanitize_synthesized_topics(raw_topics_data, default_country_na
         if len(clean_label) > 150:
             clean_label = clean_label[:150].strip()
 
+        # Relevance Gate: Drop any topics that are sports, cooking recipes, or viral entertainment gossip
+        if is_topic_irrelevant_noise(clean_label):
+            continue
+
         # 2. Validate category against whitelist
         raw_category = topic_item.get("category", "defense")
         if not isinstance(raw_category, str):

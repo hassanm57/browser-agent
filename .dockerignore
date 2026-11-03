@@ -1,0 +1,39 @@
+# Git and version control
+.git/
+.gitignore
+.gitattributes
+
+# Python virtual environment and bytecode
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Frontend source and build artifacts (built separately in frontend Dockerfile)
+app/frontend/node_modules/
+app/frontend/dist/
+
+# Local database locks, temporary databases, and runtime logs
+*.db-journal
+*.db-wal
+*.log
+logs/
+
+# Docker build exports, tarballs, and compressed archives
+*.tar
+*.tar.gz
+*.zip
+
+# Presentations, LaTeX, and compiled PDFs
+*.pptx
+*.pdf
+*.tex
+
+# Temporary and scratch scripts
+scripts/test_*.py
+scripts/find_*.py
+scripts/trace_*.py
+scripts/run_*.py

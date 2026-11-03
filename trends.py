@@ -4687,6 +4687,15 @@ BANNED_QUERY_FLUFF_WORDS = {
     "16th", "17th", "18th", "19th", "20th", "21st", "22nd", "23rd", "24th", "25th", "26th", "27th", "28th", "29th", "30th", "31st"
 }
 
+GEOGRAPHIC_FEATURE_NOUNS = {
+    "island", "islands", "isle", "peninsula", "strait", "straits", "gulf", "bay",
+    "sea", "ocean", "river", "canal", "port", "harbor", "harbour", "airbase",
+    "base", "bases", "valley", "mount", "mountain", "mountains", "ridge", "plateau",
+    "pass", "corridor", "channel", "coast", "coastline", "delta", "creek", "province",
+    "district", "county", "city", "town", "capital", "sector", "checkpoint", "border",
+    "strip", "bridge", "anchorage", "atoll", "reef"
+}
+
 SUBSTANTIVE_NEWS_NOUNS = {
     "pilot", "pilots", "copilot", "co-pilot", "flight", "flights", "aviation", "airline", "airlines",
     "flydubai", "plane", "planes", "aircraft", "crash", "crashed", "crashes", "training",

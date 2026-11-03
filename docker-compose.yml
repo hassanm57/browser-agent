@@ -1,0 +1,61 @@
+# ==============================================================================
+# Browser Agent Intelligence Pipeline - Multi-Service Docker Compose Setup
+# ==============================================================================
+# Services:
+#   1. backend:  FastAPI + Playwright headless Chromium + SentenceTransformers
+#   2. frontend: React 19 + Vite dashboard served via high-performance Nginx
+# ==============================================================================
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: browser-agent-backend:latest
+    container_name: browser_agent_backend
+    restart: unless-stopped
+    # Allocate 2GB of shared memory so headless Chromium never crashes on heavy DOMs
+    shm_size: '2gb'
+    ports:
+      - "8083:8083"
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - HEADLESS=true
+      - USE_REAL_CHROME=false
+      - ANONYMIZED_TELEMETRY=false
+    volumes:
+      # Persistent SQLite databases (keeps run history and embeddings cached)
+      - ./trends.db:/app/trends.db
+      - ./intelligence.db:/app/intelligence.db
+      - ./pipeline_database.db:/app/pipeline_database.db
+      - ./pipeline_runs.db:/app/pipeline_runs.db
+      # Persistent intelligence JSON datasets
+      - ./keywords.json:/app/keywords.json
+      - ./raw_sources.json:/app/raw_sources.json
+      - ./sources.json:/app/sources.json
+      - ./countries.json:/app/countries.json
+      # Authenticated browser accounts & cookies
+      - ./cookies:/app/cookies
+      # HuggingFace pre-trained models cache (prevents redownloading)
+      - huggingface_cache:/root/.cache/huggingface
+    extra_hosts:
+      # Enables the container to communicate with services running on host PC (e.g. vLLM or local proxy)
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    build:
+      context: ./app/frontend
+      dockerfile: Dockerfile
+    image: browser-agent-frontend:latest
+    container_name: browser_agent_frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  huggingface_cache:
+    name: browser_agent_huggingface_cache

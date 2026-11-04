@@ -5136,6 +5136,43 @@ def identify_place_names_and_locations(raw_tokens_list):
     return place_token_indices_set
 
 
+def is_percentage_token(word_string):
+    # Procedurally checks whether a token represents a percentage figure
+    # such as "71%", "27%", "5.4%", "100%", or "50pc".
+    # Percentage figures convey critical quantitative milestones in headlines.
+    if not word_string or not isinstance(word_string, str):
+        return False
+
+    clean_word = word_string.strip(".,;:()[]{}‘’“”`").strip()
+    if len(clean_word) < 2:
+        return False
+
+    # Check standard percent sign suffix e.g. "71%" or "5.4%"
+    if clean_word.endswith("%"):
+        number_portion = clean_word[:-1]
+        has_digit = False
+        is_valid_number = True
+        for character in number_portion:
+            if character.isdigit():
+                has_digit = True
+            elif character in ".,":
+                continue
+            else:
+                is_valid_number = False
+                break
+        if has_digit and is_valid_number:
+            return True
+
+    # Check colloquial percentage suffixes like "71pc"
+    lower_word = clean_word.lower()
+    if lower_word.endswith("pc") and len(lower_word) > 2:
+        prefix_number = lower_word[:-2]
+        if prefix_number.isdigit():
+            return True
+
+    return False
+
+
 def extract_high_action_words_for_query(label_text_string, candidate_query_string="", terms_list=None, primary_headline_string=""):
     # Procedurally extracts only high-action, high-salience words from the news topic,
     # stripping away all fluff, filler, attribution verbs, prepositions, and date stamps.

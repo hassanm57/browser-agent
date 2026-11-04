@@ -7,7 +7,18 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 import trends
 
 def run_tests():
-    topic = "US carries out 'defensive' strikes on Iran's Qeshm Island despite Trump signals progress in talks"
+    # Test 1: Verify New York diplomatic mission preserves complete "New York"
+    un_topic = "Pakistan’s new UN envoy presents credentials to secretary general in New York"
+    un_query = trends.extract_high_action_words_for_query(un_topic)
+    print("UN New York Query:", un_query)
+    assert "New" in un_query, "New must be present in UN New York query!"
+    assert "York" in un_query, "York must be present in UN New York query!"
+    assert "New York" in un_query, "New York must appear consecutively in UN query!"
+    assert "credentials" in un_query, "credentials must be in UN query!"
+    assert "Pakistan's" in un_query or "Pakistan" in un_query, "Pakistan must be in UN query!"
+
+    # Test 2: Qeshm Island compound place
+    island_topic = "US carries out 'defensive' strikes on Iran's Qeshm Island despite Trump signals progress in talks"
     terms = [
         "us iran carries out defensive",
         "us iran defensive strikes irans",
@@ -18,10 +29,10 @@ def run_tests():
         "us iran justifies qeshm island"
     ]
 
-    extracted_query_standalone = trends.extract_high_action_words_for_query(topic)
+    extracted_query_standalone = trends.extract_high_action_words_for_query(island_topic)
     print("Standalone Query:", extracted_query_standalone)
 
-    extracted_query_with_terms = trends.extract_high_action_words_for_query(topic, terms_list=terms)
+    extracted_query_with_terms = trends.extract_high_action_words_for_query(island_topic, terms_list=terms)
     print("Query with Terms:", extracted_query_with_terms)
 
     # Verify that 'Qeshm Island' is preserved in both cases
@@ -34,12 +45,28 @@ def run_tests():
     assert "carries" not in extracted_query_standalone.lower().split(), "carries should not be in standalone query!"
     assert "carries" not in extracted_query_with_terms.lower().split(), "carries should not be in query with terms!"
 
-    # Test another place name case: Taiwan Strait
+    # Test 3: Taiwan Strait
     strait_topic = "Chinese navy warships transit Taiwan Strait amid regional air defense drills"
     strait_query = trends.extract_high_action_words_for_query(strait_topic)
     print("Strait Query:", strait_query)
     assert "Taiwan" in strait_query, "Taiwan must be in strait query!"
     assert "Strait" in strait_query, "Strait must be in strait query!"
+
+    # Test 4: New Delhi diplomatic summit
+    delhi_topic = "Indian and French leaders hold bilateral summit in New Delhi"
+    delhi_query = trends.extract_high_action_words_for_query(delhi_topic)
+    print("New Delhi Query:", delhi_query)
+    assert "New" in delhi_query, "New must be in New Delhi query!"
+    assert "Delhi" in delhi_query, "Delhi must be in New Delhi query!"
+    assert "New Delhi" in delhi_query, "New Delhi must appear consecutively in query!"
+
+    # Test 5: West Bank incursion
+    west_bank_topic = "Protests erupt across West Bank following military incursion"
+    west_bank_query = trends.extract_high_action_words_for_query(west_bank_topic)
+    print("West Bank Query:", west_bank_query)
+    assert "West" in west_bank_query, "West must be in West Bank query!"
+    assert "Bank" in west_bank_query, "Bank must be in West Bank query!"
+    assert "West Bank" in west_bank_query, "West Bank must appear consecutively in query!"
 
     print("ALL PLACE NAME QUERY TESTS PASSED SUCCESSFULLY!")
 

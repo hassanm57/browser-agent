@@ -5530,10 +5530,18 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
                 candidate_words_list[outer_index] = candidate_words_list[inner_index]
                 candidate_words_list[inner_index] = temporary_swap
 
-    # Select the top scoring candidates (allowing up to 7 words when compound place names are present)
+    # Check if any percentages, currency amounts, or quantitative metrics exist in candidates
+    has_statistical_numbers = False
+    for candidate_record in candidate_words_list:
+        candidate_word = candidate_record["word"]
+        if is_percentage_token(candidate_word) or is_currency_or_financial_amount(candidate_word) or is_quantitative_metric_token(candidate_word):
+            has_statistical_numbers = True
+            break
+
+    # Select the top scoring candidates (allowing up to 7 words when compound place names or numbers are present)
     has_detected_places = len(detected_place_indices_set) > 0
     maximum_query_words = 5
-    if has_detected_places:
+    if has_detected_places or has_statistical_numbers:
         maximum_query_words = 7
 
     selected_candidates_list = []

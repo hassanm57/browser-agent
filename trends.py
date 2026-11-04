@@ -5443,8 +5443,8 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
         elif token_index in detected_place_indices_set or lookup_base_word in GEOGRAPHIC_FEATURE_NOUNS:
             salience_score = 17
 
-        # Priority 3: Statistical percentages and financial amounts (e.g. 71%, 27%, $4B, €20M, Rs100bn)
-        elif is_percentage_token(cleaned_word) or is_currency_or_financial_amount(cleaned_word):
+        # Priority 3: Statistical percentages, financial amounts, and technical metrics (e.g. 71%, $4B, 500km, Mach3)
+        elif is_percentage_token(cleaned_word) or is_currency_or_financial_amount(cleaned_word) or is_quantitative_metric_token(cleaned_word):
             salience_score = 16
 
         # Priority 4: All-uppercase acronyms of 2 or more characters (e.g. UNGA, US, IAF, INSS, NATO, IRGC, PNS, ICC)

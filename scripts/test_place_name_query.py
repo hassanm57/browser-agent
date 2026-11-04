@@ -77,6 +77,24 @@ def run_tests():
     assert "Pakistan's" in inclusion_query or "Pakistan" in inclusion_query, "Pakistan must be in query!"
     assert "SBP" in inclusion_query, "SBP must be in query!"
 
+    # Test 7: Currency amounts ($4B funding)
+    funding_topic = "Trump says US will stop $4B funding to Israel at end of 2026"
+    funding_query = trends.extract_high_action_words_for_query(funding_topic)
+    print("Currency Funding Query:", funding_query)
+    assert "$4B" in funding_query, "$4B must be in currency funding query!"
+
+    # Test 8: Decimal percentages (5.4% inflation)
+    inflation_topic = "Pakistan inflation drops to 5.4% in February, lowest in six years"
+    inflation_query = trends.extract_high_action_words_for_query(inflation_topic)
+    print("Inflation Decimal Query:", inflation_query)
+    assert "5.4%" in inflation_query, "5.4% must be in inflation decimal query!"
+
+    # Test 9: Technical ranges (500km missile)
+    range_topic = "India tests 500km range extended missile in Bay of Bengal"
+    range_query = trends.extract_high_action_words_for_query(range_topic)
+    print("Defense Range Query:", range_query)
+    assert "500km" in range_query, "500km must be in defense range query!"
+
     print("ALL PLACE NAME QUERY TESTS PASSED SUCCESSFULLY!")
 
 if __name__ == "__main__":

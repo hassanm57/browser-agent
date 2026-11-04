@@ -5271,6 +5271,43 @@ def is_quantitative_metric_token(word_string):
     return False
 
 
+def is_salient_count_or_statistical_number(word_string):
+    # Procedurally checks whether a token is a substantive count or statistic
+    # (such as casualty numbers, seat tallies, or milestone figures like "100,000", "25", "50")
+    # while excluding 4-digit calendar years (1900 to 2099) and tiny single-digit fillers.
+    if not word_string or not isinstance(word_string, str):
+        return False
+
+    clean_word = word_string.strip(".,;:()[]{}‘’“”`").strip()
+    if len(clean_word) == 0:
+        return False
+
+    # Check if comma-formatted number e.g. "100,000" or "50,000"
+    digits_only = ""
+    for character in clean_word:
+        if character.isdigit():
+            digits_only = digits_only + character
+        elif character in ",.":
+            continue
+        else:
+            return False
+
+    if len(digits_only) == 0:
+        return False
+
+    # Exclude 4-digit calendar years (e.g. 1970, 2024, 2025, 2026)
+    if len(digits_only) == 4:
+        numeric_value = int(digits_only)
+        if 1900 <= numeric_value <= 2099:
+            return False
+
+    # Numbers with 2 or more digits convey meaningful statistics
+    if len(digits_only) >= 2:
+        return True
+
+    return False
+
+
 def extract_high_action_words_for_query(label_text_string, candidate_query_string="", terms_list=None, primary_headline_string=""):
     # Procedurally extracts only high-action, high-salience words from the news topic,
     # stripping away all fluff, filler, attribution verbs, prepositions, and date stamps.

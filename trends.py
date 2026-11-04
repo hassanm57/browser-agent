@@ -4915,7 +4915,7 @@ SPECIFIC_LOCALITIES_GAZETTEER = [
     "abha", "khamis mushait", "tabuk", "taif", "jazan", "jizan", "ras tanura",
     "kyiv", "kharkiv", "odessa", "kursk", "crimea", "donbas", "taipei",
     # Global Diplomatic Hubs
-    "istanbul", "munich", "geneva", "vienna", "brussels", "the hague", "singapore", "seoul", "warsaw"
+    "new york", "new york city", "istanbul", "munich", "geneva", "vienna", "brussels", "the hague", "singapore", "seoul", "warsaw"
 ]
 
 
@@ -5021,9 +5021,53 @@ def repair_split_contractions_and_apostrophes(text_string):
     return repaired_text
 
 
+COMPOUND_PLACE_NAMES_GAZETTEER = [
+    # Global diplomatic capitals and major multi-word metropolitan hubs
+    ("new", "york"),
+    ("new", "delhi"),
+    ("hong", "kong"),
+    ("sri", "lanka"),
+    ("tel", "aviv"),
+    ("abu", "dhabi"),
+    ("kuala", "lumpur"),
+    ("san", "francisco"),
+    ("los", "angeles"),
+    ("buenos", "aires"),
+    ("cape", "town"),
+    ("port", "sudan"),
+    ("port", "said"),
+    ("addis", "ababa"),
+    ("bandar", "abbas"),
+    ("diego", "garcia"),
+    ("the", "hague"),
+    # Disputed regions, strategic waterways, and sovereign territories
+    ("west", "bank"),
+    ("gaza", "strip"),
+    ("golan", "heights"),
+    ("saudi", "arabia"),
+    ("south", "korea"),
+    ("north", "korea"),
+    ("south", "africa"),
+    ("south", "sudan"),
+    ("new", "zealand"),
+    ("new", "jersey"),
+    ("new", "mexico"),
+    ("new", "orleans"),
+    ("azad", "kashmir"),
+    ("dera", "ghazi", "khan"),
+    ("rahim", "yar", "khan"),
+    ("dera", "ismail", "khan")
+]
+
+LOCATIONAL_PREFIX_WORDS_SET = {
+    "new", "north", "south", "east", "west", "central", "upper", "lower",
+    "port", "fort", "mount", "san", "santa", "saint", "st", "st.", "abu", "tel"
+}
+
+
 def identify_place_names_and_locations(raw_tokens_list):
     # Procedurally detects place names, geographical locations, and compound places
-    # (such as "Qeshm Island", "Taiwan Strait", "Red Sea", "Strait of Hormuz")
+    # (such as "New York", "Qeshm Island", "Taiwan Strait", "Red Sea", "Strait of Hormuz")
     # from a list of tokens so that critical geographic entities are never dropped from queries.
     place_token_indices_set = set()
 
@@ -5061,6 +5105,33 @@ def identify_place_names_and_locations(raw_tokens_list):
                 if middle_token == "of" and len(next_token) > 0 and next_token[0].isupper():
                     place_token_indices_set.add(token_index)
                     place_token_indices_set.add(token_index + 2)
+
+    # 4. Multi-token compound place names from the gazetteer (e.g. "New York", "Hong Kong", "Sri Lanka")
+    for compound_entry in COMPOUND_PLACE_NAMES_GAZETTEER:
+        compound_token_count = len(compound_entry)
+        for token_start_index in range(len(raw_tokens_list) - compound_token_count + 1):
+            is_entry_matching = True
+            for offset_index in range(compound_token_count):
+                token_to_check = raw_tokens_list[token_start_index + offset_index]
+                clean_to_check = token_to_check.strip('.,;:\'\"()[]{}‘’“”`').strip().lower()
+                if clean_to_check.endswith("'s") or clean_to_check.endswith("s'"):
+                    clean_to_check = clean_to_check[:-2]
+                if clean_to_check != compound_entry[offset_index]:
+                    is_entry_matching = False
+                    break
+            if is_entry_matching:
+                for offset_index in range(compound_token_count):
+                    place_token_indices_set.add(token_start_index + offset_index)
+
+    # 5. Locational prefix followed by a Capitalized proper noun (e.g. "New York", "North Korea", "West Bank", "Port Sudan")
+    for token_index in range(len(raw_tokens_list) - 1):
+        first_token = raw_tokens_list[token_index].strip('.,;:\'\"()[]{}‘’“”`').strip()
+        second_token = raw_tokens_list[token_index + 1].strip('.,;:\'\"()[]{}‘’“”`').strip()
+        if len(first_token) > 0 and len(second_token) > 0:
+            if first_token[0].isupper() and second_token[0].isupper():
+                if first_token.lower() in LOCATIONAL_PREFIX_WORDS_SET:
+                    place_token_indices_set.add(token_index)
+                    place_token_indices_set.add(token_index + 1)
 
     return place_token_indices_set
 
@@ -6643,7 +6714,7 @@ GAZETTEER_REGIONAL_AND_WORLD_LOCALITIES = [
     "dammam", "jeddah", "mecca", "makkah", "medina", "madinah", "dhahran", "khobar",
     "abha", "khamis mushait", "tabuk", "taif", "jazan", "jizan", "najran", "ras tanura",
     # Global Diplomatic Hubs
-    "istanbul", "munich", "geneva", "vienna", "brussels", "the hague", "singapore", "seoul", "warsaw"
+    "new york", "new york city", "istanbul", "munich", "geneva", "vienna", "brussels", "the hague", "singapore", "seoul", "warsaw"
 ]
 
 GAZETTEER_ORGANIZATIONS_AND_AGENCIES = [

@@ -5443,7 +5443,11 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
         elif token_index in detected_place_indices_set or lookup_base_word in GEOGRAPHIC_FEATURE_NOUNS:
             salience_score = 17
 
-        # Priority 3: All-uppercase acronyms of 2 or more characters (e.g. UNGA, US, IAF, INSS, NATO, IRGC, PNS, ICC)
+        # Priority 3: Statistical percentages (e.g. 71%, 27%, 5.4%, 100%)
+        elif is_percentage_token(cleaned_word):
+            salience_score = 16
+
+        # Priority 4: All-uppercase acronyms of 2 or more characters (e.g. UNGA, US, IAF, INSS, NATO, IRGC, PNS, ICC)
         elif cleaned_word.isupper() and len(cleaned_word) >= 2:
             salience_score = 16
 
@@ -5471,8 +5475,8 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
         elif lower_word in GENERIC_DOMAIN_WORDS_SET or lookup_base_word in GENERIC_DOMAIN_WORDS_SET:
             salience_score = 3
 
-        # Pure numbers (e.g. casualty counts '32', percentages '73%') get low score so substantive nouns take precedence
-        if cleaned_word.isdigit() or (cleaned_word.endswith("%") and cleaned_word[:-1].isdigit()):
+        # Isolated single digits or non-metric numbers get a base score so substantive nouns take precedence
+        if cleaned_word.isdigit() and len(cleaned_word) == 1:
             salience_score = 2
 
         # Early headline boost: The first 3 words of a headline usually state the primary subject/actor,

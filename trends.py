@@ -5404,7 +5404,9 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
 
         # Discard banned query fluff, prepositions, media attribution, and temporal filler
         # Protect tokens that belong to detected place names (e.g. "New" in "New York", "of" in "Strait of Hormuz")
-        if lower_word in BANNED_QUERY_FLUFF_WORDS and token_index not in detected_place_indices_set:
+        # and statistical percentages, currencies, or quantitative numbers (e.g. "71%", "$4B")
+        is_statistical_metric_token = is_percentage_token(cleaned_word) or is_currency_or_financial_amount(cleaned_word) or is_quantitative_metric_token(cleaned_word)
+        if lower_word in BANNED_QUERY_FLUFF_WORDS and token_index not in detected_place_indices_set and not is_statistical_metric_token:
             continue
 
         # Discard single characters unless numeric

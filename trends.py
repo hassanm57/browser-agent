@@ -4709,7 +4709,9 @@ SUBSTANTIVE_NEWS_NOUNS = {
     "hostage", "hostages", "explosion", "explosions", "casualty", "casualties", "kill", "kills",
     "killed", "injured", "dead", "death", "deaths", "oil", "gas", "pipeline", "tanker", "tankers",
     "sailors", "projectile", "zealand", "australia", "australian", "nigeria", "ethiopia",
-    "eritrean", "poland", "bahrain", "netherlands", "dutch", "greece", "greek"
+    "eritrean", "poland", "bahrain", "netherlands", "dutch", "greece", "greek",
+    "inflation", "inclusion", "deficit", "surplus", "gdp", "growth", "interest", "reserves", "remittances",
+    "governor", "envoy", "credentials"
 }
 
 KNOWN_QUERY_ENTITIES_SET = {

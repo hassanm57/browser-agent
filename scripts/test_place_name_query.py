@@ -68,6 +68,15 @@ def run_tests():
     assert "Bank" in west_bank_query, "Bank must be in West Bank query!"
     assert "West Bank" in west_bank_query, "West Bank must appear consecutively in query!"
 
+    # Test 6: Financial inclusion percentages (71% and 27%)
+    inclusion_topic = "Pakistan's financial inclusion reaches 71%, gender gap narrows to 27%: SBP governor"
+    inclusion_query = trends.extract_high_action_words_for_query(inclusion_topic)
+    print("Financial Inclusion Query:", inclusion_query)
+    assert "71%" in inclusion_query, "71% must be present in financial inclusion query!"
+    assert "27%" in inclusion_query, "27% must be present in financial inclusion query!"
+    assert "Pakistan's" in inclusion_query or "Pakistan" in inclusion_query, "Pakistan must be in query!"
+    assert "SBP" in inclusion_query, "SBP must be in query!"
+
     print("ALL PLACE NAME QUERY TESTS PASSED SUCCESSFULLY!")
 
 if __name__ == "__main__":

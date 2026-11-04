@@ -5348,11 +5348,11 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
                 candidate_words_list[outer_index] = candidate_words_list[inner_index]
                 candidate_words_list[inner_index] = temporary_swap
 
-    # Select the top scoring candidates (allowing up to 6 words when compound place names are present)
+    # Select the top scoring candidates (allowing up to 7 words when compound place names are present)
     has_detected_places = len(detected_place_indices_set) > 0
     maximum_query_words = 5
     if has_detected_places:
-        maximum_query_words = 6
+        maximum_query_words = 7
 
     selected_candidates_list = []
     for candidate_record in candidate_words_list:
@@ -5360,7 +5360,7 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
         if len(selected_candidates_list) >= maximum_query_words:
             break
 
-    # Guarantee all detected place name tokens (e.g. "Qeshm" and "Island") are preserved in the query
+    # Guarantee all detected place name tokens (e.g. "New" and "York", "Qeshm" and "Island") are preserved in the query
     selected_indices_set = set()
     for item in selected_candidates_list:
         selected_indices_set.add(item["original_index"])
@@ -5370,7 +5370,7 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
         if token_orig_index in detected_place_indices_set and token_orig_index not in selected_indices_set:
             selected_candidates_list.append(candidate_record)
             selected_indices_set.add(token_orig_index)
-            if len(selected_candidates_list) >= 6:
+            if len(selected_candidates_list) >= maximum_query_words:
                 break
 
     # Restore natural word sequence from the original headline for syntactic clarity

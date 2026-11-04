@@ -5459,6 +5459,10 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
         elif lower_word in KNOWN_QUERY_ENTITIES_SET or lookup_base_word in KNOWN_QUERY_ENTITIES_SET:
             salience_score = 14
 
+        # Priority 6: Substantive statistical numbers and non-year counts (e.g. 100,000, 25, 50)
+        elif is_salient_count_or_statistical_number(cleaned_word):
+            salience_score = 14
+
         # Priority 6: Capitalized proper nouns when headline is NOT title-cased
         elif cleaned_word[0].isupper() and not is_headline_title_cased:
             salience_score = 13

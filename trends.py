@@ -5222,7 +5222,56 @@ def is_currency_or_financial_amount(word_string):
                 if has_digit and is_numeric_part:
                     return True
 
-    return False(label_text_string, candidate_query_string="", terms_list=None, primary_headline_string=""):
+    return False
+
+
+def is_quantitative_metric_token(word_string):
+    # Procedurally checks whether a token represents a technical or defense metric
+    # such as ranges ("500km", "300-km"), calibers ("155mm"), speeds ("Mach3", "Mach-5"),
+    # or operational durations ("24/7", "72-hour").
+    if not word_string or not isinstance(word_string, str):
+        return False
+
+    clean_word = word_string.strip(".,;:()[]{}‘’“”`").strip()
+    if len(clean_word) < 2:
+        return False
+
+    lower_word = clean_word.lower()
+
+    # Technical speed and range suffixes
+    metric_suffixes = ("km", "nm", "mm", "mph", "kph", "mw", "gw", "kg", "ton", "tons", "hr", "hour")
+    for suffix in metric_suffixes:
+        if lower_word.endswith(suffix):
+            prefix_portion = lower_word[:-len(suffix)].rstrip("-")
+            has_digit = False
+            is_valid_prefix = True
+            for character in prefix_portion:
+                if character.isdigit():
+                    has_digit = True
+                elif character in ".,":
+                    continue
+                else:
+                    is_valid_prefix = False
+                    break
+            if has_digit and is_valid_prefix:
+                return True
+
+    if lower_word.startswith("mach") and len(lower_word) > 4:
+        has_digit = False
+        for character in lower_word[4:]:
+            if character.isdigit():
+                has_digit = True
+                break
+        if has_digit:
+            return True
+
+    if clean_word in ("24/7", "24x7"):
+        return True
+
+    return False
+
+
+def extract_high_action_words_for_query(label_text_string, candidate_query_string="", terms_list=None, primary_headline_string=""):
     # Procedurally extracts only high-action, high-salience words from the news topic,
     # stripping away all fluff, filler, attribution verbs, prepositions, and date stamps.
     # Searching this concise 3 to 5 word query on X.com directly surfaces the breaking story.

@@ -5173,7 +5173,56 @@ def is_percentage_token(word_string):
     return False
 
 
-def extract_high_action_words_for_query(label_text_string, candidate_query_string="", terms_list=None, primary_headline_string=""):
+def is_currency_or_financial_amount(word_string):
+    # Procedurally checks whether a token represents a currency value or financial magnitude
+    # such as "$4B", "$500M", "€20M", "£50m", "₹5,000", or "Rs100bn".
+    # Financial figures distinguish budget, aid, and trade headlines.
+    if not word_string or not isinstance(word_string, str):
+        return False
+
+    clean_word = word_string.strip(".,;:()[]{}‘’“”`").strip()
+    if len(clean_word) < 2:
+        return False
+
+    currency_symbols = ("$", "€", "£", "₹", "¥")
+    starts_with_symbol = False
+    for symbol in currency_symbols:
+        if clean_word.startswith(symbol):
+            starts_with_symbol = True
+            break
+
+    lower_word = clean_word.lower()
+    starts_with_rs = lower_word.startswith("rs") or lower_word.startswith("pkr") or lower_word.startswith("inr") or lower_word.startswith("usd")
+
+    if starts_with_symbol or starts_with_rs:
+        has_digit = False
+        for character in clean_word:
+            if character.isdigit():
+                has_digit = True
+                break
+        if has_digit:
+            return True
+
+    # Check magnitude-suffixed financial quantities like "4B", "500M", "100bn"
+    magnitude_suffixes = ("bn", "bln", "mln", "tn", "cr", "k", "m", "b")
+    for suffix in magnitude_suffixes:
+        if lower_word.endswith(suffix):
+            number_portion = lower_word[:-len(suffix)]
+            if len(number_portion) > 0:
+                has_digit = False
+                is_numeric_part = True
+                for character in number_portion:
+                    if character.isdigit():
+                        has_digit = True
+                    elif character in ".,$€£₹":
+                        continue
+                    else:
+                        is_numeric_part = False
+                        break
+                if has_digit and is_numeric_part:
+                    return True
+
+    return False(label_text_string, candidate_query_string="", terms_list=None, primary_headline_string=""):
     # Procedurally extracts only high-action, high-salience words from the news topic,
     # stripping away all fluff, filler, attribution verbs, prepositions, and date stamps.
     # Searching this concise 3 to 5 word query on X.com directly surfaces the breaking story.

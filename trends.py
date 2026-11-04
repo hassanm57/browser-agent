@@ -5231,7 +5231,8 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
         lower_word = cleaned_word.lower()
 
         # Discard banned query fluff, prepositions, media attribution, and temporal filler
-        if lower_word in BANNED_QUERY_FLUFF_WORDS:
+        # Protect tokens that belong to detected place names (e.g. "New" in "New York", "of" in "Strait of Hormuz")
+        if lower_word in BANNED_QUERY_FLUFF_WORDS and token_index not in detected_place_indices_set:
             continue
 
         # Discard single characters unless numeric
@@ -5316,14 +5317,33 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
                 "lower": lower_word,
                 "score": salience_score
             })
+        else:
+            # If this word was seen earlier, check if the current occurrence has a higher salience score
+            # (e.g. capitalized "New" in "New York" with score 17 vs earlier generic adjective "new" with score 5).
+            # In that case, update the candidate to use the higher-scoring proper noun occurrence.
+            for candidate_record in candidate_words_list:
+                if candidate_record["lower"] == lower_word:
+                    if salience_score > candidate_record["score"]:
+                        candidate_record["original_index"] = token_index
+                        candidate_record["word"] = cleaned_word
+                        candidate_record["score"] = salience_score
+                    break
 
     if len(candidate_words_list) == 0:
         return clean_label_text[:40].strip()
 
     # Sort candidate words descending by salience score using procedural bubble sort
+    # When two candidates have identical salience scores, preserve natural headline order by original index
     for outer_index in range(len(candidate_words_list)):
         for inner_index in range(outer_index + 1, len(candidate_words_list)):
+            should_swap_candidates = False
             if candidate_words_list[inner_index]["score"] > candidate_words_list[outer_index]["score"]:
+                should_swap_candidates = True
+            elif candidate_words_list[inner_index]["score"] == candidate_words_list[outer_index]["score"]:
+                if candidate_words_list[inner_index]["original_index"] < candidate_words_list[outer_index]["original_index"]:
+                    should_swap_candidates = True
+
+            if should_swap_candidates:
                 temporary_swap = candidate_words_list[outer_index]
                 candidate_words_list[outer_index] = candidate_words_list[inner_index]
                 candidate_words_list[inner_index] = temporary_swap

@@ -5550,14 +5550,20 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
         if len(selected_candidates_list) >= maximum_query_words:
             break
 
-    # Guarantee all detected place name tokens (e.g. "New" and "York", "Qeshm" and "Island") are preserved in the query
+    # Guarantee all detected place name tokens (e.g. "New" and "York") and critical percentage tokens are preserved in the query
     selected_indices_set = set()
     for item in selected_candidates_list:
         selected_indices_set.add(item["original_index"])
 
     for candidate_record in candidate_words_list:
         token_orig_index = candidate_record["original_index"]
-        if token_orig_index in detected_place_indices_set and token_orig_index not in selected_indices_set:
+        candidate_word = candidate_record["word"]
+        is_protected_token = (
+            token_orig_index in detected_place_indices_set or
+            is_percentage_token(candidate_word) or
+            is_currency_or_financial_amount(candidate_word)
+        )
+        if is_protected_token and token_orig_index not in selected_indices_set:
             selected_candidates_list.append(candidate_record)
             selected_indices_set.add(token_orig_index)
             if len(selected_candidates_list) >= maximum_query_words:

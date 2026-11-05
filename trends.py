@@ -5723,6 +5723,40 @@ def is_topic_irrelevant_noise(topic_label_string, terms_list=None):
         if viral_token in clean_label_lower:
             return True
 
+    # 6. Check for repetitive news section titles and portal category landing banners
+    # (e.g. "International News, Latest News, Breaking News")
+    news_occurrences_count = len(re.findall(r'\bnews\b', clean_label_lower))
+    if news_occurrences_count >= 2:
+        return True
+
+    generic_section_indicators = [
+        "latest news", "breaking news", "international news", "top news",
+        "world news", "national news", "business news", "sports news"
+    ]
+    matched_sections_count = 0
+    for section_token in generic_section_indicators:
+        if section_token in clean_label_lower:
+            matched_sections_count = matched_sections_count + 1
+
+    if matched_sections_count >= 2:
+        return True
+
+    # Check if the topic label is purely a sequence of generic publication meta-words
+    generic_metadata_tokens_set = {
+        "international", "national", "regional", "world", "latest", "breaking",
+        "news", "top", "updates", "update", "today", "daily", "stories", "story",
+        "headlines", "headline", "special", "exclusive", "live", "feed"
+    }
+    normalized_label_words = re.sub(r'[^a-zA-Z0-9\s]', ' ', clean_label_lower).split()
+    if len(normalized_label_words) >= 2:
+        all_words_are_meta = True
+        for single_word in normalized_label_words:
+            if len(single_word) >= 3 and single_word not in generic_metadata_tokens_set:
+                all_words_are_meta = False
+                break
+        if all_words_are_meta:
+            return True
+
     return False
 
 

@@ -1802,6 +1802,30 @@ def is_navigation_or_tagline_noise(candidate_headline_text):
         if all_words_are_generic_meta:
             return True
 
+    # Detect government document letterheads and PDF header scraps containing multiple domain URLs
+    # (e.g. '“33” pib.nic.in mod.nic.in PRESS INFORMATION BUREAU (DEFENCE WING) GOVERNMENT OF INDIA...')
+    if ("pib.nic.in" in cleaned_headline_lower or "mod.nic.in" in cleaned_headline_lower or "pib.gov.in" in cleaned_headline_lower):
+        if "press information bureau" in cleaned_headline_lower or "government of india" in cleaned_headline_lower or "defence wing" in cleaned_headline_lower or "हर काम" in cleaned_headline_lower:
+            return True
+
+    embedded_gov_domains_list = re.findall(r'\b[a-zA-Z0-9\-]+\.(?:gov|nic|mil)\.[a-zA-Z]{2,3}\b', cleaned_headline_lower)
+    if len(embedded_gov_domains_list) >= 2:
+        return True
+
+    # Detect mundane civil service / bureaucratic HR circulars, postings, and administrative notices
+    # (e.g. 'Posting & transfers at the level of Deputy Secretary', 'Appoint of Shri Brajesh Kumar Pandey')
+    bureaucratic_circular_indicators = [
+        "posting & transfers", "postings & transfers", "posting and transfer",
+        "transfers at the level of", "appoint of shri", "appointment of shri",
+        "with the request to place this circular", "place this circular on the website",
+        "financial manager (air), in the ministry of", "amendment of provisions) act",
+        "cyber security advisories", "annual reports - mod.gov.in",
+        "department of defence - mod.gov.in", "home | ministry of defence"
+    ]
+    for circular_phrase in bureaucratic_circular_indicators:
+        if circular_phrase in cleaned_headline_lower:
+            return True
+
     # Detect portal brand taglines that list generic navigation categories (e.g. "News, World, Sports, Lifestyle")
     if ("sports" in cleaned_headline_lower or "lifestyle" in cleaned_headline_lower or "entertainment" in cleaned_headline_lower):
         if ("latest" in cleaned_headline_lower or "breaking" in cleaned_headline_lower) and ("business" in cleaned_headline_lower or "world" in cleaned_headline_lower):

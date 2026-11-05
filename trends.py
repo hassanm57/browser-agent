@@ -6131,7 +6131,16 @@ def clean_headline_for_topic_label(raw_headline_text):
 
     # Strip trailing publisher branding artifacts (e.g. ' - Al Jazeera', ' - The Times of India', ' - The Week')
     cleaned_label = re.sub(
-        r'\s+[\-\–\|]\s*(?:The International Institute for Strategic Studies|Stimson Center|Defence\.in|aljazeera\.com|Al Jazeera|timesofindia\.indiatimes\.com|The Times of India|Times of India|The Hindu ePaper|The Hindu|thehindu\.com|The Indian Express|Indian Express|theweek\.in|The Week|EurAsian Times|Daily Times|Dawn|The Express Tribune|The News International|The News|Reuters|AP News|AP|CNN|BBC News|BBC|Firstpost|Deutsche Welle|DW|Arab News|Middle East Monitor|MEMO|DefenceXP|Alpha Defense|IDRW|Livefist|USNI News|War on the Rocks|Atlantic Council|Hindustan Times|India Today|NDTV|ANI News|ANI|Press Trust of India|PTI News|PTI|PIB India|PIB)$',
+        r'\s+[\-\–\|]\s*(?:The International Institute for Strategic Studies|Stimson Center|Defence\.in|aljazeera\.com|Al Jazeera|timesofindia\.indiatimes\.com|The Times of India|Times of India|The Hindu ePaper|The Hindu|thehindu\.com|The Indian Express|Indian Express|theweek\.in|The Week|EurAsian Times|Daily Times|Dawn|The Express Tribune|The News International|The News|Reuters|AP News|AP|CNN|BBC News|BBC|Firstpost|Deutsche Welle|DW|Arab News|Middle East Monitor|MEMO|DefenceXP|Alpha Defense|IDRW|Livefist|USNI News|War on the Rocks|Atlantic Council|Hindustan Times|India Today|NDTV|ANI News|ANI|Press Trust of India|PTI News|PTI|PIB India|PIB|mod\.gov\.in|mod\.nic\.in|pib\.nic\.in|drdo\.gov\.in|isro\.gov\.in|indianarmy\.nic\.in)$',
+        '',
+        cleaned_label,
+        flags=re.IGNORECASE
+    ).strip()
+
+    # Strip any trailing web domain branding suffix (e.g. ' - mod.gov.in', ' - pib.gov.in', ' - thehindu.com')
+    # Government websites and portals append their domain URL to the title of every page.
+    cleaned_label = re.sub(
+        r'\s*[\-\–\|\—]\s*(?:https?://)?(?:www\.)?[a-zA-Z0-9\-]+(?:\.[a-zA-Z0-9\-]+)*\.(?:gov|nic|mil|edu|org|com|net|in|pk|tv|io|co)(?:\.[a-zA-Z]{2,3})?\s*$',
         '',
         cleaned_label,
         flags=re.IGNORECASE

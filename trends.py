@@ -1755,6 +1755,44 @@ def is_navigation_or_tagline_noise(candidate_headline_text):
         if noise_phrase in cleaned_headline_lower:
             return True
 
+    # Detect repeated occurrences of the word 'news' (e.g. "International News, Latest News, Breaking News")
+    # Legitimate news headlines describe specific events and almost never repeat the word 'news' multiple times.
+    news_word_occurrences_count = len(re.findall(r'\bnews\b', cleaned_headline_lower))
+    if news_word_occurrences_count >= 2:
+        return True
+
+    # Detect chained generic category tags scraped from portal section headers and navigation landing pages
+    generic_category_tags_list = [
+        "latest news", "breaking news", "international news", "top news",
+        "world news", "national news", "business news", "sports news",
+        "trending news", "india news", "pakistan news", "us news"
+    ]
+    matched_category_tags_count = 0
+    for category_tag_text in generic_category_tags_list:
+        if category_tag_text in cleaned_headline_lower:
+            matched_category_tags_count = matched_category_tags_count + 1
+
+    if matched_category_tags_count >= 2:
+        return True
+
+    # Detect headlines where every substantive word is purely a generic publication label
+    # (e.g. "International News, Latest News, Breaking News" contains only meta-words)
+    generic_metadata_tokens_set = {
+        "international", "national", "regional", "world", "latest", "breaking",
+        "news", "top", "updates", "update", "today", "daily", "stories", "story",
+        "headlines", "headline", "special", "exclusive", "live", "feed"
+    }
+    normalized_headline_for_tokens = re.sub(r'[^a-zA-Z0-9\s]', ' ', cleaned_headline_lower)
+    words_in_headline_list = normalized_headline_for_tokens.split()
+    if len(words_in_headline_list) >= 2:
+        all_words_are_generic_meta = True
+        for single_word_item in words_in_headline_list:
+            if len(single_word_item) >= 3 and single_word_item not in generic_metadata_tokens_set:
+                all_words_are_generic_meta = False
+                break
+        if all_words_are_generic_meta:
+            return True
+
     # Detect portal brand taglines that list generic navigation categories (e.g. "News, World, Sports, Lifestyle")
     if ("sports" in cleaned_headline_lower or "lifestyle" in cleaned_headline_lower or "entertainment" in cleaned_headline_lower):
         if ("latest" in cleaned_headline_lower or "breaking" in cleaned_headline_lower) and ("business" in cleaned_headline_lower or "world" in cleaned_headline_lower):

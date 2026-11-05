@@ -256,6 +256,13 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
                                         }
 
                 for header_tag in html_soup.find_all(["h1", "h2", "h3", "h4", "a"]):
+                    # Skip download links for PDF documents, spreadsheets, and circular files
+                    tag_href = header_tag.get("href", "")
+                    if not tag_href and header_tag.parent and header_tag.parent.name == "a":
+                        tag_href = header_tag.parent.get("href", "")
+                    if tag_href and re.search(r'\.(pdf|docx?|xlsx?|pptx?)($|\?)', str(tag_href), flags=re.IGNORECASE):
+                        continue
+
                     raw_text = header_tag.get_text(separator=" ", strip=True)
                     clean_title = trends.clean_and_sanitize_raw_headline(raw_text)
 

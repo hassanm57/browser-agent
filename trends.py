@@ -1074,6 +1074,14 @@ def fetch_headlines_from_configured_sources(sources_list):
                 headings_collection = html_soup_parser.find_all(["h1", "h2", "h3", "a"])
                 for heading_index in range(len(headings_collection)):
                     heading_item = headings_collection[heading_index]
+
+                    # Skip download links for PDF documents, spreadsheets, and circular files
+                    link_target = heading_item.get("href", "")
+                    if not link_target and heading_item.parent and heading_item.parent.name == "a":
+                        link_target = heading_item.parent.get("href", "")
+                    if link_target and re.search(r'\.(pdf|docx?|xlsx?|pptx?)($|\?)', str(link_target), flags=re.IGNORECASE):
+                        continue
+
                     raw_heading_text = heading_item.get_text(separator=" ", strip=True)
                     heading_text = clean_and_sanitize_raw_headline(raw_heading_text)
 

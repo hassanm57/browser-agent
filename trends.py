@@ -4709,6 +4709,7 @@ BANNED_QUERY_FLUFF_WORDS = {
     "discusses", "discuss", "discussed", "discussing", "bolster", "bolsters", "bolstering",
     "worry", "worries", "worrying", "hails", "hailed", "deeper", "part", "still", "like", "list",
     "carries", "carry", "carried", "carrying", "conducts", "conduct", "conducted", "conducting", "despite",
+    "international", "national", "regional", "trending", "feed",
     "air", "army", "navy", "forces", "force", "systems", "system", "defence", "defense", "military", "security",
     "portion", "link", "links", "linked", "completed", "completes", "complete", "completing",
     "witnesses", "witness", "spotted", "spot", "spots", "nearly", "puts", "put", "getting",
@@ -5620,6 +5621,22 @@ def extract_high_action_words_for_query(label_text_string, candidate_query_strin
     final_query_words_list = []
     for candidate_record in selected_candidates_list:
         final_query_words_list.append(candidate_record["word"])
+
+    # Ensure the final search query contains at least 2 substantive words so single-word
+    # bogus queries (e.g. "International") are never generated.
+    if len(final_query_words_list) < 2 and terms_list is not None and isinstance(terms_list, list):
+        for candidate_term in terms_list:
+            clean_term_words = [w for w in str(candidate_term).split() if w.lower() not in BANNED_QUERY_FLUFF_WORDS and len(w) >= 3]
+            for extra_word in clean_term_words:
+                if extra_word.lower() not in [w.lower() for w in final_query_words_list]:
+                    final_query_words_list.append(extra_word)
+                    if len(final_query_words_list) >= 3:
+                        break
+            if len(final_query_words_list) >= 3:
+                break
+
+    if len(final_query_words_list) < 2:
+        return "defense intelligence update"
 
     raw_query_result = " ".join(final_query_words_list)
     return repair_split_contractions_and_apostrophes(raw_query_result)

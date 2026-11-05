@@ -85,7 +85,7 @@
     "Small Wars Journal",
     "Military Times"
   ],
-  "total_topics": 727,
+  "total_topics": 718,
   "topics": [
     {
       "label": "Democrats win US Congress in midterm rout of Trump",
@@ -4313,7 +4313,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "EVERY RUPEE OF PUBLIC MONEY MUST BE ACCOUNTED FOR AND UTILISED FOR ITS INTENDED PURPOSE: LOK SABHA SPEAKER - www.pib.gov.in",
+      "label": "EVERY RUPEE OF PUBLIC MONEY MUST BE ACCOUNTED FOR AND UTILISED FOR ITS INTENDED PURPOSE: LOK SABHA SPEAKER",
       "category": "economic",
       "boolean_query": "EVERY RUPEE PUBLIC MONEY ACCOUNTED",
       "terms": [
@@ -4333,7 +4333,7 @@
           "first_seen_at": "2026-11-04T09:50:54.396729"
         }
       ],
-      "source_headline": "EVERY RUPEE OF PUBLIC MONEY MUST BE ACCOUNTED FOR AND UTILISED FOR ITS INTENDED PURPOSE: LOK SABHA SPEAKER - www.pib.gov.in",
+      "source_headline": "EVERY RUPEE OF PUBLIC MONEY MUST BE ACCOUNTED FOR AND UTILISED FOR ITS INTENDED PURPOSE: LOK SABHA SPEAKER",
       "source_name": "Press Information Bureau India",
       "source_url": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2332043",
       "is_fresh": true,
@@ -4343,7 +4343,7 @@
       ]
     },
     {
-      "label": "India Trade Suspension Has Cost Pakistan $40 Billion, Report Claims - idrw.org",
+      "label": "India Trade Suspension Has Cost Pakistan $40 Billion, Report",
       "category": "politics",
       "boolean_query": "India Trade Suspension Cost Pakistan $40 Billion",
       "terms": [
@@ -4361,7 +4361,7 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "India Trade Suspension Has Cost Pakistan $40 Billion, Report Claims - idrw.org",
+      "source_headline": "India Trade Suspension Has Cost Pakistan $40 Billion, Report Claims",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/india-trade-suspension-has-cost-pakistan-40-billion-report-claims/",
       "is_fresh": true,
@@ -4803,9 +4803,9 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Indian Army - Indianarmy.nic.in",
+      "label": "Indian Army",
       "category": "defense",
-      "boolean_query": "Indian Indianarmy.nic.in",
+      "boolean_query": "Indian download application",
       "terms": [
         "indian army download application form",
         "indian army form indianarmynicin",
@@ -4921,7 +4921,7 @@
           "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "Indian Army - Indianarmy.nic.in",
+      "source_headline": "Indian Army",
       "source_name": "Indian Army",
       "source_url": "https://indianarmy.nic.in/",
       "is_fresh": true,
@@ -5102,7 +5102,7 @@
       "fresh_sources_count": 4
     },
     {
-      "label": "Indian Navy’s latest stealth frigate ‘INS Taragiri’ commissioned in Visakhapatnam - www.pib.gov.in",
+      "label": "Indian Navy’s latest stealth frigate ‘INS Taragiri’ commissioned in Visakhapatnam",
       "category": "defense",
       "boolean_query": "Indian Navy's stealth frigate INS Taragiri Visakhapatnam",
       "terms": [
@@ -5136,14 +5136,14 @@
           "first_seen_at": "2026-11-02T10:41:00.944096"
         }
       ],
-      "source_headline": "Indian Navy’s latest stealth frigate ‘INS Taragiri’ commissioned in Visakhapatnam - www.pib.gov.in",
+      "source_headline": "Indian Navy’s latest stealth frigate ‘INS Taragiri’ commissioned in Visakhapatnam",
       "source_name": "Indian Navy",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2248799&reg=3&lang=1",
       "is_fresh": true,
       "fresh_sources_count": 3
     },
     {
-      "label": "India Confirms 1,000 Guided Pinaka Rockets for Armenia - idrw.org",
+      "label": "India Confirms 1,000 Guided Pinaka Rockets for Armenia",
       "category": "politics",
       "boolean_query": "India 1,000 Guided Pinaka Rockets Armenia idrw.org",
       "terms": [
@@ -5179,7 +5179,7 @@
           "first_seen_at": "2026-10-22T11:58:41.060764"
         }
       ],
-      "source_headline": "India Confirms 1,000 Guided Pinaka Rockets for Armenia - idrw.org",
+      "source_headline": "India Confirms 1,000 Guided Pinaka Rockets for Armenia",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/india-1000-guided-pinaka-rockets-armenia-export/",
       "is_fresh": true,
@@ -5236,7 +5236,7 @@
       "fresh_sources_count": 4
     },
     {
-      "label": "Indian Navy Seeks 120-Foot Armed Autonomous Warship - idrw.org",
+      "label": "Indian Navy Seeks 120-Foot Armed Autonomous Warship",
       "category": "defense",
       "boolean_query": "Indian 120-Foot Armed Autonomous Warship",
       "terms": [
@@ -5267,7 +5267,7 @@
           "first_seen_at": "2026-11-04T09:50:54.396729"
         }
       ],
-      "source_headline": "Indian Navy Seeks 120-Foot Armed Autonomous Warship - idrw.org",
+      "source_headline": "Indian Navy Seeks 120-Foot Armed Autonomous Warship",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/indian-navy-astra-120-foot-armed-uncrewed-surface-vessel/",
       "is_fresh": true,
@@ -5329,7 +5329,7 @@
       "fresh_sources_count": 4
     },
     {
-      "label": "DRDO conducts successful ground test of full scale actively cooled long duration Scramjet Engine for Hypersonic Missile Programme - www.pib.gov.in",
+      "label": "DRDO conducts successful ground test of full scale actively cooled long duration Scramjet Engine for Hypersonic Missile Programme",
       "category": "defense",
       "boolean_query": "DRDO Scramjet Engine Hypersonic Missile",
       "terms": [
@@ -5363,14 +5363,14 @@
           "first_seen_at": "2026-11-02T10:41:00.944096"
         }
       ],
-      "source_headline": "DRDO conducts successful ground test of full scale actively cooled long duration Scramjet Engine for Hypersonic Missile Programme - www.pib.gov.in",
+      "source_headline": "DRDO conducts successful ground test of full scale actively cooled long duration Scramjet Engine for Hypersonic Missile Programme",
       "source_name": "DRDO India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2213017&reg=48&lang=2",
       "is_fresh": true,
       "fresh_sources_count": 3
     },
     {
-      "label": "INDIAN NAVY CONTINUES IOS SAGAR INITIATIVE TO STRENGTHEN MARITIME PARTNERSHIP WITH INDIAN OCEAN NATIONS - www.pib.gov.in",
+      "label": "INDIAN NAVY CONTINUES IOS SAGAR INITIATIVE TO STRENGTHEN MARITIME PARTNERSHIP WITH INDIAN OCEAN NATIONS",
       "category": "defense",
       "boolean_query": "INDIAN CONTINUES IOS SAGAR STRENGTHEN MARITIME OCEAN",
       "terms": [
@@ -5397,7 +5397,7 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "INDIAN NAVY CONTINUES IOS SAGAR INITIATIVE TO STRENGTHEN MARITIME PARTNERSHIP WITH INDIAN OCEAN NATIONS - www.pib.gov.in",
+      "source_headline": "INDIAN NAVY CONTINUES IOS SAGAR INITIATIVE TO STRENGTHEN MARITIME PARTNERSHIP WITH INDIAN OCEAN NATIONS",
       "source_name": "Indian Navy",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2241628&reg=3&lang=1",
       "is_fresh": true,
@@ -5531,7 +5531,7 @@
       "fresh_sources_count": 3
     },
     {
-      "label": "INDIAN NAVY ASSUMES FIRST-EVER COMMAND OF COMBINED TASK FORCE (CTF) 154 - www.pib.gov.in",
+      "label": "INDIAN NAVY ASSUMES FIRST-EVER COMMAND OF COMBINED TASK FORCE (CTF) 154",
       "category": "defense",
       "boolean_query": "INDIAN ASSUMES FIRST-EVER COMMAND COMBINED",
       "terms": [
@@ -5558,7 +5558,7 @@
           "first_seen_at": "2026-11-02T10:41:00.944096"
         }
       ],
-      "source_headline": "INDIAN NAVY ASSUMES FIRST-EVER COMMAND OF COMBINED TASK FORCE (CTF) 154 - www.pib.gov.in",
+      "source_headline": "INDIAN NAVY ASSUMES FIRST-EVER COMMAND OF COMBINED TASK FORCE (CTF) 154",
       "source_name": "Indian Navy",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2226776&reg=3&lang=2",
       "is_fresh": true,
@@ -5650,7 +5650,7 @@
       "fresh_sources_count": 3
     },
     {
-      "label": "BAE Systems to Offer Bofors Tridon Mk2 to Indian Army - idrw.org",
+      "label": "BAE Systems to Offer Bofors Tridon Mk2 to Indian Army",
       "category": "defense",
       "boolean_query": "BAE Offer Bofors Mk2 Indian",
       "terms": [
@@ -5677,7 +5677,7 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "BAE Systems to Offer Bofors Tridon Mk2 to Indian Army - idrw.org",
+      "source_headline": "BAE Systems to Offer Bofors Tridon Mk2 to Indian Army",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/bae-systems-bofors-tridon-mk2-indian-army-air-defence/",
       "is_fresh": true,
@@ -5720,47 +5720,6 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "“33” pib.nic.in mod.nic.in PRESS INFORMATION BUREAU (DEFENCE WING) GOVERNMENT OF INDIA ‘हर काम दे - mod.gov.in",
-      "category": "defense",
-      "boolean_query": "33 PRESS INFORMATION BUREAU WING GOVERNMENT INDIA",
-      "terms": [
-        "india 33 pibnicin modnicin",
-        "india modnicin press information",
-        "india information bureau defence",
-        "india defence wing government",
-        "india government modgovin"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "“33” pib.nic.in mod.nic.in PRESS INFORMATION BUREAU (DEFENCE WING) GOVERNMENT OF INDIA ‘हर काम दे - mod.gov.in",
-          "source_name": "Ministry of Defence India",
-          "url": "https://www.mod.gov.in/sites/default/files/pre23_3723.pdf",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "“33” pib.nic.in mod.nic.in PRESS INFORMATION BUREAU (DEFENCE WING) GOVERNMENT OF INDIA ‘हह हहह हह - mod.gov.in",
-          "source_name": "Ministry of Defence India",
-          "url": "https://mod.gov.in/sites/default/files/100923.pdf",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        },
-        {
-          "title": "India's 452nd Post Office Passport Seva Kendra Inaugurated in Pollachi - www.pib.gov.in",
-          "source_name": "Ministry of External Affairs India",
-          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2196868&reg=6&lang=11",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-26T11:53:43.584470"
-        }
-      ],
-      "source_headline": "“33” pib.nic.in mod.nic.in PRESS INFORMATION BUREAU (DEFENCE WING) GOVERNMENT OF INDIA ‘हर काम दे - mod.gov.in",
-      "source_name": "Ministry of Defence India",
-      "source_url": "https://www.mod.gov.in/sites/default/files/pre23_3723.pdf",
-      "is_fresh": true,
-      "fresh_sources_count": 3
-    },
-    {
       "label": "India and Canada Hold First Defence Dialogue to Boost Military Exchanges and Industrial Collaboration",
       "category": "defense",
       "boolean_query": "India Canada Hold Boost Exchanges Industrial Collaboration",
@@ -5795,7 +5754,7 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "India’s NAETC Project Set for Next Phase as GTRE Moves Forward - idrw.org",
+      "label": "India’s NAETC Project Set for Next Phase as GTRE Moves Forward",
       "category": "politics",
       "boolean_query": "India's NAETC Project Next Phase GTRE Forward",
       "terms": [
@@ -5822,7 +5781,7 @@
           "first_seen_at": "2026-11-03T16:03:08.353803"
         }
       ],
-      "source_headline": "India’s NAETC Project Set for Next Phase as GTRE Moves Forward - idrw.org",
+      "source_headline": "India’s NAETC Project Set for Next Phase as GTRE Moves Forward",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/indias-naetc-project-set-for-next-phase-as-gtre-moves-forward/",
       "is_fresh": true,
@@ -6291,7 +6250,7 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "INDIAN NAVAL SHIPS CONCLUDE SUCCESSFUL VISIT TO SINGAPORE - www.pib.gov.in",
+      "label": "INDIAN NAVAL SHIPS CONCLUDE SUCCESSFUL VISIT TO SINGAPORE",
       "category": "defense",
       "boolean_query": "INDIAN NAVAL SHIPS CONCLUDE SUCCESSFUL",
       "terms": [
@@ -6318,7 +6277,7 @@
           "first_seen_at": "2026-10-26T11:53:43.584470"
         }
       ],
-      "source_headline": "INDIAN NAVAL SHIPS CONCLUDE SUCCESSFUL VISIT TO SINGAPORE - www.pib.gov.in",
+      "source_headline": "INDIAN NAVAL SHIPS CONCLUDE SUCCESSFUL VISIT TO SINGAPORE",
       "source_name": "Indian Navy",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2281318&reg=3&lang=1",
       "is_fresh": true,
@@ -6578,7 +6537,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "India Eyes December Orders for 4,000 Pinaka Rockets - idrw.org",
+      "label": "India Eyes December Orders for 4,000 Pinaka Rockets",
       "category": "politics",
       "boolean_query": "India Eyes Orders 4,000 Pinaka Rockets idrw.org",
       "terms": [
@@ -6598,7 +6557,7 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "India Eyes December Orders for 4,000 Pinaka Rockets - idrw.org",
+      "source_headline": "India Eyes December Orders for 4,000 Pinaka Rockets",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/india-4000-pinaka-rockets-orders-december-2026/",
       "is_fresh": true,
@@ -6712,7 +6671,7 @@
       "fresh_sources_count": 3
     },
     {
-      "label": "Russia Offers India PD-8 Engine Technology Transfer for Local Production - idrw.org",
+      "label": "Russia Offers India PD-8 Engine Technology Transfer for Local Production",
       "category": "defense",
       "boolean_query": "Russia Offers India PD-8 Engine Technology Transfer",
       "terms": [
@@ -6734,14 +6693,14 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "Russia Offers India PD-8 Engine Technology Transfer for Local Production - idrw.org",
+      "source_headline": "Russia Offers India PD-8 Engine Technology Transfer for Local Production",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/russia-offers-india-pd-8-engine-technology-transfer-for-local-production/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
     {
-      "label": "Trump’s Russia Oil Tariff Waiver Offers Relief to Indian Exporters - idrw.org",
+      "label": "Trump’s Russia Oil Tariff Waiver Offers Relief to Indian Exporters",
       "category": "defense",
       "boolean_query": "Trump's Russia Oil Tariff Waiver Offers Relief",
       "terms": [
@@ -6760,7 +6719,7 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "Trump’s Russia Oil Tariff Waiver Offers Relief to Indian Exporters - idrw.org",
+      "source_headline": "Trump’s Russia Oil Tariff Waiver Offers Relief to Indian Exporters",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/trumps-russia-oil-tariff-waiver-offers-relief-to-indian-exporters/",
       "is_fresh": true,
@@ -6796,7 +6755,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Aatmanirbhar Bharat: MoD inks Rs 53,866.50 crore contracts with GRSE & GSL for 8 Next Generation Corvettes for Indian Navy - www.pib.gov.in",
+      "label": "Aatmanirbhar Bharat: MoD inks Rs 53,866.50 crore contracts with GRSE & GSL for 8 Next Generation Corvettes for Indian Navy",
       "category": "defense",
       "boolean_query": "Rs 53,866.50 GRSE GSL Corvettes",
       "terms": [
@@ -6816,14 +6775,14 @@
           "first_seen_at": "2026-11-03T09:56:03.105206"
         }
       ],
-      "source_headline": "Aatmanirbhar Bharat: MoD inks Rs 53,866.50 crore contracts with GRSE & GSL for 8 Next Generation Corvettes for Indian Navy - www.pib.gov.in",
+      "source_headline": "Aatmanirbhar Bharat: MoD inks Rs 53,866.50 crore contracts with GRSE & GSL for 8 Next Generation Corvettes for Indian Navy",
       "source_name": "Indian Navy",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2331418&reg=48&lang=2",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
     {
-      "label": "C-130J vs C-390: Which Is Better for Indian Navy MPA? - idrw.org",
+      "label": "C-130J vs C-390: Which Is Better for Indian Navy MPA?",
       "category": "defense",
       "boolean_query": "C-130J vs C-390 Indian MPA",
       "terms": [
@@ -6843,7 +6802,7 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "C-130J vs C-390: Which Is Better for Indian Navy MPA? - idrw.org",
+      "source_headline": "C-130J vs C-390: Which Is Better for Indian Navy MPA?",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/c130j-vs-c390-indian-navy-maritime-patrol-aircraft/",
       "is_fresh": true,
@@ -7206,7 +7165,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Virupaksha AESA Radar to Boost Stealth Threat Awareness for Su-30MKI Pilots - idrw.org",
+      "label": "Virupaksha AESA Radar to Boost Stealth Threat Awareness for Su-30MKI Pilots",
       "category": "politics",
       "boolean_query": "Virupaksha AESA Radar Su-30MKI Pilots",
       "terms": [
@@ -7226,14 +7185,14 @@
           "first_seen_at": "2026-11-03T16:03:08.353803"
         }
       ],
-      "source_headline": "Virupaksha AESA Radar to Boost Stealth Threat Awareness for Su-30MKI Pilots - idrw.org",
+      "source_headline": "Virupaksha AESA Radar to Boost Stealth Threat Awareness for Su-30MKI Pilots",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/virupaksha-aesa-radar-to-boost-stealth-threat-awareness-for-su-30mki-pilots/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
     {
-      "label": "Brazil Weighs BAE Systems’ Light Gun Against India’s Garuda 105 V2 - idrw.org",
+      "label": "Brazil Weighs BAE Systems’ Light Gun Against India’s Garuda 105 V2",
       "category": "politics",
       "boolean_query": "Brazil BAE Light Gun India's 105 V2",
       "terms": [
@@ -7254,14 +7213,14 @@
           "first_seen_at": "2026-11-03T16:03:08.353803"
         }
       ],
-      "source_headline": "Brazil Weighs BAE Systems’ Light Gun Against India’s Garuda 105 V2 - idrw.org",
+      "source_headline": "Brazil Weighs BAE Systems’ Light Gun Against India’s Garuda 105 V2",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/brazil-weighs-bae-systems-light-gun-against-indias-garuda-105-v2/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
     {
-      "label": "GE-HAL F414 Deal Could Exceed $8 Billion Over Engine Lifecycle - idrw.org",
+      "label": "GE-HAL F414 Deal Could Exceed $8 Billion Over Engine Lifecycle",
       "category": "politics",
       "boolean_query": "GE-HAL F414 Deal Exceed $8 Billion Engine",
       "terms": [
@@ -7280,7 +7239,7 @@
           "first_seen_at": "2026-10-28T10:21:00.191625"
         }
       ],
-      "source_headline": "GE-HAL F414 Deal Could Exceed $8 Billion Over Engine Lifecycle - idrw.org",
+      "source_headline": "GE-HAL F414 Deal Could Exceed $8 Billion Over Engine Lifecycle",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/ge-hal-f414-deal-could-exceed-8-billion-over-engine-lifecycle/",
       "is_fresh": true,
@@ -7318,7 +7277,7 @@
       ]
     },
     {
-      "label": "DRDO’s LRDE Floats Radar Development and Supply Tender - idrw.org",
+      "label": "DRDO’s LRDE Floats Radar Development and Supply Tender",
       "category": "politics",
       "boolean_query": "DRDO's LRDE Floats Radar Supply",
       "terms": [
@@ -7336,14 +7295,14 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "DRDO’s LRDE Floats Radar Development and Supply Tender - idrw.org",
+      "source_headline": "DRDO’s LRDE Floats Radar Development and Supply Tender",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/drdo-lrde-radar-development-supply-tender-2026/",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
     {
-      "label": "India’s MiG-29K Serviceability Improved After Years of Issues - idrw.org",
+      "label": "India’s MiG-29K Serviceability Improved After Years of Issues",
       "category": "politics",
       "boolean_query": "India's MiG-29K Serviceability Improved idrw.org",
       "terms": [
@@ -7361,7 +7320,7 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "How India’s MiG-29K Serviceability Improved After Years of Issues - idrw.org",
+      "source_headline": "How India’s MiG-29K Serviceability Improved After Years of Issues",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/how-indias-mig-29k-serviceability-improved-after-years-of-issues/",
       "is_fresh": true,
@@ -7688,7 +7647,7 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "New Design of The PRESIDENT’S STANDARD AND COLOUR, and the INDIAN NAVY CREST Unveiled - www.pib.gov.in",
+      "label": "New Design of The PRESIDENT’S STANDARD AND COLOUR, and the INDIAN NAVY CREST Unveiled",
       "category": "defense",
       "boolean_query": "New Design PRESIDENT'S STANDARD COLOUR INDIAN CREST",
       "terms": [
@@ -7708,7 +7667,7 @@
           "first_seen_at": "2026-11-02T10:41:00.944096"
         }
       ],
-      "source_headline": "New Design of The PRESIDENT’S STANDARD AND COLOUR, and the INDIAN NAVY CREST Unveiled - www.pib.gov.in",
+      "source_headline": "New Design of The PRESIDENT’S STANDARD AND COLOUR, and the INDIAN NAVY CREST Unveiled",
       "source_name": "Indian Navy",
       "source_url": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1880977",
       "is_fresh": true,
@@ -7819,7 +7778,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "INDIAN NAVY SUCCESSFULLY RESCUES HIJACKED FISHING VESSEL ‘AZINI’ OFF THE COAST OF SOMALIA - www.pib.gov.in",
+      "label": "INDIAN NAVY SUCCESSFULLY RESCUES HIJACKED FISHING VESSEL ‘AZINI’ OFF THE COAST OF SOMALIA",
       "category": "defense",
       "boolean_query": "INDIAN SUCCESSFULLY RESCUES HIJACKED THE COAST SOMALIA",
       "terms": [
@@ -7839,7 +7798,7 @@
           "first_seen_at": "2026-11-03T09:56:03.105206"
         }
       ],
-      "source_headline": "INDIAN NAVY SUCCESSFULLY RESCUES HIJACKED FISHING VESSEL ‘AZINI’ OFF THE COAST OF SOMALIA - www.pib.gov.in",
+      "source_headline": "INDIAN NAVY SUCCESSFULLY RESCUES HIJACKED FISHING VESSEL ‘AZINI’ OFF THE COAST OF SOMALIA",
       "source_name": "Indian Navy",
       "source_url": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2331872",
       "is_fresh": true,
@@ -8229,7 +8188,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "MOD signs a deal for dual role Surface-to-Surface BrahMos missile with BAPL - mod.gov.in",
+      "label": "MOD signs a deal for dual role Surface-to-Surface BrahMos missile with BAPL",
       "category": "defense",
       "boolean_query": "MOD signs deal Surface-to-Surface BrahMos missile BAPL",
       "terms": [
@@ -8248,7 +8207,7 @@
           "first_seen_at": "2026-10-27T11:11:05.409515"
         }
       ],
-      "source_headline": "MOD signs a deal for dual role Surface-to-Surface BrahMos missile with BAPL - mod.gov.in",
+      "source_headline": "MOD signs a deal for dual role Surface-to-Surface BrahMos missile with BAPL",
       "source_name": "Ministry of Defence India",
       "source_url": "https://www.mod.gov.in/en/gallery/mod-signs-deal-dual-role-surface-surface-brahmos-missile-bapl",
       "is_fresh": true,
@@ -8338,7 +8297,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Quad Members Reaffirm Commitment to a Free and Open Indo-Pacific - idrw.org",
+      "label": "Quad Members Reaffirm Commitment to a Free and Open Indo-Pacific",
       "category": "politics",
       "boolean_query": "Quad Members Reaffirm Free Open",
       "terms": [
@@ -8355,7 +8314,7 @@
           "first_seen_at": "2026-11-02T10:41:00.944096"
         }
       ],
-      "source_headline": "Quad Members Reaffirm Commitment to a Free and Open Indo-Pacific - idrw.org",
+      "source_headline": "Quad Members Reaffirm Commitment to a Free and Open Indo-Pacific",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/quad-members-reaffirm-commitment-to-a-free-and-open-indo-pacific/",
       "is_fresh": true,
@@ -8387,7 +8346,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "IndiGo Explores 100-Jet Deal With Brazilian Planemaker Embraer - idrw.org",
+      "label": "IndiGo Explores 100-Jet Deal With Brazilian Planemaker Embraer",
       "category": "defense",
       "boolean_query": "IndiGo 100-Jet Deal Brazilian Planemaker",
       "terms": [
@@ -8405,7 +8364,7 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "IndiGo Explores 100-Jet Deal With Brazilian Planemaker Embraer - idrw.org",
+      "source_headline": "IndiGo Explores 100-Jet Deal With Brazilian Planemaker Embraer",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/indigo-explores-100-jet-deal-with-brazilian-planemaker-embraer/",
       "is_fresh": true,
@@ -8767,7 +8726,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Mob Attacks BSF Personnel Near Bangladesh Border, Eight Arrested - idrw.org",
+      "label": "Mob Attacks BSF Personnel Near Bangladesh Border, Eight Arrested",
       "category": "defense",
       "boolean_query": "Mob Attacks BSF Personnel Bangladesh Border Arrested",
       "terms": [
@@ -8789,7 +8748,7 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "Mob Attacks BSF Personnel Near Bangladesh Border, Eight Arrested - idrw.org",
+      "source_headline": "Mob Attacks BSF Personnel Near Bangladesh Border, Eight Arrested",
       "source_name": "IDRW",
       "source_url": "https://idrw.org/mob-attacks-bsf-personnel-near-bangladesh-border-eight-arrested/",
       "is_fresh": true,
@@ -9073,58 +9032,9 @@
       ]
     },
     {
-      "label": "Telegraph India Epaper - Calcutta Edition, Thursday",
+      "label": "Comprehensive review of DRDO",
       "category": "politics",
-      "boolean_query": "Telegraph India Epaper Calcutta Edition Thursday",
-      "terms": [
-        "india telegraph epaper calcutta",
-        "india calcutta edition thursday",
-        "india telegraph latest news",
-        "india news top stories",
-        "india stories opinion",
-        "india analysis comments"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Telegraph India | Latest News, Top Stories, Opinion, News Analysis and Comments",
-          "source_name": "The Telegraph India",
-          "url": "https://www.telegraphindia.com/",
-          "is_fresh": true,
-          "first_seen_at": "2026-11-02T10:41:00.944096"
-        },
-        {
-          "title": "Telegraph India Epaper - Calcutta Edition, Thursday,",
-          "source_name": "Calcutta Edition, Thursday,",
-          "url": "https://epaper.telegraphindia.com/",
-          "is_fresh": true,
-          "first_seen_at": "2026-11-05T09:39:28.089955"
-        },
-        {
-          "title": "Telegraph India Epaper - Calcutta Edition, Thursday",
-          "source_name": "Calcutta Edition, Thursday",
-          "url": "",
-          "is_fresh": false,
-          "first_seen_at": ""
-        },
-        {
-          "title": "Home - India - Google News",
-          "source_name": "Google News",
-          "url": "https://news.google.com/rss/articles/CBMi1AJBVV95cUxNYmRlNnQxOExqVklyVl95Zk9TVXJJb3BDMGdhRXBFeERwTDFpMUhxRGgzcVRVTmlpenFBcjNuZ196c29Ea3p1SVMzMmFsdm0yZmtzRTcwbndlcnN0bDhlYW9HdnFYbXU2dklyTjFZSDRncy1pekdoc0l5QjR4eGRPb3NPMVpWSGw1MUwzR1ZONHFERDJFNDhMWWN2TFZEcktHYVhZQXFQMjY5dDAtTUVKWDFkRUp6NnhmV1BLTm9BRkxDV2xibGpNMS1ZLVIzSnJqUFRLNXowTmhkRWExc3kxY3NKdHRYV1JkeV8xUGQyTFBrTXpmXzdoMXdBUlVYbUNxVVhONDNscnNrSlMyd2RwRnpWcFZDS1Z2WHBiTDlvTF9kTWZ1eFBuRmswVXBWd2U1ODNFOWZ3SS1aY0NFbnBxZ2VaY1pnS0hGNnk5aEZPczViY1l5?oc=5",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Telegraph India | Latest News, Top Stories, Opinion, News Analysis and Comments",
-      "source_name": "The Telegraph India",
-      "source_url": "https://www.telegraphindia.com/",
-      "is_fresh": true,
-      "fresh_sources_count": 3
-    },
-    {
-      "label": "Comprehensive review of DRDO - www.pib.gov.in",
-      "category": "politics",
-      "boolean_query": "Comprehensive DRDO www.pib.gov.in",
+      "boolean_query": "Comprehensive DRDO",
       "terms": [
         "drdo comprehensive review wwwpibgovin",
         "drdo inks two",
@@ -9172,16 +9082,16 @@
           "first_seen_at": "2026-11-02T10:41:00.944096"
         }
       ],
-      "source_headline": "Comprehensive review of DRDO - www.pib.gov.in",
+      "source_headline": "Comprehensive review of DRDO",
       "source_name": "DRDO India",
       "source_url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=137936",
       "is_fresh": true,
       "fresh_sources_count": 5
     },
     {
-      "label": "Strengthening India’s Space Sovereignty - www.pib.gov.in",
+      "label": "Strengthening India’s Space Sovereignty",
       "category": "diplomacy",
-      "boolean_query": "Strengthening India's Space Sovereignty www.pib.gov.in",
+      "boolean_query": "Strengthening India's Space Sovereignty",
       "terms": [
         "india strengthening indias space",
         "india space sovereignty wwwpibgovin",
@@ -9211,7 +9121,7 @@
           "first_seen_at": "2026-10-28T10:21:00.191625"
         }
       ],
-      "source_headline": "Strengthening India’s Space Sovereignty - www.pib.gov.in",
+      "source_headline": "Strengthening India’s Space Sovereignty",
       "source_name": "ISRO India",
       "source_url": "https://www.pib.gov.in/FactsheetDetails.aspx?Id=150907&reg=20&lang=8",
       "is_fresh": true,
@@ -9254,7 +9164,7 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "Republic Day 2026: DRDO to showcase its path-breaking innovations at Kartavya Path & Bharat Parv - www.pib.gov.in",
+      "label": "Republic Day 2026: DRDO to showcase its path-breaking innovations at Kartavya Path & Bharat Parv",
       "category": "politics",
       "boolean_query": "Republic Day DRDO Kartavya Path",
       "terms": [
@@ -9281,7 +9191,7 @@
           "first_seen_at": "2026-10-27T11:11:05.409515"
         }
       ],
-      "source_headline": "Republic Day 2026: DRDO to showcase its path-breaking innovations at Kartavya Path & Bharat Parv - www.pib.gov.in",
+      "source_headline": "Republic Day 2026: DRDO to showcase its path-breaking innovations at Kartavya Path & Bharat Parv",
       "source_name": "DRDO India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2217280&reg=3&lang=2",
       "is_fresh": true,
@@ -9628,34 +9538,6 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Government of India Introduces Concessional Local Pass for National Highway Users Living Near Fee Plazas - www.pib.gov.in",
-      "category": "defense",
-      "boolean_query": "Government India Introduces Concessional Local Pass National",
-      "terms": [
-        "india government introduces concessional",
-        "india concessional local pass",
-        "india pass national highway",
-        "india highway users living",
-        "india living near fee",
-        "india fee plazas wwwpibgovin"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Government of India Introduces Concessional Local Pass for National Highway Users Living Near Fee Plazas - www.pib.gov.in",
-          "source_name": "Press Information Bureau India",
-          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2329077",
-          "is_fresh": true,
-          "first_seen_at": "2026-11-02T10:41:00.944096"
-        }
-      ],
-      "source_headline": "Government of India Introduces Concessional Local Pass for National Highway Users Living Near Fee Plazas - www.pib.gov.in",
-      "source_name": "Press Information Bureau India",
-      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2329077",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
       "label": "GA-ASI and Saab Test AEW Payload on MQ-9B",
       "category": "politics",
       "boolean_query": "GA-ASI Saab Test AEW MQ-9B",
@@ -9734,7 +9616,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Successfully conducted Integrated Main Parachute Airdrop Test (IMAT) marks ISRO's preparatory readiness for India’s first human Space mission \"Gaganyaan\", Dr. Jitendra Singh Informs Parliament - www.pib.gov.in",
+      "label": "Successfully conducted Integrated Main Parachute Airdrop Test (IMAT) marks ISRO's preparatory readiness for India’s first human Space mission \"Gaganyaan\", Dr. Jitendra Singh Informs Parliament",
       "category": "politics",
       "boolean_query": "Successfully Integrated Main Parachute Airdrop IMAT India's",
       "terms": [
@@ -9756,7 +9638,7 @@
           "first_seen_at": "2026-10-28T10:21:00.191625"
         }
       ],
-      "source_headline": "Successfully conducted Integrated Main Parachute Airdrop Test (IMAT) marks ISRO's preparatory readiness for India’s first human Space mission \"Gaganyaan\", Dr. Jitendra Singh Informs Parliament - www.pib.gov.in",
+      "source_headline": "Successfully conducted Integrated Main Parachute Airdrop Test (IMAT) marks ISRO's preparatory readiness for India’s first human Space mission \"Gaganyaan\", Dr. Jitendra Singh Informs Parliament",
       "source_name": "ISRO India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2198289&reg=3&lang=1",
       "is_fresh": true,
@@ -9817,7 +9699,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "EPFO to Celebrate 74th Foundation Day in New Delhi Tomorrow - www.pib.gov.in",
+      "label": "EPFO to Celebrate 74th Foundation Day in New Delhi Tomorrow",
       "category": "politics",
       "boolean_query": "EPFO Celebrate 74th Foundation Day New Delhi",
       "terms": [
@@ -9837,16 +9719,16 @@
           "first_seen_at": "2026-11-02T10:41:00.944096"
         }
       ],
-      "source_headline": "EPFO to Celebrate 74th Foundation Day in New Delhi Tomorrow - www.pib.gov.in",
+      "source_headline": "EPFO to Celebrate 74th Foundation Day in New Delhi Tomorrow",
       "source_name": "Press Information Bureau India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2330894&v=8&reg=48&lang=2",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
     {
-      "label": "India’s Social Security Coverage - www.pib.gov.in",
+      "label": "India’s Social Security Coverage",
       "category": "politics",
-      "boolean_query": "India's Social Coverage www.pib.gov.in",
+      "boolean_query": "India's Social Coverage",
       "terms": [
         "india indias social security",
         "india security coverage wwwpibgovin",
@@ -9862,7 +9744,7 @@
           "first_seen_at": "2026-11-04T09:50:54.396729"
         }
       ],
-      "source_headline": "India’s Social Security Coverage - www.pib.gov.in",
+      "source_headline": "India’s Social Security Coverage",
       "source_name": "Press Information Bureau India",
       "source_url": "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2330727&reg=48&lang=1",
       "is_fresh": true,
@@ -15165,7 +15047,7 @@
       "fresh_sources_count": 4
     },
     {
-      "label": "PARLIAMENT QUESTION: MAJOR SPACE MISSION BY ISRO - www.pib.gov.in",
+      "label": "PARLIAMENT QUESTION: MAJOR SPACE MISSION BY ISRO",
       "category": "politics",
       "boolean_query": "PARLIAMENT QUESTION SPACE MISSION ISRO",
       "terms": [
@@ -15208,14 +15090,14 @@
           "first_seen_at": "2026-10-28T10:21:00.191625"
         }
       ],
-      "source_headline": "PARLIAMENT QUESTION: MAJOR SPACE MISSION BY ISRO - www.pib.gov.in",
+      "source_headline": "PARLIAMENT QUESTION: MAJOR SPACE MISSION BY ISRO",
       "source_name": "ISRO India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2205291",
       "is_fresh": true,
       "fresh_sources_count": 4
     },
     {
-      "label": "Government Committed to Establishing Passport Seva Kendras in Every Lok Sabha Constituency: Secretary, Ministry of External Affairs - www.pib.gov.in",
+      "label": "Government Committed to Establishing Passport Seva Kendras in Every Lok Sabha Constituency: Secretary, Ministry of External Affairs",
       "category": "politics",
       "boolean_query": "Government Committed Establishing Passport Seva",
       "terms": [
@@ -15250,7 +15132,7 @@
           "first_seen_at": "2026-10-23T10:56:47.723679"
         }
       ],
-      "source_headline": "Government Committed to Establishing Passport Seva Kendras in Every Lok Sabha Constituency: Secretary, Ministry of External Affairs - www.pib.gov.in",
+      "source_headline": "Government Committed to Establishing Passport Seva Kendras in Every Lok Sabha Constituency: Secretary, Ministry of External Affairs",
       "source_name": "Ministry of External Affairs India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2175776",
       "is_fresh": true,
@@ -15403,7 +15285,7 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "Union Minister Dr Virendra Kumar Launches ‘Vayo Samman Rashtriya Abhiyan’ to Strengthen Intergenerational Bonding - www.pib.gov.in",
+      "label": "Union Minister Dr Virendra Kumar Launches ‘Vayo Samman Rashtriya Abhiyan’ to Strengthen Intergenerational Bonding",
       "category": "politics",
       "boolean_query": "Union Minister Dr Virendra Kumar",
       "terms": [
@@ -15431,7 +15313,7 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "Union Minister Dr Virendra Kumar Launches ‘Vayo Samman Rashtriya Abhiyan’ to Strengthen Intergenerational Bonding - www.pib.gov.in",
+      "source_headline": "Union Minister Dr Virendra Kumar Launches ‘Vayo Samman Rashtriya Abhiyan’ to Strengthen Intergenerational Bonding",
       "source_name": "Press Information Bureau India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2332740",
       "is_fresh": true,
@@ -15473,7 +15355,7 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "PM congratulates ISRO scientists and engineers on successful launch of GSLV-F18 carrying NVS-03 - www.pib.gov.in",
+      "label": "PM congratulates ISRO scientists and engineers on successful launch of GSLV-F18 carrying NVS-03",
       "category": "politics",
       "boolean_query": "PM congratulates ISRO GSLV-F18 NVS-03",
       "terms": [
@@ -15502,7 +15384,7 @@
           "first_seen_at": "2026-11-02T10:41:00.944096"
         }
       ],
-      "source_headline": "PM congratulates ISRO scientists and engineers on successful launch of GSLV-F18 carrying NVS-03 - www.pib.gov.in",
+      "source_headline": "PM congratulates ISRO scientists and engineers on successful launch of GSLV-F18 carrying NVS-03",
       "source_name": "ISRO India",
       "source_url": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2330735",
       "is_fresh": true,
@@ -15758,71 +15640,6 @@
       ]
     },
     {
-      "label": "Ms. Ridhima Vasisht, IRS(IT)(2010) is taken on the strength of MoD as Director. - MoD.gov.in",
-      "category": "politics",
-      "boolean_query": "Ms Ridhima Vasisht IRS IT",
-      "terms": [
-        "ms ridhima vasisht irsit2010 taken",
-        "ms ridhima taken strength mod",
-        "ms ridhima mod as director",
-        "ms ridhima director modgovin"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Ms. Ridhima Vasisht, IRS(IT)(2010) is taken on the strength of MoD as Director. - MoD.gov.in",
-          "source_name": "Ministry of Defence India",
-          "url": "https://mod.gov.in/dod/node/92536",
-          "is_fresh": true,
-          "first_seen_at": "2026-11-03T09:56:03.105206"
-        },
-        {
-          "title": "What's New - mod.gov.in",
-          "source_name": "Ministry of Defence India",
-          "url": "https://mod.gov.in/en/news",
-          "is_fresh": true,
-          "first_seen_at": "2026-11-03T09:56:03.105206"
-        }
-      ],
-      "source_headline": "Ms. Ridhima Vasisht, IRS(IT)(2010) is taken on the strength of MoD as Director. - MoD.gov.in",
-      "source_name": "Ministry of Defence India",
-      "source_url": "https://mod.gov.in/dod/node/92536",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
-      "label": "Press Note Details: Press Information Bureau - www.pib.gov.in",
-      "category": "politics",
-      "boolean_query": "Press Note Information Bureau www.pib.gov.in",
-      "terms": [
-        "press note details information bureau",
-        "press note bureau wwwpibgovin",
-        "press note bureau pibgovin"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Press Note Details: Press Information Bureau - www.pib.gov.in",
-          "source_name": "ISRO India",
-          "url": "https://www.pib.gov.in/PressNoteDetails.aspx?id=160595&NoteId=160595&ModuleId=3",
-          "is_fresh": true,
-          "first_seen_at": "2026-11-02T10:41:00.944096"
-        },
-        {
-          "title": "Press Note Details: Press Information Bureau",
-          "source_name": "ISRO India",
-          "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=154955&reg=3&lang=2",
-          "is_fresh": true,
-          "first_seen_at": "2026-11-02T10:41:00.944096"
-        }
-      ],
-      "source_headline": "Press Note Details: Press Information Bureau - www.pib.gov.in",
-      "source_name": "ISRO India",
-      "source_url": "https://www.pib.gov.in/PressNoteDetails.aspx?id=160595&NoteId=160595&ModuleId=3",
-      "is_fresh": true,
-      "fresh_sources_count": 2
-    },
-    {
       "label": "Is US preparing for fresh strikes on Iran? Trump speaks to Netanyahu",
       "category": "defense",
       "boolean_query": "US preparing fresh strikes Iran Trump Netanyahu",
@@ -15859,7 +15676,7 @@
       "fresh_sources_count": 2
     },
     {
-      "label": "Union Minister Dr. Jitendra Singh says, ISRO’s latest launch is a state-of-the-art Earth Observation Satellite scheduled for Thursday morning - www.pib.gov.in",
+      "label": "Union Minister Dr. Jitendra Singh says, ISRO’s latest launch is a state-of-the-art Earth Observation Satellite scheduled for Thursday morning",
       "category": "politics",
       "boolean_query": "Union Minister Dr Jitendra Singh",
       "terms": [
@@ -15888,7 +15705,7 @@
           "first_seen_at": "2026-11-02T10:41:00.944096"
         }
       ],
-      "source_headline": "Union Minister Dr. Jitendra Singh says, ISRO’s latest launch is a state-of-the-art Earth Observation Satellite scheduled for Thursday morning - www.pib.gov.in",
+      "source_headline": "Union Minister Dr. Jitendra Singh says, ISRO’s latest launch is a state-of-the-art Earth Observation Satellite scheduled for Thursday morning",
       "source_name": "ISRO India",
       "source_url": "https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1744903",
       "is_fresh": true,
@@ -18256,7 +18073,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Signing of headquarters agreement between the Ministry of External Affairs and Nalanda University - www.pib.gov.in",
+      "label": "Signing of headquarters agreement between the Ministry of External Affairs and Nalanda University",
       "category": "defense",
       "boolean_query": "Signing External Affairs Nalanda University",
       "terms": [
@@ -18278,7 +18095,7 @@
           "first_seen_at": "2026-11-02T10:41:00.944096"
         }
       ],
-      "source_headline": "Signing of headquarters agreement between the Ministry of External Affairs and Nalanda University - www.pib.gov.in",
+      "source_headline": "Signing of headquarters agreement between the Ministry of External Affairs and Nalanda University",
       "source_name": "Ministry of External Affairs India",
       "source_url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?relid=96861",
       "is_fresh": true,
@@ -18515,7 +18332,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Clarification on the Process of Strategic Restructuring of the IDBI Bank Ltd. - www.pib.gov.in",
+      "label": "Clarification on the Process of Strategic Restructuring of the IDBI Bank Ltd.",
       "category": "politics",
       "boolean_query": "Clarification Process Restructuring IDBI Bank",
       "terms": [
@@ -18533,7 +18350,7 @@
           "first_seen_at": "2026-11-02T10:41:00.944096"
         }
       ],
-      "source_headline": "Clarification on the Process of Strategic Restructuring of the IDBI Bank Ltd. - www.pib.gov.in",
+      "source_headline": "Clarification on the Process of Strategic Restructuring of the IDBI Bank Ltd.",
       "source_name": "Press Information Bureau India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2330284",
       "is_fresh": true,
@@ -18961,33 +18778,6 @@
       "source_headline": "Filmmaker Sanjay Gupta cremated at Versova crematorium in Mumbai",
       "source_name": "The Telegraph India",
       "source_url": "https://www.telegraphindia.com/entertainment/filmmaker-sanjay-gupta-cremated-at-versova-crematorium-in-mumbai/cid/2187296",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Posting & transfers at the level of Deputy Secretary & Director in MoD - mod.gov.in",
-      "category": "defense",
-      "boolean_query": "Posting Deputy Secretary Director MoD",
-      "terms": [
-        "posting transfers level deputy secretary",
-        "posting transfers secretary director mod",
-        "posting transfers mod modgovin",
-        "mod request place circular website",
-        "mod request website modgovin"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Posting & transfers at the level of Deputy Secretary & Director in MoD - mod.gov.in",
-          "source_name": "Ministry of Defence India",
-          "url": "https://www.mod.gov.in/dod/en/node/92398",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Posting & transfers at the level of Deputy Secretary & Director in MoD - mod.gov.in",
-      "source_name": "Ministry of Defence India",
-      "source_url": "https://www.mod.gov.in/dod/en/node/92398",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -20110,7 +19900,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "REGIONAL PASSPORT OFFICER, PUNE CONDUCTS JOINT INSPECTION OF POPSK SATARA - www.pib.gov.in",
+      "label": "REGIONAL PASSPORT OFFICER, PUNE CONDUCTS JOINT INSPECTION OF POPSK SATARA",
       "category": "politics",
       "boolean_query": "REGIONAL PASSPORT OFFICER PUNE JOINT",
       "terms": [
@@ -20129,7 +19919,7 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "REGIONAL PASSPORT OFFICER, PUNE CONDUCTS JOINT INSPECTION OF POPSK SATARA - www.pib.gov.in",
+      "source_headline": "REGIONAL PASSPORT OFFICER, PUNE CONDUCTS JOINT INSPECTION OF POPSK SATARA",
       "source_name": "Ministry of External Affairs India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2269573&reg=1&lang=1",
       "is_fresh": true,
@@ -20162,7 +19952,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "DGFT Guwahati organizes 4th North East Export Promotional Meet to boost Regional and Cross-Border Trade - www.pib.gov.in",
+      "label": "DGFT Guwahati organizes 4th North East Export Promotional Meet to boost Regional and Cross-Border Trade",
       "category": "politics",
       "boolean_query": "DGFT Guwahati organizes North East Export Promotional",
       "terms": [
@@ -20183,7 +19973,7 @@
           "first_seen_at": "2026-11-03T09:56:03.105206"
         }
       ],
-      "source_headline": "DGFT Guwahati organizes 4th North East Export Promotional Meet to boost Regional and Cross-Border Trade - www.pib.gov.in",
+      "source_headline": "DGFT Guwahati organizes 4th North East Export Promotional Meet to boost Regional and Cross-Border Trade",
       "source_name": "Ministry of External Affairs India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2167553",
       "is_fresh": true,
@@ -20488,9 +20278,9 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "RESEARCH AND DEVELOPMENT IN MANUFACTURING SECTOR - www.pib.gov.in",
+      "label": "RESEARCH AND DEVELOPMENT IN MANUFACTURING SECTOR",
       "category": "politics",
-      "boolean_query": "RESEARCH MANUFACTURING SECTOR www.pib.gov.in",
+      "boolean_query": "RESEARCH MANUFACTURING SECTOR",
       "terms": [
         "research development manufacturing sector wwwpibgovin",
         "RESEARCH"
@@ -20505,7 +20295,7 @@
           "first_seen_at": "2026-10-26T11:53:43.584470"
         }
       ],
-      "source_headline": "RESEARCH AND DEVELOPMENT IN MANUFACTURING SECTOR - www.pib.gov.in",
+      "source_headline": "RESEARCH AND DEVELOPMENT IN MANUFACTURING SECTOR",
       "source_name": "DRDO India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2196856&reg=3&lang=1",
       "is_fresh": true,
@@ -20813,7 +20603,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "PARLIAMENT QUESTION: COLLISION AVOIDANCE MANOEUVRES (CAMs) EXECUTED BY ISRO - www.pib.gov.in",
+      "label": "PARLIAMENT QUESTION: COLLISION AVOIDANCE MANOEUVRES (CAMs) EXECUTED BY ISRO",
       "category": "defense",
       "boolean_query": "PARLIAMENT QUESTION COLLISION AVOIDANCE MANOEUVRES",
       "terms": [
@@ -20833,7 +20623,7 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "PARLIAMENT QUESTION: COLLISION AVOIDANCE MANOEUVRES (CAMs) EXECUTED BY ISRO - www.pib.gov.in",
+      "source_headline": "PARLIAMENT QUESTION: COLLISION AVOIDANCE MANOEUVRES (CAMs) EXECUTED BY ISRO",
       "source_name": "ISRO India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2294768&reg=48&lang=1",
       "is_fresh": true,
@@ -21761,7 +21551,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Cabinet approves Dearness Allowance to Central Government employees and Dearness Relief to Pensioners - www.pib.gov.in",
+      "label": "Cabinet approves Dearness Allowance to Central Government employees and Dearness Relief to Pensioners",
       "category": "politics",
       "boolean_query": "Cabinet approves Dearness Allowance Central Government employees",
       "terms": [
@@ -21780,7 +21570,7 @@
           "first_seen_at": "2026-11-03T09:56:03.105206"
         }
       ],
-      "source_headline": "Cabinet approves Dearness Allowance to Central Government employees and Dearness Relief to Pensioners - www.pib.gov.in",
+      "source_headline": "Cabinet approves Dearness Allowance to Central Government employees and Dearness Relief to Pensioners",
       "source_name": "Press Information Bureau India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2329485&reg=48&lang=1",
       "is_fresh": true,
@@ -21844,9 +21634,9 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Monthly Production and Dispatch from Captive and Commercial Mines in October 2026 - www.pib.gov.in",
+      "label": "Monthly Production and Dispatch from Captive and Commercial Mines in October 2026",
       "category": "politics",
-      "boolean_query": "Production Captive Commercial Mines www.pib.gov.in",
+      "boolean_query": "Production Captive Commercial Mines",
       "terms": [
         "monthly production dispatch captive commercial",
         "monthly production commercial mines october",
@@ -21862,7 +21652,7 @@
           "first_seen_at": "2026-11-03T09:56:03.105206"
         }
       ],
-      "source_headline": "Monthly Production and Dispatch from Captive and Commercial Mines in October 2026 - www.pib.gov.in",
+      "source_headline": "Monthly Production and Dispatch from Captive and Commercial Mines in October 2026",
       "source_name": "Press Information Bureau India",
       "source_url": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2331406",
       "is_fresh": true,
@@ -21948,7 +21738,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "LOK SABHA SPEAKER CALLS UPON LAWMAKERS TO UPHOLD DISSENT AS A STRENGTH OF DEMOCRACY - www.pib.gov.in",
+      "label": "LOK SABHA SPEAKER CALLS UPON LAWMAKERS TO UPHOLD DISSENT AS A STRENGTH OF DEMOCRACY",
       "category": "politics",
       "boolean_query": "LOK SABHA SPEAKER UPON LAWMAKERS",
       "terms": [
@@ -21968,7 +21758,7 @@
           "first_seen_at": "2026-11-03T09:56:03.105206"
         }
       ],
-      "source_headline": "LOK SABHA SPEAKER CALLS UPON LAWMAKERS TO UPHOLD DISSENT AS A STRENGTH OF DEMOCRACY - www.pib.gov.in",
+      "source_headline": "LOK SABHA SPEAKER CALLS UPON LAWMAKERS TO UPHOLD DISSENT AS A STRENGTH OF DEMOCRACY",
       "source_name": "Press Information Bureau India",
       "source_url": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2331537",
       "is_fresh": true,
@@ -22210,82 +22000,6 @@
       "source_headline": "Russian Beverage Ban Exposes Limits of Georgian Dream’s Pragmatism",
       "source_name": "Jamestown Foundation",
       "source_url": "https://jamestown.org/russian-beverage-ban-exposes-limits-of-georgian-dreams-pragmatism/",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "Appoint of Shri Brajesh Kumar Pandey, IDAS (2006), as Financial Manager (Air), in the Ministry of... - mod.gov.in",
-      "category": "politics",
-      "boolean_query": "Appoint Shri Brajesh Kumar IDAS",
-      "terms": [
-        "appoint shri brajesh kumar pandey",
-        "appoint shri pandey idas 2006",
-        "appoint shri 2006 as financial",
-        "appoint shri financial manager air",
-        "appoint shri air ministry modgovin"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "Appoint of Shri Brajesh Kumar Pandey, IDAS (2006), as Financial Manager (Air), in the Ministry of... - mod.gov.in",
-          "source_name": "Ministry of Defence India",
-          "url": "https://mod.gov.in/dod/en/node/92751",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-22T11:58:41.060764"
-        }
-      ],
-      "source_headline": "Appoint of Shri Brajesh Kumar Pandey, IDAS (2006), as Financial Manager (Air), in the Ministry of... - mod.gov.in",
-      "source_name": "Ministry of Defence India",
-      "source_url": "https://mod.gov.in/dod/en/node/92751",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "The JAN VISHWAS (Amendment of Provisions) Act, 2023 - mod.gov.in",
-      "category": "politics",
-      "boolean_query": "VISHWAS Amendment Provisions Act mod.gov.in",
-      "terms": [
-        "jan vishwas amendment provisions act",
-        "jan vishwas act 2023 modgovin",
-        "Act 2023"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "The JAN VISHWAS (Amendment of Provisions) Act, 2023 - mod.gov.in",
-          "source_name": "Ministry of Defence India",
-          "url": "https://mod.gov.in/en/acts-and-rules/other-acts-rules",
-          "is_fresh": true,
-          "first_seen_at": "2026-11-02T10:41:00.944096"
-        }
-      ],
-      "source_headline": "The JAN VISHWAS (Amendment of Provisions) Act, 2023 - mod.gov.in",
-      "source_name": "Ministry of Defence India",
-      "source_url": "https://mod.gov.in/en/acts-and-rules/other-acts-rules",
-      "is_fresh": true,
-      "fresh_sources_count": 1
-    },
-    {
-      "label": "einen : With the request to upload the same on MoD’s - MoD.gov.in",
-      "category": "politics",
-      "boolean_query": "einen request upload MoD's MoD.gov.in",
-      "terms": [
-        "einen request upload same mods",
-        "einen request mods modgovin"
-      ],
-      "tier": 2,
-      "sources": [
-        {
-          "title": "einen : With the request to upload the same on MoD’s - MoD.gov.in",
-          "source_name": "Ministry of Defence India",
-          "url": "https://www.mod.gov.in/dod/sites/default/files/RDCSecretaries8818.pdf",
-          "is_fresh": true,
-          "first_seen_at": "2026-10-27T11:11:05.409515"
-        }
-      ],
-      "source_headline": "einen : With the request to upload the same on MoD’s - MoD.gov.in",
-      "source_name": "Ministry of Defence India",
-      "source_url": "https://www.mod.gov.in/dod/sites/default/files/RDCSecretaries8818.pdf",
       "is_fresh": true,
       "fresh_sources_count": 1
     },
@@ -22564,7 +22278,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "The External Affairs Minister Smt Sushma Swaraj inaugurates first ‘Videsh Bhavan’-Integrated Common Premises in Mumbai. - www.pib.gov.in",
+      "label": "The External Affairs Minister Smt Sushma Swaraj inaugurates first ‘Videsh Bhavan’-Integrated Common Premises in Mumbai.",
       "category": "politics",
       "boolean_query": "External Affairs Minister Smt Sushma",
       "terms": [
@@ -22585,7 +22299,7 @@
           "first_seen_at": "2026-11-02T10:41:00.944096"
         }
       ],
-      "source_headline": "The External Affairs Minister Smt Sushma Swaraj inaugurates first ‘Videsh Bhavan’-Integrated Common Premises in Mumbai. - www.pib.gov.in",
+      "source_headline": "The External Affairs Minister Smt Sushma Swaraj inaugurates first ‘Videsh Bhavan’-Integrated Common Premises in Mumbai.",
       "source_name": "Ministry of External Affairs India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1500879",
       "is_fresh": true,
@@ -22595,7 +22309,7 @@
       ]
     },
     {
-      "label": "Ms. Sanjana Arya Assumes Charge as Regional Passport Officer, Ghaziabad - www.pib.gov.in",
+      "label": "Ms. Sanjana Arya Assumes Charge as Regional Passport Officer, Ghaziabad",
       "category": "politics",
       "boolean_query": "Ms Sanjana Arya Assumes Charge",
       "terms": [
@@ -22614,7 +22328,7 @@
           "first_seen_at": "2026-11-02T10:41:00.944096"
         }
       ],
-      "source_headline": "Ms. Sanjana Arya Assumes Charge as Regional Passport Officer, Ghaziabad - www.pib.gov.in",
+      "source_headline": "Ms. Sanjana Arya Assumes Charge as Regional Passport Officer, Ghaziabad",
       "source_name": "Ministry of External Affairs India",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2305450",
       "is_fresh": true,
@@ -22792,7 +22506,7 @@
       "fresh_sources_count": 1
     },
     {
-      "label": "Eastern Fleet Ships on Overseas Operational Deployment - www.pib.gov.in",
+      "label": "Eastern Fleet Ships on Overseas Operational Deployment",
       "category": "defense",
       "boolean_query": "Eastern Fleet Ships Overseas Deployment",
       "terms": [
@@ -22812,7 +22526,7 @@
           "first_seen_at": "2026-11-05T09:39:28.089955"
         }
       ],
-      "source_headline": "Eastern Fleet Ships on Overseas Operational Deployment - www.pib.gov.in",
+      "source_headline": "Eastern Fleet Ships on Overseas Operational Deployment",
       "source_name": "Indian Navy",
       "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1741640",
       "is_fresh": true,

@@ -6654,7 +6654,15 @@ def clean_headline_text_for_similarity(raw_headline_text):
 
     # Strip trailing publisher branding suffixes so different articles from the same outlet do not cluster based on brand names
     cleaned_text = re.sub(
-        r'\s*[-–—|/]\s*(?:The\s+)?(?:Jamestown\s+Foundation|38\s+North|East\s+Asia\s+Forum|Global\s*Security(?:\.org)?|Aviation\s+Week|The\s+Aviationist|Small\s+Wars\s+Journal|C4ISRNET|The\s+War\s+Zone|Shephard\s+Media|Military\s+Times|RUSI|ISW|Understanding\s+War|Crisis\s+Group|Lowy\s+Institute|Reuters|Associated\s+Press|AP|Al\s+Jazeera|Times\s+of\s+India|The\s+Hindu|Dawn|Geo\s+TV|Express\s+Tribune|Pakistan\s+Today|Daily\s+Times|Telegraph\s+India|Firstpost|NDTV(?:\s+World)?|BBC)\s*$',
+        r'\s*[-–—|/]\s*(?:The\s+)?(?:Jamestown\s+Foundation|38\s+North|East\s+Asia\s+Forum|Global\s*Security(?:\.org)?|Aviation\s+Week|The\s+Aviationist|Small\s+Wars\s+Journal|C4ISRNET|The\s+War\s+Zone|Shephard\s+Media|Military\s+Times|RUSI|ISW|Understanding\s+War|Crisis\s+Group|Lowy\s+Institute|Reuters|Associated\s+Press|AP|Al\s+Jazeera|Times\s+of\s+India|The\s+Hindu|Dawn|Geo\s+TV|Express\s+Tribune|Pakistan\s+Today|Daily\s+Times|Telegraph\s+India|Firstpost|NDTV(?:\s+World)?|BBC|mod\.gov\.in|mod\.nic\.in|pib\.nic\.in|drdo\.gov\.in|isro\.gov\.in|indianarmy\.nic\.in)\s*$',
+        '',
+        cleaned_text,
+        flags=re.IGNORECASE
+    )
+
+    # Strip any trailing web domain branding suffix (e.g. ' - mod.gov.in', ' - pib.gov.in')
+    cleaned_text = re.sub(
+        r'\s*[\-\–\|\—]\s*(?:https?://)?(?:www\.)?[a-zA-Z0-9\-]+(?:\.[a-zA-Z0-9\-]+)*\.(?:gov|nic|mil|edu|org|com|net|in|pk|tv|io|co)(?:\.[a-zA-Z]{2,3})?\s*$',
         '',
         cleaned_text,
         flags=re.IGNORECASE

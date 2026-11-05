@@ -1825,9 +1825,11 @@ def is_navigation_or_tagline_noise(candidate_headline_text):
     bureaucratic_circular_indicators = [
         "posting & transfers", "postings & transfers", "posting and transfer",
         "transfers at the level of", "appoint of shri", "appointment of shri",
+        "taken on the strength of", "with the request to upload",
+        "request to upload", "upload the same on mod", "uploading this letter on website",
         "with the request to place this circular", "place this circular",
         "for internal circulation", "financial manager (air), in the ministry of",
-        "amendment of provisions) act", "cyber security advisories",
+        "amendment of provisions) act", "jan vishwas", "cyber security advisories",
         "annual reports - mod.gov.in", "department of defence - mod.gov.in",
         "home | ministry of defence"
     ]

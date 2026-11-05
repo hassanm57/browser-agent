@@ -9187,7 +9187,7 @@ def generate_extended_topics_from_remaining_clusters(
         if len(cleaned_representative) < 18 or "scroll element" in cleaned_representative.lower():
             continue
 
-        # Drop common web boilerplate headlines
+        # Drop common web boilerplate headlines, portal section aggregations, and noise
         rep_lower = cleaned_representative.lower()
         if (
             "privacy policy" in rep_lower
@@ -9196,6 +9196,13 @@ def generate_extended_topics_from_remaining_clusters(
             or "subscribe to" in rep_lower
             or "sign in" in rep_lower
             or "log in" in rep_lower
+            or is_navigation_or_tagline_noise(representative_headline)
+            or is_navigation_or_tagline_noise(cleaned_representative)
+            or is_topic_irrelevant_noise(cleaned_representative)
+            or is_entertainment_or_lifestyle_noise(representative_headline)
+            or is_entertainment_or_lifestyle_noise(cleaned_representative)
+            or is_roundup_or_newsletter_title(representative_headline)
+            or is_academic_essay_or_opinion_noise(representative_headline)
         ):
             continue
 
@@ -9271,6 +9278,14 @@ def generate_extended_topics_from_remaining_clusters(
         cluster_data = scored_record["cluster"]
         representative_headline = str(cluster_data.get("representative_headline", "")).strip()
         cleaned_topic_label = clean_headline_for_topic_label(representative_headline)
+
+        # Discard irrelevant noise, portal category aggregations, and site taglines
+        if (
+            is_topic_irrelevant_noise(cleaned_topic_label)
+            or is_navigation_or_tagline_noise(cleaned_topic_label)
+            or is_navigation_or_tagline_noise(representative_headline)
+        ):
+            continue
 
         # Check for duplication against already accepted Tier 2 topics using high-precision similarity
         cleaned_label_norm = clean_headline_text_for_similarity(cleaned_topic_label)
@@ -9393,6 +9408,11 @@ def generate_extended_topics_from_remaining_clusters(
             cleaned_topic_label,
             primary_headline=representative_headline
         )
+
+        # Discard topics with bogus, non-substantive, or single-word search queries
+        query_words_count = len(boolean_search_query.split())
+        if query_words_count < 2 or boolean_search_query.lower() in ["international", "national", "regional", "world", "news", "defense intelligence update"]:
+            continue
 
         # Categorize topic
         combined_text_for_category = (cleaned_topic_label + " " + " ".join(clean_terms_list)).lower()

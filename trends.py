@@ -1825,10 +1825,11 @@ def is_navigation_or_tagline_noise(candidate_headline_text):
     bureaucratic_circular_indicators = [
         "posting & transfers", "postings & transfers", "posting and transfer",
         "transfers at the level of", "appoint of shri", "appointment of shri",
-        "with the request to place this circular", "place this circular on the website",
-        "financial manager (air), in the ministry of", "amendment of provisions) act",
-        "cyber security advisories", "annual reports - mod.gov.in",
-        "department of defence - mod.gov.in", "home | ministry of defence"
+        "with the request to place this circular", "place this circular",
+        "for internal circulation", "financial manager (air), in the ministry of",
+        "amendment of provisions) act", "cyber security advisories",
+        "annual reports - mod.gov.in", "department of defence - mod.gov.in",
+        "home | ministry of defence"
     ]
     for circular_phrase in bureaucratic_circular_indicators:
         if circular_phrase in cleaned_headline_lower:

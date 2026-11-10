@@ -1552,7 +1552,7 @@ async def cancel_twitter_scrape_endpoint():
     global current_running_twitter_scrape_task, twitter_scrape_cancellation_event, current_twitter_scrape_state
     global current_running_twitter_scheduler_task, twitter_scheduler_cancellation_event, current_twitter_scheduler_state
 
-    # If recurring scheduler is active, halt it as well
+    # If recurring scheduler is active and halt it as welll
     if current_twitter_scheduler_state["is_active"]:
         if twitter_scheduler_cancellation_event is not None:
             twitter_scheduler_cancellation_event.set()

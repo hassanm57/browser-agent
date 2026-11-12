@@ -153,6 +153,27 @@ export interface CountryItem {
   is_home: boolean;
 }
 
+export interface CategoryProfileTheme {
+  badge: string;
+  tagline: string;
+  accent_color: string;
+}
+
+export interface CategoryProfileItem {
+  slug: string;
+  name: string;
+  icon: string;
+  description: string;
+  is_default: boolean;
+  ui_theme: CategoryProfileTheme;
+  is_active?: boolean;
+}
+
+export interface CategoriesApiResponse {
+  active_category: string;
+  categories: CategoryProfileItem[];
+}
+
 export interface SourceItem {
   name: string;
   category: string;
@@ -194,6 +215,7 @@ export interface KeywordTopicItem {
 }
 
 export interface KeywordsData {
+  category_profile?: string;
   generated_at: string;
   country: string;
   sources_consulted: string[];
@@ -202,6 +224,7 @@ export interface KeywordsData {
 }
 
 export interface RawSourcesData {
+  category_profile?: string;
   country: string;
   slug: string;
   collected_at: string;
@@ -233,6 +256,7 @@ export interface PipelineRunRecord {
   status: "running" | "completed" | "cancelled" | "error";
   error_message?: string | null;
   run_type?: "fresh" | "incremental" | string;
+  category_profile?: string;
 }
 
 export interface LogMessageItem {

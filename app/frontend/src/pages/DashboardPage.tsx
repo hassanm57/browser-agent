@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { RawSourcesData, KeywordsData, PipelineRunRecord, NavigationTabType, CountryItem, SourceItem } from "../types";
+import type { RawSourcesData, KeywordsData, PipelineRunRecord, NavigationTabType, CountryItem, SourceItem, CategoryProfileItem } from "../types";
 import {
   Globe,
   Flame,
@@ -30,6 +30,9 @@ interface DashboardPageProps {
   onClearDatabase: () => void;
   isPipelineActive: boolean;
   onNavigateTab: (targetTab: NavigationTabType) => void;
+  availableCategories?: CategoryProfileItem[];
+  activeCategory?: string;
+  onSelectCategory?: (categorySlug: string) => void;
 }
 
 function formatDashboardDate(dateString?: string | null): string {
@@ -61,6 +64,18 @@ function getExactNewsSourceWebsiteUrl(sourceNameString: string, sourcesList?: So
       const configuredSource = sourcesList[sourceIndex];
       if (configuredSource.name.toLowerCase() === sourceNameString.toLowerCase()) {
         const configuredUrl = configuredSource.url;
+        if (configuredUrl.includes("nature.com")) return "https://www.nature.com";
+        if (configuredUrl.includes("science.org")) return "https://www.science.org";
+        if (configuredUrl.includes("phys.org")) return "https://phys.org";
+        if (configuredUrl.includes("technologyreview.com")) return "https://www.technologyreview.com";
+        if (configuredUrl.includes("quantamagazine.org")) return "https://www.quantamagazine.org";
+        if (configuredUrl.includes("sciencedaily.com")) return "https://www.sciencedaily.com";
+        if (configuredUrl.includes("eurekalert.org")) return "https://www.eurekalert.org";
+        if (configuredUrl.includes("spacenews.com")) return "https://spacenews.com";
+        if (configuredUrl.includes("home.cern")) return "https://home.cern";
+        if (configuredUrl.includes("thelancet.com")) return "https://www.thelancet.com";
+        if (configuredUrl.includes("cell.com")) return "https://www.cell.com";
+        if (configuredUrl.includes("pnas.org")) return "https://pnas.org";
         // Check if the URL is an RSS XML feed, and if so redirect to the main publication website
         if (configuredUrl.includes("defensenews.com")) {
           return "https://www.defensenews.com";
@@ -359,86 +374,175 @@ export function DashboardPage(props: DashboardPageProps) {
     return "";
   }
 
-  // 1. Podium Rank 1: Geo TV Front Page (the LIVE / breaking headline)
-  const geoFrontPageKey = findMatchingSourceKey(
-    ["geo tv front page", "geo tv", "geo news"],
-    ["world", "rss"]
-  );
-  if (geoFrontPageKey.length > 0) {
-    const geoHeadlines = newsIntelMap[geoFrontPageKey] || [];
-    if (geoHeadlines.length > 0) {
-      attemptAddHotTopic(geoFrontPageKey, geoHeadlines[0], "Breaking News");
-    }
-  }
+  const isResearchCategory = (props.activeCategory || "defence") === "research";
 
-  // 2. Podium Rank 2: National Defence India (https://nationaldefence.in/)
-  const nationalDefenceKey = findMatchingSourceKey(["nationaldefence", "national defence"]);
-  if (nationalDefenceKey.length > 0) {
-    const ndHeadlines = newsIntelMap[nationalDefenceKey] || [];
-    if (ndHeadlines.length > 0) {
-      attemptAddHotTopic(nationalDefenceKey, ndHeadlines[0], "Indian Defence");
-    }
-  }
-
-  // 3. Podium Rank 3: Geo TV World (https://www.geo.tv/category/world)
-  const geoWorldKey = findMatchingSourceKey(["geo tv world", "geo news world", "geo world"]);
-  if (geoWorldKey.length > 0) {
-    const worldHeadlines = newsIntelMap[geoWorldKey] || [];
-    if (worldHeadlines.length > 0) {
-      attemptAddHotTopic(geoWorldKey, worldHeadlines[0], "World News");
-    }
-  }
-
-  // Fallback: If any podium position was missed due to unavailable source, backfill from available sources
-  if (curatedHotTopicsList.length < 1) {
-    const anyGeoKey = findMatchingSourceKey(["geo"]);
-    if (anyGeoKey.length > 0) {
-      const anyGeoHeadlines = newsIntelMap[anyGeoKey] || [];
-      if (anyGeoHeadlines.length > 0) {
-        attemptAddHotTopic(anyGeoKey, anyGeoHeadlines[0], "Breaking News");
+  if (isResearchCategory) {
+    // ---------------------------------------------------------------------------
+    // Science & Research Top 10 Discovery Stories
+    // ---------------------------------------------------------------------------
+    // 1. Podium Rank 1: Nature or Science
+    const natureKey = findMatchingSourceKey(["nature"]);
+    if (natureKey.length > 0) {
+      const natureHeadlines = newsIntelMap[natureKey] || [];
+      if (natureHeadlines.length > 0) {
+        attemptAddHotTopic(natureKey, natureHeadlines[0], "Breakthrough Study");
       }
     }
-  }
 
-  if (curatedHotTopicsList.length < 3) {
-    for (const candidateKey in newsIntelMap) {
-      if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
-        const lowerCandidate = candidateKey.toLowerCase();
-        if (
-          lowerCandidate.includes("idrw") ||
-          lowerCandidate.includes("indiandefensenews") ||
-          lowerCandidate.includes("defencexp") ||
-          lowerCandidate.includes("livefist") ||
-          lowerCandidate.includes("defense news")
-        ) {
+    // 2. Podium Rank 2: Science Magazine or Phys.org
+    const scienceKey = findMatchingSourceKey(["science", "phys.org"]);
+    if (scienceKey.length > 0) {
+      const scienceHeadlines = newsIntelMap[scienceKey] || [];
+      if (scienceHeadlines.length > 0) {
+        attemptAddHotTopic(scienceKey, scienceHeadlines[0], "Peer-Reviewed Paper");
+      }
+    }
+
+    // 3. Podium Rank 3: MIT Tech Review or Quanta Magazine
+    const mitKey = findMatchingSourceKey(["mit technology review", "quanta magazine", "eurekalert"]);
+    if (mitKey.length > 0) {
+      const mitHeadlines = newsIntelMap[mitKey] || [];
+      if (mitHeadlines.length > 0) {
+        attemptAddHotTopic(mitKey, mitHeadlines[0], "Scientific Innovation");
+      }
+    }
+
+    // Fallback: If any podium position was missed, backfill from any available research feed
+    if (curatedHotTopicsList.length < 3) {
+      for (const candidateKey in newsIntelMap) {
+        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
           const fallbackHeadlines = newsIntelMap[candidateKey] || [];
           for (let index = 0; index < fallbackHeadlines.length && curatedHotTopicsList.length < 3; index++) {
-            attemptAddHotTopic(candidateKey, fallbackHeadlines[index], "Top Story");
+            attemptAddHotTopic(candidateKey, fallbackHeadlines[index], "Research Discovery");
           }
         }
       }
     }
-  }
 
-  // 4. Fill Ranks 4 to 10 from other prominent sources in priority order
-  const prioritySourcesList = [
-    "defense news",
-    "idrw",
-    "indiandefensenews",
-    "dawn",
-    "tribune",
-    "the news",
-    "reuters",
-    "defencexp",
-    "livefist",
-    "alphadefense",
-    "iadnews",
-    "indiandefencereview",
-    "defencecapital",
-    "janes",
-    "csis",
-    "bbc"
-  ];
+    // 4. Fill Ranks 4 to 10 from other prominent scientific journals and laboratories
+    const prioritySourcesList = [
+      "mit technology review",
+      "quanta magazine",
+      "eurekalert",
+      "sciencedaily",
+      "spacenews",
+      "cern",
+      "the lancet",
+      "cell",
+      "pnas",
+      "arxiv",
+      "biorxiv",
+      "new scientist",
+      "scientific american"
+    ];
+
+    for (let pIndex = 0; pIndex < prioritySourcesList.length; pIndex++) {
+      if (curatedHotTopicsList.length >= 10) {
+        break;
+      }
+      const targetSubstring = prioritySourcesList[pIndex];
+      for (const candidateKey in newsIntelMap) {
+        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
+          if (candidateKey.toLowerCase().includes(targetSubstring)) {
+            const sourceHeadlines = newsIntelMap[candidateKey] || [];
+            for (let hIndex = 0; hIndex < sourceHeadlines.length; hIndex++) {
+              const beforeCount = curatedHotTopicsList.length;
+              attemptAddHotTopic(candidateKey, sourceHeadlines[hIndex], "Research Discovery");
+              if (curatedHotTopicsList.length > beforeCount || curatedHotTopicsList.length >= 10) {
+                break;
+              }
+            }
+          }
+        }
+        if (curatedHotTopicsList.length >= 10) {
+          break;
+        }
+      }
+    }
+  } else {
+    // ---------------------------------------------------------------------------
+    // Defence & Geopolitics Top 10 Stories (Default)
+    // ---------------------------------------------------------------------------
+    // 1. Podium Rank 1: Geo TV Front Page (the LIVE / breaking headline)
+    const geoFrontPageKey = findMatchingSourceKey(
+      ["geo tv front page", "geo tv", "geo news"],
+      ["world", "rss"]
+    );
+    if (geoFrontPageKey.length > 0) {
+      const geoHeadlines = newsIntelMap[geoFrontPageKey] || [];
+      if (geoHeadlines.length > 0) {
+        attemptAddHotTopic(geoFrontPageKey, geoHeadlines[0], "Breaking News");
+      }
+    }
+
+    // 2. Podium Rank 2: National Defence India (https://nationaldefence.in/)
+    const nationalDefenceKey = findMatchingSourceKey(["nationaldefence", "national defence"]);
+    if (nationalDefenceKey.length > 0) {
+      const ndHeadlines = newsIntelMap[nationalDefenceKey] || [];
+      if (ndHeadlines.length > 0) {
+        attemptAddHotTopic(nationalDefenceKey, ndHeadlines[0], "Indian Defence");
+      }
+    }
+
+    // 3. Podium Rank 3: Geo TV World (https://www.geo.tv/category/world)
+    const geoWorldKey = findMatchingSourceKey(["geo tv world", "geo news world", "geo world"]);
+    if (geoWorldKey.length > 0) {
+      const worldHeadlines = newsIntelMap[geoWorldKey] || [];
+      if (worldHeadlines.length > 0) {
+        attemptAddHotTopic(geoWorldKey, worldHeadlines[0], "World News");
+      }
+    }
+
+    // Fallback: If any podium position was missed due to unavailable source, backfill from available sources
+    if (curatedHotTopicsList.length < 1) {
+      const anyGeoKey = findMatchingSourceKey(["geo"]);
+      if (anyGeoKey.length > 0) {
+        const anyGeoHeadlines = newsIntelMap[anyGeoKey] || [];
+        if (anyGeoHeadlines.length > 0) {
+          attemptAddHotTopic(anyGeoKey, anyGeoHeadlines[0], "Breaking News");
+        }
+      }
+    }
+
+    if (curatedHotTopicsList.length < 3) {
+      for (const candidateKey in newsIntelMap) {
+        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
+          const lowerCandidate = candidateKey.toLowerCase();
+          if (
+            lowerCandidate.includes("idrw") ||
+            lowerCandidate.includes("indiandefensenews") ||
+            lowerCandidate.includes("defencexp") ||
+            lowerCandidate.includes("livefist") ||
+            lowerCandidate.includes("defense news")
+          ) {
+            const fallbackHeadlines = newsIntelMap[candidateKey] || [];
+            for (let index = 0; index < fallbackHeadlines.length && curatedHotTopicsList.length < 3; index++) {
+              attemptAddHotTopic(candidateKey, fallbackHeadlines[index], "Top Story");
+            }
+          }
+        }
+      }
+    }
+
+    // 4. Fill Ranks 4 to 10 from other prominent sources in priority order
+    const prioritySourcesList = [
+      "defense news",
+      "idrw",
+      "indiandefensenews",
+      "dawn",
+      "tribune",
+      "the news",
+      "reuters",
+      "defencexp",
+      "livefist",
+      "alphadefense",
+      "iadnews",
+      "indiandefencereview",
+      "defencecapital",
+      "janes",
+      "csis",
+      "bbc"
+    ];
 
   for (let pIndex = 0; pIndex < prioritySourcesList.length; pIndex++) {
     if (curatedHotTopicsList.length >= 10) {
@@ -463,6 +567,7 @@ export function DashboardPage(props: DashboardPageProps) {
       }
     }
   }
+  } // End of category branch
 
   // Final fallback pass: if still under 10, add any remaining headlines
   for (const candidateKey in newsIntelMap) {
@@ -705,25 +810,99 @@ export function DashboardPage(props: DashboardPageProps) {
   }
 
   const latestRun = props.recentRunsList.length > 0 ? props.recentRunsList[0] : null;
+  const isDefenceActive = (props.activeCategory || "defence") === "defence";
+  let activeThemeBadge = "DEFENCE INTEL";
+  let activeThemeTagline = "Autonomous Agent Active — Curating real-time defense & breaking global intelligence via Strategic AI Model";
+
+  if (props.availableCategories && props.availableCategories.length > 0) {
+    for (let cIdx = 0; cIdx < props.availableCategories.length; cIdx++) {
+      const cItem = props.availableCategories[cIdx];
+      if (cItem.slug === (props.activeCategory || "defence")) {
+        if (cItem.ui_theme) {
+          activeThemeBadge = cItem.ui_theme.badge || activeThemeBadge;
+          activeThemeTagline = "Autonomous Agent Active — " + (cItem.ui_theme.tagline || activeThemeTagline);
+        }
+        break;
+      }
+    }
+  }
 
   return (
     <div className="space-y-6 max-w-6xl py-1 animate-in fade-in-50 duration-300 select-none">
-      {/* 1. Sleek Rainbow Banner (Always on Top) */}
+      {/* 1. Sleek Rainbow Banner (Dynamic Category Branding) */}
       <Banner
         variant="rainbow"
         height="2.85rem"
         className="rounded-2xl border border-border/40 dark:border-white/10 shadow-[0_0_30px_rgba(59,130,246,0.15)] overflow-hidden"
       >
         <div className="flex items-center gap-2.5 text-xs font-medium text-foreground">
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-primary/20 text-primary border border-primary/30 shadow-[0_0_10px_rgba(59,130,246,0.3)]">
+          <span
+            className={
+              "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold " +
+              (isDefenceActive
+                ? "bg-primary/20 text-primary border border-primary/30 shadow-[0_0_10px_rgba(59,130,246,0.3)]"
+                : "bg-purple-500/20 text-purple-400 border border-purple-500/30 shadow-[0_0_10px_rgba(168,85,247,0.3)]")
+            }
+          >
             <Zap className="w-3 h-3" />
-            LIVE INTEL
+            {activeThemeBadge}
           </span>
           <span className="font-semibold text-foreground dark:text-zinc-100">
-            Autonomous Agent Active — Curating real-time defense & breaking global intelligence via Strategic AI Model
+            {activeThemeTagline}
           </span>
         </div>
       </Banner>
+
+      {/* Category Selection Bar (Positioned directly above Run Pipeline) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-card border border-border/70 shadow-xs">
+        <div className="flex items-center gap-3 flex-wrap">
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Category Focus:
+          </span>
+          <div className="inline-flex p-1 rounded-xl bg-muted/70 dark:bg-zinc-900/80 border border-border/40 gap-1.5 flex-wrap">
+            {props.availableCategories && props.availableCategories.length > 0 ? (
+              props.availableCategories.map(function (cat) {
+                const isSelected = (props.activeCategory || "defence") === cat.slug;
+                const isCatDefence = cat.slug === "defence";
+                return (
+                  <button
+                    key={cat.slug}
+                    type="button"
+                    disabled={props.isPipelineActive}
+                    onClick={function () {
+                      if (props.onSelectCategory) {
+                        props.onSelectCategory(cat.slug);
+                      }
+                    }}
+                    className={
+                      "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer disabled:opacity-50 " +
+                      (isSelected
+                        ? isCatDefence
+                          ? "bg-blue-600 text-white shadow-md shadow-blue-500/30"
+                          : "bg-purple-600 text-white shadow-md shadow-purple-500/30"
+                        : "text-muted-foreground hover:text-foreground hover:bg-background/60")
+                    }
+                  >
+                    <span>{isCatDefence ? "🛡️" : "🔬"}</span>
+                    <span>{cat.name}</span>
+                    {cat.is_default ? (
+                      <span className="text-[10px] opacity-75 font-normal">(Default)</span>
+                    ) : null}
+                  </button>
+                );
+              })
+            ) : (
+              <span className="text-xs text-muted-foreground px-2">Defence & Geopolitics</span>
+            )}
+          </div>
+        </div>
+
+        <div className="text-xs text-muted-foreground italic truncate">
+          {isDefenceActive
+            ? "Military operations, foreign policy & strategic weapons"
+            : "Peer-reviewed research, lab discoveries & scientific breakthroughs"}
+        </div>
+      </div>
 
       {/* Top Header Execution Timestamp (Prominent Text Size) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">

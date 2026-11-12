@@ -32,7 +32,9 @@ import type {
   PipelineRunRecord,
   LogMessageItem,
   ApplicationSettings,
-  PipelineScheduleStatus
+  PipelineScheduleStatus,
+  CategoryProfileItem,
+  CategoriesApiResponse
 } from "./types";
 import { SidebarNav, type NavGroupData, type NavItemData } from "./components/ui/dashboard-sidebar";
 import { LogPanel } from "./components/LogPanel";
@@ -65,6 +67,8 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [isLogPanelOpen, setIsLogPanelOpen] = useState(false);
+  const [availableCategories, setAvailableCategories] = useState<CategoryProfileItem[]>([]);
+  const [activeCategory, setActiveCategory] = useState<string>("defence");
 
   // User Authentication State
   const [isAuthenticatedUser, setIsAuthenticatedUser] = useState<boolean>(false);
@@ -359,8 +363,28 @@ export default function App() {
       });
   }
 
-  function fetchSources() {
-    fetch(BACKEND_API_BASE_URL + "/api/sources")
+  function fetchCategories() {
+    fetch(BACKEND_API_BASE_URL + "/api/categories")
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (data: CategoriesApiResponse) {
+        if (data && data.categories) {
+          setAvailableCategories(data.categories);
+          if (data.active_category) {
+            setActiveCategory(data.active_category);
+          }
+        }
+      })
+      .catch(function (err) {
+        console.error("Failed to load categories", err);
+      });
+  }
+
+  function fetchSources(targetCategory?: string) {
+    const catParam = targetCategory !== undefined ? targetCategory : activeCategory;
+    const requestUrl = catParam ? BACKEND_API_BASE_URL + "/api/sources?category=" + catParam : BACKEND_API_BASE_URL + "/api/sources";
+    fetch(requestUrl)
       .then(function (res) {
         return res.json();
       })
@@ -387,8 +411,10 @@ export default function App() {
       });
   }
 
-  function fetchRuns() {
-    fetch(BACKEND_API_BASE_URL + "/api/runs")
+  function fetchRuns(targetCategory?: string) {
+    const catParam = targetCategory !== undefined ? targetCategory : activeCategory;
+    const requestUrl = catParam ? BACKEND_API_BASE_URL + "/api/runs?category=" + catParam : BACKEND_API_BASE_URL + "/api/runs";
+    fetch(requestUrl)
       .then(function (res) {
         return res.json();
       })
@@ -400,8 +426,10 @@ export default function App() {
       });
   }
 
-  function fetchLatestData() {
-    fetch(BACKEND_API_BASE_URL + "/api/runs/latest")
+  function fetchLatestData(targetCategory?: string) {
+    const catParam = targetCategory !== undefined ? targetCategory : activeCategory;
+    const requestUrl = catParam ? BACKEND_API_BASE_URL + "/api/runs/latest?category=" + catParam : BACKEND_API_BASE_URL + "/api/runs/latest";
+    fetch(requestUrl)
       .then(function (res) {
         return res.json();
       })
@@ -414,6 +442,27 @@ export default function App() {
       })
       .catch(function (err) {
         console.error("Failed to load latest results", err);
+      });
+  }
+
+  function handleSelectCategory(newCategorySlug: string) {
+    setActiveCategory(newCategorySlug);
+    fetch(BACKEND_API_BASE_URL + "/api/categories/active", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ category: newCategorySlug })
+    })
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function () {
+        fetchCategories();
+        fetchSources(newCategorySlug);
+        fetchRuns(newCategorySlug);
+        fetchLatestData(newCategorySlug);
+      })
+      .catch(function (err) {
+        console.error("Failed to switch active category profile", err);
       });
   }
 
@@ -468,6 +517,7 @@ export default function App() {
   }
 
   useEffect(function () {
+    fetchCategories();
     fetchCountries();
     fetchSources();
     fetchSettings();
@@ -541,7 +591,8 @@ export default function App() {
         JSON.stringify({
           action: "start",
           countries: targetCountriesList,
-          is_fresh_run: false
+          is_fresh_run: false,
+          category: activeCategory
         })
       );
     } else {
@@ -564,7 +615,8 @@ export default function App() {
         JSON.stringify({
           action: "start",
           countries: targetCountriesList,
-          is_fresh_run: true
+          is_fresh_run: true,
+          category: activeCategory
         })
       );
     } else {
@@ -662,13 +714,14 @@ export default function App() {
 
   // Sources Handlers
   function handleToggleSource(sourceIndex: number, enabled: boolean) {
-    fetch(BACKEND_API_BASE_URL + "/api/sources/" + sourceIndex, {
+    const url = BACKEND_API_BASE_URL + "/api/sources/" + sourceIndex + "?category=" + activeCategory;
+    fetch(url, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ enabled: enabled })
     })
       .then(function () {
-        fetchSources();
+        fetchSources(activeCategory);
       })
       .catch(function (err) {
         console.error("Failed to toggle source", err);
@@ -676,11 +729,12 @@ export default function App() {
   }
 
   function handleDeleteSource(sourceIndex: number) {
-    fetch(BACKEND_API_BASE_URL + "/api/sources/" + sourceIndex, {
+    const url = BACKEND_API_BASE_URL + "/api/sources/" + sourceIndex + "?category=" + activeCategory;
+    fetch(url, {
       method: "DELETE"
     })
       .then(function () {
-        fetchSources();
+        fetchSources(activeCategory);
       })
       .catch(function (err) {
         console.error("Failed to delete source", err);
@@ -688,13 +742,14 @@ export default function App() {
   }
 
   function handleAddSource(newSource: SourceItem) {
-    fetch(BACKEND_API_BASE_URL + "/api/sources", {
+    const url = BACKEND_API_BASE_URL + "/api/sources?category=" + activeCategory;
+    fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(newSource)
     })
       .then(function () {
-        fetchSources();
+        fetchSources(activeCategory);
       })
       .catch(function (err) {
         console.error("Failed to add source", err);
@@ -1132,6 +1187,9 @@ export default function App() {
                 availableCountries={availableCountries}
                 selectedCountries={selectedCountries}
                 sourcesList={sourcesList}
+                availableCategories={availableCategories}
+                activeCategory={activeCategory}
+                onSelectCategory={handleSelectCategory}
                 onSelectCountryOnly={handleSelectCountryOnly}
                 onStartPipeline={handleStartPipeline}
                 onStartNewPipeline={handleStartNewPipeline}
@@ -1200,6 +1258,9 @@ export default function App() {
           {currentActiveTab === "sources" && (
             <SourcesPage
               sourcesList={sourcesList}
+              availableCategories={availableCategories}
+              activeCategory={activeCategory}
+              onSelectCategory={handleSelectCategory}
               onToggleSource={handleToggleSource}
               onDeleteSource={handleDeleteSource}
               onAddSource={handleAddSource}

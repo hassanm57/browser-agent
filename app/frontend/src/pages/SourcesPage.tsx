@@ -1,9 +1,12 @@
 import { useState } from "react";
-import type { SourceItem } from "../types";
+import type { SourceItem, CategoryProfileItem } from "../types";
 import { Globe, Plus, Trash2, X, Rss, AtSign } from "lucide-react";
 
 interface SourcesPageProps {
   sourcesList: SourceItem[];
+  availableCategories?: CategoryProfileItem[];
+  activeCategory?: string;
+  onSelectCategory?: (categorySlug: string) => void;
   onToggleSource: (sourceIndex: number, enabled: boolean) => void;
   onDeleteSource: (sourceIndex: number) => void;
   onAddSource: (newSource: SourceItem) => void;
@@ -159,7 +162,7 @@ export function SourcesPage(props: SourcesPageProps) {
             Intelligence Sources Manager
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {props.sourcesList.length} configured · {activeCount} active. Changes persist directly into sources.json.
+            {props.sourcesList.length} configured · {activeCount} active. Changes persist directly into category sources.
           </p>
         </div>
 
@@ -174,6 +177,41 @@ export function SourcesPage(props: SourcesPageProps) {
           <span>Add New Source</span>
         </button>
       </div>
+
+      {/* Category Tab Selector */}
+      {props.availableCategories && props.availableCategories.length > 0 && (
+        <div className="flex items-center gap-2 p-1.5 rounded-xl bg-muted/60 dark:bg-zinc-900/60 border border-border/50 w-fit flex-wrap">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground px-2">
+            Category Sources:
+          </span>
+          {props.availableCategories.map(function (cat) {
+            const isSelected = (props.activeCategory || "defence") === cat.slug;
+            const isCatDefence = cat.slug === "defence";
+            return (
+              <button
+                key={cat.slug}
+                type="button"
+                onClick={function () {
+                  if (props.onSelectCategory) {
+                    props.onSelectCategory(cat.slug);
+                  }
+                }}
+                className={
+                  "inline-flex items-center gap-2 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer " +
+                  (isSelected
+                    ? isCatDefence
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "bg-purple-600 text-white shadow-xs"
+                    : "text-muted-foreground hover:text-foreground hover:bg-background/60")
+                }
+              >
+                <span>{isCatDefence ? "🛡️" : "🔬"}</span>
+                <span>{cat.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Add New Source Accordion Form */}
       {isAddFormOpen && (

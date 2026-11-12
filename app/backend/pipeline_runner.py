@@ -40,6 +40,11 @@ from app.backend.database import (
 )
 from app.backend import cookie_manager
 
+try:
+    import category_manager
+except ImportError:
+    category_manager = None
+
 # File paths where output artifacts are persisted on disk
 SOURCES_FILE_PATH = os.path.join(PROJECT_ROOT_DIRECTORY, "sources.json")
 COUNTRIES_FILE_PATH = os.path.join(PROJECT_ROOT_DIRECTORY, "countries.json")
@@ -392,6 +397,94 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
     }
 
 
+async def launch_and_initialize_browser_session(
+    settings_dictionary: Dict[str, str],
+    cancellation_event: asyncio.Event,
+    log_and_record: Callable[[str, str], Any],
+    run_identifier: int
+) -> Optional[Any]:
+    # Procedurally initializes and configures a resilient Chrome browser session.
+    # Handles cookie discovery, interactive user login prompt if needed,
+    # window foregrounding, and high-speed CDP resource interception.
+    is_headless = settings_dictionary.get("headless_mode", "true") == "true"
+    use_real_chrome = settings_dictionary.get("use_real_chrome", "true") == "true"
+    browser_mode_string = "Headless Background" if is_headless else "Headful Visible Window"
+    await log_and_record("BROWSER", f"Launching Chrome ({browser_mode_string}, RealProfile: {use_real_chrome})...")
+
+    application_settings = get_all_settings()
+    configured_cookie_file_path = application_settings.get("x_cookie_file_path", "")
+    is_ask_for_login_enabled = (application_settings.get("ask_for_login_enabled", "false").lower() == "true")
+
+    is_cookie_file_present = False
+    if configured_cookie_file_path and os.path.exists(configured_cookie_file_path):
+        is_cookie_file_present = True
+    elif os.path.exists(os.path.join("cookies", "account_default.json")):
+        is_cookie_file_present = True
+
+    if not is_cookie_file_present:
+        await log_and_record(
+            "WARN",
+            "No X.com session cookies found on this system. Automatically opening 'Add Account' visible window to prompt for login..."
+        )
+        suggested_account_name = cookie_manager.get_suggested_next_account_name()
+        login_result = await cookie_manager.capture_interactive_login_session(
+            raw_account_name=suggested_account_name,
+            timeout_seconds=300,
+            cancellation_event=cancellation_event
+        )
+
+        if cancellation_event.is_set():
+            await log_and_record("WARN", "Pipeline execution cancelled by user during X.com authentication.")
+            update_pipeline_run_status(run_identifier, "cancelled", "Cancelled by user during login")
+            return None
+
+        if login_result.get("success"):
+            new_cookie_relative_path = login_result.get("relative_path", "")
+            update_setting_value("x_cookie_file_path", new_cookie_relative_path)
+            sync_settings_to_env_file({"x_cookie_file_path": new_cookie_relative_path})
+            configured_cookie_file_path = new_cookie_relative_path
+            detected_label = login_result.get("detected_account", "") or suggested_account_name
+            await log_and_record("SUCCESS", f"X.com login completed! Saved authenticated session for {detected_label}.")
+        else:
+            await log_and_record("WARN", f"Interactive login note: {login_result.get('error', 'Timed out')}")
+
+    browser_instance = await trends.create_resilient_browser_instance(
+        is_headless_mode=is_headless,
+        should_use_real_system_profile=use_real_chrome,
+        profile_directory_name="agent_profile",
+        storage_state_file_path=configured_cookie_file_path,
+        log_callback_function=log_and_record
+    )
+
+    await browser_instance.start()
+
+    if configured_cookie_file_path and os.path.exists(configured_cookie_file_path):
+        await trends.inject_storage_state_into_browser_instance(browser_instance, configured_cookie_file_path)
+
+    if not is_headless:
+        agent_browser_process_id = trends.get_browser_process_id(browser_instance)
+        trends.bring_chrome_window_to_foreground(target_process_id=agent_browser_process_id)
+
+    is_x_authenticated = await trends.ensure_x_logged_in_or_prompt_user(
+        browser_instance=browser_instance,
+        log_callback_function=log_and_record,
+        cancellation_event=cancellation_event,
+        ask_for_login_enabled=is_ask_for_login_enabled
+    )
+
+    if not is_x_authenticated and cancellation_event.is_set():
+        await log_and_record("WARN", "Pipeline execution cancelled by user during X.com authentication.")
+        update_pipeline_run_status(run_identifier, "cancelled", "Cancelled by user during login")
+        return None
+
+    await trends.enable_browser_resource_interception(
+        browser_instance=browser_instance,
+        log_callback_function=log_and_record
+    )
+
+    return browser_instance
+
+
 async def run_single_country_pipeline(
     target_country_name: str,
     country_index: int,
@@ -401,12 +494,27 @@ async def run_single_country_pipeline(
     progress_callback_function: Callable[[str, int, int, str, Optional[str]], Any],
     cancellation_event: asyncio.Event,
     collected_log_lines_list: List[str],
-    is_fresh_run: bool = False
+    is_fresh_run: bool = False,
+    category_profile_name: Optional[str] = None
 ) -> Optional[Dict[str, Any]]:
+    # Determine active category profile (e.g. 'defence', 'research')
+    if category_profile_name:
+        active_category_slug = category_profile_name
+    elif settings_dictionary.get("active_category_profile"):
+        active_category_slug = settings_dictionary.get("active_category_profile")
+    elif category_manager is not None:
+        active_category_slug = category_manager.get_active_category_slug()
+    else:
+        active_category_slug = "defence"
+
     # Determine execution mode: fresh isolated run vs incremental run
     run_type_label = "fresh" if is_fresh_run else "incremental"
-    # Create run entry in SQLite database
-    run_identifier = create_new_pipeline_run(target_country_name, run_type_name=run_type_label)
+    # Create run entry in SQLite database with category profile
+    run_identifier = create_new_pipeline_run(
+        target_country_name,
+        run_type_name=run_type_label,
+        category_profile_name=active_category_slug
+    )
 
     async def log_and_record(level_name: str, log_message_text: str):
         timestamp_string = datetime.datetime.now().strftime("%H:%M:%S")
@@ -427,14 +535,14 @@ async def run_single_country_pipeline(
             country_slug_name = target_country_name.strip().lower().replace(" ", "-")
 
     if is_fresh_run:
-        await log_and_record("STEP", f"[RUN #{run_identifier}] Starting FRESH standalone intelligence pipeline run. Previous runs remain preserved in database.")
+        await log_and_record("STEP", f"[RUN #{run_identifier}] Starting FRESH intelligence pipeline run for category: '{active_category_slug}'. Previous runs remain preserved in database.")
     else:
-        await log_and_record("STEP", f"[RUN #{run_identifier}] Starting INCREMENTAL intelligence pipeline run on top of existing fetched results.")
-    await progress_callback_function("init", 1, 5, "Initializing intelligence pipeline...", "")
+        await log_and_record("STEP", f"[RUN #{run_identifier}] Starting INCREMENTAL intelligence pipeline run for category: '{active_category_slug}' on top of existing fetched results.")
+    await progress_callback_function("init", 1, 5, f"Initializing pipeline for {active_category_slug}...", "")
 
     is_headless_mode = (settings_dictionary.get("headless_mode", "true").lower() == "true")
     if not is_headless_mode:
-        await log_and_record("INFO", "Headful Mode Active: Google Chrome will visibly open on your screen at Phase 2 (after Phase 1 ground truth news ingestion finishes in ~15-20s).")
+        await log_and_record("INFO", "Headful Mode Active: Google Chrome will visibly open on your screen when browser scraping begins.")
     else:
         await log_and_record("INFO", "Headless Mode Active: Chrome will run quietly in the background.")
 
@@ -445,62 +553,66 @@ async def run_single_country_pipeline(
         return None
 
     # PHASE 1: Ingest ground truth news headlines from configured sources first
-    await log_and_record("STEP", "[1/4] Ingesting authoritative headlines from configured news and RSS sources...")
-    await progress_callback_function("news_sources", 1, 5, f"Ingesting ground truth news for {target_country_name}...", target_country_name)
+    await log_and_record("STEP", f"[1/4] Ingesting authoritative headlines from configured news and RSS sources for '{active_category_slug}'...")
+    await progress_callback_function("news_sources", 1, 5, f"Ingesting ground truth news for {target_country_name} ({active_category_slug})...", target_country_name)
     
-    configured_sources_list = trends.load_sources_configuration_file()
+    configured_sources_list = trends.load_sources_configuration_file(category_slug=active_category_slug)
     news_sources_intel_dictionary: Dict[str, List[str]] = {}
     headline_sources_metadata_map: Dict[str, Dict[str, str]] = {}
     geo_live_banner_data: Optional[Dict[str, Any]] = None
 
-    # Step 1A: Extract top 10 articles and summaries from Google News search tabs (Latest, Pakistan, India) via direct RSS
-    await log_and_record("STEP", "Extracting top headlines and summaries from Google News tabs (Latest, Pakistan, India)...")
+    # Step 1A: Extract top articles from Google News search tabs via direct RSS (category-tailored)
+    await log_and_record("STEP", f"Extracting top headlines and summaries from Google News search tabs for '{active_category_slug}'...")
     is_headless_setting = settings_dictionary.get("headless_mode", "true") == "true"
     use_real_chrome_setting = settings_dictionary.get("use_real_chrome", "true") == "true"
     try:
         google_intel_dictionary, google_metadata_map = await trends.extract_google_news_sources(
             should_use_real_chrome=use_real_chrome_setting,
             is_headless=is_headless_setting,
-            log_callback_function=log_and_record
+            log_callback_function=log_and_record,
+            category_slug=active_category_slug
         )
         for category_name_key, headlines_for_category in google_intel_dictionary.items():
             news_sources_intel_dictionary[category_name_key] = headlines_for_category
         for headline_key, metadata_value in google_metadata_map.items():
             headline_sources_metadata_map[headline_key] = metadata_value
-        await log_and_record("SUCCESS", f"Extracted {len(google_metadata_map)} articles across Google News tabs (Latest, Pakistan, India).")
+        await log_and_record("SUCCESS", f"Extracted {len(google_metadata_map)} articles across Google News tabs for '{active_category_slug}'.")
     except Exception as google_news_extraction_error:
         await log_and_record("WARN", f"Google News extraction warning: {str(google_news_extraction_error)}")
 
-    # Step 1B: Extract Geo TV live breaking banner and destination liveblog via browser-agent
-    await log_and_record("STEP", "Extracting Geo TV live breaking banner and live updates via browser-agent...")
-    try:
-        geo_live_banner_data = await trends.extract_geo_live_breaking_banner_and_liveblog(
-            browser_instance=None,
-            should_use_real_chrome=use_real_chrome_setting,
-            is_headless=is_headless_setting,
-            log_callback_function=log_and_record
-        )
-        if geo_live_banner_data and geo_live_banner_data.get("headline"):
-            live_headline = geo_live_banner_data["headline"]
-            if "Geo TV Front Page" not in news_sources_intel_dictionary:
-                news_sources_intel_dictionary["Geo TV Front Page"] = []
-            if live_headline not in news_sources_intel_dictionary["Geo TV Front Page"]:
-                news_sources_intel_dictionary["Geo TV Front Page"].insert(0, live_headline)
-            headline_sources_metadata_map[live_headline] = geo_live_banner_data
-            await log_and_record("SUCCESS", f"Captured Geo TV Live Breaking Story: '{live_headline[:70]}...' -> {geo_live_banner_data.get('url')}")
+    # Step 1B: Extract Geo TV live breaking banner (Defence category only)
+    if active_category_slug == "defence":
+        await log_and_record("STEP", "Extracting Geo TV live breaking banner and live updates via browser-agent...")
+        try:
+            geo_live_banner_data = await trends.extract_geo_live_breaking_banner_and_liveblog(
+                browser_instance=None,
+                should_use_real_chrome=use_real_chrome_setting,
+                is_headless=is_headless_setting,
+                log_callback_function=log_and_record
+            )
+            if geo_live_banner_data and geo_live_banner_data.get("headline"):
+                live_headline = geo_live_banner_data["headline"]
+                if "Geo TV Front Page" not in news_sources_intel_dictionary:
+                    news_sources_intel_dictionary["Geo TV Front Page"] = []
+                if live_headline not in news_sources_intel_dictionary["Geo TV Front Page"]:
+                    news_sources_intel_dictionary["Geo TV Front Page"].insert(0, live_headline)
+                headline_sources_metadata_map[live_headline] = geo_live_banner_data
+                await log_and_record("SUCCESS", f"Captured Geo TV Live Breaking Story: '{live_headline[:70]}...' -> {geo_live_banner_data.get('url')}")
 
-            # Ingest all liveblog sub-articles with direct anchor URLs
-            liveblog_sub_articles = geo_live_banner_data.get("sub_articles", [])
-            for sub_item in liveblog_sub_articles:
-                sub_headline_title = sub_item.get("headline", "")
-                if sub_headline_title:
-                    if sub_headline_title not in news_sources_intel_dictionary["Geo TV Front Page"]:
-                        news_sources_intel_dictionary["Geo TV Front Page"].append(sub_headline_title)
-                    headline_sources_metadata_map[sub_headline_title] = sub_item
-            if liveblog_sub_articles:
-                await log_and_record("SUCCESS", f"Ingested {len(liveblog_sub_articles)} live updates from Geo TV liveblog ({geo_live_banner_data.get('url')})")
-    except Exception as geo_live_error:
-        await log_and_record("WARN", f"Geo TV live banner extraction warning: {str(geo_live_error)}")
+                # Ingest all liveblog sub-articles with direct anchor URLs
+                liveblog_sub_articles = geo_live_banner_data.get("sub_articles", [])
+                for sub_item in liveblog_sub_articles:
+                    sub_headline_title = sub_item.get("headline", "")
+                    if sub_headline_title:
+                        if sub_headline_title not in news_sources_intel_dictionary["Geo TV Front Page"]:
+                            news_sources_intel_dictionary["Geo TV Front Page"].append(sub_headline_title)
+                        headline_sources_metadata_map[sub_headline_title] = sub_item
+                if liveblog_sub_articles:
+                    await log_and_record("SUCCESS", f"Ingested {len(liveblog_sub_articles)} live updates from Geo TV liveblog ({geo_live_banner_data.get('url')})")
+        except Exception as geo_live_error:
+            await log_and_record("WARN", f"Geo TV live banner extraction warning: {str(geo_live_error)}")
+    else:
+        await log_and_record("INFO", f"Skipping Geo TV regional breaking banner for category '{active_category_slug}'.")
 
 
     desktop_browser_headers = {
@@ -571,17 +683,10 @@ async def run_single_country_pipeline(
     all_trends24_topics_list = [] # empty placeholders for future use if trends24.com scraping is implemented
     relevant_trends24_topics_list = []
 
-    # PHASE 2: Launch Chrome browser to scrape configured X defense accounts and explore live trends
-    await log_and_record("STEP", f"[2/4] Launching Chrome browser to scrape configured X defense accounts & explore trends...")
-    await progress_callback_function("x_accounts", 2, 5, f"Scraping correspondent accounts and X trends for {target_country_name}...", target_country_name)
-
-    is_headless = settings_dictionary.get("headless_mode", "true") == "true"
-    use_real_chrome = settings_dictionary.get("use_real_chrome", "true") == "true"
     max_tweets_target = int(settings_dictionary.get("maximum_tweets_per_trend", "20"))
     max_scroll_rounds = int(settings_dictionary.get("maximum_scroll_rounds", "12"))
-    raw_mine_count = int(settings_dictionary.get("number_of_trends_to_mine", "6"))
-    # Ensure at least 5 boolean queries and under 10 are searched on X (e.g. 5 to 8)
-    trends_to_mine_count = max(5, min(raw_mine_count, 8))
+    is_headless = settings_dictionary.get("headless_mode", "true") == "true"
+    use_real_chrome = settings_dictionary.get("use_real_chrome", "true") == "true"
 
     x_native_intel_dictionary = {
         "country": target_country_name,
@@ -590,309 +695,249 @@ async def run_single_country_pipeline(
     }
     curated_x_sources_tweets: Dict[str, List[str]] = {}
 
-    browser_mode_string = "Headless Background" if is_headless else "Headful Visible Window"
-    await log_and_record("BROWSER", f"Launching Chrome ({browser_mode_string}, RealProfile: {use_real_chrome})...")
-
-    # Retrieve persistent application settings from database for cookies and login prompting
-    application_settings = get_all_settings()
-    configured_cookie_file_path = application_settings.get("x_cookie_file_path", "")
-    is_ask_for_login_enabled = (application_settings.get("ask_for_login_enabled", "false").lower() == "true")
-
-    # Check if a valid cookie file exists before creating the scraper browser
-    is_cookie_file_present = False
-    if configured_cookie_file_path and os.path.exists(configured_cookie_file_path):
-        is_cookie_file_present = True
-    elif os.path.exists(os.path.join("cookies", "account_default.json")):
-        is_cookie_file_present = True
-
-    # If no cookie file exists at all on this machine, prompt user immediately before creating scraper instance
-    if not is_cookie_file_present:
-        await log_and_record(
-            "WARN",
-            "No X.com session cookies found on this system. Automatically opening 'Add Account' visible window to prompt for login..."
-        )
-        suggested_account_name = cookie_manager.get_suggested_next_account_name()
-        login_result = await cookie_manager.capture_interactive_login_session(
-            raw_account_name=suggested_account_name,
-            timeout_seconds=300,
-            cancellation_event=cancellation_event
-        )
-
-        if cancellation_event.is_set():
-            await log_and_record("WARN", "Pipeline execution cancelled by user during X.com authentication.")
-            update_pipeline_run_status(run_identifier, "cancelled", "Cancelled by user during login")
-            return None
-
-        if login_result.get("success"):
-            new_cookie_relative_path = login_result.get("relative_path", "")
-            update_setting_value("x_cookie_file_path", new_cookie_relative_path)
-            sync_settings_to_env_file({"x_cookie_file_path": new_cookie_relative_path})
-            configured_cookie_file_path = new_cookie_relative_path
-            detected_label = login_result.get("detected_account", "") or suggested_account_name
-            await log_and_record("SUCCESS", f"X.com login completed! Saved authenticated session for {detected_label}.")
-        else:
-            await log_and_record("WARN", f"Interactive login note: {login_result.get('error', 'Timed out')}")
-
-    browser_instance = await trends.create_resilient_browser_instance(
-        is_headless_mode=is_headless,
-        should_use_real_system_profile=use_real_chrome,
-        profile_directory_name="agent_profile",
-        storage_state_file_path=configured_cookie_file_path,
-        log_callback_function=log_and_record
-    )
-
+    browser_instance = None
     try:
-        await browser_instance.start()
+        if active_category_slug == "defence":
+            # PHASE 2: Launch Chrome browser to scrape configured X defense accounts and explore live trends
+            await log_and_record("STEP", f"[2/4] Launching Chrome browser to scrape configured X defense accounts & explore trends...")
+            await progress_callback_function("x_accounts", 2, 5, f"Scraping correspondent accounts and X trends for {target_country_name}...", target_country_name)
 
-        # Guarantee session cookies are injected into browser context before initial navigation
-        if configured_cookie_file_path and os.path.exists(configured_cookie_file_path):
-            await trends.inject_storage_state_into_browser_instance(browser_instance, configured_cookie_file_path)
+            browser_instance = await launch_and_initialize_browser_session(
+                settings_dictionary=settings_dictionary,
+                cancellation_event=cancellation_event,
+                log_and_record=log_and_record,
+                run_identifier=run_identifier
+            )
+            if browser_instance is None and cancellation_event.is_set():
+                return None
 
-        if not is_headless:
-            agent_browser_process_id = trends.get_browser_process_id(browser_instance)
-            trends.bring_chrome_window_to_foreground(target_process_id=agent_browser_process_id)
+            if browser_instance is not None:
+                # Step 3A: Scrape latest 10-15 tweets from configured X correspondent & OSINT accounts
+                configured_x_sources_list = []
+                for source_item in configured_sources_list:
+                    if source_item.get("enabled", True):
+                        s_type = source_item.get("type", "web")
+                        s_url = source_item.get("url", "")
+                        if s_type in ["x_account", "twitter", "x"] or "x.com/" in s_url or "twitter.com/" in s_url:
+                            configured_x_sources_list.append(source_item)
 
-        # Check independently whether X.com is logged in
-        is_x_authenticated = await trends.ensure_x_logged_in_or_prompt_user(
-            browser_instance=browser_instance,
-            log_callback_function=log_and_record,
-            cancellation_event=cancellation_event,
-            ask_for_login_enabled=is_ask_for_login_enabled
-        )
-
-        if not is_x_authenticated and cancellation_event.is_set():
-            await log_and_record("WARN", "Pipeline execution cancelled by user during X.com authentication.")
-            update_pipeline_run_status(run_identifier, "cancelled", "Cancelled by user during login")
-            return None
-
-        # Enable high-speed CDP resource interception (blocks images, video blobs, web fonts, trackers)
-        await trends.enable_browser_resource_interception(
-            browser_instance=browser_instance,
-            log_callback_function=log_and_record
-        )
-
-        # Step 3A: Scrape latest 10-15 tweets from configured X correspondent & OSINT accounts
-        configured_x_sources_list = []
-        for source_item in configured_sources_list:
-            if source_item.get("enabled", True):
-                s_type = source_item.get("type", "web")
-                s_url = source_item.get("url", "")
-                if s_type in ["x_account", "twitter", "x"] or "x.com/" in s_url or "twitter.com/" in s_url:
-                    configured_x_sources_list.append(source_item)
-
-        if len(configured_x_sources_list) > 0:
-            await log_and_record("STEP", f"Scraping latest 10-15 tweets from {len(configured_x_sources_list)} defense correspondent & OSINT accounts...")
-            for x_source_index in range(len(configured_x_sources_list)):
-                if cancellation_event.is_set():
-                    break
-
-                x_source_entry = configured_x_sources_list[x_source_index]
-                account_name = x_source_entry.get("name", "X Source")
-                account_url = x_source_entry.get("url", "")
-
-                # Handle handle redirection e.g. BBCJonathanBeale -> bealejonathan
-                if "bbcjonathanbeale" in account_url.lower():
-                    account_url = "https://x.com/bealejonathan"
-
-                await log_and_record("BROWSER", f"[X Source {x_source_index + 1}/{len(configured_x_sources_list)}] Scraping latest tweets for: {account_name} ({account_url})")
-
-                try:
-                    await browser_instance.navigate_to(account_url)
-                    active_page = await browser_instance.get_current_page()
-
-                    # Reactively wait up to 6 seconds for tweet articles to render in DOM
-                    await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=6000)
-
-                    collected_account_tweets: List[str] = []
-                    for scroll_round in range(5):
+                if len(configured_x_sources_list) > 0:
+                    await log_and_record("STEP", f"Scraping latest 10-15 tweets from {len(configured_x_sources_list)} defense correspondent & OSINT accounts...")
+                    for x_source_index in range(len(configured_x_sources_list)):
                         if cancellation_event.is_set():
                             break
 
-                        # Extract fresh tweets directly from DOM with 35-day window
-                        fresh_account_tweets = await extract_tweets_from_browser_dom_fallback(active_page, max_days_window=35)
-                        for tweet_str in fresh_account_tweets:
-                            if tweet_str not in collected_account_tweets:
-                                collected_account_tweets.append(tweet_str)
+                        x_source_entry = configured_x_sources_list[x_source_index]
+                        account_name = x_source_entry.get("name", "X Source")
+                        account_url = x_source_entry.get("url", "")
 
-                        if len(collected_account_tweets) >= 15:
-                            break
+                        # Handle handle redirection e.g. BBCJonathanBeale -> bealejonathan
+                        if "bbcjonathanbeale" in account_url.lower():
+                            account_url = "https://x.com/bealejonathan"
+
+                        await log_and_record("BROWSER", f"[X Source {x_source_index + 1}/{len(configured_x_sources_list)}] Scraping latest tweets for: {account_name} ({account_url})")
 
                         try:
-                            if active_page:
-                                await active_page.evaluate("() => { window.scrollBy(0, 1500); return window.scrollY; }")
-                                await asyncio.sleep(0.4)
-                        except Exception:
-                            break
+                            await browser_instance.navigate_to(account_url)
+                            active_page = await browser_instance.get_current_page()
 
-                    await log_and_record("SUCCESS", f"Captured {len(collected_account_tweets)} latest tweets from {account_name}.")
-                    curated_x_sources_tweets[account_name] = collected_account_tweets[:15]
-                    x_native_intel_dictionary["sample_tweets_by_trend"][account_name] = collected_account_tweets[:15]
-                except Exception as acc_scrape_err:
-                    await log_and_record("WARN", f"Notice: Error scraping {account_name}: {str(acc_scrape_err)}")
+                            # Reactively wait up to 6 seconds for tweet articles to render in DOM
+                            await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=6000)
 
-        # Step 3B: Navigate to X Explore trending to observe active trends
-        await log_and_record("BROWSER", "Navigating to https://x.com/explore/tabs/trending to observe active trends...")
-        await browser_instance.navigate_to("https://x.com/explore/tabs/trending")
-        active_page = await browser_instance.get_current_page()
-        if active_page:
-            await active_page.evaluate("""
-                () => new Promise((resolve) => {
-                    const starting_timestamp = Date.now();
-                    const check_explore_elements = () => {
-                        const matching_elements = document.querySelectorAll('[data-testid="trend"], [data-testid="cellInnerDiv"]');
-                        if (matching_elements.length > 0) {
-                            resolve(true);
-                            return;
-                        }
-                        if (Date.now() - starting_timestamp > 5000) {
-                            resolve(false);
-                            return;
-                        }
-                        setTimeout(check_explore_elements, 100);
-                    };
-                    check_explore_elements();
-                })
-            """)
+                            collected_account_tweets: List[str] = []
+                            for scroll_round in range(5):
+                                if cancellation_event.is_set():
+                                    break
 
-        trending_page_state_text = await browser_instance.get_state_as_text()
+                                # Extract fresh tweets directly from DOM with 35-day window
+                                fresh_account_tweets = await extract_tweets_from_browser_dom_fallback(active_page, max_days_window=35)
+                                for tweet_str in fresh_account_tweets:
+                                    if tweet_str not in collected_account_tweets:
+                                        collected_account_tweets.append(tweet_str)
 
-        if len(trending_page_state_text) < 400 or trending_page_state_text.strip().startswith("<svg"):
-            search_seed = "defense" if target_country_name.strip().lower() in ["worldwide", "global"] else target_country_name
-            await browser_instance.navigate_to(f"https://x.com/search?q={urllib.parse.quote(search_seed)}")
-            active_page = await browser_instance.get_current_page()
-            await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=4000)
-            await browser_instance.navigate_to("https://x.com/explore/tabs/trending")
-            active_page = await browser_instance.get_current_page()
-            trending_page_state_text = await browser_instance.get_state_as_text()
+                                if len(collected_account_tweets) >= 15:
+                                    break
 
-        for scroll_index in range(2):
-            try:
-                if active_page:
-                    await active_page.evaluate("() => { window.scrollBy(0, 1200); return window.scrollY; }")
-                    await asyncio.sleep(0.4)
-                state_chunk_text = await browser_instance.get_state_as_text()
-                trending_page_state_text = trending_page_state_text + "\n" + state_chunk_text
-            except Exception:
-                pass
+                                try:
+                                    if active_page:
+                                        await active_page.evaluate("() => { window.scrollBy(0, 1500); return window.scrollY; }")
+                                        await asyncio.sleep(0.4)
+                                except Exception:
+                                    break
 
-        extracted_trend_names_list: List[str] = trends.extract_x_explore_trends(trending_page_state_text)
+                            await log_and_record("SUCCESS", f"Captured {len(collected_account_tweets)} latest tweets from {account_name}.")
+                            curated_x_sources_tweets[account_name] = collected_account_tweets[:15]
+                            x_native_intel_dictionary["sample_tweets_by_trend"][account_name] = collected_account_tweets[:15]
+                        except Exception as acc_scrape_err:
+                            await log_and_record("WARN", f"Notice: Error scraping {account_name}: {str(acc_scrape_err)}")
 
-        ui_noise_blacklist = [
-            "terms of service", "privacy policy", "cookie policy",
-            "accessibility", "ads info", "more", "settings", "explore",
-            "log in", "sign up", "trending in", "trending with", "show more"
-        ]
-
-        # Step 3C: Navigate to X explore news tab
-        await log_and_record("BROWSER", "Navigating to https://x.com/explore/tabs/news to extract live curated news topics...")
-        try:
-            await browser_instance.navigate_to("https://x.com/explore/tabs/news")
-            active_page = await browser_instance.get_current_page()
-            if active_page:
-                await active_page.evaluate("""
-                    () => new Promise((resolve) => {
-                        const starting_timestamp = Date.now();
-                        const check_news_elements = () => {
-                            const matching_elements = document.querySelectorAll('[data-testid="cellInnerDiv"]');
-                            if (matching_elements.length > 0) {
-                                resolve(true);
-                                return;
-                            }
-                            if (Date.now() - starting_timestamp > 5000) {
-                                resolve(false);
-                                return;
-                            }
-                            setTimeout(check_news_elements, 100);
-                        };
-                        check_news_elements();
-                    })
-                """)
-
-            news_page_state_text = await browser_instance.get_state_as_text()
-
-            raw_news_lines_list = news_page_state_text.split("\n")
-            extracted_x_news_topics: List[str] = []
-
-            for line_idx in range(len(raw_news_lines_list)):
-                raw_news_line = raw_news_lines_list[line_idx].strip()
-                cleaned_news_line = trends.clean_dom_tags_and_markdown(raw_news_line)
-                lower_news_line = cleaned_news_line.lower()
-
-                if len(cleaned_news_line) < 15 or len(cleaned_news_line) > 160:
-                    continue
-                has_noise = False
-                for noise_word in ui_noise_blacklist:
-                    if noise_word in lower_news_line:
-                        has_noise = True
-                        break
-
-                if has_noise:
-                    continue
-                if cleaned_news_line.endswith("posts") or cleaned_news_line.isdigit():
-                    continue
-
-                if cleaned_news_line not in extracted_trend_names_list and cleaned_news_line not in extracted_x_news_topics:
-                    if trends.is_strategic_or_defense_trend(cleaned_news_line):
-                        extracted_x_news_topics.append(cleaned_news_line)
-                        extracted_trend_names_list.append(cleaned_news_line)
-
-            if len(extracted_x_news_topics) > 0:
-                sample_news_str = ", ".join(extracted_x_news_topics[:5])
-                await log_and_record("SUCCESS", f"Extracted {len(extracted_x_news_topics)} relevant news topics from X news tab: {sample_news_str}")
-        except Exception as news_tab_error:
-            await log_and_record("WARN", f"Notice: Error navigating X news tab: {str(news_tab_error)}")
-
-        x_native_intel_dictionary["trends_observed"] = extracted_trend_names_list
-        sample_preview_str = ", ".join(extracted_trend_names_list[:6])
-        await log_and_record("SUCCESS", f"Identified {len(extracted_trend_names_list)} total trends/news on X.com. Sample: {sample_preview_str}")
-
-        # Step 3D: Identify relevant defense/strategic trending topics on X.com and mine top tweets
-        relevant_x_trends_to_mine: List[str] = []
-        for candidate_trend in extracted_trend_names_list:
-            if trends.is_strategic_or_defense_trend(candidate_trend):
-                if candidate_trend not in relevant_x_trends_to_mine:
-                    relevant_x_trends_to_mine.append(candidate_trend)
-                    if len(relevant_x_trends_to_mine) >= 5:
-                        break
-
-        for trend_index in range(len(relevant_x_trends_to_mine)):
-            if cancellation_event.is_set():
-                break
-
-            current_trend_topic = relevant_x_trends_to_mine[trend_index]
-            encoded_topic = urllib.parse.quote(current_trend_topic)
-            trend_search_url = f"https://x.com/search?q={encoded_topic}"
-
-            await log_and_record("BROWSER", f"[X Trend {trend_index + 1}/{len(relevant_x_trends_to_mine)}] Mining Top tweets for: {current_trend_topic}")
-            try:
-                await browser_instance.navigate_to(trend_search_url)
+                # Step 3B: Navigate to X Explore trending to observe active trends
+                await log_and_record("BROWSER", "Navigating to https://x.com/explore/tabs/trending to observe active trends...")
+                await browser_instance.navigate_to("https://x.com/explore/tabs/trending")
                 active_page = await browser_instance.get_current_page()
-                await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=6000)
+                if active_page:
+                    await active_page.evaluate("""
+                        () => new Promise((resolve) => {
+                            const starting_timestamp = Date.now();
+                            const check_explore_elements = () => {
+                                const matching_elements = document.querySelectorAll('[data-testid="trend"], [data-testid="cellInnerDiv"]');
+                                if (matching_elements.length > 0) {
+                                    resolve(true);
+                                    return;
+                                }
+                                if (Date.now() - starting_timestamp > 5000) {
+                                    resolve(false);
+                                    return;
+                                }
+                                setTimeout(check_explore_elements, 100);
+                            };
+                            check_explore_elements();
+                        })
+                    """)
 
-                collected_tweets_for_trend: List[str] = []
-                for scroll_round in range(max_scroll_rounds):
+                trending_page_state_text = await browser_instance.get_state_as_text()
+
+                if len(trending_page_state_text) < 400 or trending_page_state_text.strip().startswith("<svg"):
+                    search_seed = "defense" if target_country_name.strip().lower() in ["worldwide", "global"] else target_country_name
+                    await browser_instance.navigate_to(f"https://x.com/search?q={urllib.parse.quote(search_seed)}")
+                    active_page = await browser_instance.get_current_page()
+                    await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=4000)
+                    await browser_instance.navigate_to("https://x.com/explore/tabs/trending")
+                    active_page = await browser_instance.get_current_page()
+                    trending_page_state_text = await browser_instance.get_state_as_text()
+
+                for scroll_index in range(2):
+                    try:
+                        if active_page:
+                            await active_page.evaluate("() => { window.scrollBy(0, 1200); return window.scrollY; }")
+                            await asyncio.sleep(0.4)
+                        state_chunk_text = await browser_instance.get_state_as_text()
+                        trending_page_state_text = trending_page_state_text + "\n" + state_chunk_text
+                    except Exception:
+                        pass
+
+                extracted_trend_names_list: List[str] = trends.extract_x_explore_trends(trending_page_state_text)
+
+                ui_noise_blacklist = [
+                    "terms of service", "privacy policy", "cookie policy",
+                    "accessibility", "ads info", "more", "settings", "explore",
+                    "log in", "sign up", "trending in", "trending with", "show more"
+                ]
+
+                # Step 3C: Navigate to X explore news tab
+                await log_and_record("BROWSER", "Navigating to https://x.com/explore/tabs/news to extract live curated news topics...")
+                try:
+                    await browser_instance.navigate_to("https://x.com/explore/tabs/news")
+                    active_page = await browser_instance.get_current_page()
+                    if active_page:
+                        await active_page.evaluate("""
+                            () => new Promise((resolve) => {
+                                const starting_timestamp = Date.now();
+                                const check_news_elements = () => {
+                                    const matching_elements = document.querySelectorAll('[data-testid="cellInnerDiv"]');
+                                    if (matching_elements.length > 0) {
+                                        resolve(true);
+                                        return;
+                                    }
+                                    if (Date.now() - starting_timestamp > 5000) {
+                                        resolve(false);
+                                        return;
+                                    }
+                                    setTimeout(check_news_elements, 100);
+                                };
+                                check_news_elements();
+                            })
+                        """)
+
+                    news_page_state_text = await browser_instance.get_state_as_text()
+
+                    raw_news_lines_list = news_page_state_text.split("\n")
+                    extracted_x_news_topics: List[str] = []
+
+                    for line_idx in range(len(raw_news_lines_list)):
+                        raw_news_line = raw_news_lines_list[line_idx].strip()
+                        cleaned_news_line = trends.clean_dom_tags_and_markdown(raw_news_line)
+                        lower_news_line = cleaned_news_line.lower()
+
+                        if len(cleaned_news_line) < 15 or len(cleaned_news_line) > 160:
+                            continue
+                        has_noise = False
+                        for noise_word in ui_noise_blacklist:
+                            if noise_word in lower_news_line:
+                                has_noise = True
+                                break
+
+                        if has_noise:
+                            continue
+                        if cleaned_news_line.endswith("posts") or cleaned_news_line.isdigit():
+                            continue
+
+                        if cleaned_news_line not in extracted_trend_names_list and cleaned_news_line not in extracted_x_news_topics:
+                            if trends.is_strategic_or_defense_trend(cleaned_news_line):
+                                extracted_x_news_topics.append(cleaned_news_line)
+                                extracted_trend_names_list.append(cleaned_news_line)
+
+                    if len(extracted_x_news_topics) > 0:
+                        sample_news_str = ", ".join(extracted_x_news_topics[:5])
+                        await log_and_record("SUCCESS", f"Extracted {len(extracted_x_news_topics)} relevant news topics from X news tab: {sample_news_str}")
+                except Exception as news_tab_error:
+                    await log_and_record("WARN", f"Notice: Error navigating X news tab: {str(news_tab_error)}")
+
+                x_native_intel_dictionary["trends_observed"] = extracted_trend_names_list
+                sample_preview_str = ", ".join(extracted_trend_names_list[:6])
+                await log_and_record("SUCCESS", f"Identified {len(extracted_trend_names_list)} total trends/news on X.com. Sample: {sample_preview_str}")
+
+                # Step 3D: Identify relevant defense/strategic trending topics on X.com and mine top tweets
+                relevant_x_trends_to_mine: List[str] = []
+                for candidate_trend in extracted_trend_names_list:
+                    if trends.is_strategic_or_defense_trend(candidate_trend):
+                        if candidate_trend not in relevant_x_trends_to_mine:
+                            relevant_x_trends_to_mine.append(candidate_trend)
+                            if len(relevant_x_trends_to_mine) >= 5:
+                                break
+
+                for trend_index in range(len(relevant_x_trends_to_mine)):
                     if cancellation_event.is_set():
                         break
 
-                    fresh_batch_tweets = await extract_tweets_from_browser_dom_fallback(active_page, max_days_window=10)
-                    for tweet_text in fresh_batch_tweets:
-                        if tweet_text not in collected_tweets_for_trend:
-                            collected_tweets_for_trend.append(tweet_text)
+                    current_trend_topic = relevant_x_trends_to_mine[trend_index]
+                    encoded_topic = urllib.parse.quote(current_trend_topic)
+                    trend_search_url = f"https://x.com/search?q={encoded_topic}"
 
-                    if len(collected_tweets_for_trend) >= max_tweets_target:
-                        break
-
+                    await log_and_record("BROWSER", f"[X Trend {trend_index + 1}/{len(relevant_x_trends_to_mine)}] Mining Top tweets for: {current_trend_topic}")
                     try:
-                        if active_page:
-                            await active_page.evaluate("() => { window.scrollBy(0, 1500); return window.scrollY; }")
-                            await asyncio.sleep(0.4)
-                    except Exception:
-                        break
+                        await browser_instance.navigate_to(trend_search_url)
+                        active_page = await browser_instance.get_current_page()
+                        await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=6000)
 
-                await log_and_record("SUCCESS", f"Captured {len(collected_tweets_for_trend)} fresh Top tweets for X trend: {current_trend_topic}")
-                x_native_intel_dictionary["sample_tweets_by_trend"][current_trend_topic] = collected_tweets_for_trend[:25]
-            except Exception as trend_scrape_error:
-                await log_and_record("WARN", f"Notice: Error mining trend '{current_trend_topic}': {str(trend_scrape_error)}")
+                        collected_tweets_for_trend: List[str] = []
+                        for scroll_round in range(max_scroll_rounds):
+                            if cancellation_event.is_set():
+                                break
+
+                            fresh_batch_tweets = await extract_tweets_from_browser_dom_fallback(active_page, max_days_window=10)
+                            for tweet_text in fresh_batch_tweets:
+                                if tweet_text not in collected_tweets_for_trend:
+                                    collected_tweets_for_trend.append(tweet_text)
+
+                            if len(collected_tweets_for_trend) >= max_tweets_target:
+                                break
+
+                            try:
+                                if active_page:
+                                    await active_page.evaluate("() => { window.scrollBy(0, 1500); return window.scrollY; }")
+                                    await asyncio.sleep(0.4)
+                            except Exception:
+                                break
+
+                        await log_and_record("SUCCESS", f"Captured {len(collected_tweets_for_trend)} fresh Top tweets for X trend: {current_trend_topic}")
+                        x_native_intel_dictionary["sample_tweets_by_trend"][current_trend_topic] = collected_tweets_for_trend[:25]
+                    except Exception as trend_scrape_error:
+                        await log_and_record("WARN", f"Notice: Error mining trend '{current_trend_topic}': {str(trend_scrape_error)}")
+
+        else:
+            await log_and_record("STEP", f"[2/4] Phase 2: Category '{active_category_slug}' focuses on authoritative research feeds. Skipping general X correspondent/explore scraping...")
+            await progress_callback_function("x_accounts", 2, 5, f"Phase 2 complete for {target_country_name} ({active_category_slug})", target_country_name)
 
         # Track article history across runs to identify fresh vs repeating news
         await log_and_record("CACHE", "Checking article history and recording news headlines into database...")
@@ -916,11 +961,11 @@ async def run_single_country_pipeline(
                 if isinstance(single_metadata_dict, dict):
                     single_metadata_dict["is_new"] = True
         else:
-            cached_previous_topics = get_latest_completed_run_topics()
+            cached_previous_topics = get_latest_completed_run_topics(category_profile_name=active_category_slug)
 
         # PHASE 3: Synthesize news-derived topics & Boolean X queries with Strategic AI Model
         # Passing curated_x_sources_tweets and X explore topics so ground truth and correspondent scoops are fully accounted for!
-        await log_and_record("STEP", "[3/4] Synthesizing news + correspondent topics & Boolean X queries with Strategic AI Model...")
+        await log_and_record("STEP", f"[3/4] Synthesizing news + correspondent topics for '{active_category_slug}' & Boolean X queries with Strategic AI Model...")
         await progress_callback_function("llm_synthesis", 3, 5, f"Synthesizing context-rich keyword phrases for {target_country_name}...", target_country_name)
 
         endpoint_url = settings_dictionary.get("vllm_base_url", "http://10.13.11.214:8000/v1")
@@ -976,7 +1021,8 @@ async def run_single_country_pipeline(
                     model_name,
                     settings_dictionary.get("vllm_api_key", "EMPTY"),
                     min(timeout_seconds, 120),
-                    headline_sources_metadata_map
+                    headline_sources_metadata_map,
+                    active_category_slug
                 )
                 await log_and_record(
                     "SUCCESS",
@@ -1017,15 +1063,17 @@ async def run_single_country_pipeline(
                     settings_dictionary.get("vllm_api_key", "EMPTY"),
                     timeout_seconds,
                     headline_sources_metadata_map,
-                    geo_live_banner_data
+                    geo_live_banner_data,
+                    active_category_slug
                 )
                 await log_and_record("SUCCESS", f"LLM synthesis generated {len(synthesized_topics_list)} hot trending story rows with context-rich keywords and Boolean queries.")
                 trends.correlate_topics_with_sources(synthesized_topics_list, headline_sources_metadata_map, curated_x_sources_tweets)
                 resorted_topics = trends.sort_topics_by_editorial_importance(synthesized_topics_list)
                 synthesized_topics_list = resorted_topics
 
-            # Strictly ensure Geo TV Front Page news is at Topic Number 2 (index 1)
-            synthesized_topics_list = trends.ensure_geo_tv_at_position_two(synthesized_topics_list, geo_live_banner_data)
+            # Strictly ensure Geo TV Front Page news is at Topic Number 2 for defence category
+            if active_category_slug == "defence":
+                synthesized_topics_list = trends.ensure_geo_tv_at_position_two(synthesized_topics_list, geo_live_banner_data)
 
             for topic_preview_index in range(min(3, len(synthesized_topics_list))):
                 preview_item = synthesized_topics_list[topic_preview_index]
@@ -1033,7 +1081,14 @@ async def run_single_country_pipeline(
         except Exception as llm_error:
             await log_and_record("ERROR", f"LLM topic synthesis failed: {str(llm_error)}")
 
-        # PHASE 4: Mine Boolean queries on X.com (Top category) using same active browser session
+        # PHASE 4: Mine Boolean queries on X.com (Top category)
+        if active_category_slug == "defence":
+            raw_mine_count = int(settings_dictionary.get("number_of_trends_to_mine", "6"))
+            trends_to_mine_count = max(5, min(raw_mine_count, 8))
+        else:
+            # For Research and other non-defence categories, mine up to 10 top topic queries
+            trends_to_mine_count = min(len(synthesized_topics_list), 10)
+
         queries_to_mine_list: List[str] = []
         for topic_item in synthesized_topics_list:
             topic_query = topic_item.get("boolean_query", "").strip()
@@ -1047,63 +1102,73 @@ async def run_single_country_pipeline(
         await log_and_record("STEP", f"[4/4] Mining {len(queries_to_mine_list)} news-derived Boolean queries on X.com (Top category)...")
         await progress_callback_function("x_mining", 4, 5, f"Mining live tweets for Boolean queries for {target_country_name}...", target_country_name)
 
-        if not is_headless:
-            agent_browser_process_id = trends.get_browser_process_id(browser_instance)
-            trends.bring_chrome_window_to_foreground(target_process_id=agent_browser_process_id)
+        if len(queries_to_mine_list) > 0:
+            if browser_instance is None:
+                browser_instance = await launch_and_initialize_browser_session(
+                    settings_dictionary=settings_dictionary,
+                    cancellation_event=cancellation_event,
+                    log_and_record=log_and_record,
+                    run_identifier=run_identifier
+                )
 
-        for query_index in range(len(queries_to_mine_list)):
-            if cancellation_event.is_set():
-                break
+            if browser_instance is not None:
+                if not is_headless:
+                    agent_browser_process_id = trends.get_browser_process_id(browser_instance)
+                    trends.bring_chrome_window_to_foreground(target_process_id=agent_browser_process_id)
 
-            current_mining_query = queries_to_mine_list[query_index]
-            encoded_query = urllib.parse.quote(current_mining_query)
-            search_url = f"https://x.com/search?q={encoded_query}"
-
-            await log_and_record("BROWSER", f"[Query {query_index + 1}/{len(queries_to_mine_list)}] Mining Top tweets for: {current_mining_query}")
-            try:
-                await browser_instance.navigate_to(search_url)
-                active_page = await browser_instance.get_current_page()
-                await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=6000)
-
-                collected_tweets_for_query: List[str] = []
-                for scroll_round in range(max_scroll_rounds):
+                for query_index in range(len(queries_to_mine_list)):
                     if cancellation_event.is_set():
                         break
 
-                    fresh_batch_tweets = await extract_tweets_from_browser_dom_fallback(active_page, max_days_window=10)
-                    for tweet_text in fresh_batch_tweets:
-                        if tweet_text not in collected_tweets_for_query:
-                            collected_tweets_for_query.append(tweet_text)
+                    current_mining_query = queries_to_mine_list[query_index]
+                    encoded_query = urllib.parse.quote(current_mining_query)
+                    search_url = f"https://x.com/search?q={encoded_query}"
 
-                    if len(collected_tweets_for_query) >= max_tweets_target:
-                        break
-
+                    await log_and_record("BROWSER", f"[Query {query_index + 1}/{len(queries_to_mine_list)}] Mining Top tweets for: {current_mining_query}")
                     try:
-                        if active_page:
-                            await active_page.evaluate("() => { window.scrollBy(0, 1500); return window.scrollY; }")
-                            await asyncio.sleep(0.4)
-                    except Exception:
-                        break
-
-                # If Top tab returned 0 tweets, fall back to Latest tab (&f=live) for fresh chronological tweets
-                if len(collected_tweets_for_query) == 0 and not cancellation_event.is_set():
-                    try:
-                        latest_search_url = f"{search_url}&f=live"
-                        await browser_instance.navigate_to(latest_search_url)
+                        await browser_instance.navigate_to(search_url)
                         active_page = await browser_instance.get_current_page()
-                        await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=5000)
+                        await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=6000)
 
-                        latest_tweets = await extract_tweets_from_browser_dom_fallback(active_page, max_days_window=10)
-                        for tweet_text in latest_tweets:
-                            if tweet_text not in collected_tweets_for_query:
-                                collected_tweets_for_query.append(tweet_text)
-                    except Exception:
-                        pass
+                        collected_tweets_for_query: List[str] = []
+                        for scroll_round in range(max_scroll_rounds):
+                            if cancellation_event.is_set():
+                                break
 
-                await log_and_record("SUCCESS", f"Captured {len(collected_tweets_for_query)} fresh tweets for query: {current_mining_query}")
-                x_native_intel_dictionary["sample_tweets_by_trend"][current_mining_query] = collected_tweets_for_query[:25]
-            except Exception as query_scrape_error:
-                await log_and_record("WARN", f"Notice: Error mining query '{current_mining_query}': {str(query_scrape_error)}")
+                            fresh_batch_tweets = await extract_tweets_from_browser_dom_fallback(active_page, max_days_window=10)
+                            for tweet_text in fresh_batch_tweets:
+                                if tweet_text not in collected_tweets_for_query:
+                                    collected_tweets_for_query.append(tweet_text)
+
+                            if len(collected_tweets_for_query) >= max_tweets_target:
+                                break
+
+                            try:
+                                if active_page:
+                                    await active_page.evaluate("() => { window.scrollBy(0, 1500); return window.scrollY; }")
+                                    await asyncio.sleep(0.4)
+                            except Exception:
+                                break
+
+                        # If Top tab returned 0 tweets, fall back to Latest tab (&f=live) for fresh chronological tweets
+                        if len(collected_tweets_for_query) == 0 and not cancellation_event.is_set():
+                            try:
+                                latest_search_url = f"{search_url}&f=live"
+                                await browser_instance.navigate_to(latest_search_url)
+                                active_page = await browser_instance.get_current_page()
+                                await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=5000)
+
+                                latest_tweets = await extract_tweets_from_browser_dom_fallback(active_page, max_days_window=10)
+                                for tweet_text in latest_tweets:
+                                    if tweet_text not in collected_tweets_for_query:
+                                        collected_tweets_for_query.append(tweet_text)
+                            except Exception:
+                                pass
+
+                        await log_and_record("SUCCESS", f"Captured {len(collected_tweets_for_query)} fresh tweets for query: {current_mining_query}")
+                        x_native_intel_dictionary["sample_tweets_by_trend"][current_mining_query] = collected_tweets_for_query[:25]
+                    except Exception as query_scrape_error:
+                        await log_and_record("WARN", f"Notice: Error mining query '{current_mining_query}': {str(query_scrape_error)}")
 
         # Attach mined tweets and relevant correspondent tweets to matching synthesized topics
         sample_tweets_map = x_native_intel_dictionary.get("sample_tweets_by_trend", {})
@@ -1143,11 +1208,12 @@ async def run_single_country_pipeline(
                 topic_item["sample_tweets"] = matched_topic_tweets[:25]
 
     finally:
-        try:
-            await browser_instance.close()
-            await log_and_record("BROWSER", "Chrome browser session cleanly closed.")
-        except Exception:
-            pass
+        if browser_instance is not None:
+            try:
+                await browser_instance.close()
+                await log_and_record("BROWSER", "Chrome browser session cleanly closed.")
+            except Exception:
+                pass
 
     if cancellation_event.is_set():
         await log_and_record("WARN", "Pipeline execution cancelled by user.")
@@ -1221,6 +1287,7 @@ async def run_single_country_pipeline(
             })
 
     consolidated_raw_sources = {
+        "category_profile": active_category_slug,
         "country": target_country_name,
         "slug": country_slug_name,
         "collected_at": current_iso_time,
@@ -1268,8 +1335,9 @@ async def run_single_country_pipeline(
             raw_story_clusters
         )
 
-    # Final Strict Placement: Topic Number 2 (index 1) must ALWAYS be the Geo TV Front Page news
-    synthesized_topics_list = trends.ensure_geo_tv_at_position_two(synthesized_topics_list, geo_live_banner_data)
+    # Final Strict Placement: Topic Number 2 must ALWAYS be Geo TV news (defence category only)
+    if active_category_slug == "defence":
+        synthesized_topics_list = trends.ensure_geo_tv_at_position_two(synthesized_topics_list, geo_live_banner_data)
 
     # Ensure all topic labels and boolean search queries are crisp, date-free, and high-precision
     for topic_item_index in range(len(synthesized_topics_list)):
@@ -1284,6 +1352,7 @@ async def run_single_country_pipeline(
         )
 
     final_keywords_payload = {
+        "category_profile": active_category_slug,
         "generated_at": current_iso_time,
         "country": target_country_name,
         "sources_consulted": [
@@ -1328,7 +1397,8 @@ async def run_multi_country_pipeline_orchestrator(
     status_callback_function: Callable[[str], Any],
     result_callback_function: Callable[[Dict[str, Any]], Any],
     cancellation_event: asyncio.Event,
-    is_fresh_run: bool = False
+    is_fresh_run: bool = False,
+    category_profile_name: Optional[str] = None
 ):
     # Set status to running
     await status_callback_function("running")
@@ -1356,7 +1426,8 @@ async def run_multi_country_pipeline_orchestrator(
             progress_callback_function=progress_callback_function,
             cancellation_event=cancellation_event,
             collected_log_lines_list=collected_all_logs,
-            is_fresh_run=is_fresh_run
+            is_fresh_run=is_fresh_run,
+            category_profile_name=category_profile_name
         )
 
         if country_result is not None:

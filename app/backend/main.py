@@ -58,6 +58,11 @@ import trends
 from app.backend import cookie_manager
 import app.backend.app_auth as app_auth
 
+try:
+    import category_manager
+except ImportError:
+    category_manager = None
+
 # Initialize the SQLite tables on startup
 initialize_database()
 app_auth.initialize_authentication_tables()
@@ -80,6 +85,9 @@ RAW_SOURCES_FILE_PATH = os.path.join(PROJECT_ROOT_DIRECTORY, "raw_sources.json")
 KEYWORDS_FILE_PATH = os.path.join(PROJECT_ROOT_DIRECTORY, "keywords.json")
 
 # Pydantic models for request bodies
+class CategorySelectModel(BaseModel):
+    category: str
+
 class SourceModel(BaseModel):
     name: str
     category: Optional[str] = "national_regional"
@@ -181,10 +189,54 @@ def get_configured_countries():
         countries_data = json.load(file_pointer)
     return countries_data
 
+# ----------------- CATEGORY PROFILES API -----------------
+
+@app.get("/api/categories")
+def list_available_categories():
+    # Returns the list of all registered category profiles with active indicator
+    if category_manager is None:
+        return {"active_category": "defence", "categories": []}
+    categories_list = category_manager.get_available_categories_list()
+    active_slug = category_manager.get_active_category_slug()
+    for cat_item in categories_list:
+        cat_item["is_active"] = (cat_item.get("slug") == active_slug)
+    return {
+        "active_category": active_slug,
+        "categories": categories_list
+    }
+
+@app.get("/api/categories/active")
+def get_current_active_category():
+    # Returns details and full configuration for the currently active category profile
+    if category_manager is None:
+        return {"active_category": "defence", "config": {}}
+    active_slug = category_manager.get_active_category_slug()
+    category_config = category_manager.load_category_configuration(active_slug)
+    return {
+        "active_category": active_slug,
+        "config": category_config
+    }
+
+@app.post("/api/categories/active")
+def set_current_active_category(category_data: CategorySelectModel):
+    # Procedurally switches the active category profile in database application_settings
+    if category_manager is None:
+        raise HTTPException(status_code=500, detail="Category manager unavailable")
+    success_bool, message_text = category_manager.set_active_category_slug(category_data.category)
+    if not success_bool:
+        raise HTTPException(status_code=400, detail=message_text)
+    active_slug = category_manager.get_active_category_slug()
+    return {
+        "message": message_text,
+        "active_category": active_slug
+    }
+
 # ----------------- SOURCES API -----------------
 
 @app.get("/api/sources")
-def get_configured_sources():
+def get_configured_sources(category: Optional[str] = Query(default=None)):
+    if category_manager is not None:
+        return category_manager.load_category_sources(category)
     if not os.path.exists(SOURCES_FILE_PATH):
         raise HTTPException(status_code=404, detail="sources.json not found")
     with open(SOURCES_FILE_PATH, "r", encoding="utf-8") as file_pointer:
@@ -192,11 +244,14 @@ def get_configured_sources():
     return sources_data
 
 @app.post("/api/sources")
-def add_new_source(new_source: SourceModel):
-    sources_data = []
-    if os.path.exists(SOURCES_FILE_PATH):
-        with open(SOURCES_FILE_PATH, "r", encoding="utf-8") as file_pointer:
-            sources_data = json.load(file_pointer)
+def add_new_source(new_source: SourceModel, category: Optional[str] = Query(default=None)):
+    if category_manager is not None:
+        sources_data = category_manager.load_category_sources(category)
+    else:
+        sources_data = []
+        if os.path.exists(SOURCES_FILE_PATH):
+            with open(SOURCES_FILE_PATH, "r", encoding="utf-8") as file_pointer:
+                sources_data = json.load(file_pointer)
             
     # Auto-detect rss if url ends with /feed or /rss or contains rss
     detected_type = new_source.type
@@ -214,42 +269,57 @@ def add_new_source(new_source: SourceModel):
     
     sources_data.append(new_entry)
     
-    with open(SOURCES_FILE_PATH, "w", encoding="utf-8") as file_pointer:
-        json.dump(sources_data, file_pointer, indent=2, ensure_ascii=False)
+    if category_manager is not None:
+        category_manager.save_category_sources(sources_data, category)
+    else:
+        with open(SOURCES_FILE_PATH, "w", encoding="utf-8") as file_pointer:
+            json.dump(sources_data, file_pointer, indent=2, ensure_ascii=False)
         
     return {"message": "Source added successfully", "source": new_entry}
 
 @app.patch("/api/sources/{source_index}")
-def update_source_status(source_index: int, toggle_data: SourceToggleModel):
-    if not os.path.exists(SOURCES_FILE_PATH):
-        raise HTTPException(status_code=404, detail="sources.json not found")
-    with open(SOURCES_FILE_PATH, "r", encoding="utf-8") as file_pointer:
-        sources_data = json.load(file_pointer)
+def update_source_status(source_index: int, toggle_data: SourceToggleModel, category: Optional[str] = Query(default=None)):
+    if category_manager is not None:
+        sources_data = category_manager.load_category_sources(category)
+    else:
+        if not os.path.exists(SOURCES_FILE_PATH):
+            raise HTTPException(status_code=404, detail="sources.json not found")
+        with open(SOURCES_FILE_PATH, "r", encoding="utf-8") as file_pointer:
+            sources_data = json.load(file_pointer)
         
     if source_index < 0 or source_index >= len(sources_data):
         raise HTTPException(status_code=400, detail="Invalid source index")
         
     sources_data[source_index]["enabled"] = toggle_data.enabled
     
-    with open(SOURCES_FILE_PATH, "w", encoding="utf-8") as file_pointer:
-        json.dump(sources_data, file_pointer, indent=2, ensure_ascii=False)
+    if category_manager is not None:
+        category_manager.save_category_sources(sources_data, category)
+    else:
+        with open(SOURCES_FILE_PATH, "w", encoding="utf-8") as file_pointer:
+            json.dump(sources_data, file_pointer, indent=2, ensure_ascii=False)
         
     return {"message": "Source updated", "source": sources_data[source_index]}
 
 @app.delete("/api/sources/{source_index}")
-def remove_configured_source(source_index: int):
-    if not os.path.exists(SOURCES_FILE_PATH):
-        raise HTTPException(status_code=404, detail="sources.json not found")
-    with open(SOURCES_FILE_PATH, "r", encoding="utf-8") as file_pointer:
-        sources_data = json.load(file_pointer)
+def remove_configured_source(source_index: int, category: Optional[str] = Query(default=None)):
+    if category_manager is not None:
+        sources_data = category_manager.load_category_sources(category)
+    else:
+        if not os.path.exists(SOURCES_FILE_PATH):
+            raise HTTPException(status_code=404, detail="sources.json not found")
+        with open(SOURCES_FILE_PATH, "r", encoding="utf-8") as file_pointer:
+            sources_data = json.load(file_pointer)
         
     if source_index < 0 or source_index >= len(sources_data):
         raise HTTPException(status_code=400, detail="Invalid source index")
         
     removed_item = sources_data.pop(source_index)
     
-    with open(SOURCES_FILE_PATH, "w", encoding="utf-8") as file_pointer:
-        json.dump(sources_data, file_pointer, indent=2, ensure_ascii=False)
+    if category_manager is not None:
+        category_manager.save_category_sources(sources_data, category)
+    else:
+        with open(SOURCES_FILE_PATH, "w", encoding="utf-8") as file_pointer:
+            json.dump(sources_data, file_pointer, indent=2, ensure_ascii=False)
         
     return {"message": "Source removed", "removed_source": removed_item}
 
@@ -673,9 +743,12 @@ def recover_application_credentials_endpoint(request_payload: AppRecoveryRequest
 # ----------------- RUNS & HISTORY API -----------------
 
 @app.get("/api/runs")
-def list_pipeline_runs(run_type: Optional[str] = Query(default=None, description="Filter runs by 'fresh' or 'incremental'")):
-    # Returns all historical pipeline runs, optionally filtered by run_type
-    all_runs_list = get_all_pipeline_runs()
+def list_pipeline_runs(
+    run_type: Optional[str] = Query(default=None, description="Filter runs by 'fresh' or 'incremental'"),
+    category: Optional[str] = Query(default=None, description="Filter runs by category profile (e.g. 'defence', 'research')")
+):
+    # Returns all historical pipeline runs, optionally filtered by run_type and category
+    all_runs_list = get_all_pipeline_runs(category_profile_name=category)
     if run_type is None or len(run_type.strip()) == 0:
         return all_runs_list
 
@@ -709,9 +782,9 @@ def list_incremental_pipeline_runs():
     return incremental_runs_list
 
 @app.get("/api/runs/latest")
-def get_latest_pipeline_results():
-    # If a run exists in SQLite, return the most recent one
-    all_runs = get_all_pipeline_runs()
+def get_latest_pipeline_results(category: Optional[str] = Query(default=None)):
+    # If a run exists in SQLite, return the most recent one for the requested category
+    all_runs = get_all_pipeline_runs(category_profile_name=category)
     if len(all_runs) > 0:
         latest_run_id = all_runs[0]["id"]
         run_record = get_pipeline_run_details(latest_run_id)
@@ -2480,6 +2553,7 @@ current_pipeline_progress_state: Dict[str, Any] = {
 class PipelineStartRequest(BaseModel):
     countries: List[str] = ["Worldwide"]
     is_fresh_run: Optional[bool] = False
+    category: Optional[str] = None
 
 # Global pipeline recurring scheduler handles and in-memory state
 current_running_pipeline_scheduler_task: Optional[asyncio.Task] = None
@@ -2572,7 +2646,11 @@ def sanitize_backend_country_name(raw_country_name: str) -> str:
     return clean_country
 
 
-async def trigger_pipeline_job(countries_list: List[str], is_fresh_run: bool = False):
+async def trigger_pipeline_job(
+    countries_list: List[str],
+    is_fresh_run: bool = False,
+    category_profile_name: Optional[str] = None
+):
     # Triggers pipeline job orchestrator, supporting both incremental updates and fresh standalone runs
     global current_running_pipeline_task, pipeline_cancellation_event
 
@@ -2608,7 +2686,8 @@ async def trigger_pipeline_job(countries_list: List[str], is_fresh_run: bool = F
                 status_callback_function=send_status_to_websockets,
                 result_callback_function=send_result_to_websockets,
                 cancellation_event=pipeline_cancellation_event,
-                is_fresh_run=is_fresh_run
+                is_fresh_run=is_fresh_run,
+                category_profile_name=category_profile_name
             )
             current_pipeline_progress_state["status"] = "completed"
             current_pipeline_progress_state["phase"] = "Completed"
@@ -2742,15 +2821,22 @@ def get_pipeline_status_endpoint():
 
 @app.post("/api/pipeline/start")
 async def api_start_pipeline(request_payload: Optional[PipelineStartRequest] = None):
-    # Starts pipeline run, honoring the is_fresh_run flag if specified in the JSON payload
+    # Starts pipeline run, honoring the is_fresh_run and category flags if specified
     target_countries = ["Worldwide"]
     is_fresh_run_requested = False
+    category_requested = None
     if request_payload is not None:
         if request_payload.countries and len(request_payload.countries) > 0:
             target_countries = request_payload.countries
         if request_payload.is_fresh_run is not None:
             is_fresh_run_requested = bool(request_payload.is_fresh_run)
-    result = await trigger_pipeline_job(target_countries, is_fresh_run=is_fresh_run_requested)
+        if request_payload.category:
+            category_requested = request_payload.category
+    result = await trigger_pipeline_job(
+        target_countries,
+        is_fresh_run=is_fresh_run_requested,
+        category_profile_name=category_requested
+    )
     return result
 
 @app.post("/api/pipeline/start/fresh")
@@ -2758,18 +2844,34 @@ async def api_start_pipeline(request_payload: Optional[PipelineStartRequest] = N
 async def api_start_fresh_pipeline(request_payload: Optional[PipelineStartRequest] = None):
     # Dedicated endpoint to trigger a fresh standalone pipeline execution saved alongside previous runs
     target_countries = ["Worldwide"]
-    if request_payload is not None and request_payload.countries and len(request_payload.countries) > 0:
-        target_countries = request_payload.countries
-    result = await trigger_pipeline_job(target_countries, is_fresh_run=True)
+    category_requested = None
+    if request_payload is not None:
+        if request_payload.countries and len(request_payload.countries) > 0:
+            target_countries = request_payload.countries
+        if request_payload.category:
+            category_requested = request_payload.category
+    result = await trigger_pipeline_job(
+        target_countries,
+        is_fresh_run=True,
+        category_profile_name=category_requested
+    )
     return result
 
 @app.post("/api/pipeline/start/incremental")
 async def api_start_incremental_pipeline(request_payload: Optional[PipelineStartRequest] = None):
     # Dedicated endpoint to trigger an incremental pipeline execution building on prior cached results
     target_countries = ["Worldwide"]
-    if request_payload is not None and request_payload.countries and len(request_payload.countries) > 0:
-        target_countries = request_payload.countries
-    result = await trigger_pipeline_job(target_countries, is_fresh_run=False)
+    category_requested = None
+    if request_payload is not None:
+        if request_payload.countries and len(request_payload.countries) > 0:
+            target_countries = request_payload.countries
+        if request_payload.category:
+            category_requested = request_payload.category
+    result = await trigger_pipeline_job(
+        target_countries,
+        is_fresh_run=False,
+        category_profile_name=category_requested
+    )
     return result
 
 @app.post("/api/pipeline/cancel")
@@ -3024,7 +3126,12 @@ async def pipeline_websocket_endpoint(websocket: WebSocket):
                 if command_action == "start":
                     selected_countries = command_payload.get("countries", ["Worldwide"])
                     is_fresh_run_requested = bool(command_payload.get("is_fresh_run", False))
-                    await trigger_pipeline_job(selected_countries, is_fresh_run=is_fresh_run_requested)
+                    category_profile_requested = command_payload.get("category", None)
+                    await trigger_pipeline_job(
+                        selected_countries,
+                        is_fresh_run=is_fresh_run_requested,
+                        category_profile_name=category_profile_requested
+                    )
 
                 elif command_action == "cancel":
                     await abort_pipeline_job()

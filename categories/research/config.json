@@ -1,0 +1,101 @@
+{
+  "profile_slug": "research",
+  "display_name": "Science & Research",
+  "relevance_keywords": [
+    "discovery", "discoveries", "breakthrough", "breakthroughs", "published", "publishes",
+    "study", "studies", "peer-reviewed", "paper", "papers", "journal", "journals",
+    "synthesizes", "identifies", "engineered", "unveils", "demonstrates", "proves",
+    "isolates", "calculates", "detects", "maps", "developed", "unravels", "decodes",
+    "experiments", "clinical trial", "clinical trials", "findings", "researchers",
+    "scientists", "physicists", "biologists", "astronomers", "chemists", "geneticists",
+    "neuroscientists", "postdoc", "laboratory", "laboratories", "lab results",
+    "quantum", "quantum computing", "qubit", "entanglement", "superposition",
+    "superconductor", "superconductivity", "high-temperature superconductor",
+    "neural network", "machine learning", "artificial intelligence", "large language model",
+    "transformer model", "deep learning", "crispr", "gene editing", "cas9", "genomics",
+    "dna", "rna", "mrna", "stem cell", "stem cells", "fusion reactor", "nuclear fusion",
+    "tokamak", "stellarator", "inertial confinement", "exoplanet", "exoplanets",
+    "james webb", "jwst", "hubble", "astronomy", "astrophysics", "cosmology",
+    "black hole", "event horizon", "gravitational wave", "ligo", "virgo",
+    "particle physics", "hadron collider", "lhc", "cern", "higgs boson", "neutrino",
+    "dark matter", "dark energy", "graphene", "solid-state battery", "perovskite",
+    "photovoltaic", "synthetic biology", "neuroscience", "brain-computer interface",
+    "bci", "neural interface", "nanotechnology", "semiconductor physics",
+    "antibiotic resistance", "immunotherapy", "car-t", "ecology", "paleontology",
+    "fossil discovery", "archaeology excavation", "climate model", "oceanography",
+    "supercomputer", "quantum simulation", "nature", "science", "cell", "lancet",
+    "pnas", "arxiv", "biorxiv", "medrxiv", "mit", "stanford", "harvard", "caltech",
+    "oxford", "cambridge", "nasa", "esa", "max planck", "deepmind", "openai research",
+    "nih", "weizmann institute", "riken", "cnrs"
+  ],
+  "noise_keywords": [
+    "cricket", "ipl", "psl", "fifa", "uefa", "champions league", "world cup",
+    "match highlights", "bowling", "batting", "wicket", "innings", "ball-by-ball",
+    "scorecard", "super over", "test series", "ind vs nz", "pak vs", "recipe",
+    "recipes", "food tribune", "mutton kunna", "kunna recipe", "biryani", "karahi",
+    "curry", "lunch & dinner", "dinner recipe", "cooking", "bollywood", "box office",
+    "celebrity", "celebrities", "actress", "actor", "wedding", "wedding drama",
+    "murder trial", "arrested for robbery", "petty theft", "traffic jam", "gold prices",
+    "fashion week", "horoscope", "astrology", "viral video", "marry lover", "climbs tower",
+    "online nikah", "bureaucratic circular", "posting & transfers", "appointment of shri"
+  ],
+  "trusted_domains": [
+    "nature.com", "science.org", "phys.org", "quantamagazine.org",
+    "technologyreview.com", "eurekalert.org", "scientificamerican.com",
+    "spacenews.com", "newscientist.com", "arstechnica.com", "sciencedaily.com",
+    "cell.com", "thelancet.com", "pnas.org", "arxiv.org", "biorxiv.org",
+    "spectrum.ieee.org", "deepmind.google", "openai.com", "astronomy.com",
+    "chemistryworld.com", "bioworld.com", "medicalxpress.com", "techxplore.com",
+    "nih.gov", "stanford.edu", "nasa.gov", "esa.int", "cern.ch"
+  ],
+  "google_news_queries": [
+    "https://news.google.com/rss/search?q=scientific+research+breakthrough+discovery+study&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=quantum+computing+OR+artificial+intelligence+research+paper&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=physics+biology+astronomy+nature+science+discovery&hl=en-US&gl=US&ceid=US:en"
+  ],
+  "priority_keyword_tiers": {
+    "tier_1_breakthroughs": [
+      "breakthrough", "discovery", "nature", "science", "arxiv", "peer-reviewed",
+      "quantum", "fusion", "crispr", "james webb", "cern", "exoplanet", "hadron"
+    ],
+    "tier_2_studies": [
+      "study reveals", "researchers develop", "scientists identify", "clinical trial",
+      "laboratory", "published in", "demonstrates", "engineers", "synthesizes"
+    ],
+    "tier_3_methods": [
+      "algorithm", "superconductor", "neural", "space telescope", "deep learning",
+      "synthetic biology", "nanotechnology", "genomics", "graphene"
+    ],
+    "tier_4_disciplines": [
+      "physics", "biology", "chemistry", "astronomy", "neuroscience",
+      "materials science", "astrophysics", "paleontology", "biomedical"
+    ]
+  },
+  "query_settings": {
+    "fallback_query": "scientific research breakthrough paper",
+    "salient_nouns": [
+      "breakthrough", "discovery", "study", "researchers", "scientists", "paper",
+      "journal", "quantum", "crispr", "fusion", "exoplanet", "telescope", "vaccine",
+      "algorithm", "superconductor", "battery", "dna", "cell", "genome", "physics",
+      "biology", "cern", "nasa", "nature", "science"
+    ],
+    "action_words": [
+      "discovers", "develops", "publishes", "engineers", "proves", "identifies",
+      "synthesizes", "detects", "maps", "achieves", "demonstrates", "unveils",
+      "tests", "isolates", "reveals", "decodes"
+    ],
+    "known_entities": [
+      "Nature", "Science", "Cell", "Lancet", "PNAS", "ArXiv", "MIT", "Stanford",
+      "CERN", "NASA", "ESA", "DeepMind", "James Webb", "Hadron Collider",
+      "Harvard", "Caltech", "Oxford", "Cambridge"
+    ]
+  },
+  "llm_settings": {
+    "persona": "You are the Senior Research Intelligence Analyst, Science Horizon Scanner, and Academic Discovery Specialist.",
+    "domain_directive": "You must synthesize topics EXCLUSIVELY related to groundbreaking scientific research, peer-reviewed study publications, fundamental physics/biology discoveries, space exploration findings, and revolutionary computing/engineering breakthroughs.",
+    "allowed_categories": ["physics_space", "ai_computing", "biotech_health", "materials_energy"],
+    "part_a_label": "GLOBAL SCIENTIFIC BREAKTHROUGHS & PEER-REVIEWED RESEARCH",
+    "part_b_label": "APPLIED RESEARCH & EMERGING LABORATORY INNOVATIONS",
+    "part_b_enabled": false
+  }
+}

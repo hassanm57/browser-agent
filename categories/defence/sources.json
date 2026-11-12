@@ -1,0 +1,709 @@
+[
+  {
+    "name": "Dawn News",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://www.dawn.com/feed",
+    "enabled": true
+  },
+  {
+    "name": "The Express Tribune",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://tribune.com.pk/pakistan",
+    "enabled": true
+  },
+  {
+    "name": "The Express Tribune Breaking RSS",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://tribune.com.pk/feed/pakistan",
+    "enabled": true
+  },
+  {
+    "name": "The News International World",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://www.thenews.com.pk/latest/category/world",
+    "enabled": true
+  },
+  {
+    "name": "Defense News RSS",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.defensenews.com/arc/outboundfeeds/rss/",
+    "enabled": true
+  },
+  {
+    "name": "Breaking Defense RSS",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://breakingdefense.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Foreign Affairs Defense & Military",
+    "category": "geopolitics_strategy",
+    "type": "web",
+    "url": "https://www.foreignaffairs.com/topics/defense-military",
+    "enabled": false
+  },
+  {
+    "name": "Foreign Affairs Nuclear Proliferation",
+    "category": "geopolitics_strategy",
+    "type": "web",
+    "url": "https://www.foreignaffairs.com/topics/nuclear-weapons-proliferation",
+    "enabled": false
+  },
+  {
+    "name": "Foreign Affairs War & Strategy",
+    "category": "geopolitics_strategy",
+    "type": "web",
+    "url": "https://www.foreignaffairs.com/topics/war-military-strategy",
+    "enabled": false
+  },
+  {
+    "name": "AP News Wire RSS",
+    "category": "wire_services",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:apnews.com&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "BBC World News Wire RSS",
+    "category": "wire_services",
+    "type": "rss",
+    "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "Defense One Intelligence & Tech",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.defenseone.com/rss/all/",
+    "enabled": true
+  },
+  {
+    "name": "Janes All Defence News",
+    "category": "defense_military",
+    "type": "web",
+    "url": "https://www.janes.com/defence-intelligence-insights/all-defence-news",
+    "enabled": true
+  },
+  {
+    "name": "SCMP China Military",
+    "category": "defense_military",
+    "type": "web",
+    "url": "https://www.scmp.com/news/china/military",
+    "enabled": true
+  },
+  {
+    "name": "Reuters World News",
+    "category": "wire_services",
+    "type": "web",
+    "url": "https://www.reuters.com/world/",
+    "enabled": true
+  },
+  {
+    "name": "IISS Defence & Military Analysis",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:iiss.org+defence+OR+military&hl=en-US&gl=US&ceid=US:en",
+    "enabled": false
+  },
+  {
+    "name": "IISS Nuclear Arms Control",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:iiss.org+nuclear+OR+disarmament+OR+arms+control&hl=en-US&gl=US&ceid=US:en",
+    "enabled": false
+  },
+  {
+    "name": "IISS Strategic Intelligence",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:iiss.org&hl=en-US&gl=US&ceid=US:en",
+    "enabled": false
+  },
+  {
+    "name": "CSIS Strategic & International Studies",
+    "category": "geopolitics_strategy",
+    "type": "web",
+    "url": "https://www.csis.org/",
+    "enabled": false
+  },
+  {
+    "name": "Atlantic Council Geopolitics & Defense",
+    "category": "geopolitics_strategy",
+    "type": "web",
+    "url": "https://www.atlanticcouncil.org/",
+    "enabled": false
+  },
+  {
+    "name": "Idrees Ali (Reuters Pentagon)",
+    "category": "defense_journalists",
+    "type": "x_account",
+    "url": "https://x.com/idreesali114",
+    "enabled": true
+  },
+  {
+    "name": "Phil Stewart (Reuters Defense)",
+    "category": "defense_journalists",
+    "type": "x_account",
+    "url": "https://x.com/phildstewart",
+    "enabled": true
+  },
+  {
+    "name": "Jacopo Barigazzi (Politico Defense)",
+    "category": "defense_journalists",
+    "type": "x_account",
+    "url": "https://x.com/JacopoBarigazzi",
+    "enabled": true
+  },
+  {
+    "name": "Jonathan Beale (BBC Defense)",
+    "category": "defense_journalists",
+    "type": "x_account",
+    "url": "https://x.com/bealejonathan",
+    "enabled": true
+  },
+  {
+    "name": "OSINTdefender (Global Conflicts)",
+    "category": "osint_defense",
+    "type": "x_account",
+    "url": "https://x.com/sentdefender",
+    "enabled": true
+  },
+  {
+    "name": "IAEA News Centre",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://www.iaea.org/feeds/news",
+    "enabled": true
+  },
+  {
+    "name": "Arms Control Association",
+    "category": "geopolitics_strategy",
+    "type": "web",
+    "url": "https://www.armscontrol.org/",
+    "enabled": false
+  },
+  {
+    "name": "SIPRI Recent Research & News",
+    "category": "geopolitics_strategy",
+    "type": "web",
+    "url": "https://www.sipri.org/news",
+    "enabled": false
+  },
+  {
+    "name": "Carnegie Nuclear Policy Program",
+    "category": "geopolitics_strategy",
+    "type": "web",
+    "url": "https://carnegieendowment.org/programs/nuclear-policy",
+    "enabled": false
+  },
+  {
+    "name": "Stimson Center Strategic Analysis",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:stimson.org&hl=en-US&gl=US&ceid=US:en",
+    "enabled": false
+  },
+  {
+    "name": "UNODA Disarmament Affairs",
+    "category": "geopolitics_strategy",
+    "type": "web",
+    "url": "https://disarmament.un.org/",
+    "enabled": false
+  },
+  {
+    "name": "IDRW Indian Defence Research Wing",
+    "category": "defense_military",
+    "type": "web",
+    "url": "https://idrw.org/",
+    "enabled": false
+  },
+  {
+    "name": "IDRW India Category",
+    "category": "defense_military",
+    "type": "web",
+    "url": "https://idrw.org/category/india/",
+    "enabled": false
+  },
+  {
+    "name": "The New Indian Express",
+    "category": "defense_military",
+    "type": "web",
+    "url": "https://www.newindianexpress.com/india",
+    "enabled": false
+  },
+  {
+    "name": "DefenceXP India",
+    "category": "defense_military",
+    "type": "web",
+    "url": "https://www.defencexp.com/",
+    "enabled": true
+  },
+  {
+    "name": "Defence.in Forum & News",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:defence.in&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Defence Update India RSS",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://defenceupdate.in/feed/",
+    "enabled": false
+  },
+  {
+    "name": "IDRW RSS Feed",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://idrw.org/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Livefist Defence",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.livefistdefence.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "National Defence India RSS",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://nationaldefence.in/feed",
+    "enabled": true
+  },
+  {
+    "name": "Alpha Defense RSS",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://alphadefense.in/feed/",
+    "enabled": true
+  },
+  {
+    "name": "IADNews Indian Aerospace & Defence RSS",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://iadnews.in/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Indian Defence Review RSS",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://indiandefencereview.com/feed",
+    "enabled": true
+  },
+  {
+    "name": "Quwa Defence News",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://quwa.org/feed/",
+    "enabled": true
+  },
+  {
+    "name": "US Dept of Defense Official News",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=945&max=10",
+    "enabled": true
+  },
+  {
+    "name": "Air & Space Forces Magazine",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.airandspaceforces.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Naval News Global",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.navalnews.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "USNI News (U.S. Naval Institute)",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.usni.org/feed",
+    "enabled": true
+  },
+  {
+    "name": "War on the Rocks Strategy & Defense",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://warontherocks.com/feed/",
+    "enabled": false
+  },
+  {
+    "name": "The Diplomat Asia-Pacific Defense",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://thediplomat.com/feed/",
+    "enabled": false
+  },
+  {
+    "name": "The Hindu International",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:thehindu.com+defence+OR+military+OR+geopolitics&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Al Jazeera English RSS",
+    "category": "wire_services",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:aljazeera.com+defense+OR+military+OR+conflict+OR+security&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Geo TV Front Page",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://www.geo.tv/",
+    "enabled": true
+  },
+  {
+    "name": "Geo TV World",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://www.geo.tv/category/world",
+    "enabled": true
+  },
+  {
+    "name": "Defence Capital RSS",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://defencecapital.in/feed/",
+    "enabled": true
+  },
+  {
+    "name": "The Diplomat India RSS",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://thediplomat.com/regions/south-asia/feed/",
+    "enabled": false
+  },
+  {
+    "name": "The Week India Defence",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:theweek.in+defence+OR+military&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Times of India Defence",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:timesofindia.indiatimes.com+defence+OR+military&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Indian Defence News RSS",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.indiandefensenews.in/feeds/posts/default?alt=rss",
+    "enabled": true
+  },
+  {
+    "name": "Business Recorder",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://www.brecorder.com/feeds/latest-news",
+    "enabled": true
+  },
+  {
+    "name": "The Nation",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:nation.com.pk+national+OR+defence+OR+security&hl=en-PK&gl=PK&ceid=PK:en",
+    "enabled": true
+  },
+  {
+    "name": "Pakistan Today",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://www.pakistantoday.com.pk/category/national/",
+    "enabled": true
+  },
+  {
+    "name": "Daily Times",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:dailytimes.com.pk+national+OR+defence+OR+pakistan&hl=en-PK&gl=PK&ceid=PK:en",
+    "enabled": true
+  },
+  {
+    "name": "Pakistan Observer",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://pakobserver.net/feed/",
+    "enabled": true
+  },
+  {
+    "name": "The Friday Times",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://thefridaytimes.com/",
+    "enabled": true
+  },
+  {
+    "name": "Profit by Pakistan Today",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://profit.pakistantoday.com.pk/",
+    "enabled": true
+  },
+  {
+    "name": "The Hindu India",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://www.thehindu.com/news/national/feeder/default.rss",
+    "enabled": true
+  },
+  {
+    "name": "The Hindu World",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://www.thehindu.com/news/international/feeder/default.rss",
+    "enabled": true
+  },
+  {
+    "name": "The Indian Express",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://indianexpress.com/section/india/",
+    "enabled": true
+  },
+  {
+    "name": "Hindustan Times",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://www.hindustantimes.com/india-news",
+    "enabled": true
+  },
+  {
+    "name": "The Times of India",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://timesofindia.indiatimes.com/india",
+    "enabled": true
+  },
+  {
+    "name": "The Telegraph India",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://www.telegraphindia.com/india",
+    "enabled": true
+  },
+  {
+    "name": "Firstpost",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://www.firstpost.com/world",
+    "enabled": true
+  },
+  {
+    "name": "India Today",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:indiatoday.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "NDTV India",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://feeds.feedburner.com/ndtvnews-india-news",
+    "enabled": true
+  },
+  {
+    "name": "NDTV World",
+    "category": "national_regional",
+    "type": "rss",
+    "url": "https://feeds.feedburner.com/ndtvnews-world-news",
+    "enabled": true
+  },
+  {
+    "name": "ANI News",
+    "category": "wire_services",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:aninews.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "PTI Wire Service",
+    "category": "wire_services",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:ptinews.com&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Press Information Bureau India",
+    "category": "national_regional",
+    "type": "web",
+    "url": "https://pib.gov.in/",
+    "enabled": true
+  },
+  {
+    "name": "Ministry of Defence India",
+    "category": "defense_military",
+    "type": "web",
+    "url": "https://mod.gov.in/",
+    "enabled": true
+  },
+  {
+    "name": "Ministry of External Affairs India",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:mea.gov.in+OR+(%22Ministry+of+External+Affairs%22+site:pib.gov.in)&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Indian Army",
+    "category": "defense_military",
+    "type": "web",
+    "url": "https://indianarmy.nic.in/",
+    "enabled": true
+  },
+  {
+    "name": "Indian Navy",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=(%22Indian+Navy%22+site:pib.gov.in)+OR+site:indiannavy.nic.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Indian Air Force",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=(%22Indian+Air+Force%22+site:pib.gov.in)+OR+site:indianairforce.nic.in&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "DRDO India",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:drdo.gov.in+OR+(%22DRDO%22+site:pib.gov.in)&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "ISRO India",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:isro.gov.in+OR+(%22ISRO%22+site:pib.gov.in)&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "The War Zone",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.twz.com/feed",
+    "enabled": true
+  },
+  {
+    "name": "Shephard Media",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.shephardmedia.com/news/feed/",
+    "enabled": true
+  },
+  {
+    "name": "C4ISRNET",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.c4isrnet.com/arc/outboundfeeds/rss/",
+    "enabled": true
+  },
+  {
+    "name": "The Aviationist",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://theaviationist.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Aviation Week",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:aviationweek.com&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "GlobalSecurity.org",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:globalsecurity.org&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "RUSI (Royal United Services Institute)",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://www.rusi.org/rss/whats-new.xml",
+    "enabled": true
+  },
+  {
+    "name": "Institute for the Study of War (ISW)",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:understandingwar.org&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "International Crisis Group",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://www.crisisgroup.org/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "Jamestown Foundation",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:jamestown.org&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Lowy Institute",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://www.lowyinstitute.org/the-interpreter/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "East Asia Forum",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:eastasiaforum.org&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "38 North",
+    "category": "geopolitics_strategy",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:38north.org&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Small Wars Journal",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://smallwarsjournal.com/feed",
+    "enabled": true
+  },
+  {
+    "name": "Military Times",
+    "category": "defense_military",
+    "type": "rss",
+    "url": "https://www.militarytimes.com/arc/outboundfeeds/rss/",
+    "enabled": true
+  }
+]

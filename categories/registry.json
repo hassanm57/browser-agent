@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "defence",
+    "name": "Defence & Geopolitics",
+    "icon": "Shield",
+    "description": "Military operations, weapons systems, foreign policy, and strategic intelligence",
+    "is_default": true,
+    "ui_theme": {
+      "badge": "DEFENCE INTEL",
+      "tagline": "Curating real-time defense & breaking global intelligence via Strategic AI Model",
+      "accent_color": "blue"
+    }
+  },
+  {
+    "slug": "research",
+    "name": "Science & Research",
+    "icon": "Atom",
+    "description": "Scientific discoveries, peer-reviewed papers, lab breakthroughs, space & AI research",
+    "is_default": false,
+    "ui_theme": {
+      "badge": "RESEARCH INTEL",
+      "tagline": "Curating breakthrough scientific research, peer-reviewed papers & laboratory discoveries",
+      "accent_color": "purple"
+    }
+  }
+]

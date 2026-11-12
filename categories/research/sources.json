@@ -1,0 +1,226 @@
+[
+  {
+    "name": "Nature News",
+    "category": "multidisciplinary_science",
+    "type": "rss",
+    "url": "https://www.nature.com/nature.rss",
+    "enabled": true
+  },
+  {
+    "name": "Science Magazine (AAAS)",
+    "category": "multidisciplinary_science",
+    "type": "rss",
+    "url": "https://www.science.org/rss/news_current.xml",
+    "enabled": true
+  },
+  {
+    "name": "Phys.org - Physics & Tech",
+    "category": "physics_nanotech",
+    "type": "rss",
+    "url": "https://phys.org/rss-feed/",
+    "enabled": true
+  },
+  {
+    "name": "Quanta Magazine",
+    "category": "theoretical_science",
+    "type": "rss",
+    "url": "https://api.quantamagazine.org/feed/",
+    "enabled": true
+  },
+  {
+    "name": "MIT Technology Review",
+    "category": "applied_technology",
+    "type": "rss",
+    "url": "https://www.technologyreview.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "EurekAlert! Tech & Engineering",
+    "category": "academic_press",
+    "type": "rss",
+    "url": "https://www.eurekalert.org/rss/technology.xml",
+    "enabled": true
+  },
+  {
+    "name": "EurekAlert! Biology & Health",
+    "category": "academic_press",
+    "type": "rss",
+    "url": "https://www.eurekalert.org/rss/biology_health.xml",
+    "enabled": true
+  },
+  {
+    "name": "Scientific American",
+    "category": "general_science",
+    "type": "rss",
+    "url": "https://www.scientificamerican.com/rss/news/",
+    "enabled": true
+  },
+  {
+    "name": "New Scientist",
+    "category": "general_science",
+    "type": "rss",
+    "url": "https://www.newscientist.com/feed/home/",
+    "enabled": true
+  },
+  {
+    "name": "Ars Technica Science",
+    "category": "science_technology",
+    "type": "rss",
+    "url": "https://feeds.arstechnica.com/arstechnica/science/",
+    "enabled": true
+  },
+  {
+    "name": "ScienceDaily Top Science",
+    "category": "multidisciplinary_science",
+    "type": "rss",
+    "url": "https://www.sciencedaily.com/rss/top/science.xml",
+    "enabled": true
+  },
+  {
+    "name": "ScienceDaily Computing & AI",
+    "category": "ai_computing",
+    "type": "rss",
+    "url": "https://www.sciencedaily.com/rss/computers_math.xml",
+    "enabled": true
+  },
+  {
+    "name": "SpaceNews Commercial & Science",
+    "category": "space_astrophysics",
+    "type": "rss",
+    "url": "https://spacenews.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "NASA Breaking News",
+    "category": "space_astrophysics",
+    "type": "rss",
+    "url": "https://www.nasa.gov/news-release/feed/",
+    "enabled": true
+  },
+  {
+    "name": "European Space Agency (ESA)",
+    "category": "space_astrophysics",
+    "type": "rss",
+    "url": "https://www.esa.int/rssfeed/Our_Activities/Space_News",
+    "enabled": true
+  },
+  {
+    "name": "CERN Accelerating Science",
+    "category": "particle_physics",
+    "type": "rss",
+    "url": "https://home.cern/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "The Lancet Current",
+    "category": "medical_research",
+    "type": "rss",
+    "url": "https://www.thelancet.com/rssfeed/lancet_current.xml",
+    "enabled": true
+  },
+  {
+    "name": "Cell Press Current Biology",
+    "category": "biology_genomics",
+    "type": "rss",
+    "url": "https://www.cell.com/current-biology/rss",
+    "enabled": true
+  },
+  {
+    "name": "PNAS Physics & Chemistry",
+    "category": "multidisciplinary_science",
+    "type": "rss",
+    "url": "https://www.pnas.org/rss/subspecialty/Physics.xml",
+    "enabled": true
+  },
+  {
+    "name": "IEEE Spectrum Computing",
+    "category": "ai_computing",
+    "type": "rss",
+    "url": "https://spectrum.ieee.org/feeds/topic/computing.rss",
+    "enabled": true
+  },
+  {
+    "name": "DeepMind Research Blog",
+    "category": "ai_computing",
+    "type": "rss",
+    "url": "https://deepmind.google/blog/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "OpenAI News & Research",
+    "category": "ai_computing",
+    "type": "rss",
+    "url": "https://openai.com/news/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "BioRxiv Biological Preprints",
+    "category": "biology_genomics",
+    "type": "rss",
+    "url": "https://connect.biorxiv.org/biorxiv_xml.php?subject=all",
+    "enabled": true
+  },
+  {
+    "name": "ArXiv Computer Science & AI",
+    "category": "ai_computing",
+    "type": "rss",
+    "url": "https://rss.arxiv.org/rss/cs.AI",
+    "enabled": true
+  },
+  {
+    "name": "ArXiv Quantum Physics",
+    "category": "quantum_physics",
+    "type": "rss",
+    "url": "https://rss.arxiv.org/rss/quant-ph",
+    "enabled": true
+  },
+  {
+    "name": "Astronomy.com News",
+    "category": "space_astrophysics",
+    "type": "rss",
+    "url": "https://www.astronomy.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Chemistry World RSC",
+    "category": "chemistry_materials",
+    "type": "rss",
+    "url": "https://www.chemistryworld.com/rss/articles",
+    "enabled": true
+  },
+  {
+    "name": "BioWorld Biopharma & Therapeutics",
+    "category": "medical_research",
+    "type": "rss",
+    "url": "https://www.bioworld.com/rss/all",
+    "enabled": true
+  },
+  {
+    "name": "Medical Xpress Health News",
+    "category": "medical_research",
+    "type": "rss",
+    "url": "https://medicalxpress.com/rss-feed/",
+    "enabled": true
+  },
+  {
+    "name": "TechXplore Engineering Research",
+    "category": "applied_technology",
+    "type": "rss",
+    "url": "https://techxplore.com/rss-feed/",
+    "enabled": true
+  },
+  {
+    "name": "NIH Research Matters",
+    "category": "medical_research",
+    "type": "rss",
+    "url": "https://www.nih.gov/news-events/nih-research-matters/rss",
+    "enabled": true
+  },
+  {
+    "name": "Stanford University Science News",
+    "category": "academic_press",
+    "type": "rss",
+    "url": "https://news.stanford.edu/feed/",
+    "enabled": true
+  }
+]

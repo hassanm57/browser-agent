@@ -148,22 +148,29 @@ def initialize_database():
             raw_sources_json TEXT,
             keywords_json TEXT,
             log_output_text TEXT,
-            run_type TEXT DEFAULT 'incremental'
+            run_type TEXT DEFAULT 'incremental',
+            category_profile TEXT DEFAULT 'defence'
         )
     """)
 
-    # Migration check: Ensure the run_type column exists for existing databases
+    # Migration check: Ensure the run_type and category_profile columns exist for existing databases
     cursor.execute("PRAGMA table_info(pipeline_runs)")
     existing_pipeline_columns = cursor.fetchall()
     has_run_type_column = False
+    has_category_profile_column = False
     for single_column_record in existing_pipeline_columns:
         if single_column_record["name"] == "run_type":
             has_run_type_column = True
-            break
+        elif single_column_record["name"] == "category_profile":
+            has_category_profile_column = True
 
     # If this is an existing database created before run_type was introduced, add it now
     if not has_run_type_column:
         cursor.execute("ALTER TABLE pipeline_runs ADD COLUMN run_type TEXT DEFAULT 'incremental'")
+
+    # If this is an existing database created before category_profile was introduced, add it now
+    if not has_category_profile_column:
+        cursor.execute("ALTER TABLE pipeline_runs ADD COLUMN category_profile TEXT DEFAULT 'defence'")
 
     # Create the table for storing configurable user settings
     cursor.execute("""
@@ -194,7 +201,8 @@ def initialize_database():
         ("ask_for_login_enabled", os.getenv("ASK_FOR_LOGIN_ENABLED", "false")),
         ("use_proxy", os.getenv("USE_PROXY", "false")),
         ("proxy_server", os.getenv("PROXY_SERVER", "socks5://127.0.0.1:40000")),
-        ("proxy_bypass", os.getenv("PROXY_BYPASS", "localhost,127.0.0.1,10.*,192.168.*"))
+        ("proxy_bypass", os.getenv("PROXY_BYPASS", "localhost,127.0.0.1,10.*,192.168.*")),
+        ("active_category_profile", "defence")
     ]
 
     for setting_tuple in default_settings_list:
@@ -500,16 +508,16 @@ def update_setting_value(setting_key, setting_value):
     connection.commit()
     connection.close()
 
-def create_new_pipeline_run(country_name: str, run_type_name: str = "incremental") -> int:
-    # Inserts a new run row recording whether this is an incremental run or a fresh isolated run
+def create_new_pipeline_run(country_name: str, run_type_name: str = "incremental", category_profile_name: str = "defence") -> int:
+    # Inserts a new run row recording the country, run type, and category profile
     connection = get_database_connection()
     cursor = connection.cursor()
     current_time_iso = datetime.now().isoformat()
 
     cursor.execute("""
-        INSERT INTO pipeline_runs (country_name, started_at, status, run_type)
-        VALUES (?, ?, 'running', ?)
-    """, (country_name, current_time_iso, run_type_name))
+        INSERT INTO pipeline_runs (country_name, started_at, status, run_type, category_profile)
+        VALUES (?, ?, 'running', ?, ?)
+    """, (country_name, current_time_iso, run_type_name, category_profile_name))
 
     run_identifier = cursor.lastrowid
     connection.commit()
@@ -599,15 +607,25 @@ def complete_pipeline_run_with_data(run_identifier, raw_sources_string, keywords
     connection.commit()
     connection.close()
 
-def get_all_pipeline_runs():
-    # Returns all historical pipeline runs ordered newest to oldest including run type information
+def get_all_pipeline_runs(category_profile_name=None):
+    # Returns historical pipeline runs ordered newest to oldest, optionally filtered by category
     connection = get_database_connection()
     cursor = connection.cursor()
-    cursor.execute("""
-        SELECT id, country_name, started_at, finished_at, status, error_message, run_type
-        FROM pipeline_runs
-        ORDER BY id DESC
-    """)
+
+    if category_profile_name:
+        cursor.execute("""
+            SELECT id, country_name, started_at, finished_at, status, error_message, run_type, category_profile
+            FROM pipeline_runs
+            WHERE category_profile = ?
+            ORDER BY id DESC
+        """, (str(category_profile_name).strip().lower(),))
+    else:
+        cursor.execute("""
+            SELECT id, country_name, started_at, finished_at, status, error_message, run_type, category_profile
+            FROM pipeline_runs
+            ORDER BY id DESC
+        """)
+
     rows = cursor.fetchall()
     
     runs_list = []
@@ -616,6 +634,10 @@ def get_all_pipeline_runs():
         if "run_type" in row.keys() and row["run_type"]:
             run_type_value = row["run_type"]
 
+        category_profile_value = "defence"
+        if "category_profile" in row.keys() and row["category_profile"]:
+            category_profile_value = row["category_profile"]
+
         runs_list.append({
             "id": row["id"],
             "country_name": row["country_name"],
@@ -623,14 +645,15 @@ def get_all_pipeline_runs():
             "finished_at": row["finished_at"],
             "status": row["status"],
             "error_message": row["error_message"],
-            "run_type": run_type_value
+            "run_type": run_type_value,
+            "category_profile": category_profile_value
         })
         
     connection.close()
     return runs_list
 
 def get_pipeline_run_details(run_identifier):
-    # Retrieves full stored intelligence run details including run_type
+    # Retrieves full stored intelligence run details including run_type and category_profile
     connection = get_database_connection()
     cursor = connection.cursor()
     cursor.execute("SELECT * FROM pipeline_runs WHERE id = ?", (run_identifier,))
@@ -643,6 +666,10 @@ def get_pipeline_run_details(run_identifier):
     run_type_value = "incremental"
     if "run_type" in row.keys() and row["run_type"]:
         run_type_value = row["run_type"]
+
+    category_profile_value = "defence"
+    if "category_profile" in row.keys() and row["category_profile"]:
+        category_profile_value = row["category_profile"]
         
     return {
         "id": row["id"],
@@ -654,7 +681,8 @@ def get_pipeline_run_details(run_identifier):
         "raw_sources_json": row["raw_sources_json"],
         "keywords_json": row["keywords_json"],
         "log_output_text": row["log_output_text"],
-        "run_type": run_type_value
+        "run_type": run_type_value,
+        "category_profile": category_profile_value
     }
 
 def delete_pipeline_run_by_id(run_identifier):
@@ -1250,15 +1278,24 @@ def save_cached_synthesized_topic(cluster_fingerprint, label, category, boolean_
     connection.close()
 
 
-def get_latest_completed_run_topics():
-    # Retrieves the topic array from the most recent completed pipeline run
+def get_latest_completed_run_topics(category_profile_name=None):
+    # Retrieves the topic array from the most recent completed pipeline run, optionally filtered by category
     connection = get_database_connection()
     cursor = connection.cursor()
-    cursor.execute("""
-        SELECT keywords_json FROM pipeline_runs
-        WHERE status = 'completed' AND keywords_json IS NOT NULL
-        ORDER BY id DESC LIMIT 1
-    """)
+
+    if category_profile_name:
+        cursor.execute("""
+            SELECT keywords_json FROM pipeline_runs
+            WHERE status = 'completed' AND keywords_json IS NOT NULL AND category_profile = ?
+            ORDER BY id DESC LIMIT 1
+        """, (str(category_profile_name).strip().lower(),))
+    else:
+        cursor.execute("""
+            SELECT keywords_json FROM pipeline_runs
+            WHERE status = 'completed' AND keywords_json IS NOT NULL
+            ORDER BY id DESC LIMIT 1
+        """)
+
     row = cursor.fetchone()
     connection.close()
     if row is not None and row["keywords_json"]:

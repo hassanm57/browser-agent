@@ -362,12 +362,54 @@ Designed for headless production servers or automated environments where interac
       -d '{"target_url": "https://indianexpress.com"}'
     ```
 
+### 9. Category Profiles Management (Multi-Domain Intel)
+- **`GET /api/categories`**
+  - **Description**: Returns all registered intelligence category profiles (e.g., `defence`, `research`) with metadata, source counts, badge themes, and active profile flag:
+    ```bash
+    curl http://localhost:8083/api/categories
+    ```
+- **`GET /api/categories/active`**
+  - **Description**: Retrieves the currently active category profile:
+    ```bash
+    curl http://localhost:8083/api/categories/active
+    ```
+- **`POST /api/categories/active`**
+  - **Description**: Switches the active category profile system-wide for the dashboard, pipeline runs, and feeds:
+    ```bash
+    # Switch active category to Science & Research
+    curl -X POST http://localhost:8083/api/categories/active \
+      -H "Content-Type: application/json" \
+      -d '{"category_slug": "research"}'
+
+    # Switch back to Defence & Geopolitics
+    curl -X POST http://localhost:8083/api/categories/active \
+      -H "Content-Type: application/json" \
+      -d '{"category_slug": "defence"}'
+    ```
+- **`GET /api/sources?category={slug}`**
+  - **Description**: Retrieve source publications specifically configured for the requested category profile:
+    ```bash
+    # Get 32 top Science & Research sources
+    curl "http://localhost:8083/api/sources?category=research"
+
+    # Get 101 Defence & Geopolitics sources
+    curl "http://localhost:8083/api/sources?category=defence"
+    ```
+- **`POST /api/pipeline/start` (with category profile)**
+  - **Description**: Trigger a pipeline run targeting a specific category profile:
+    ```bash
+    curl -X POST http://localhost:8083/api/pipeline/start \
+      -H "Content-Type: application/json" \
+      -d '{"countries": ["Worldwide"], "category": "research"}'
+    ```
+
 ---
 
 ## 📑 Table of Contents
 
 - [Core API Endpoints](#-core-api-endpoints)
 - [Key Capabilities](#-key-capabilities)
+- [Category Profiles Architecture (Plug-and-Play Domains)](#-category-profiles-architecture-plug-and-play-domains)
 - [System Architecture](#-system-architecture)
 - [Repository Structure](#-repository-structure)
 - [Prerequisites](#-prerequisites)
@@ -408,6 +450,123 @@ Designed for headless production servers or automated environments where interac
 - **Global Command Palette (`⌘K`)**: Quick-jump search modal to navigate across any page with keyboard shortcuts.
 - **Sources Management**: Live toggle switches, delete actions, and auto-detecting URL submission (RSS vs. Web).
 - **Local Persistence**: Complete run history with status, country, timestamps, raw data payloads, and full execution transcripts.
+
+### 5. Multi-Domain Category Profiles (Plug-and-Play Architecture)
+- **One-Click Category Switcher**: Seamlessly toggle between completely different intelligence categories (e.g. Defence & Geopolitics vs. Science & Research) directly from the dashboard header above the Run buttons.
+- **Isolated Domain Configurations**: Each category maintains its own dedicated `sources.json` feed catalog, domain-tailored keyword rules, noise rejection filters, and specialized LLM prompt templates.
+- **Adaptive Scraping & Synthesis**: Automatically skips category-incompatible phases (such as general defense correspondent scraping for research) while preserving topic tweet extraction and tailored AI topic synthesis.
+- **Plug-and-Play Extensibility**: Add new categories (e.g., Sports, Finance, Crypto, Health) without touching core scraper or pipeline code—simply define a folder under `categories/` and register it in `registry.json`.
+
+---
+
+## 🗂️ Category Profiles Architecture (Plug-and-Play Domains)
+
+Trendline features a modular, domain-agnostic **Category Profiles Architecture**. Instead of hardcoding the pipeline to a single subject, intelligence categories are treated as plug-and-play profile packages containing their own sources, relevance rules, noise filters, and LLM prompt instructions.
+
+```text
+categories/
+├── registry.json                    # Master list of all registered category profiles & UI themes
+├── defence/                         # Defence & Geopolitics Profile
+│   ├── config.json                  # 296 keywords, 210 noise terms, trusted domains, LLM prompts
+│   └── sources.json                 # 101 defense news publications and RSS feeds
+└── research/                        # Science & Academic Research Profile
+    ├── config.json                  # Science keywords, academic noise terms, trusted journals, LLM prompts
+    └── sources.json                 # 32 top science, physics, space, and medicine publications
+```
+
+### 1. Built-in Category Profiles
+
+#### 🛡️ Defence & Geopolitics (`defence`) — Default
+- **Target Domain**: Military contracts, weapons procurement, geopolitical strategy, regional security, conflicts.
+- **Sources**: 101 curated international, regional, and national defense outlets (IDRW, Defense News, Breaking Defense, Janes, PIB Defence, MoD, Dawn, The Hindu, etc.).
+- **Execution Pipeline**:
+  - **Phase 1**: News headlines ingestion from 101 defense publications and Google News defense queries.
+  - **Phase 2**: Regional X explore and defense think-tank correspondent timeline scraping.
+  - **Phase 3**: Podium-style regional sorting (Pakistan Defense, India Defense, Global Military Intel) and military strategic AI synthesis.
+  - **Phase 4**: Chrome deep timeline mining for harvested trending topics.
+
+#### 🔬 Science & Research (`research`) — Brand New
+- **Target Domain**: Peer-reviewed discoveries, breakthroughs in quantum computing, space exploration, biomedical sciences, AI/ML, and physics.
+- **Sources**: 32 premier scientific institutions and academic journals:
+  - *Multidisciplinary & General Science*: Nature, Science Magazine, Phys.org, Quanta Magazine, MIT Technology Review, Scientific American, New Scientist, Ars Technica Science.
+  - *Physics, Space & Astronomy*: CERN, SpaceNews, NASA Breaking News, European Space Agency (ESA), Physics World.
+  - *Medicine, Biology & Health*: The Lancet, Cell Press, BioRxiv Preprint Server, Medical Xpress, NIH News Releases.
+  - *Computer Science & AI*: ArXiv Artificial Intelligence & Computer Science, IEEE Spectrum, ACM TechNews.
+  - *National Academies & Environmental*: PNAS (Proceedings of the National Academy of Sciences), ScienceDaily, Earth.com, EurekAlert!.
+- **Execution Pipeline**:
+  - **Phase 1**: Sub-second extraction across 32 science RSS feeds and specialized academic Google News queries.
+  - **Phase 2**: Irrelevant defense explore/correspondent scraping is automatically bypassed.
+  - **Phase 3**: Specialized **Research LLM Directives** prioritizing breakthrough discoveries, experimental methodology, institutional citations, and peer-reviewed journals over geopolitical commentary.
+  - **Phase 4**: Chrome timeline extraction on up to 10 synthesized research topics to capture live scientific discourse and academic debate on X.com.
+
+---
+
+### 2. User Interface Experience
+
+- **Category Switcher Pill Bar**: Located on the Dashboard directly above the "Run Pipeline" buttons. Click any category to switch active profiles instantly.
+- **Dynamic Theming & Branding**: The Dashboard banner header dynamically adapts its branding (`DEFENCE INTEL` with amber badges vs. `RESEARCH INTEL` with emerald green badges).
+- **Domain-Tailored Hot Topics**: Quick-reference topic chips automatically adjust to show domain-relevant subjects (e.g. *Quantum Computing, Room-Temp Superconductors, Fusion Energy, CRISPR Gene Editing, Generative AI* for Research).
+- **Sources Management Tabs**: In the Sources page, filter tabs let you review, toggle, and add feeds for Defence (101 sources) and Research (32 sources) independently.
+
+---
+
+### 3. How to Add a New Category (Plug & Play Guide)
+
+Adding an entirely new category (e.g., `sports`, `finance`, `crypto`) requires **zero changes to core pipeline logic**:
+
+1. **Create the Category Directory**:
+   ```bash
+   mkdir categories/sports
+   ```
+
+2. **Add `categories/sports/sources.json`**:
+   Populate it with RSS and web publication URLs:
+   ```json
+   [
+     {
+       "name": "ESPN Top News",
+       "url": "https://www.espn.com/espn/rss/news",
+       "type": "rss",
+       "country": "Worldwide",
+       "is_active": true
+     }
+   ]
+   ```
+
+3. **Add `categories/sports/config.json`**:
+   Define domain keywords, noise rejection rules, and LLM synthesis prompts:
+   ```json
+   {
+     "category_slug": "sports",
+     "category_name": "Sports & Athletics",
+     "category_description": "Global sports tournaments, athlete transfers, and match results.",
+     "keywords": ["football", "champions league", "cricket", "nba", "formula 1", "olympics"],
+     "noise_terms": ["cookie policy", "terms of service", "newsletter", "advertisement"],
+     "trusted_domains": ["espn.com", "bbc.com/sport", "skysports.com", "theathletic.com"],
+     "llm_system_prompt": "You are a professional Sports Intelligence Analyst...",
+     "llm_user_prompt_template": "Analyze the following sports headlines and extract key tournaments..."
+   }
+   ```
+
+4. **Register in `categories/registry.json`**:
+   Add an entry with its UI icon and theme styling:
+   ```json
+   {
+     "slug": "sports",
+     "name": "Sports & Athletics",
+     "description": "Global tournaments, matches, transfers, and athlete updates",
+     "icon": "Trophy",
+     "theme": {
+       "badge_color": "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
+       "accent_color": "yellow",
+       "brand_tag": "SPORTS INTEL"
+     },
+     "sources_file": "categories/sports/sources.json",
+     "config_file": "categories/sports/config.json"
+   }
+   ```
+
+The new category will immediately appear in the UI switcher, API endpoints, and pipeline runner!
 
 ---
 
@@ -490,6 +649,15 @@ browser-agent/
 │               ├── HistoryPage.tsx  # Historical SQLite runs with single-click inspection
 │               └── SettingsPage.tsx # Live settings form for LLM and Chrome parameters
 ├── countries.json                   # Supported countries with tier flags & trends24 slugs
+├── categories/                      # Modular category profiles (plug-and-play architecture)
+│   ├── registry.json                # Master category registry and UI theme styling
+│   ├── defence/                     # Defence & Geopolitics configuration and 101 sources
+│   │   ├── config.json              # Domain keywords, noise terms, and LLM synthesis prompts
+│   │   └── sources.json             # 101 defense RSS feeds and publications
+│   └── research/                    # Science & Research configuration and 32 sources
+│       ├── config.json              # Academic keywords, noise terms, and Research LLM prompts
+│       └── sources.json             # 32 peer-reviewed science & academic journals
+├── category_manager.py              # Procedural category profiles management helper
 ├── sources.json                     # Active intelligence news & RSS feed sources
 ├── raw_sources.json                 # Consolidated raw intelligence snapshot from latest run
 ├── keywords.json                    # Final synthesized keyword sets generated by LLM
@@ -842,10 +1010,13 @@ Trendline provides two native operating modes:
 | `GET` | `/api/keywords` | Synthesized intelligence keywords & boolean queries |
 | `GET` | `/api/keywords/csv` | Download keywords directly as standard CSV format |
 | `GET` | `/api/countries` | List of target countries and tier rankings |
-| `GET` | `/api/sources` | Configured intelligence news and RSS sources |
-| `POST` | `/api/sources` | Add a new news outlet or RSS feed |
-| `PUT` | `/api/sources/{index}` | Toggle or edit a source |
-| `DELETE` | `/api/sources/{index}` | Remove a source from `sources.json` |
+| `GET` | `/api/categories` | List all registered intelligence category profiles & source counts |
+| `GET` | `/api/categories/active` | Retrieve the currently active category profile metadata |
+| `POST` | `/api/categories/active` | Switch the active intelligence category profile system-wide |
+| `GET` | `/api/sources` | Configured intelligence news and RSS sources (supports `?category=slug`) |
+| `POST` | `/api/sources` | Add a new news outlet or RSS feed to category (supports `?category=slug`) |
+| `PUT` | `/api/sources/{index}` | Toggle or edit a source (supports `?category=slug`) |
+| `DELETE` | `/api/sources/{index}` | Remove a source from category (supports `?category=slug`) |
 | `GET` | `/api/runs` | Retrieve historical pipeline runs from SQLite (optional filter: `?run_type=fresh`) |
 | `GET` | `/api/runs/fresh` | Retrieve only fresh standalone pipeline runs |
 | `GET` | `/api/runs/incremental` | Retrieve only incremental pipeline runs |

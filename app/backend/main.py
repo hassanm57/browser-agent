@@ -231,6 +231,56 @@ def set_current_active_category(category_data: CategorySelectModel):
         "active_category": active_slug
     }
 
+@app.get("/api/categories/{category_slug}")
+def get_specific_category_profile(category_slug: str):
+    # Returns metadata, active status, source stats, and configuration for a specific category
+    if category_manager is None:
+        raise HTTPException(status_code=500, detail="Category manager unavailable")
+
+    clean_slug = str(category_slug).strip().lower()
+    available_categories = category_manager.get_available_categories_list()
+    target_category_metadata = None
+    for single_cat in available_categories:
+        if single_cat.get("slug") == clean_slug:
+            target_category_metadata = single_cat
+            break
+
+    if target_category_metadata is None:
+        raise HTTPException(status_code=404, detail=f"Category profile '{clean_slug}' not found")
+
+    active_slug = category_manager.get_active_category_slug()
+    category_config = category_manager.load_category_configuration(clean_slug)
+    category_sources = category_manager.load_category_sources(clean_slug)
+
+    enabled_sources_count = 0
+    for single_source in category_sources:
+        if single_source.get("enabled", True):
+            enabled_sources_count = enabled_sources_count + 1
+
+    all_runs = get_all_pipeline_runs(category_profile_name=clean_slug)
+
+    return {
+        "slug": clean_slug,
+        "name": target_category_metadata.get("name", clean_slug.capitalize()),
+        "description": target_category_metadata.get("description", ""),
+        "icon": target_category_metadata.get("icon", "Folder"),
+        "ui_theme": target_category_metadata.get("ui_theme", {}),
+        "is_default": target_category_metadata.get("is_default", False),
+        "is_active": (clean_slug == active_slug),
+        "total_sources": len(category_sources),
+        "enabled_sources": enabled_sources_count,
+        "total_runs": len(all_runs),
+        "config": category_config
+    }
+
+@app.get("/api/categories/{category_slug}/sources")
+def get_specific_category_sources(category_slug: str):
+    # Direct endpoint to retrieve sources list for a specific category profile
+    if category_manager is None:
+        raise HTTPException(status_code=500, detail="Category manager unavailable")
+    clean_slug = str(category_slug).strip().lower()
+    return category_manager.load_category_sources(clean_slug)
+
 # ----------------- SOURCES API -----------------
 
 @app.get("/api/sources")

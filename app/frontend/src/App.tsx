@@ -69,6 +69,7 @@ export default function App() {
   const [isLogPanelOpen, setIsLogPanelOpen] = useState(false);
   const [availableCategories, setAvailableCategories] = useState<CategoryProfileItem[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>("defence");
+  const activeCategoryRef = useRef<string>("defence");
 
   // User Authentication State
   const [isAuthenticatedUser, setIsAuthenticatedUser] = useState<boolean>(false);
@@ -294,7 +295,10 @@ export default function App() {
                 setPipelineProgressPercentage(100);
                 setActivePipelineCountry(null);
                 setCurrentPipelinePhase("done");
-                fetchLatestData();
+                const currentCategorySlug = activeCategoryRef.current;
+                fetchLatestData(currentCategorySlug);
+                fetchRuns(currentCategorySlug);
+                fetchSources(currentCategorySlug);
               } else if (data.status === "cancelled" || data.status === "error") {
                 setActivePipelineCountry(null);
               }
@@ -372,7 +376,12 @@ export default function App() {
         if (data && data.categories) {
           setAvailableCategories(data.categories);
           if (data.active_category) {
-            setActiveCategory(data.active_category);
+            const serverCategorySlug = data.active_category;
+            setActiveCategory(serverCategorySlug);
+            activeCategoryRef.current = serverCategorySlug;
+            fetchSources(serverCategorySlug);
+            fetchRuns(serverCategorySlug);
+            fetchLatestData(serverCategorySlug);
           }
         }
       })
@@ -382,7 +391,7 @@ export default function App() {
   }
 
   function fetchSources(targetCategory?: string) {
-    const catParam = targetCategory !== undefined ? targetCategory : activeCategory;
+    const catParam = targetCategory !== undefined ? targetCategory : activeCategoryRef.current;
     const requestUrl = catParam ? BACKEND_API_BASE_URL + "/api/sources?category=" + catParam : BACKEND_API_BASE_URL + "/api/sources";
     fetch(requestUrl)
       .then(function (res) {
@@ -412,7 +421,7 @@ export default function App() {
   }
 
   function fetchRuns(targetCategory?: string) {
-    const catParam = targetCategory !== undefined ? targetCategory : activeCategory;
+    const catParam = targetCategory !== undefined ? targetCategory : activeCategoryRef.current;
     const requestUrl = catParam ? BACKEND_API_BASE_URL + "/api/runs?category=" + catParam : BACKEND_API_BASE_URL + "/api/runs";
     fetch(requestUrl)
       .then(function (res) {
@@ -427,17 +436,25 @@ export default function App() {
   }
 
   function fetchLatestData(targetCategory?: string) {
-    const catParam = targetCategory !== undefined ? targetCategory : activeCategory;
+    const catParam = targetCategory !== undefined ? targetCategory : activeCategoryRef.current;
     const requestUrl = catParam ? BACKEND_API_BASE_URL + "/api/runs/latest?category=" + catParam : BACKEND_API_BASE_URL + "/api/runs/latest";
     fetch(requestUrl)
       .then(function (res) {
         return res.json();
       })
       .then(function (result) {
-        if (result) {
-          setActiveRunId(result.run_id || null);
+        if (result && result.run_id) {
+          setActiveRunId(result.run_id);
           setRawSourcesData(result.raw_sources || null);
           setKeywordsData(result.keywords || null);
+        } else if (result && (result.raw_sources || result.keywords)) {
+          setActiveRunId(null);
+          setRawSourcesData(result.raw_sources || null);
+          setKeywordsData(result.keywords || null);
+        } else {
+          setActiveRunId(null);
+          setRawSourcesData(null);
+          setKeywordsData(null);
         }
       })
       .catch(function (err) {
@@ -447,6 +464,13 @@ export default function App() {
 
   function handleSelectCategory(newCategorySlug: string) {
     setActiveCategory(newCategorySlug);
+    activeCategoryRef.current = newCategorySlug;
+    // Immediately clear previous run data and runs list to reset UI cleanly
+    setActiveRunId(null);
+    setRawSourcesData(null);
+    setKeywordsData(null);
+    setRecentRunsList([]);
+
     fetch(BACKEND_API_BASE_URL + "/api/categories/active", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -585,6 +609,11 @@ export default function App() {
       setCurrentPipelineStepMessage("Initializing incremental intelligence pipeline run...");
       setIsLogPanelOpen(true); // Open live log drawer so user sees everything transparently
 
+      // Immediately reset dashboard metrics and previous run data to clean 0 state
+      setActiveRunId(null);
+      setRawSourcesData(null);
+      setKeywordsData(null);
+
       const targetCountriesList = selectedCountries.length > 0 ? selectedCountries : ["Worldwide"];
 
       websocketRef.current.send(
@@ -608,6 +637,11 @@ export default function App() {
       setActivePipelineCountry(null);
       setCurrentPipelineStepMessage("Initializing NEW standalone pipeline run (preserving previous runs)...");
       setIsLogPanelOpen(true); // Open live log drawer so user sees everything transparently
+
+      // Immediately reset dashboard metrics and previous run data to clean 0 state
+      setActiveRunId(null);
+      setRawSourcesData(null);
+      setKeywordsData(null);
 
       const targetCountriesList = selectedCountries.length > 0 ? selectedCountries : ["Worldwide"];
 
@@ -1233,7 +1267,7 @@ export default function App() {
           )}
 
           {currentActiveTab === "clusters" && (
-            <ClustersPage backendApiBaseUrl={BACKEND_API_BASE_URL} />
+            <ClustersPage backendApiBaseUrl={BACKEND_API_BASE_URL} activeCategory={activeCategory} />
           )}
 
           {currentActiveTab === "tweets" && (

@@ -21,6 +21,7 @@ import type {
 
 interface ClustersPageProps {
   backendApiBaseUrl: string;
+  activeCategory?: string;
 }
 
 export function ClustersPage(props: ClustersPageProps) {
@@ -60,7 +61,8 @@ export function ClustersPage(props: ClustersPageProps) {
     setIsLoadingData(true);
     setLoadingErrorMessage(null);
 
-    const apiUrl = props.backendApiBaseUrl + "/api/clusters/visualization";
+    const categoryParameter = props.activeCategory || "defence";
+    const apiUrl = props.backendApiBaseUrl + "/api/clusters/visualization?category=" + encodeURIComponent(categoryParameter);
     fetch(apiUrl)
       .then(function (response) {
         if (!response.ok) {
@@ -79,10 +81,10 @@ export function ClustersPage(props: ClustersPageProps) {
       });
   }
 
-  // Load data on initial mount
+  // Load data on initial mount and when active category changes
   useEffect(function () {
     fetchClustersVisualizationData();
-  }, [props.backendApiBaseUrl]);
+  }, [props.backendApiBaseUrl, props.activeCategory]);
 
   // Handle zooming via mouse scroll wheel
   function handleCanvasWheelZoom(wheelEvent: React.WheelEvent<HTMLDivElement>) {

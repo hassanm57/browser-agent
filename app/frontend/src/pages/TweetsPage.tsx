@@ -13,14 +13,15 @@ export function TweetsPage(props: TweetsPageProps) {
   if (
     !props.rawSourcesData ||
     !props.rawSourcesData.x_native_explore ||
-    !props.rawSourcesData.x_native_explore.sample_tweets_by_trend
+    !props.rawSourcesData.x_native_explore.sample_tweets_by_trend ||
+    Object.keys(props.rawSourcesData.x_native_explore.sample_tweets_by_trend).length === 0
   ) {
     return (
       <div className="p-12 text-center text-muted-foreground space-y-3">
         <MessageSquare className="w-8 h-8 text-muted-foreground/60 mx-auto" />
         <h3 className="text-sm font-semibold text-foreground">No Mined Tweets Available</h3>
         <p className="text-xs text-muted-foreground max-w-md mx-auto">
-          Execute the intelligence pipeline to run browser-use deep timeline scrolling and mine real tweets.
+          Execute the intelligence pipeline to scoop top tweets from X.com for trending topics.
         </p>
       </div>
     );

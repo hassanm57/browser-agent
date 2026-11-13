@@ -991,7 +991,7 @@ async def run_single_country_pipeline(
 
                 # Ensure mutual source exclusivity and update current URLs
                 trends.correlate_topics_with_sources(synthesized_topics_list, headline_sources_metadata_map, curated_x_sources_tweets)
-                resorted_topics = trends.sort_topics_by_editorial_importance(synthesized_topics_list)
+                resorted_topics = trends.sort_topics_by_editorial_importance(synthesized_topics_list, category_slug=active_category_slug)
                 synthesized_topics_list = resorted_topics
 
             # CACHING BRANCH 2: Incremental synthesis for newly arrived headlines
@@ -1044,7 +1044,7 @@ async def run_single_country_pipeline(
 
                 # Attach sources mutually exclusively
                 trends.correlate_topics_with_sources(merged_topics_list, headline_sources_metadata_map, curated_x_sources_tweets)
-                resorted_topics = trends.sort_topics_by_editorial_importance(merged_topics_list)
+                resorted_topics = trends.sort_topics_by_editorial_importance(merged_topics_list, category_slug=active_category_slug)
                 synthesized_topics_list = resorted_topics
 
             # CACHING BRANCH 3: Cold start (Run 1, or after database was cleared)
@@ -1068,7 +1068,7 @@ async def run_single_country_pipeline(
                 )
                 await log_and_record("SUCCESS", f"LLM synthesis generated {len(synthesized_topics_list)} hot trending story rows with context-rich keywords and Boolean queries.")
                 trends.correlate_topics_with_sources(synthesized_topics_list, headline_sources_metadata_map, curated_x_sources_tweets)
-                resorted_topics = trends.sort_topics_by_editorial_importance(synthesized_topics_list)
+                resorted_topics = trends.sort_topics_by_editorial_importance(synthesized_topics_list, category_slug=active_category_slug)
                 synthesized_topics_list = resorted_topics
 
             # Strictly ensure Geo TV Front Page news is at Topic Number 2 for defence category
@@ -1081,26 +1081,56 @@ async def run_single_country_pipeline(
         except Exception as llm_error:
             await log_and_record("ERROR", f"LLM topic synthesis failed: {str(llm_error)}")
 
-        # PHASE 4: Mine Boolean queries on X.com (Top category)
+        # PHASE 4: Mine topics on X.com
         if active_category_slug == "defence":
             raw_mine_count = int(settings_dictionary.get("number_of_trends_to_mine", "6"))
             trends_to_mine_count = max(5, min(raw_mine_count, 8))
+            tweets_per_topic_target = max_tweets_target
+            scroll_rounds_target = max_scroll_rounds
         else:
-            # For Research and other non-defence categories, mine up to 10 top topic queries
+            # For Research and other non-defence categories: search the 10 hottest scraped topics, scoop 5-6 top tweets each
             trends_to_mine_count = min(len(synthesized_topics_list), 10)
+            tweets_per_topic_target = 6  # 5-6 top tweets as explicitly requested
+            scroll_rounds_target = 3     # Fast scoop without unnecessary deep scrolling
 
-        queries_to_mine_list: List[str] = []
+        queries_to_mine_list: List[Dict[str, str]] = []
         for topic_item in synthesized_topics_list:
-            topic_query = topic_item.get("boolean_query", "").strip()
-            if len(topic_query) == 0:
-                topic_query = topic_item.get("label", "").strip()
-            if len(topic_query) > 0 and topic_query not in queries_to_mine_list:
-                queries_to_mine_list.append(topic_query)
+            raw_label = topic_item.get("label", "").strip()
+            raw_query = topic_item.get("boolean_query", "").strip()
+
+            # Clean search query for X.com
+            search_query_text = raw_query
+            if len(search_query_text) == 0:
+                search_query_text = raw_label
+
+            # If the boolean query is excessively long or complex, take key phrases to ensure X search yields results
+            if len(search_query_text) > 80 or " AND " in search_query_text or " OR " in search_query_text:
+                terms_list = topic_item.get("terms", [])
+                if len(terms_list) >= 2:
+                    search_query_text = " ".join(terms_list[:3])
+                else:
+                    search_query_text = raw_label[:70]
+
+            already_queued = False
+            for existing_entry in queries_to_mine_list:
+                if existing_entry["query"] == search_query_text or existing_entry["label"] == raw_label:
+                    already_queued = True
+                    break
+
+            if not already_queued and len(search_query_text) > 0:
+                queries_to_mine_list.append({
+                    "query": search_query_text,
+                    "label": raw_label
+                })
                 if len(queries_to_mine_list) >= trends_to_mine_count:
                     break
 
-        await log_and_record("STEP", f"[4/4] Mining {len(queries_to_mine_list)} news-derived Boolean queries on X.com (Top category)...")
-        await progress_callback_function("x_mining", 4, 5, f"Mining live tweets for Boolean queries for {target_country_name}...", target_country_name)
+        # Populate observed trends for non-defence categories so UI trends count reflects the active research topics
+        if active_category_slug != "defence":
+            x_native_intel_dictionary["trends_observed"] = [q_item["label"] for q_item in queries_to_mine_list]
+
+        await log_and_record("STEP", f"[4/4] Mining {len(queries_to_mine_list)} topics on X.com (Scooping top {tweets_per_topic_target} tweets each)...")
+        await progress_callback_function("x_mining", 4, 5, f"Mining live tweets on X.com for {target_country_name}...", target_country_name)
 
         if len(queries_to_mine_list) > 0:
             if browser_instance is None:
@@ -1120,18 +1150,20 @@ async def run_single_country_pipeline(
                     if cancellation_event.is_set():
                         break
 
-                    current_mining_query = queries_to_mine_list[query_index]
+                    mining_item = queries_to_mine_list[query_index]
+                    current_mining_query = mining_item["query"]
+                    current_topic_label = mining_item["label"]
                     encoded_query = urllib.parse.quote(current_mining_query)
                     search_url = f"https://x.com/search?q={encoded_query}"
 
-                    await log_and_record("BROWSER", f"[Query {query_index + 1}/{len(queries_to_mine_list)}] Mining Top tweets for: {current_mining_query}")
+                    await log_and_record("BROWSER", f"[Topic {query_index + 1}/{len(queries_to_mine_list)}] Scooping top tweets for: {current_topic_label[:60]} (Search: {current_mining_query})")
                     try:
                         await browser_instance.navigate_to(search_url)
                         active_page = await browser_instance.get_current_page()
-                        await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=6000)
+                        await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=5000)
 
                         collected_tweets_for_query: List[str] = []
-                        for scroll_round in range(max_scroll_rounds):
+                        for scroll_round in range(scroll_rounds_target):
                             if cancellation_event.is_set():
                                 break
 
@@ -1140,7 +1172,7 @@ async def run_single_country_pipeline(
                                 if tweet_text not in collected_tweets_for_query:
                                     collected_tweets_for_query.append(tweet_text)
 
-                            if len(collected_tweets_for_query) >= max_tweets_target:
+                            if len(collected_tweets_for_query) >= tweets_per_topic_target:
                                 break
 
                             try:
@@ -1156,7 +1188,7 @@ async def run_single_country_pipeline(
                                 latest_search_url = f"{search_url}&f=live"
                                 await browser_instance.navigate_to(latest_search_url)
                                 active_page = await browser_instance.get_current_page()
-                                await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=5000)
+                                await trends.wait_for_tweet_elements_reactively(active_page, timeout_milliseconds=4000)
 
                                 latest_tweets = await extract_tweets_from_browser_dom_fallback(active_page, max_days_window=10)
                                 for tweet_text in latest_tweets:
@@ -1165,19 +1197,31 @@ async def run_single_country_pipeline(
                             except Exception:
                                 pass
 
-                        await log_and_record("SUCCESS", f"Captured {len(collected_tweets_for_query)} fresh tweets for query: {current_mining_query}")
-                        x_native_intel_dictionary["sample_tweets_by_trend"][current_mining_query] = collected_tweets_for_query[:25]
+                        captured_tweets_slice = collected_tweets_for_query[:tweets_per_topic_target]
+                        await log_and_record("SUCCESS", f"Captured {len(captured_tweets_slice)} tweets for topic: {current_topic_label[:50]}")
+                        x_native_intel_dictionary["sample_tweets_by_trend"][current_topic_label] = captured_tweets_slice
+                        if current_mining_query != current_topic_label:
+                            x_native_intel_dictionary["sample_tweets_by_trend"][current_mining_query] = captured_tweets_slice
                     except Exception as query_scrape_error:
-                        await log_and_record("WARN", f"Notice: Error mining query '{current_mining_query}': {str(query_scrape_error)}")
+                        await log_and_record("WARN", f"Notice: Error mining topic '{current_topic_label[:40]}': {str(query_scrape_error)}")
 
         # Attach mined tweets and relevant correspondent tweets to matching synthesized topics
         sample_tweets_map = x_native_intel_dictionary.get("sample_tweets_by_trend", {})
         for topic_item in synthesized_topics_list:
             b_query = topic_item.get("boolean_query", "")
-            topic_label_lower = topic_item.get("label", "").lower()
+            topic_label = topic_item.get("label", "")
+            topic_label_lower = topic_label.lower()
             topic_terms = [t.lower() for t in topic_item.get("terms", [])]
 
             matched_topic_tweets = []
+            if topic_label in sample_tweets_map:
+                for tw in sample_tweets_map[topic_label]:
+                    if tw not in matched_topic_tweets:
+                        matched_topic_tweets.append(tw)
+            if b_query in sample_tweets_map:
+                for tw in sample_tweets_map[b_query]:
+                    if tw not in matched_topic_tweets:
+                        matched_topic_tweets.append(tw)
             if b_query in sample_tweets_map:
                 for tw in sample_tweets_map[b_query]:
                     if tw not in matched_topic_tweets:

@@ -224,8 +224,16 @@ export function DashboardPage(props: DashboardPageProps) {
       props.rawSourcesData.x_native_explore.trends_observed.length > 0
     ) {
       totalTrendsCount = props.rawSourcesData.x_native_explore.trends_observed.length;
+    } else if (
+      props.rawSourcesData.x_native_explore &&
+      props.rawSourcesData.x_native_explore.sample_tweets_by_trend &&
+      Object.keys(props.rawSourcesData.x_native_explore.sample_tweets_by_trend).length > 0
+    ) {
+      totalTrendsCount = Object.keys(props.rawSourcesData.x_native_explore.sample_tweets_by_trend).length;
     } else if (props.rawSourcesData.x_trends24_topics && props.rawSourcesData.x_trends24_topics.length > 0) {
       totalTrendsCount = props.rawSourcesData.x_trends24_topics.length;
+    } else if (props.keywordsData && props.keywordsData.topics) {
+      totalTrendsCount = props.keywordsData.topics.length;
     }
   }
 
@@ -1097,7 +1105,11 @@ export function DashboardPage(props: DashboardPageProps) {
           <div className="p-12 text-center text-xs text-muted-foreground bg-muted/30 rounded-2xl space-y-2 border border-border/50">
             <Newspaper className="w-8 h-8 text-muted-foreground/60 mx-auto" />
             <p className="text-foreground font-semibold">No Hot Topics Available Yet</p>
-            <p className="text-muted-foreground">Run the pipeline to ingest headlines from Defense News, The News International, and global wire feeds.</p>
+            <p className="text-muted-foreground">
+              {isResearchCategory
+                ? "Run the pipeline to ingest breakthrough science discoveries and peer-reviewed research publications."
+                : "Run the pipeline to ingest headlines from Defense News, The News International, and global wire feeds."}
+            </p>
           </div>
         )}
       </div>
@@ -1166,7 +1178,7 @@ export function DashboardPage(props: DashboardPageProps) {
             </div>
             <div className="text-left">
               <p className="text-xs font-semibold text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-300 transition-colors">News Headlines</p>
-              <p className="text-[10px] text-muted-foreground">All 17 authoritative media feeds</p>
+              <p className="text-[10px] text-muted-foreground">{props.activeSourcesCount > 0 ? "All " + props.activeSourcesCount + " active media feeds" : "Authoritative media feeds"}</p>
             </div>
           </div>
           <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-blue-500 group-hover:translate-x-1 transition-all" />

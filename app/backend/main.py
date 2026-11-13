@@ -792,6 +792,7 @@ def get_latest_pipeline_results(category: Optional[str] = Query(default=None)):
             # Parse raw_sources and keywords if they are strings
             raw_sources = None
             keywords = None
+            run_cat = run_record.get("category_profile") or category or "defence"
             if run_record["raw_sources_json"]:
                 try:
                     raw_sources = json.loads(run_record["raw_sources_json"])
@@ -801,7 +802,7 @@ def get_latest_pipeline_results(category: Optional[str] = Query(default=None)):
                 try:
                     keywords = json.loads(run_record["keywords_json"])
                     if keywords and keywords.get("topics"):
-                        keywords["topics"] = trends.sort_topics_by_editorial_importance(keywords["topics"])
+                        keywords["topics"] = trends.sort_topics_by_editorial_importance(keywords["topics"], category_slug=run_cat)
                         keywords["total_topics"] = len(keywords["topics"])
                 except Exception:
                     pass
@@ -815,25 +816,25 @@ def get_latest_pipeline_results(category: Optional[str] = Query(default=None)):
                 "keywords": keywords
             }
             
-    # Fallback: If no DB runs yet, read directly from raw_sources.json and keywords.json on disk
+    # Fallback: If no DB runs yet, ONLY read from disk files if category is None or defence
     raw_sources_disk = None
     keywords_disk = None
-    if os.path.exists(RAW_SOURCES_FILE_PATH):
-        try:
-            with open(RAW_SOURCES_FILE_PATH, "r", encoding="utf-8") as file_pointer:
-                raw_sources_disk = json.load(file_pointer)
-        except Exception:
-            pass
-    if os.path.exists(KEYWORDS_FILE_PATH):
-        try:
-            with open(KEYWORDS_FILE_PATH, "r", encoding="utf-8") as file_pointer:
-                keywords_disk = json.load(file_pointer)
-                if keywords_disk and keywords_disk.get("topics"):
-                    keywords_disk["topics"] = trends.sort_topics_by_editorial_importance(keywords_disk["topics"])
-                    keywords_disk["total_topics"] = len(keywords_disk["topics"])
-        except Exception:
-            pass
-            
+    if category is None or category == "defence":
+        if os.path.exists(RAW_SOURCES_FILE_PATH):
+            try:
+                with open(RAW_SOURCES_FILE_PATH, "r", encoding="utf-8") as file_pointer:
+                    raw_sources_disk = json.load(file_pointer)
+            except Exception:
+                pass
+        if os.path.exists(KEYWORDS_FILE_PATH):
+            try:
+                with open(KEYWORDS_FILE_PATH, "r", encoding="utf-8") as file_pointer:
+                    keywords_disk = json.load(file_pointer)
+                    if keywords_disk and keywords_disk.get("topics"):
+                        keywords_disk["topics"] = trends.sort_topics_by_editorial_importance(keywords_disk["topics"], category_slug="defence")
+                        keywords_disk["total_topics"] = len(keywords_disk["topics"])
+            except Exception:
+                pass
             
     return {
         "run_id": None,
@@ -850,14 +851,14 @@ cached_clusters_visualization_result = {}
 cached_clusters_visualization_key = None
 
 @app.get("/api/clusters/visualization")
-def get_clusters_visualization_data(run_id: Optional[int] = None):
+def get_clusters_visualization_data(run_id: Optional[int] = None, category: Optional[str] = Query(default=None)):
     # This endpoint returns 2D projected cluster and article data for graph visualization
     global cached_clusters_visualization_result
     global cached_clusters_visualization_key
 
     # Check if a specific run was requested
     target_raw_sources_dictionary = None
-    cache_lookup_key = f"run_{run_id}" if run_id is not None else "latest"
+    cache_lookup_key = f"run_{run_id}" if run_id is not None else f"latest_{category or 'default'}"
 
     if run_id is not None:
         run_record = get_pipeline_run_details(run_id)
@@ -867,8 +868,8 @@ def get_clusters_visualization_data(run_id: Optional[int] = None):
             except Exception:
                 target_raw_sources_dictionary = None
     else:
-        # Check SQLite latest run first
-        all_runs = get_all_pipeline_runs()
+        # Check SQLite latest run filtered by category
+        all_runs = get_all_pipeline_runs(category_profile_name=category)
         if len(all_runs) > 0:
             latest_run_id = all_runs[0]["id"]
             run_record = get_pipeline_run_details(latest_run_id)
@@ -879,8 +880,8 @@ def get_clusters_visualization_data(run_id: Optional[int] = None):
                 except Exception:
                     target_raw_sources_dictionary = None
 
-    # Check file modification time if reading from disk
-    if target_raw_sources_dictionary is None and os.path.exists(RAW_SOURCES_FILE_PATH):
+    # Check file modification time if reading from disk (defence only)
+    if target_raw_sources_dictionary is None and (category is None or category == "defence") and os.path.exists(RAW_SOURCES_FILE_PATH):
         file_mtime = os.path.getmtime(RAW_SOURCES_FILE_PATH)
         cache_lookup_key = f"file_{file_mtime}"
 
@@ -916,7 +917,8 @@ def get_single_run_details(run_identifier: int):
         try:
             keywords = json.loads(record["keywords_json"])
             if keywords and keywords.get("topics"):
-                keywords["topics"] = trends.sort_topics_by_editorial_importance(keywords["topics"])
+                run_cat = record.get("category_profile") or "defence"
+                keywords["topics"] = trends.sort_topics_by_editorial_importance(keywords["topics"], category_slug=run_cat)
                 keywords["total_topics"] = len(keywords["topics"])
         except Exception:
             pass
@@ -1940,7 +1942,8 @@ def load_latest_keywords_dictionary(specific_run_identifier: Optional[int] = Non
             try:
                 parsed_keywords = json.loads(run_record["keywords_json"])
                 if parsed_keywords and parsed_keywords.get("topics"):
-                    parsed_keywords["topics"] = trends.sort_topics_by_editorial_importance(parsed_keywords["topics"])
+                    run_cat = run_record.get("category_profile") or "defence"
+                    parsed_keywords["topics"] = trends.sort_topics_by_editorial_importance(parsed_keywords["topics"], category_slug=run_cat)
                     parsed_keywords["total_topics"] = len(parsed_keywords["topics"])
                 return (specific_run_identifier, parsed_keywords)
             except Exception:
@@ -1954,19 +1957,20 @@ def load_latest_keywords_dictionary(specific_run_identifier: Optional[int] = Non
             try:
                 parsed_keywords = json.loads(run_record["keywords_json"])
                 if parsed_keywords and parsed_keywords.get("topics"):
-                    parsed_keywords["topics"] = trends.sort_topics_by_editorial_importance(parsed_keywords["topics"])
+                    run_cat = run_record.get("category_profile") or "defence"
+                    parsed_keywords["topics"] = trends.sort_topics_by_editorial_importance(parsed_keywords["topics"], category_slug=run_cat)
                     parsed_keywords["total_topics"] = len(parsed_keywords["topics"])
                     return (run_summary["id"], parsed_keywords)
             except Exception:
                 pass
 
-    # Fallback to keywords.json file on disk
+    # Fallback to keywords.json file on disk (defence)
     if os.path.exists(KEYWORDS_FILE_PATH):
         try:
             with open(KEYWORDS_FILE_PATH, "r", encoding="utf-8") as file_pointer:
                 file_keywords_data = json.load(file_pointer)
                 if file_keywords_data and file_keywords_data.get("topics"):
-                    file_keywords_data["topics"] = trends.sort_topics_by_editorial_importance(file_keywords_data["topics"])
+                    file_keywords_data["topics"] = trends.sort_topics_by_editorial_importance(file_keywords_data["topics"], category_slug="defence")
                     file_keywords_data["total_topics"] = len(file_keywords_data["topics"])
                     latest_run_id = all_runs_list[0]["id"] if len(all_runs_list) > 0 else None
                     return (latest_run_id, file_keywords_data)

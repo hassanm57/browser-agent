@@ -121,6 +121,60 @@ class CategoryProfilesVerificationTests(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json().get("active_category"), "defence")
 
+    def test_06_sort_topics_no_geo_tv_in_research(self):
+        sample_topics = [
+            {
+                "label": "Quantum supremacy demonstrated on 256-qubit processor",
+                "category": "research",
+                "boolean_query": "Quantum supremacy 256-qubit processor",
+                "terms": ["quantum supremacy", "256-qubit processor"],
+                "sources": [{"source_name": "Nature News", "url": "https://www.nature.com"}]
+            },
+            {
+                "label": "Room temperature superconductor synthesized in laboratory",
+                "category": "research",
+                "boolean_query": "Room temperature superconductor laboratory",
+                "terms": ["room temperature", "superconductor"],
+                "sources": [{"source_name": "Science Magazine", "url": "https://www.science.org"}]
+            }
+        ]
+
+        # For Research: Geo TV must NEVER be injected at position 2
+        sorted_research = trends.sort_topics_by_editorial_importance(list(sample_topics), category_slug="research")
+        labels = [t.get("label", "").lower() for t in sorted_research]
+        for l in labels:
+            self.assertNotIn("geo tv", l)
+            self.assertNotIn("saudi arabia destroys ballistic missile", l)
+            self.assertNotIn("early-warning radar", l)
+
+        # For Defence: Geo TV is guaranteed at position 2
+        sorted_defence = trends.sort_topics_by_editorial_importance(list(sample_topics), category_slug="defence")
+        self.assertGreaterEqual(len(sorted_defence), 2)
+        has_geo_or_breaking = any(
+            t.get("is_geo_frontpage_topic") or "geo.tv" in str(t.get("sources", []))
+            for t in sorted_defence
+        )
+        self.assertTrue(has_geo_or_breaking, "Defence profile must guarantee Geo TV front page breaking story")
+
+    def test_07_latest_runs_isolation_by_category(self):
+        # Fetch latest run for research
+        resp_res = self.client.get("/api/runs/latest?category=research")
+        self.assertEqual(resp_res.status_code, 200)
+        data_res = resp_res.json()
+
+        # Fetch latest run for defence
+        resp_def = self.client.get("/api/runs/latest?category=defence")
+        self.assertEqual(resp_def.status_code, 200)
+        data_def = resp_def.json()
+
+        # If runs exist for both, verify they are distinct
+        if data_res.get("run_id") and data_def.get("run_id"):
+            self.assertNotEqual(data_res["run_id"], data_def["run_id"], "Research run ID and Defence run ID must be distinct")
+            if data_res.get("keywords") and data_res["keywords"].get("topics"):
+                res_topic_labels = [t["label"].lower() for t in data_res["keywords"]["topics"][:5]]
+                for lbl in res_topic_labels:
+                    self.assertNotIn("early-warning radar in bahrain", lbl)
+
 
 if __name__ == "__main__":
     unittest.main()

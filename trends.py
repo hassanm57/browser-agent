@@ -11355,7 +11355,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
     # Re-order topics by editorial importance: major international news from Geo TV,
     # Express Tribune, Dawn News, and BBC appear at the top, followed by regional
     # defence news (Livefist, Indian Defence News, IDRW, etc.), and finally think-tank analyses.
-    sorted_topics_list = sort_topics_by_editorial_importance(topics_list)
+    sorted_topics_list = sort_topics_by_editorial_importance(topics_list, category_slug=category_slug)
     topics_list.clear()
     for sorted_topic_item in sorted_topics_list:
         topics_list.append(sorted_topic_item)
@@ -11363,22 +11363,84 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
     return topics_list
 
 
-def sort_topics_by_editorial_importance(topics_list):
+def sort_topics_by_editorial_importance(topics_list, category_slug=None):
     """
     Sorts topics by journalistic and editorial relevance:
-    1. Hottest international breaking news from reputable general outlets:
-       - Geo TV (World / Front Page)
-       - The Express Tribune
-       - Dawn News
-       - BBC World News / Reuters
-    2. Regional strategic and defence developments (Pakistan, India, Iran, China, Space):
-       - Livefist Defence
-       - Indian Defence News / IDRW / Defence Capital / National Defence India / DefenceXP
-       - Defense News RSS / SCMP China Military / USNI News
-    3. Trailing positions feature think-tank or specialist policy analyses:
-       - Arms Control Association, Foreign Affairs, War on the Rocks
-    4. Rigorously purges any topic with 'scroll element' DOM artifacts.
+    1. For 'defence': Orders by Pakistan/India/Global military podium, big news sources, and locks Geo TV Front Page at Position 2.
+    2. For 'research' and other categories: Orders by scientific journal prominence, multi-source discoveries, and freshness. Never injects Geo TV or defence podium rules.
+    3. Rigorously purges any topic with 'scroll element' DOM artifacts.
     """
+    if topics_list is None:
+        return []
+
+    # Branch for non-defence categories (e.g. Science & Research)
+    if category_slug and category_slug != "defence":
+        cleaned_research_topics = []
+        for single_topic_item in topics_list:
+            label_text = str(single_topic_item.get("label", "")).strip()
+            if "scroll element" in label_text.lower():
+                continue
+            cleaned_research_topics.append(single_topic_item)
+
+        scored_research_list = []
+        premier_scientific_journals = [
+            "nature", "science", "phys.org", "quanta", "mit technology review",
+            "the lancet", "cell", "pnas", "cern", "arxiv", "biorxiv",
+            "new scientist", "scientific american", "ieee", "sciencedaily",
+            "eurekalert", "spacenews", "nasa", "esa"
+        ]
+
+        for single_topic_item in cleaned_research_topics:
+            research_editorial_score = 0
+            topic_sources = single_topic_item.get("sources", [])
+            topic_tier = single_topic_item.get("tier", 1)
+
+            # Tier 1 priority boost
+            if topic_tier == 1:
+                research_editorial_score += 1000
+
+            # Journal prestige weighting
+            distinct_publishers = set()
+            for source_entry in topic_sources:
+                if isinstance(source_entry, dict):
+                    source_name_lower = str(source_entry.get("source_name", "")).lower()
+                    source_url_lower = str(source_entry.get("url", "")).lower()
+                    combined_source_string = source_name_lower + " " + source_url_lower
+
+                    for journal_keyword in premier_scientific_journals:
+                        if journal_keyword in combined_source_string:
+                            research_editorial_score += 150
+                            break
+
+                    if source_name_lower:
+                        distinct_publishers.add(source_name_lower)
+
+            # Multi-source confirmation bonus
+            research_editorial_score += len(distinct_publishers) * 75
+
+            # Freshness bonus
+            if single_topic_item.get("is_fresh", False):
+                research_editorial_score += 100
+
+            scored_research_list.append({
+                "score": research_editorial_score,
+                "topic": single_topic_item
+            })
+
+        # Procedural bubble sort descending by score
+        for outer_idx in range(len(scored_research_list)):
+            for inner_idx in range(outer_idx + 1, len(scored_research_list)):
+                if scored_research_list[inner_idx]["score"] > scored_research_list[outer_idx]["score"]:
+                    temp_record = scored_research_list[outer_idx]
+                    scored_research_list[outer_idx] = scored_research_list[inner_idx]
+                    scored_research_list[inner_idx] = temp_record
+
+        sorted_research_topics = []
+        for scored_record in scored_research_list:
+            sorted_research_topics.append(scored_record["topic"])
+
+        return sorted_research_topics
+
     tier_1_keywords_list = [
         "geo tv", "geo news", "geo.tv", "dawn news", "dawn.com",
         "express tribune", "tribune.com.pk", "tribune",
@@ -11695,17 +11757,64 @@ def sort_topics_by_editorial_importance(topics_list):
     for o_oth in older_other_list:
         final_ordered_topics_list.append(o_oth)
 
-    # Strictly lock Geo TV Front Page Live breaking headline at Topic Position 2 (index 1)
-    final_ordered_topics_list = ensure_geo_tv_at_position_two(final_ordered_topics_list)
+    # Strictly lock Geo TV Front Page Live breaking headline at Topic Position 2 (index 1) only for defence category
+    if category_slug == "defence" or category_slug is None:
+        final_ordered_topics_list = ensure_geo_tv_at_position_two(final_ordered_topics_list)
 
     return final_ordered_topics_list
 
 
 
-def generate_fallback_topics_from_headlines(news_sources_intel_dictionary, country_name_string="Worldwide", target_topics_count=13):
+def generate_fallback_topics_from_headlines(news_sources_intel_dictionary, country_name_string="Worldwide", target_topics_count=13, category_slug=None):
     # Generates structured topics procedurally directly from headlines when LLM is unavailable
     collected_topics_list = []
     registered_labels_list = []
+
+    if category_slug and category_slug != "defence":
+        # Research & non-defence fallback topic generation
+        premier_scientific_sources = [
+            "nature", "science", "phys.org", "quanta", "mit technology review",
+            "the lancet", "cell", "pnas", "cern", "arxiv", "biorxiv",
+            "new scientist", "scientific american", "ieee", "sciencedaily",
+            "eurekalert", "spacenews"
+        ]
+
+        priority_research_source_keys = []
+        other_research_source_keys = []
+
+        for source_name in news_sources_intel_dictionary:
+            source_lower = source_name.lower()
+            is_priority = False
+            for pj in premier_scientific_sources:
+                if pj in source_lower:
+                    is_priority = True
+                    break
+            if is_priority:
+                priority_research_source_keys.append(source_name)
+            else:
+                other_research_source_keys.append(source_name)
+
+        combined_research_source_keys = priority_research_source_keys + other_research_source_keys
+
+        for source_name in combined_research_source_keys:
+            headlines = news_sources_intel_dictionary.get(source_name, [])
+            for headline in headlines:
+                if len(collected_topics_list) >= target_topics_count:
+                    break
+                cleaned_topic_label = clean_headline_for_topic_label(headline)
+                if cleaned_topic_label in registered_labels_list:
+                    continue
+                registered_labels_list.append(cleaned_topic_label)
+                terms = extract_key_phrases_from_headline(headline)
+                boolean_query = create_boolean_query_from_terms(terms, cleaned_topic_label)
+                collected_topics_list.append({
+                    "label": cleaned_topic_label,
+                    "category": "research",
+                    "boolean_query": boolean_query,
+                    "terms": terms
+                })
+
+        return collected_topics_list[:target_topics_count]
 
     # Priority 1: Big news sources (The Express Tribune, BBC, AP News, The News International, Reuters, Dawn, Geo TV)
     # Priority 2: Indian defence sources
@@ -12544,7 +12653,8 @@ Remember: Respond ONLY with a valid, clean JSON array of 13 objects starting dir
         fallback_synthesized_topics = generate_fallback_topics_from_headlines(
             news_sources_intel_dictionary,
             country_name_string=safe_country_name,
-            target_topics_count=needed_topics_count
+            target_topics_count=needed_topics_count,
+            category_slug=clean_category_slug
         )
         for fallback_topic in fallback_synthesized_topics:
             final_validated_topics.append(fallback_topic)
@@ -12668,7 +12778,8 @@ Remember: Respond ONLY with a valid, clean JSON array of 13 objects starting dir
         fallback_synthesized_topics = generate_fallback_topics_from_headlines(
             news_sources_intel_dictionary,
             country_name_string=safe_country_name,
-            target_topics_count=needed_topics_count * 3
+            target_topics_count=needed_topics_count * 3,
+            category_slug=clean_category_slug
         )
         for candidate_topic in fallback_synthesized_topics:
             if len(final_validated_topics) >= 13:

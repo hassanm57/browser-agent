@@ -364,7 +364,7 @@ Designed for headless production servers or automated environments where interac
 
 ### 9. Category Profiles Management (Multi-Domain Intel)
 - **`GET /api/categories`**
-  - **Description**: Returns all registered intelligence category profiles (e.g., `defence`, `research`) with metadata, source counts, badge themes, and active profile flag:
+  - **Description**: Returns all registered intelligence category profiles (`defence`, `research`, `sports`, `health`) with metadata, source counts, badge themes, and active profile flag:
     ```bash
     curl http://localhost:8083/api/categories
     ```
@@ -376,20 +376,49 @@ Designed for headless production servers or automated environments where interac
 - **`POST /api/categories/active`**
   - **Description**: Switches the active category profile system-wide for the dashboard, pipeline runs, and feeds:
     ```bash
+    # Switch active category to Sports & Athletics
+    curl -X POST http://localhost:8083/api/categories/active \
+      -H "Content-Type: application/json" \
+      -d '{"category": "sports"}'
+
+    # Switch active category to Health & Medicine
+    curl -X POST http://localhost:8083/api/categories/active \
+      -H "Content-Type: application/json" \
+      -d '{"category": "health"}'
+
     # Switch active category to Science & Research
     curl -X POST http://localhost:8083/api/categories/active \
       -H "Content-Type: application/json" \
-      -d '{"category_slug": "research"}'
+      -d '{"category": "research"}'
 
     # Switch back to Defence & Geopolitics
     curl -X POST http://localhost:8083/api/categories/active \
       -H "Content-Type: application/json" \
-      -d '{"category_slug": "defence"}'
+      -d '{"category": "defence"}'
+    ```
+- **`GET /api/categories/{category_slug}`**
+  - **Description**: Returns detailed metadata, configuration, source counts, and historical run metrics for a specific category profile:
+    ```bash
+    curl http://localhost:8083/api/categories/sports
+    curl http://localhost:8083/api/categories/health
+    curl http://localhost:8083/api/categories/research
+    ```
+- **`GET /api/categories/{category_slug}/sources`**
+  - **Description**: Directly retrieve the curated source publications for any category:
+    ```bash
+    curl http://localhost:8083/api/categories/sports/sources
+    curl http://localhost:8083/api/categories/health/sources
     ```
 - **`GET /api/sources?category={slug}`**
-  - **Description**: Retrieve source publications specifically configured for the requested category profile:
+  - **Description**: Retrieve source publications filtered by category profile:
     ```bash
-    # Get 32 top Science & Research sources
+    # Get 31 top Sports & Athletics sources
+    curl "http://localhost:8083/api/sources?category=sports"
+
+    # Get 29 top Health & Medicine sources
+    curl "http://localhost:8083/api/sources?category=health"
+
+    # Get 41 top Science & Research sources
     curl "http://localhost:8083/api/sources?category=research"
 
     # Get 101 Defence & Geopolitics sources
@@ -400,7 +429,7 @@ Designed for headless production servers or automated environments where interac
     ```bash
     curl -X POST http://localhost:8083/api/pipeline/start \
       -H "Content-Type: application/json" \
-      -d '{"countries": ["Worldwide"], "category": "research"}'
+      -d '{"countries": ["Worldwide"], "category": "sports"}'
     ```
 
 ---
@@ -466,13 +495,26 @@ Trendline features a modular, domain-agnostic **Category Profiles Architecture**
 ```text
 categories/
 ├── registry.json                    # Master list of all registered category profiles & UI themes
-├── defence/                         # Defence & Geopolitics Profile
+├── defence/                         # Defence & Geopolitics Profile (101 sources)
 │   ├── config.json                  # 296 keywords, 210 noise terms, trusted domains, LLM prompts
 │   └── sources.json                 # 101 defense news publications and RSS feeds
-└── research/                        # Science & Academic Research Profile
-    ├── config.json                  # Science keywords, academic noise terms, trusted journals, LLM prompts
-    └── sources.json                 # 32 top science, physics, space, and medicine publications
+├── research/                        # Science & Academic Research Profile (41 sources)
+│   ├── config.json                  # Science keywords, academic noise terms, trusted journals, LLM prompts
+│   └── sources.json                 # 41 top science, physics, space, and academic publications
+├── sports/                          # Sports & Athletics Profile (31 sources)
+│   ├── config.json                  # Sports keywords, match terms, tournament rules, LLM prompts
+│   └── sources.json                 # 31 standalone sports outlets and mainstream media sports feeds
+└── health/                          # Health & Medicine Profile (29 sources)
+    ├── config.json                  # Medical keywords, clinical noise terms, health agency rules, LLM prompts
+    └── sources.json                 # 29 medical journals, global health agencies, and health feeds
 ```
+
+### Dual-Layer Source Model
+Every category is built with a two-tier source structure:
+1. **Dedicated Standalone Specialists**: Authoritative outlets devoted exclusively to the subject (e.g. ESPN, Sky Sports, Cricinfo for Sports; WHO, CDC, The Lancet, NEJM for Health; Nature, Science, CERN for Research).
+2. **Mainstream Media Category Sections**: Tailored RSS and category feeds extracted from major news organizations in our original sources list (e.g. Dawn Sport/Health/Tech, The Express Tribune Sports/Health/Tech, BBC Sport/Health/Science, Reuters Sports/Healthcare/Tech, The News International Sports/Health, Al Jazeera, etc.).
+
+---
 
 ### 1. Built-in Category Profiles
 
@@ -482,31 +524,44 @@ categories/
 - **Execution Pipeline**:
   - **Phase 1**: News headlines ingestion from 101 defense publications and Google News defense queries.
   - **Phase 2**: Regional X explore and defense think-tank correspondent timeline scraping.
-  - **Phase 3**: Podium-style regional sorting (Pakistan Defense, India Defense, Global Military Intel) and military strategic AI synthesis.
+  - **Phase 3**: Podium-style regional sorting (Pakistan Defense, India Defense, Global Military Intel) with Geo TV Front Page locked at Position 2.
   - **Phase 4**: Chrome deep timeline mining for harvested trending topics.
 
-#### 🔬 Science & Research (`research`) — Brand New
+#### 🔬 Science & Research (`research`)
 - **Target Domain**: Peer-reviewed discoveries, breakthroughs in quantum computing, space exploration, biomedical sciences, AI/ML, and physics.
-- **Sources**: 32 premier scientific institutions and academic journals:
-  - *Multidisciplinary & General Science*: Nature, Science Magazine, Phys.org, Quanta Magazine, MIT Technology Review, Scientific American, New Scientist, Ars Technica Science.
-  - *Physics, Space & Astronomy*: CERN, SpaceNews, NASA Breaking News, European Space Agency (ESA), Physics World.
-  - *Medicine, Biology & Health*: The Lancet, Cell Press, BioRxiv Preprint Server, Medical Xpress, NIH News Releases.
-  - *Computer Science & AI*: ArXiv Artificial Intelligence & Computer Science, IEEE Spectrum, ACM TechNews.
-  - *National Academies & Environmental*: PNAS (Proceedings of the National Academy of Sciences), ScienceDaily, Earth.com, EurekAlert!.
+- **Sources**: 41 premier scientific institutions, academic journals, and science news desks (Nature, Science Magazine, Phys.org, Quanta, MIT Technology Review, CERN, SpaceNews, NASA, ESA, The Lancet, BioRxiv, ArXiv, BBC Science, Reuters Tech, AP Science).
 - **Execution Pipeline**:
-  - **Phase 1**: Sub-second extraction across 32 science RSS feeds and specialized academic Google News queries.
+  - **Phase 1**: High-speed extraction across 41 science RSS feeds and specialized academic Google News queries.
   - **Phase 2**: Irrelevant defense explore/correspondent scraping is automatically bypassed.
-  - **Phase 3**: Specialized **Research LLM Directives** prioritizing breakthrough discoveries, experimental methodology, institutional citations, and peer-reviewed journals over geopolitical commentary.
-  - **Phase 4**: Chrome timeline extraction on up to 10 synthesized research topics to capture live scientific discourse and academic debate on X.com.
+  - **Phase 3**: Specialized **Research LLM Directives** prioritizing breakthrough discoveries, experimental methodology, institutional citations, and peer-reviewed journals.
+  - **Phase 4**: Fast timeline scoop extracting 5–6 top tweets across the 10 hottest research topics on X.com.
+
+#### 🏆 Sports & Athletics (`sports`)
+- **Target Domain**: Global football (Premier League, Champions League, FIFA, UEFA, LaLiga), international cricket (ICC, IPL, PSL, Test series), Formula 1, tennis (Grand Slams), basketball (NBA), athletics, and high-profile transfers.
+- **Sources**: 31 comprehensive sports feeds (ESPN, ESPNcricinfo, Sky Sports, BBC Sport, The Athletic, Goal.com, Marca, Sports Illustrated, Formula 1, ATP/WTA Tennis, NBA, Dawn Sports, The Express Tribune Sports, Reuters Sports, etc.).
+- **Execution Pipeline**:
+  - **Phase 1**: Sub-second extraction across 31 sports feeds and tournament Google News queries.
+  - **Phase 2**: Regional defense scraping is cleanly bypassed.
+  - **Phase 3**: Specialized **Sports LLM Directives** prioritizing tournament standings, match winners, scorelines, and player transfers while discarding non-sports noise.
+  - **Phase 4**: Fast timeline scoop extracting 5–6 top tweets across the 10 hottest sports topics on X.com.
+
+#### 🩺 Health & Medicine (`health`)
+- **Target Domain**: Clinical trials, FDA drug/device approvals, epidemiology, disease prevention, oncology, cardiology, neurology, and global public health alerts.
+- **Sources**: 29 authoritative health feeds (WHO, CDC, NIH, The Lancet, New England Journal of Medicine [NEJM], BMJ, Medical News Today, Stat News, Medscape, Mayo Clinic, FDA Releases, JAMA, BBC Health, Reuters Healthcare, Dawn Health, etc.).
+- **Execution Pipeline**:
+  - **Phase 1**: Sub-second extraction across 29 medical feeds and clinical trial Google News queries.
+  - **Phase 2**: Regional defense scraping is cleanly bypassed.
+  - **Phase 3**: Specialized **Medical LLM Directives** prioritizing clinical trial results, therapeutic efficacy, and public health alerts while discarding non-health noise.
+  - **Phase 4**: Fast timeline scoop extracting 5–6 top tweets across the 10 hottest health topics on X.com.
 
 ---
 
 ### 2. User Interface Experience
 
-- **Category Switcher Pill Bar**: Located on the Dashboard directly above the "Run Pipeline" buttons. Click any category to switch active profiles instantly.
-- **Dynamic Theming & Branding**: The Dashboard banner header dynamically adapts its branding (`DEFENCE INTEL` with amber badges vs. `RESEARCH INTEL` with emerald green badges).
-- **Domain-Tailored Hot Topics**: Quick-reference topic chips automatically adjust to show domain-relevant subjects (e.g. *Quantum Computing, Room-Temp Superconductors, Fusion Energy, CRISPR Gene Editing, Generative AI* for Research).
-- **Sources Management Tabs**: In the Sources page, filter tabs let you review, toggle, and add feeds for Defence (101 sources) and Research (32 sources) independently.
+- **Category Switcher Pill Bar**: Located on the Dashboard directly above the "Run Pipeline" buttons. Click any category (🛡️ Defence, 🔬 Research, 🏆 Sports, 🩺 Health) to switch active profiles with instantaneous state reset (clearing prior numbers to 0).
+- **Dynamic Theming & Branding**: The Dashboard banner header dynamically adapts its branding (`DEFENCE INTEL` blue, `RESEARCH INTEL` purple, `SPORTS INTEL` emerald, `HEALTH INTEL` rose).
+- **Domain-Tailored Hot Topics**: Quick-reference topic chips automatically adjust to show domain-relevant subjects (e.g. *Premier League, Champions League, T20 World Cup, F1 Grand Prix* for Sports; *Clinical Trials, Oncology, mRNA Vaccines, FDA Approvals* for Health).
+- **Sources Management Tabs**: In the Sources page, filter tabs let you review, toggle, and add feeds across Defence (101 sources), Research (41 sources), Sports (31 sources), and Health (29 sources) independently.
 
 ---
 

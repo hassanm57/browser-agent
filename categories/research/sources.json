@@ -222,5 +222,68 @@
     "type": "rss",
     "url": "https://news.stanford.edu/feed/",
     "enabled": true
+  },
+  {
+    "name": "BBC Science & Environment",
+    "category": "general_science",
+    "type": "rss",
+    "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "Reuters Technology & Science Wire",
+    "category": "applied_technology",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:reuters.com/technology/+AI+OR+science&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "AP News Science Hub",
+    "category": "general_science",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:apnews.com/hub/science&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "The Hindu Science & Tech",
+    "category": "multidisciplinary_science",
+    "type": "rss",
+    "url": "https://www.thehindu.com/sci-tech/science/feeder/default.rss",
+    "enabled": true
+  },
+  {
+    "name": "Dawn Science & Technology",
+    "category": "applied_technology",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:dawn.com+science+OR+technology&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "The Express Tribune Tech RSS",
+    "category": "applied_technology",
+    "type": "rss",
+    "url": "https://tribune.com.pk/feed/technology",
+    "enabled": true
+  },
+  {
+    "name": "Al Jazeera Science & Technology",
+    "category": "multidisciplinary_science",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:aljazeera.com+science+OR+technology&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Indian Express Science & Tech",
+    "category": "general_science",
+    "type": "rss",
+    "url": "https://indianexpress.com/section/technology/science/feed/",
+    "enabled": true
+  },
+  {
+    "name": "NDTV Science News",
+    "category": "general_science",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:ndtv.com+science&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
   }
 ]

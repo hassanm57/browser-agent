@@ -1,0 +1,205 @@
+[
+  {
+    "name": "WHO News Releases",
+    "category": "public_health",
+    "type": "rss",
+    "url": "https://www.who.int/rss-feeds/news-english.xml",
+    "enabled": true
+  },
+  {
+    "name": "CDC Newsroom",
+    "category": "public_health",
+    "type": "rss",
+    "url": "https://tools.cdc.gov/podcasts/feed.asp?feedid=183",
+    "enabled": true
+  },
+  {
+    "name": "NIH News & Clinical Research",
+    "category": "clinical_medicine",
+    "type": "rss",
+    "url": "https://www.nih.gov/news-events/news-releases/rss",
+    "enabled": true
+  },
+  {
+    "name": "The Lancet Current",
+    "category": "clinical_medicine",
+    "type": "rss",
+    "url": "https://www.thelancet.com/rssfeed/lancet_current.xml",
+    "enabled": true
+  },
+  {
+    "name": "NEJM New England Journal of Medicine",
+    "category": "clinical_medicine",
+    "type": "rss",
+    "url": "https://www.nejm.org/action/showFeed?type=etoc&feed=rss&jc=nejm",
+    "enabled": true
+  },
+  {
+    "name": "BMJ British Medical Journal",
+    "category": "clinical_medicine",
+    "type": "rss",
+    "url": "https://www.bmj.com/rss/recent.xml",
+    "enabled": true
+  },
+  {
+    "name": "Medical News Today",
+    "category": "clinical_medicine",
+    "type": "rss",
+    "url": "https://www.medicalnewstoday.com/feed",
+    "enabled": true
+  },
+  {
+    "name": "Stat News Biotech & Medicine",
+    "category": "pharmacology_therapeutics",
+    "type": "rss",
+    "url": "https://www.statnews.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Medscape Medical News",
+    "category": "clinical_medicine",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:medscape.com+news&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Healthline Health News",
+    "category": "wellness_nutrition",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:healthline.com+health-news&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Mayo Clinic News Network",
+    "category": "clinical_medicine",
+    "type": "rss",
+    "url": "https://newsnetwork.mayoclinic.org/feed/",
+    "enabled": true
+  },
+  {
+    "name": "FDA Drug & Device Releases",
+    "category": "pharmacology_therapeutics",
+    "type": "rss",
+    "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "JAMA Network Articles",
+    "category": "clinical_medicine",
+    "type": "rss",
+    "url": "https://jamanetwork.com/rss/site_3/mostReadArticles.xml",
+    "enabled": true
+  },
+  {
+    "name": "Fierce Pharma Healthcare",
+    "category": "pharmacology_therapeutics",
+    "type": "rss",
+    "url": "https://www.fiercepharma.com/rss/xml",
+    "enabled": true
+  },
+  {
+    "name": "Nature Medicine Journal",
+    "category": "clinical_medicine",
+    "type": "rss",
+    "url": "https://www.nature.com/nm.rss",
+    "enabled": true
+  },
+  {
+    "name": "BioWorld Medical Therapeutics",
+    "category": "pharmacology_therapeutics",
+    "type": "rss",
+    "url": "https://www.bioworld.com/rss/all",
+    "enabled": true
+  },
+  {
+    "name": "Medical Xpress Clinical News",
+    "category": "clinical_medicine",
+    "type": "rss",
+    "url": "https://medicalxpress.com/rss-feed/",
+    "enabled": true
+  },
+  {
+    "name": "BBC News Health RSS",
+    "category": "public_health",
+    "type": "rss",
+    "url": "https://feeds.bbci.co.uk/news/health/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "Reuters Healthcare & Pharma",
+    "category": "pharmacology_therapeutics",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:reuters.com+healthcare+OR+pharmaceuticals&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "AP News Health Hub",
+    "category": "public_health",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:apnews.com/hub/health&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "The News International Health",
+    "category": "public_health",
+    "type": "web",
+    "url": "https://www.thenews.com.pk/latest/category/health",
+    "enabled": true
+  },
+  {
+    "name": "Geo TV Health",
+    "category": "public_health",
+    "type": "web",
+    "url": "https://www.geo.tv/category/health",
+    "enabled": true
+  },
+  {
+    "name": "Dawn Health RSS",
+    "category": "public_health",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:dawn.com+health+OR+medicine&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "The Express Tribune Health",
+    "category": "public_health",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:tribune.com.pk+health+OR+medical&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Al Jazeera English Health",
+    "category": "public_health",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:aljazeera.com+health+OR+medicine&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "The Hindu Health",
+    "category": "public_health",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:thehindu.com+health+OR+medicine&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Indian Express Health Specials",
+    "category": "public_health",
+    "type": "rss",
+    "url": "https://indianexpress.com/section/lifestyle/health-specials/feed/",
+    "enabled": true
+  },
+  {
+    "name": "NDTV Health News",
+    "category": "public_health",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:ndtv.com+health&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "India Today Health",
+    "category": "public_health",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:indiatoday.in/health&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  }
+]

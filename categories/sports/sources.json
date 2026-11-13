@@ -1,0 +1,219 @@
+[
+  {
+    "name": "ESPN Top Headlines",
+    "category": "general_sports",
+    "type": "rss",
+    "url": "https://www.espn.com/espn/rss/news",
+    "enabled": true
+  },
+  {
+    "name": "ESPNcricinfo Cricket Feed",
+    "category": "cricket",
+    "type": "rss",
+    "url": "https://www.espncricinfo.com/rss/content/story/feeds/0.xml",
+    "enabled": true
+  },
+  {
+    "name": "Sky Sports News",
+    "category": "general_sports",
+    "type": "rss",
+    "url": "https://www.skysports.com/rss/12040",
+    "enabled": true
+  },
+  {
+    "name": "Sky Sports Football",
+    "category": "football_soccer",
+    "type": "rss",
+    "url": "https://www.skysports.com/rss/11095",
+    "enabled": true
+  },
+  {
+    "name": "BBC Sport RSS",
+    "category": "general_sports",
+    "type": "rss",
+    "url": "https://feeds.bbci.co.uk/sport/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "The Athletic Sports",
+    "category": "general_sports",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:theathletic.com&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Goal.com Global Football",
+    "category": "football_soccer",
+    "type": "rss",
+    "url": "https://www.goal.com/feeds/en/news",
+    "enabled": true
+  },
+  {
+    "name": "Marca English Sports",
+    "category": "football_soccer",
+    "type": "rss",
+    "url": "https://e00-marca.uecdn.es/rss/en/index.xml",
+    "enabled": true
+  },
+  {
+    "name": "Sports Illustrated News",
+    "category": "general_sports",
+    "type": "rss",
+    "url": "https://www.si.com/.rss/full/",
+    "enabled": true
+  },
+  {
+    "name": "Formula 1 Official News",
+    "category": "motorsport_f1",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:formula1.com+news&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "ATP Tour Tennis",
+    "category": "tennis",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:atptour.com+news&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "WTA Tour Tennis",
+    "category": "tennis",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:wtatennis.com+news&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "NBA Official News",
+    "category": "basketball",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:nba.com+news&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Cricbuzz Cricket",
+    "category": "cricket",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:cricbuzz.com&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Bleacher Report Top Stories",
+    "category": "general_sports",
+    "type": "rss",
+    "url": "https://bleacherreport.com/articles/feed",
+    "enabled": true
+  },
+  {
+    "name": "UEFA Football Competitions",
+    "category": "football_soccer",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:uefa.com+news&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "FIFA Global News",
+    "category": "football_soccer",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:fifa.com+news&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Dawn Sports RSS",
+    "category": "cricket",
+    "type": "rss",
+    "url": "https://www.dawn.com/feeds/sport/",
+    "enabled": true
+  },
+  {
+    "name": "Dawn Sports Web",
+    "category": "cricket",
+    "type": "web",
+    "url": "https://www.dawn.com/sport",
+    "enabled": true
+  },
+  {
+    "name": "The Express Tribune Sports RSS",
+    "category": "cricket",
+    "type": "rss",
+    "url": "https://tribune.com.pk/feed/sports",
+    "enabled": true
+  },
+  {
+    "name": "The Express Tribune Sports Web",
+    "category": "cricket",
+    "type": "web",
+    "url": "https://tribune.com.pk/sports",
+    "enabled": true
+  },
+  {
+    "name": "The News International Sports",
+    "category": "cricket",
+    "type": "web",
+    "url": "https://www.thenews.com.pk/latest/category/sports",
+    "enabled": true
+  },
+  {
+    "name": "Geo TV Sports",
+    "category": "cricket",
+    "type": "web",
+    "url": "https://www.geo.tv/category/sports",
+    "enabled": true
+  },
+  {
+    "name": "Reuters Sports Wire",
+    "category": "general_sports",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:reuters.com/sports/&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "AP News Sports Hub",
+    "category": "general_sports",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:apnews.com/hub/sports&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Al Jazeera English Sports",
+    "category": "general_sports",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:aljazeera.com/sports/&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "The Hindu Sport RSS",
+    "category": "cricket",
+    "type": "rss",
+    "url": "https://www.thehindu.com/sport/feeder/default.rss",
+    "enabled": true
+  },
+  {
+    "name": "The Indian Express Sports",
+    "category": "cricket",
+    "type": "rss",
+    "url": "https://indianexpress.com/section/sports/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Hindustan Times Sports",
+    "category": "cricket",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:hindustantimes.com/sports&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "NDTV Sports",
+    "category": "cricket",
+    "type": "rss",
+    "url": "https://feeds.feedburner.com/ndtvsports-latest",
+    "enabled": true
+  },
+  {
+    "name": "India Today Sports",
+    "category": "cricket",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:indiatoday.in/sports&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  }
+]

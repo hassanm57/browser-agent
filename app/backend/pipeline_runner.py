@@ -990,7 +990,7 @@ async def run_single_country_pipeline(
                             src_entry["is_fresh"] = False
 
                 # Ensure mutual source exclusivity and update current URLs
-                trends.correlate_topics_with_sources(synthesized_topics_list, headline_sources_metadata_map, curated_x_sources_tweets)
+                trends.correlate_topics_with_sources(synthesized_topics_list, headline_sources_metadata_map, curated_x_sources_tweets, category_slug=active_category_slug)
                 resorted_topics = trends.sort_topics_by_editorial_importance(synthesized_topics_list, category_slug=active_category_slug)
                 synthesized_topics_list = resorted_topics
 
@@ -1043,7 +1043,7 @@ async def run_single_country_pipeline(
                 )
 
                 # Attach sources mutually exclusively
-                trends.correlate_topics_with_sources(merged_topics_list, headline_sources_metadata_map, curated_x_sources_tweets)
+                trends.correlate_topics_with_sources(merged_topics_list, headline_sources_metadata_map, curated_x_sources_tweets, category_slug=active_category_slug)
                 resorted_topics = trends.sort_topics_by_editorial_importance(merged_topics_list, category_slug=active_category_slug)
                 synthesized_topics_list = resorted_topics
 
@@ -1067,7 +1067,7 @@ async def run_single_country_pipeline(
                     active_category_slug
                 )
                 await log_and_record("SUCCESS", f"LLM synthesis generated {len(synthesized_topics_list)} hot trending story rows with context-rich keywords and Boolean queries.")
-                trends.correlate_topics_with_sources(synthesized_topics_list, headline_sources_metadata_map, curated_x_sources_tweets)
+                trends.correlate_topics_with_sources(synthesized_topics_list, headline_sources_metadata_map, curated_x_sources_tweets, category_slug=active_category_slug)
                 resorted_topics = trends.sort_topics_by_editorial_importance(synthesized_topics_list, category_slug=active_category_slug)
                 synthesized_topics_list = resorted_topics
 
@@ -1357,7 +1357,8 @@ async def run_single_country_pipeline(
             story_clusters_list=raw_story_clusters,
             existing_topics_list=synthesized_topics_list,
             headline_sources_metadata_map=headline_sources_metadata_map,
-            news_sources_intel_dictionary=news_sources_intel_dictionary
+            news_sources_intel_dictionary=news_sources_intel_dictionary,
+            category_slug=active_category_slug
         )
         if len(extended_uncovered_topics) > 0:
             await log_and_record("INFO", f"Backfilled {len(extended_uncovered_topics)} uncovered story clusters into Tier 2 topics to guarantee 100% intelligence coverage.")
@@ -1376,7 +1377,8 @@ async def run_single_country_pipeline(
             synthesized_topics_list,
             headline_sources_metadata_map,
             curated_x_sources_tweets,
-            raw_story_clusters
+            raw_story_clusters,
+            category_slug=active_category_slug
         )
 
     # Final Strict Placement: Topic Number 2 must ALWAYS be Geo TV news (defence category only)

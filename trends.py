@@ -9355,11 +9355,20 @@ def generate_extended_topics_from_remaining_clusters(
     story_clusters_list,
     existing_topics_list,
     headline_sources_metadata_map=None,
-    news_sources_intel_dictionary=None
+    news_sources_intel_dictionary=None,
+    category_slug=None
 ):
     # Generates Tier 2 topics procedurally from all remaining headline clusters
     # that were not already covered by Tier 1 LLM-synthesized topics.
-    print(f"    Evaluating {len(story_clusters_list)} headline clusters for Tier 2 extended topics...")
+    if category_slug is None and category_manager is not None:
+        try:
+            category_slug = category_manager.get_active_category_slug()
+        except Exception:
+            category_slug = "defence"
+
+    clean_category_name = str(category_slug or "defence").strip().lower()
+
+    print(f"    Evaluating {len(story_clusters_list)} headline clusters for Tier 2 extended topics ({clean_category_name.upper()})...")
 
     # Pre-resolve Google News URLs in parallel so all subsequent lookups are instantaneous cache hits
     if headline_sources_metadata_map is not None:
@@ -9391,6 +9400,7 @@ def generate_extended_topics_from_remaining_clusters(
 
         # Drop common web boilerplate headlines, portal section aggregations, and noise
         rep_lower = cleaned_representative.lower()
+        is_cluster_noisy = False
         if (
             "privacy policy" in rep_lower
             or "terms of service" in rep_lower
@@ -9400,12 +9410,16 @@ def generate_extended_topics_from_remaining_clusters(
             or "log in" in rep_lower
             or is_navigation_or_tagline_noise(representative_headline)
             or is_navigation_or_tagline_noise(cleaned_representative)
-            or is_topic_irrelevant_noise(cleaned_representative)
-            or is_entertainment_or_lifestyle_noise(representative_headline)
-            or is_entertainment_or_lifestyle_noise(cleaned_representative)
+            or is_topic_irrelevant_noise(cleaned_representative, category_slug=clean_category_name)
             or is_roundup_or_newsletter_title(representative_headline)
             or is_academic_essay_or_opinion_noise(representative_headline)
         ):
+            is_cluster_noisy = True
+        elif clean_category_name == "defence":
+            if is_entertainment_or_lifestyle_noise(representative_headline) or is_entertainment_or_lifestyle_noise(cleaned_representative):
+                is_cluster_noisy = True
+
+        if is_cluster_noisy:
             continue
 
         # Check if the representative headline or any headline in this cluster
@@ -9483,7 +9497,7 @@ def generate_extended_topics_from_remaining_clusters(
 
         # Discard irrelevant noise, portal category aggregations, and site taglines
         if (
-            is_topic_irrelevant_noise(cleaned_topic_label)
+            is_topic_irrelevant_noise(cleaned_topic_label, category_slug=clean_category_name)
             or is_navigation_or_tagline_noise(cleaned_topic_label)
             or is_navigation_or_tagline_noise(representative_headline)
         ):
@@ -9618,33 +9632,60 @@ def generate_extended_topics_from_remaining_clusters(
 
         # Categorize topic
         combined_text_for_category = (cleaned_topic_label + " " + " ".join(clean_terms_list)).lower()
-        has_defense_category = False
-        for defense_word in GENERAL_DEFENSE_AND_MILITARY_KEYWORDS:
-            if defense_word in combined_text_for_category:
-                has_defense_category = True
-                break
-
-        if has_defense_category:
-            assigned_category = "defense"
+        if clean_category_name == "sports":
+            assigned_category = "general_sports"
+            if "cricket" in combined_text_for_category or "ipl" in combined_text_for_category or "psl" in combined_text_for_category or "wicket" in combined_text_for_category:
+                assigned_category = "cricket"
+            elif "football" in combined_text_for_category or "soccer" in combined_text_for_category or "premier league" in combined_text_for_category or "champions league" in combined_text_for_category or "fifa" in combined_text_for_category:
+                assigned_category = "football_soccer"
+            elif "formula 1" in combined_text_for_category or "f1" in combined_text_for_category or "grand prix" in combined_text_for_category:
+                assigned_category = "motorsport_f1"
+            elif "tennis" in combined_text_for_category or "atp" in combined_text_for_category or "wta" in combined_text_for_category or "grand slam" in combined_text_for_category or "wimbledon" in combined_text_for_category:
+                assigned_category = "tennis"
+            elif "nba" in combined_text_for_category or "basketball" in combined_text_for_category:
+                assigned_category = "basketball"
+        elif clean_category_name == "health":
+            assigned_category = "clinical_medicine"
+            if "who" in combined_text_for_category or "cdc" in combined_text_for_category or "outbreak" in combined_text_for_category or "public health" in combined_text_for_category or "epidemic" in combined_text_for_category:
+                assigned_category = "public_health"
+            elif "fda" in combined_text_for_category or "drug" in combined_text_for_category or "pharmaceutical" in combined_text_for_category or "vaccine" in combined_text_for_category:
+                assigned_category = "pharmacology_therapeutics"
+        elif clean_category_name == "research":
+            assigned_category = "science"
+            if "quantum" in combined_text_for_category or "physics" in combined_text_for_category or "space" in combined_text_for_category or "cern" in combined_text_for_category or "nasa" in combined_text_for_category:
+                assigned_category = "physics_space"
+            elif "ai" in combined_text_for_category or "computing" in combined_text_for_category or "algorithm" in combined_text_for_category:
+                assigned_category = "ai_computing"
+            elif "crispr" in combined_text_for_category or "gene" in combined_text_for_category or "dna" in combined_text_for_category or "biology" in combined_text_for_category:
+                assigned_category = "biotech_health"
         else:
-            has_diplomacy_category = False
-            for diplomacy_word in DIPLOMACY_AND_FOREIGN_AFFAIRS_KEYWORDS:
-                if diplomacy_word in combined_text_for_category:
-                    has_diplomacy_category = True
+            has_defense_category = False
+            for defense_word in GENERAL_DEFENSE_AND_MILITARY_KEYWORDS:
+                if defense_word in combined_text_for_category:
+                    has_defense_category = True
                     break
-            if has_diplomacy_category:
-                assigned_category = "diplomacy"
-            elif (
-                "economy" in combined_text_for_category
-                or "gdp" in combined_text_for_category
-                or "inflation" in combined_text_for_category
-                or "market" in combined_text_for_category
-                or "tax" in combined_text_for_category
-                or "imf" in combined_text_for_category
-            ):
-                assigned_category = "economic"
+
+            if has_defense_category:
+                assigned_category = "defense"
             else:
-                assigned_category = "politics"
+                has_diplomacy_category = False
+                for diplomacy_word in DIPLOMACY_AND_FOREIGN_AFFAIRS_KEYWORDS:
+                    if diplomacy_word in combined_text_for_category:
+                        has_diplomacy_category = True
+                        break
+                if has_diplomacy_category:
+                    assigned_category = "diplomacy"
+                elif (
+                    "economy" in combined_text_for_category
+                    or "gdp" in combined_text_for_category
+                    or "inflation" in combined_text_for_category
+                    or "market" in combined_text_for_category
+                    or "tax" in combined_text_for_category
+                    or "imf" in combined_text_for_category
+                ):
+                    assigned_category = "economic"
+                else:
+                    assigned_category = "politics"
 
         # Build sources list from cluster metadata with canonical URLs and unique publisher enforcement
         matched_cluster_sources_list = []
@@ -9773,11 +9814,19 @@ def generate_extended_topics_from_remaining_clusters(
     return generated_tier_2_topics_list
 
 
-def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, curated_x_sources_tweets=None, story_clusters_list=None):
+def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, curated_x_sources_tweets=None, story_clusters_list=None, category_slug=None):
     """
     Finds and attaches ALL matching source headlines, source publication names,
     and direct article URLs to each topic in topics_list.
     """
+    if category_slug is None and category_manager is not None:
+        try:
+            category_slug = category_manager.get_active_category_slug()
+        except Exception:
+            category_slug = "defence"
+
+    clean_category_name = str(category_slug or "defence").strip().lower()
+
     # If not explicitly passed, retrieve from module-level cluster cache
     if story_clusters_list is None:
         global global_last_computed_story_clusters
@@ -11416,7 +11465,7 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
     # Re-order topics by editorial importance: major international news from Geo TV,
     # Express Tribune, Dawn News, and BBC appear at the top, followed by regional
     # defence news (Livefist, Indian Defence News, IDRW, etc.), and finally think-tank analyses.
-    sorted_topics_list = sort_topics_by_editorial_importance(topics_list, category_slug=category_slug)
+    sorted_topics_list = sort_topics_by_editorial_importance(topics_list, category_slug=clean_category_name)
     topics_list.clear()
     for sorted_topic_item in sorted_topics_list:
         topics_list.append(sorted_topic_item)
@@ -13072,7 +13121,7 @@ Remember: Respond ONLY with a valid, clean JSON array of 13 objects starting dir
                 final_validated_topics.append(geo_frontpage_topic_record)
 
         # Sort topics by editorial importance to enforce podium positions
-        final_validated_topics = sort_topics_by_editorial_importance(final_validated_topics)
+        final_validated_topics = sort_topics_by_editorial_importance(final_validated_topics, category_slug=clean_category_slug)
 
     # Tag all synthesized Tier 1 topics
     for topic_item in final_validated_topics:
@@ -13089,7 +13138,8 @@ Remember: Respond ONLY with a valid, clean JSON array of 13 objects starting dir
         story_clusters_list=story_clusters_list,
         existing_topics_list=tier_1_topics_list,
         headline_sources_metadata_map=headline_sources_metadata_map,
-        news_sources_intel_dictionary=news_sources_intel_dictionary
+        news_sources_intel_dictionary=news_sources_intel_dictionary,
+        category_slug=clean_category_slug
     )
 
     all_synthesized_topics_list = []

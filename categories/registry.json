@@ -22,5 +22,29 @@
       "tagline": "Curating breakthrough scientific research, peer-reviewed papers & laboratory discoveries",
       "accent_color": "purple"
     }
+  },
+  {
+    "slug": "sports",
+    "name": "Sports & Athletics",
+    "icon": "Trophy",
+    "description": "Global football, cricket, tournaments, motorsport, tennis, championships, and athletic intel",
+    "is_default": false,
+    "ui_theme": {
+      "badge": "SPORTS INTEL",
+      "tagline": "Curating real-time sports results, global leagues & tournament intelligence",
+      "accent_color": "emerald"
+    }
+  },
+  {
+    "slug": "health",
+    "name": "Health & Medicine",
+    "icon": "HeartPulse",
+    "description": "Clinical medicine, epidemiology, public health, pharmaceutical developments, and treatments",
+    "is_default": false,
+    "ui_theme": {
+      "badge": "HEALTH INTEL",
+      "tagline": "Curating clinical medicine, disease treatments, public health & pharmaceutical intelligence",
+      "accent_color": "rose"
+    }
   }
 ]

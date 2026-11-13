@@ -1,0 +1,81 @@
+{
+  "profile_slug": "health",
+  "display_name": "Health & Medicine",
+  "relevance_keywords": [
+    "disease", "diseases", "health", "medicine", "medical", "clinical", "clinical trial",
+    "clinical trials", "patient", "patients", "treatment", "treatments", "therapy",
+    "therapies", "drug", "drugs", "pharmaceutical", "pharmaceuticals", "vaccine",
+    "vaccines", "vaccination", "vaccination drive", "fda", "fda approval", "who",
+    "world health organization", "cdc", "nih", "infection", "infectious",
+    "infectious disease", "outbreak", "epidemic", "pandemic", "virus", "viral infection",
+    "bacteria", "bacterial", "pathogen", "antibiotics", "antimicrobial resistance",
+    "cancer", "oncology", "tumor", "chemotherapy", "immunotherapy", "cardiology",
+    "heart disease", "cardiac", "cardiovascular", "stroke", "neurology", "alzheimer",
+    "alzheimer's", "parkinson", "dementia", "diabetes", "insulin", "obesity",
+    "mental health", "depression", "anxiety", "psychiatric", "pediatrics", "surgery",
+    "surgical", "transplant", "organ transplant", "hospital", "hospitals", "physician",
+    "doctors", "public health", "healthcare", "mrna vaccine", "gene therapy",
+    "crispr therapeutics", "diagnostic", "pathology", "mortality", "morbidity"
+  ],
+  "noise_keywords": [
+    "cricket", "football", "soccer", "ipl", "psl", "premier league", "champions league",
+    "fifa", "uefa", "match highlights", "bowling", "batting", "wicket", "innings",
+    "century", "formula 1", "grand prix", "movie trailer", "box office", "actor",
+    "actress", "bollywood", "hollywood", "wedding drama", "fashion show", "horoscope",
+    "astrology", "ballistic missile", "missile test", "fighter jet", "air defense",
+    "warhead", "military junta", "defense minister", "army chief", "artillery",
+    "tank", "recipe", "mutton kunna", "biryani", "food tribune", "cooking"
+  ],
+  "trusted_domains": [
+    "who.int", "cdc.gov", "nih.gov", "thelancet.com", "nejm.org", "bmj.com",
+    "medicalnewstoday.com", "healthline.com", "webmd.com", "statnews.com",
+    "medscape.com", "mayoclinic.org", "fda.gov", "jamanetwork.com",
+    "fiercepharma.com", "nature.com/nm", "bioworld.com", "medicalxpress.com"
+  ],
+  "google_news_queries": [
+    "https://news.google.com/rss/search?q=health+medical+disease+treatment+clinical+trial&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=fda+approval+drug+vaccine+pharmaceutical&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=public+health+outbreak+who+cdc+medicine&hl=en-US&gl=US&ceid=US:en"
+  ],
+  "priority_keyword_tiers": {
+    "tier_1_health_agencies_trials": [
+      "who", "cdc", "fda", "clinical trial", "phase 3", "vaccine",
+      "drug approval", "lancet", "nejm", "outbreak", "fda approves"
+    ],
+    "tier_2_therapeutics": [
+      "immunotherapy", "gene therapy", "oncology", "chemotherapy", "cardiology",
+      "mrna", "treatment efficacy", "pathogen", "clinical study"
+    ],
+    "tier_3_public_health": [
+      "epidemic", "pandemic", "public health", "infection control",
+      "hospital admission", "mental health", "diabetes", "cardiovascular"
+    ],
+    "tier_4_clinical_disciplines": [
+      "cardiovascular", "neurology", "pediatrics", "immunology", "pharmacology", "surgery"
+    ]
+  },
+  "query_settings": {
+    "fallback_query": "health medicine clinical trial treatment drug fda",
+    "salient_nouns": [
+      "health", "medicine", "treatment", "therapy", "clinical trial", "vaccine",
+      "drug", "disease", "patient", "hospital", "cancer", "fda", "who", "cdc",
+      "infection", "virus", "cardiology", "oncology", "cardiovascular"
+    ],
+    "action_words": [
+      "approves", "treats", "cures", "identifies", "prevents", "reports",
+      "warns", "discovers", "trials", "develops", "tests", "declares", "eradicates"
+    ],
+    "known_entities": [
+      "WHO", "CDC", "FDA", "NIH", "The Lancet", "NEJM", "Mayo Clinic", "Pfizer",
+      "Moderna", "AstraZeneca", "Novartis", "Roche", "Johnson & Johnson", "JAMA", "BMJ"
+    ]
+  },
+  "llm_settings": {
+    "persona": "You are the Senior Health & Medical Intelligence Analyst, Clinical Trial Horizon Scanner, and Global Epidemiology Specialist.",
+    "domain_directive": "You must synthesize topics EXCLUSIVELY related to clinical medicine, disease treatments, medical breakthroughs, pharmaceutical drug approvals, public health epidemiology, and healthcare systems.",
+    "allowed_categories": ["clinical_medicine", "public_health", "pharmacology_therapeutics", "epidemiology_infectious", "wellness_nutrition", "medical_devices"],
+    "part_a_label": "CLINICAL TRIALS, DRUG APPROVALS & MEDICAL BREAKTHROUGHS",
+    "part_b_label": "PUBLIC HEALTH ALERTS, EPIDEMIOLOGY & HEALTHCARE DEVELOPMENTS",
+    "part_b_enabled": false
+  }
+}

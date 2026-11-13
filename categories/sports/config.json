@@ -1,0 +1,84 @@
+{
+  "profile_slug": "sports",
+  "display_name": "Sports & Athletics",
+  "relevance_keywords": [
+    "sports", "sport", "cricket", "football", "soccer", "basketball", "formula 1",
+    "grand prix", "f1", "tennis", "premier league", "champions league", "fifa",
+    "uefa", "world cup", "worldcup", "laliga", "serie a", "bundesliga", "nba",
+    "nfl", "mlb", "nhl", "ipl", "psl", "bcci", "pcb", "tournament", "match",
+    "championship", "trophy", "final", "semi-final", "quarter-final", "league",
+    "score", "goal", "scored", "wicket", "wickets", "batting", "bowler", "batsman",
+    "innings", "century", "half-century", "striker", "goalkeeper", "penalty",
+    "red card", "yellow card", "hat-trick", "grand slam", "wimbledon", "us open",
+    "australian open", "french open", "atp", "wta", "olympics", "paralympics",
+    "athletics", "marathon", "sprint", "swimming", "boxing", "ufc", "mma",
+    "wrestling", "golf", "pga", "masters", "ryder cup", "transfer", "signing",
+    "manager", "coach", "fixture", "fixtures", "stadium", "derby", "clean sheet",
+    "golden boot", "ballon d'or", "super over", "test series", "test match",
+    "odi", "t20", "playoffs", "quarterfinal", "semifinal", "scorecard"
+  ],
+  "noise_keywords": [
+    "nuclear", "ballistic missile", "missile test", "fighter jet", "air defense",
+    "warhead", "military junta", "defense minister", "army chief", "ceasefire",
+    "airstrike", "battlefield", "infantry", "tank", "artillery", "warship",
+    "submarine", "weapon system", "ammunition", "espionage", "intelligence agency",
+    "sanctions", "un resolution", "border clash", "geopolitical tension", "food recipe",
+    "recipes", "biryani", "mutton kunna", "cooking show", "fashion show", "horoscope",
+    "astrology", "zodiac sign", "online nikah", "marry lover", "climbs tower",
+    "administrative circular", "posting & transfers"
+  ],
+  "trusted_domains": [
+    "espn.com", "cricinfo.com", "espncricinfo.com", "skysports.com", "theathletic.com",
+    "goal.com", "marca.com", "si.com", "sportsillustrated.com", "formula1.com",
+    "atptour.com", "wtatennis.com", "nba.com", "nfl.com", "fifa.com", "uefa.com",
+    "cricbuzz.com", "bleacherreport.com", "bbc.com/sport", "tribuna.com", "autosport.com"
+  ],
+  "google_news_queries": [
+    "https://news.google.com/rss/search?q=sports+football+cricket+tournament+match&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=premier+league+champions+league+fifa+uefa&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=cricket+ipl+psl+test+series+world+cup&hl=en-US&gl=US&ceid=US:en"
+  ],
+  "priority_keyword_tiers": {
+    "tier_1_major_tournaments": [
+      "world cup", "champions league", "premier league", "fifa", "uefa",
+      "ipl", "psl", "grand slam", "wimbledon", "olympics", "formula 1", "super bowl", "nba finals"
+    ],
+    "tier_2_match_events": [
+      "goal", "wicket", "hat-trick", "penalty shootout", "match highlights",
+      "century", "clean sheet", "podium finish", "knockout"
+    ],
+    "tier_3_transfers_leagues": [
+      "transfer", "signing", "manager", "contract extension", "derby",
+      "semifinal", "final", "playoffs", "fixture"
+    ],
+    "tier_4_disciplines": [
+      "football", "cricket", "tennis", "basketball", "motorsport", "boxing", "golf", "athletics"
+    ]
+  },
+  "query_settings": {
+    "fallback_query": "sports tournament match highlights results",
+    "salient_nouns": [
+      "match", "tournament", "championship", "football", "cricket", "tennis",
+      "goal", "wicket", "league", "cup", "final", "transfer", "team", "player",
+      "manager", "coach", "formula 1", "nba", "fifa", "uefa", "ipl", "psl"
+    ],
+    "action_words": [
+      "defeats", "beats", "wins", "scores", "claims", "qualifies", "secures",
+      "advances", "signs", "appoints", "sacks", "smashes", "clinches", "leads"
+    ],
+    "known_entities": [
+      "Real Madrid", "Barcelona", "Manchester City", "Liverpool", "Arsenal",
+      "Bayern Munich", "PSG", "Inter Milan", "Pakistan", "India", "Australia",
+      "England", "Ferrari", "Red Bull Racing", "Mercedes F1", "Lakers", "Celtics",
+      "Chiefs", "FIFA", "UEFA", "ICC", "BCCI", "PCB"
+    ]
+  },
+  "llm_settings": {
+    "persona": "You are the Senior Sports Intelligence Analyst, Global Tournament Correspondent, and Athletic Horizon Scanner.",
+    "domain_directive": "You must synthesize topics EXCLUSIVELY related to global sports, match fixtures, tournament outcomes, team transfers, championship races, athletic records, and major sporting leagues (Football, Cricket, Tennis, Motorsport, Basketball, etc.).",
+    "allowed_categories": ["football_soccer", "cricket", "basketball", "motorsport_f1", "tennis", "olympics_athletics", "general_sports"],
+    "part_a_label": "GLOBAL TOURNAMENTS & CHAMPIONSHIP FIXTURES",
+    "part_b_label": "LEAGUE HIGHLIGHTS, ATHLETIC ACHIEVEMENTS & TRANSFERS",
+    "part_b_enabled": false
+  }
+}

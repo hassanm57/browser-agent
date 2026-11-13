@@ -382,7 +382,10 @@ export function DashboardPage(props: DashboardPageProps) {
     return "";
   }
 
-  const isResearchCategory = (props.activeCategory || "defence") === "research";
+  const activeCategorySlug = props.activeCategory || "defence";
+  const isResearchCategory = activeCategorySlug === "research";
+  const isSportsCategory = activeCategorySlug === "sports";
+  const isHealthCategory = activeCategorySlug === "health";
 
   if (isResearchCategory) {
     // ---------------------------------------------------------------------------
@@ -456,6 +459,166 @@ export function DashboardPage(props: DashboardPageProps) {
             for (let hIndex = 0; hIndex < sourceHeadlines.length; hIndex++) {
               const beforeCount = curatedHotTopicsList.length;
               attemptAddHotTopic(candidateKey, sourceHeadlines[hIndex], "Research Discovery");
+              if (curatedHotTopicsList.length > beforeCount || curatedHotTopicsList.length >= 10) {
+                break;
+              }
+            }
+          }
+        }
+        if (curatedHotTopicsList.length >= 10) {
+          break;
+        }
+      }
+    }
+  } else if (isSportsCategory) {
+    // ---------------------------------------------------------------------------
+    // Sports & Athletics Top 10 Stories
+    // ---------------------------------------------------------------------------
+    // 1. Podium Rank 1: ESPN or ESPNcricinfo
+    const espnKey = findMatchingSourceKey(["espn", "cricinfo"]);
+    if (espnKey.length > 0) {
+      const espnHeadlines = newsIntelMap[espnKey] || [];
+      if (espnHeadlines.length > 0) {
+        attemptAddHotTopic(espnKey, espnHeadlines[0], "Tournament Headline");
+      }
+    }
+
+    // 2. Podium Rank 2: Sky Sports or BBC Sport
+    const skyKey = findMatchingSourceKey(["sky sports", "bbc sport"]);
+    if (skyKey.length > 0) {
+      const skyHeadlines = newsIntelMap[skyKey] || [];
+      if (skyHeadlines.length > 0) {
+        attemptAddHotTopic(skyKey, skyHeadlines[0], "Match Result");
+      }
+    }
+
+    // 3. Podium Rank 3: Goal.com or The Athletic or Marca
+    const goalKey = findMatchingSourceKey(["goal.com", "the athletic", "marca"]);
+    if (goalKey.length > 0) {
+      const goalHeadlines = newsIntelMap[goalKey] || [];
+      if (goalHeadlines.length > 0) {
+        attemptAddHotTopic(goalKey, goalHeadlines[0], "League Standing");
+      }
+    }
+
+    // Fallback: If any podium position was missed, backfill from available sports feeds
+    if (curatedHotTopicsList.length < 3) {
+      for (const candidateKey in newsIntelMap) {
+        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
+          const fallbackHeadlines = newsIntelMap[candidateKey] || [];
+          for (let index = 0; index < fallbackHeadlines.length && curatedHotTopicsList.length < 3; index++) {
+            attemptAddHotTopic(candidateKey, fallbackHeadlines[index], "Sports Highlight");
+          }
+        }
+      }
+    }
+
+    // 4. Fill Ranks 4 to 10 from other prominent sports publications
+    const prioritySportsList = [
+      "formula 1",
+      "atp tour",
+      "wta",
+      "nba",
+      "cricbuzz",
+      "dawn sport",
+      "the express tribune sports",
+      "reuters sports",
+      "ap news sports",
+      "bleacher report"
+    ];
+
+    for (let pIndex = 0; pIndex < prioritySportsList.length; pIndex++) {
+      if (curatedHotTopicsList.length >= 10) {
+        break;
+      }
+      const targetSubstring = prioritySportsList[pIndex];
+      for (const candidateKey in newsIntelMap) {
+        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
+          if (candidateKey.toLowerCase().includes(targetSubstring)) {
+            const sourceHeadlines = newsIntelMap[candidateKey] || [];
+            for (let hIndex = 0; hIndex < sourceHeadlines.length; hIndex++) {
+              const beforeCount = curatedHotTopicsList.length;
+              attemptAddHotTopic(candidateKey, sourceHeadlines[hIndex], "Sports Highlight");
+              if (curatedHotTopicsList.length > beforeCount || curatedHotTopicsList.length >= 10) {
+                break;
+              }
+            }
+          }
+        }
+        if (curatedHotTopicsList.length >= 10) {
+          break;
+        }
+      }
+    }
+  } else if (isHealthCategory) {
+    // ---------------------------------------------------------------------------
+    // Health & Medicine Top 10 Stories
+    // ---------------------------------------------------------------------------
+    // 1. Podium Rank 1: WHO or CDC
+    const whoKey = findMatchingSourceKey(["who", "cdc"]);
+    if (whoKey.length > 0) {
+      const whoHeadlines = newsIntelMap[whoKey] || [];
+      if (whoHeadlines.length > 0) {
+        attemptAddHotTopic(whoKey, whoHeadlines[0], "Public Health Alert");
+      }
+    }
+
+    // 2. Podium Rank 2: The Lancet or NEJM
+    const lancetKey = findMatchingSourceKey(["the lancet", "nejm"]);
+    if (lancetKey.length > 0) {
+      const lancetHeadlines = newsIntelMap[lancetKey] || [];
+      if (lancetHeadlines.length > 0) {
+        attemptAddHotTopic(lancetKey, lancetHeadlines[0], "Clinical Trial");
+      }
+    }
+
+    // 3. Podium Rank 3: NIH or BMJ or Medical News Today
+    const nihKey = findMatchingSourceKey(["nih", "bmj", "medical news today"]);
+    if (nihKey.length > 0) {
+      const nihHeadlines = newsIntelMap[nihKey] || [];
+      if (nihHeadlines.length > 0) {
+        attemptAddHotTopic(nihKey, nihHeadlines[0], "Therapeutic Study");
+      }
+    }
+
+    // Fallback: If any podium position was missed, backfill from available health feeds
+    if (curatedHotTopicsList.length < 3) {
+      for (const candidateKey in newsIntelMap) {
+        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
+          const fallbackHeadlines = newsIntelMap[candidateKey] || [];
+          for (let index = 0; index < fallbackHeadlines.length && curatedHotTopicsList.length < 3; index++) {
+            attemptAddHotTopic(candidateKey, fallbackHeadlines[index], "Medical Intelligence");
+          }
+        }
+      }
+    }
+
+    // 4. Fill Ranks 4 to 10 from other prominent health & medical publications
+    const priorityHealthList = [
+      "stat news",
+      "medscape",
+      "mayo clinic",
+      "fda",
+      "jama",
+      "nature medicine",
+      "bbc news health",
+      "medical xpress",
+      "fierce pharma",
+      "reuters healthcare"
+    ];
+
+    for (let pIndex = 0; pIndex < priorityHealthList.length; pIndex++) {
+      if (curatedHotTopicsList.length >= 10) {
+        break;
+      }
+      const targetSubstring = priorityHealthList[pIndex];
+      for (const candidateKey in newsIntelMap) {
+        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
+          if (candidateKey.toLowerCase().includes(targetSubstring)) {
+            const sourceHeadlines = newsIntelMap[candidateKey] || [];
+            for (let hIndex = 0; hIndex < sourceHeadlines.length; hIndex++) {
+              const beforeCount = curatedHotTopicsList.length;
+              attemptAddHotTopic(candidateKey, sourceHeadlines[hIndex], "Medical Intelligence");
               if (curatedHotTopicsList.length > beforeCount || curatedHotTopicsList.length >= 10) {
                 break;
               }
@@ -818,7 +981,6 @@ export function DashboardPage(props: DashboardPageProps) {
   }
 
   const latestRun = props.recentRunsList.length > 0 ? props.recentRunsList[0] : null;
-  const isDefenceActive = (props.activeCategory || "defence") === "defence";
   let activeThemeBadge = "DEFENCE INTEL";
   let activeThemeTagline = "Autonomous Agent Active — Curating real-time defense & breaking global intelligence via Strategic AI Model";
 
@@ -847,9 +1009,13 @@ export function DashboardPage(props: DashboardPageProps) {
           <span
             className={
               "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold " +
-              (isDefenceActive
-                ? "bg-primary/20 text-primary border border-primary/30 shadow-[0_0_10px_rgba(59,130,246,0.3)]"
-                : "bg-purple-500/20 text-purple-400 border border-purple-500/30 shadow-[0_0_10px_rgba(168,85,247,0.3)]")
+              (activeCategorySlug === "sports"
+                ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-[0_0_10px_rgba(16,185,129,0.3)]"
+                : activeCategorySlug === "health"
+                ? "bg-rose-500/20 text-rose-400 border border-rose-500/30 shadow-[0_0_10px_rgba(244,63,94,0.3)]"
+                : activeCategorySlug === "research"
+                ? "bg-purple-500/20 text-purple-400 border border-purple-500/30 shadow-[0_0_10px_rgba(168,85,247,0.3)]"
+                : "bg-primary/20 text-primary border border-primary/30 shadow-[0_0_10px_rgba(59,130,246,0.3)]")
             }
           >
             <Zap className="w-3 h-3" />
@@ -870,8 +1036,7 @@ export function DashboardPage(props: DashboardPageProps) {
           <div className="inline-flex p-1 rounded-xl bg-muted/70 dark:bg-zinc-900/80 border border-border/40 gap-1.5 flex-wrap">
             {props.availableCategories && props.availableCategories.length > 0 ? (
               props.availableCategories.map(function (cat) {
-                const isSelected = (props.activeCategory || "defence") === cat.slug;
-                const isCatDefence = cat.slug === "defence";
+                const isSelected = activeCategorySlug === cat.slug;
                 return (
                   <button
                     key={cat.slug}
@@ -885,13 +1050,19 @@ export function DashboardPage(props: DashboardPageProps) {
                     className={
                       "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer disabled:opacity-50 " +
                       (isSelected
-                        ? isCatDefence
-                          ? "bg-blue-600 text-white shadow-md shadow-blue-500/30"
-                          : "bg-purple-600 text-white shadow-md shadow-purple-500/30"
+                        ? cat.slug === "sports"
+                          ? "bg-emerald-600 text-white shadow-md shadow-emerald-500/30"
+                          : cat.slug === "health"
+                          ? "bg-rose-600 text-white shadow-md shadow-rose-500/30"
+                          : cat.slug === "research"
+                          ? "bg-purple-600 text-white shadow-md shadow-purple-500/30"
+                          : "bg-blue-600 text-white shadow-md shadow-blue-500/30"
                         : "text-muted-foreground hover:text-foreground hover:bg-background/60")
                     }
                   >
-                    <span>{isCatDefence ? "🛡️" : "🔬"}</span>
+                    <span>
+                      {cat.slug === "sports" ? "🏆" : cat.slug === "health" ? "🩺" : cat.slug === "research" ? "🔬" : "🛡️"}
+                    </span>
                     <span>{cat.name}</span>
                     {cat.is_default ? (
                       <span className="text-[10px] opacity-75 font-normal">(Default)</span>
@@ -906,8 +1077,12 @@ export function DashboardPage(props: DashboardPageProps) {
         </div>
 
         <div className="text-xs text-muted-foreground italic truncate">
-          {isDefenceActive
+          {activeCategorySlug === "defence"
             ? "Military operations, foreign policy & strategic weapons"
+            : activeCategorySlug === "sports"
+            ? "Global football, cricket, tournaments, motorsport & athletic intel"
+            : activeCategorySlug === "health"
+            ? "Clinical trials, disease treatments & public health intelligence"
             : "Peer-reviewed research, lab discoveries & scientific breakthroughs"}
         </div>
       </div>
@@ -1108,6 +1283,10 @@ export function DashboardPage(props: DashboardPageProps) {
             <p className="text-muted-foreground">
               {isResearchCategory
                 ? "Run the pipeline to ingest breakthrough science discoveries and peer-reviewed research publications."
+                : isSportsCategory
+                ? "Run the pipeline to ingest live scores, match results, and global tournament intelligence."
+                : isHealthCategory
+                ? "Run the pipeline to ingest clinical trials, disease treatments, and public health bulletins."
                 : "Run the pipeline to ingest headlines from Defense News, The News International, and global wire feeds."}
             </p>
           </div>

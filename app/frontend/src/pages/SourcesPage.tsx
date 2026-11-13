@@ -186,7 +186,6 @@ export function SourcesPage(props: SourcesPageProps) {
           </span>
           {props.availableCategories.map(function (cat) {
             const isSelected = (props.activeCategory || "defence") === cat.slug;
-            const isCatDefence = cat.slug === "defence";
             return (
               <button
                 key={cat.slug}
@@ -199,13 +198,19 @@ export function SourcesPage(props: SourcesPageProps) {
                 className={
                   "inline-flex items-center gap-2 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer " +
                   (isSelected
-                    ? isCatDefence
-                      ? "bg-blue-600 text-white shadow-xs"
-                      : "bg-purple-600 text-white shadow-xs"
+                    ? cat.slug === "sports"
+                      ? "bg-emerald-600 text-white shadow-xs"
+                      : cat.slug === "health"
+                      ? "bg-rose-600 text-white shadow-xs"
+                      : cat.slug === "research"
+                      ? "bg-purple-600 text-white shadow-xs"
+                      : "bg-blue-600 text-white shadow-xs"
                     : "text-muted-foreground hover:text-foreground hover:bg-background/60")
                 }
               >
-                <span>{isCatDefence ? "🛡️" : "🔬"}</span>
+                <span>
+                  {cat.slug === "sports" ? "🏆" : cat.slug === "health" ? "🩺" : cat.slug === "research" ? "🔬" : "🛡️"}
+                </span>
                 <span>{cat.name}</span>
               </button>
             );

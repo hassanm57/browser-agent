@@ -430,6 +430,57 @@ Designed for headless production servers or automated environments where interac
     curl http://localhost:8083/api/categories/sports/sources
     curl http://localhost:8083/api/categories/health/sources
     ```
+- **`GET /api/categories/{category_slug}/config`**
+  - **Description**: Returns the full profile configuration (relevance keywords, noise filters, LLM personas, editorial rules) for a specific category:
+    ```bash
+    curl http://localhost:8083/api/categories/finance/config
+    curl http://localhost:8083/api/categories/technology/config
+    ```
+- **`GET /api/categories/{category_slug}/runs`**
+  - **Description**: Returns all historical pipeline runs executed under this specific category profile:
+    ```bash
+    curl "http://localhost:8083/api/categories/sports/runs?limit=10"
+    ```
+- **`GET /api/categories/{category_slug}/latest`**
+  - **Description**: Returns the latest execution dataset and synthesized intelligence for this category:
+    ```bash
+    curl http://localhost:8083/api/categories/health/latest
+    ```
+- **`GET /api/categories/{category_slug}/trends`**
+  - **Description**: Returns curated top trends and category podiums specifically for this domain:
+    ```bash
+    curl "http://localhost:8083/api/categories/technology/trends?limit=10"
+    ```
+- **`GET /api/categories/{category_slug}/keywords`**
+  - **Description**: Returns synthesized topics and boolean search terms specifically generated for this category:
+    ```bash
+    curl "http://localhost:8083/api/categories/finance/keywords?format=json"
+    ```
+- **`POST /api/categories/{category_slug}/activate`**
+  - **Description**: Directly activates the specified category profile:
+    ```bash
+    curl -X POST http://localhost:8083/api/categories/sports/activate
+    ```
+- **Direct Category Domain Shortcuts**
+  - **Description**: For developer convenience, dedicated domain routes are available for every category (`/api/sports/*`, `/api/finance/*`, `/api/technology/*`, `/api/entertainment/*`, `/api/research/*`, `/api/defence/*`, and `/api/health-intel/*`):
+    ```bash
+    # Direct sources shortcut
+    curl http://localhost:8083/api/sports/sources
+    curl http://localhost:8083/api/finance/sources
+    curl http://localhost:8083/api/technology/sources
+
+    # Direct trends shortcut
+    curl http://localhost:8083/api/sports/trends
+    curl http://localhost:8083/api/finance/trends
+
+    # Direct keywords shortcut
+    curl http://localhost:8083/api/technology/keywords
+    curl http://localhost:8083/api/entertainment/keywords
+
+    # Health & Medicine shortcut (avoids collision with /api/health)
+    curl http://localhost:8083/api/health-intel/sources
+    curl http://localhost:8083/api/health-intel/trends
+    ```
 - **`GET /api/sources?category={slug}`**
   - **Description**: Retrieve source publications filtered by category profile:
     ```bash
@@ -1144,6 +1195,17 @@ Trendline provides two native operating modes:
 | `GET` | `/api/categories` | List all registered intelligence category profiles & source counts |
 | `GET` | `/api/categories/active` | Retrieve the currently active category profile metadata |
 | `POST` | `/api/categories/active` | Switch the active intelligence category profile system-wide |
+| `GET` | `/api/categories/{slug}` | Retrieve metadata and stats for a specific category |
+| `GET` | `/api/categories/{slug}/config` | Retrieve configuration and keywords for a specific category |
+| `GET` | `/api/categories/{slug}/sources` | Curated source feeds for a specific category |
+| `GET` | `/api/categories/{slug}/runs` | Historical runs filtered by category profile |
+| `GET` | `/api/categories/{slug}/latest` | Latest intelligence dataset for a category |
+| `GET` | `/api/categories/{slug}/trends` | Top trends curated specifically for a category |
+| `GET` | `/api/categories/{slug}/keywords` | Synthesized topics and search terms for a category |
+| `POST` | `/api/categories/{slug}/activate` | Directly activate a specific category profile |
+| `GET` | `/api/{domain}/sources` | Domain shortcut for sources (`sports`, `finance`, `technology`, `entertainment`, `research`, `defence`, `health-intel`) |
+| `GET` | `/api/{domain}/trends` | Domain shortcut for trends podium and items |
+| `GET` | `/api/{domain}/keywords` | Domain shortcut for synthesized topics and boolean queries |
 | `GET` | `/api/sources` | Configured intelligence news and RSS sources (supports `?category=slug`) |
 | `POST` | `/api/sources` | Add a new news outlet or RSS feed to category (supports `?category=slug`) |
 | `PUT` | `/api/sources/{index}` | Toggle or edit a source (supports `?category=slug`) |

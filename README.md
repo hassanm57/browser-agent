@@ -364,7 +364,7 @@ Designed for headless production servers or automated environments where interac
 
 ### 9. Category Profiles Management (Multi-Domain Intel)
 - **`GET /api/categories`**
-  - **Description**: Returns all registered intelligence category profiles (`defence`, `research`, `sports`, `health`) with metadata, source counts, badge themes, and active profile flag:
+  - **Description**: Returns all registered intelligence category profiles (`defence`, `research`, `sports`, `health`, `finance`, `technology`, `entertainment`) with metadata, source counts, badge themes, and active profile flag:
     ```bash
     curl http://localhost:8083/api/categories
     ```
@@ -376,6 +376,21 @@ Designed for headless production servers or automated environments where interac
 - **`POST /api/categories/active`**
   - **Description**: Switches the active category profile system-wide for the dashboard, pipeline runs, and feeds:
     ```bash
+    # Switch active category to Finance & Markets
+    curl -X POST http://localhost:8083/api/categories/active \
+      -H "Content-Type: application/json" \
+      -d '{"category": "finance"}'
+
+    # Switch active category to Technology & Computing
+    curl -X POST http://localhost:8083/api/categories/active \
+      -H "Content-Type: application/json" \
+      -d '{"category": "technology"}'
+
+    # Switch active category to Entertainment & Culture
+    curl -X POST http://localhost:8083/api/categories/active \
+      -H "Content-Type: application/json" \
+      -d '{"category": "entertainment"}'
+
     # Switch active category to Sports & Athletics
     curl -X POST http://localhost:8083/api/categories/active \
       -H "Content-Type: application/json" \
@@ -399,6 +414,9 @@ Designed for headless production servers or automated environments where interac
 - **`GET /api/categories/{category_slug}`**
   - **Description**: Returns detailed metadata, configuration, source counts, and historical run metrics for a specific category profile:
     ```bash
+    curl http://localhost:8083/api/categories/finance
+    curl http://localhost:8083/api/categories/technology
+    curl http://localhost:8083/api/categories/entertainment
     curl http://localhost:8083/api/categories/sports
     curl http://localhost:8083/api/categories/health
     curl http://localhost:8083/api/categories/research
@@ -406,12 +424,24 @@ Designed for headless production servers or automated environments where interac
 - **`GET /api/categories/{category_slug}/sources`**
   - **Description**: Directly retrieve the curated source publications for any category:
     ```bash
+    curl http://localhost:8083/api/categories/finance/sources
+    curl http://localhost:8083/api/categories/technology/sources
+    curl http://localhost:8083/api/categories/entertainment/sources
     curl http://localhost:8083/api/categories/sports/sources
     curl http://localhost:8083/api/categories/health/sources
     ```
 - **`GET /api/sources?category={slug}`**
   - **Description**: Retrieve source publications filtered by category profile:
     ```bash
+    # Get top Finance & Markets sources
+    curl "http://localhost:8083/api/sources?category=finance"
+
+    # Get top Technology & Computing sources
+    curl "http://localhost:8083/api/sources?category=technology"
+
+    # Get top Entertainment & Culture sources
+    curl "http://localhost:8083/api/sources?category=entertainment"
+
     # Get 31 top Sports & Athletics sources
     curl "http://localhost:8083/api/sources?category=sports"
 
@@ -501,18 +531,27 @@ categories/
 ├── research/                        # Science & Academic Research Profile (41 sources)
 │   ├── config.json                  # Science keywords, academic noise terms, trusted journals, LLM prompts
 │   └── sources.json                 # 41 top science, physics, space, and academic publications
-├── sports/                          # Sports & Athletics Profile (31 sources)
+├── sports/                          # Sports & Athletics Profile (28 sources)
 │   ├── config.json                  # Sports keywords, match terms, tournament rules, LLM prompts
-│   └── sources.json                 # 31 standalone sports outlets and mainstream media sports feeds
-└── health/                          # Health & Medicine Profile (29 sources)
-    ├── config.json                  # Medical keywords, clinical noise terms, health agency rules, LLM prompts
-    └── sources.json                 # 29 medical journals, global health agencies, and health feeds
+│   └── sources.json                 # 28 standalone sports outlets and mainstream media sports feeds
+├── health/                          # Health & Medicine Profile (28 sources)
+│   ├── config.json                  # Medical keywords, clinical noise terms, health agency rules, LLM prompts
+│   └── sources.json                 # 28 medical journals, global health agencies, and health feeds
+├── finance/                         # Finance & Markets Profile (28 sources)
+│   ├── config.json                  # Market indices, inflation, interest rates, earnings terms, LLM prompts
+│   └── sources.json                 # 28 financial news wires, stock market feeds, and economic journals
+├── technology/                      # Technology & Computing Profile (28 sources)
+│   ├── config.json                  # Enterprise cloud, chips, cybersecurity, hardware terms, LLM prompts
+│   └── sources.json                 # 28 tech blogs, chip intelligence feeds, and computing publications
+└── entertainment/                   # Entertainment & Culture Profile (28 sources)
+    ├── config.json                  # Cinema, streaming, gaming, music terms, LLM prompts
+    └── sources.json                 # 28 entertainment wires, gaming publications, and culture feeds
 ```
 
 ### Dual-Layer Source Model
 Every category is built with a two-tier source structure:
-1. **Dedicated Standalone Specialists**: Authoritative outlets devoted exclusively to the subject (e.g. ESPN, Sky Sports, Cricinfo for Sports; WHO, CDC, The Lancet, NEJM for Health; Nature, Science, CERN for Research).
-2. **Mainstream Media Category Sections**: Tailored RSS and category feeds extracted from major news organizations in our original sources list (e.g. Dawn Sport/Health/Tech, The Express Tribune Sports/Health/Tech, BBC Sport/Health/Science, Reuters Sports/Healthcare/Tech, The News International Sports/Health, Al Jazeera, etc.).
+1. **Dedicated Standalone Specialists**: Authoritative outlets devoted exclusively to the subject (e.g. Bloomberg, CNBC, FT, MarketWatch for Finance; TechCrunch, The Verge, BleepingComputer for Technology; Variety, Hollywood Reporter, IGN for Entertainment; ESPN, Sky Sports, Cricinfo for Sports; WHO, CDC, The Lancet for Health; Nature, Science, CERN for Research).
+2. **Mainstream Media Category Sections**: Tailored RSS and category feeds extracted from major news organizations in our original sources list (e.g. Business Recorder, Dawn Business/Tech/Images/Sport, The Express Tribune Business/Tech/Entertainment/Sports, BBC Business/Tech/Entertainment/Sport, Reuters Business/Tech/Lifestyle/Sports, The News International, Geo TV, Al Jazeera, etc.).
 
 ---
 
@@ -538,30 +577,64 @@ Every category is built with a two-tier source structure:
 
 #### 🏆 Sports & Athletics (`sports`)
 - **Target Domain**: Global football (Premier League, Champions League, FIFA, UEFA, LaLiga), international cricket (ICC, IPL, PSL, Test series), Formula 1, tennis (Grand Slams), basketball (NBA), athletics, and high-profile transfers.
-- **Sources**: 31 comprehensive sports feeds (ESPN, ESPNcricinfo, Sky Sports, BBC Sport, The Athletic, Goal.com, Marca, Sports Illustrated, Formula 1, ATP/WTA Tennis, NBA, Dawn Sports, The Express Tribune Sports, Reuters Sports, etc.).
+- **Sources**: 28 comprehensive sports feeds (ESPN, ESPNcricinfo, Sky Sports, BBC Sport, The Athletic, Goal.com, Marca, Formula 1, Dawn Sports, The Express Tribune Sports, Reuters Sports, etc.).
 - **Execution Pipeline**:
-  - **Phase 1**: Sub-second extraction across 31 sports feeds and tournament Google News queries.
+  - **Phase 1**: Sub-second extraction across 28 sports feeds and tournament Google News queries.
   - **Phase 2**: Regional defense scraping is cleanly bypassed.
   - **Phase 3**: Specialized **Sports LLM Directives** prioritizing tournament standings, match winners, scorelines, and player transfers while discarding non-sports noise.
   - **Phase 4**: Fast timeline scoop extracting 5–6 top tweets across the 10 hottest sports topics on X.com.
 
 #### 🩺 Health & Medicine (`health`)
 - **Target Domain**: Clinical trials, FDA drug/device approvals, epidemiology, disease prevention, oncology, cardiology, neurology, and global public health alerts.
-- **Sources**: 29 authoritative health feeds (WHO, CDC, NIH, The Lancet, New England Journal of Medicine [NEJM], BMJ, Medical News Today, Stat News, Medscape, Mayo Clinic, FDA Releases, JAMA, BBC Health, Reuters Healthcare, Dawn Health, etc.).
+- **Sources**: 28 authoritative health feeds (WHO, CDC, NIH, The Lancet, New England Journal of Medicine [NEJM], BMJ, Medical News Today, Stat News, Medscape, Mayo Clinic, FDA Releases, JAMA, BBC Health, Reuters Healthcare, Dawn Health, etc.).
 - **Execution Pipeline**:
-  - **Phase 1**: Sub-second extraction across 29 medical feeds and clinical trial Google News queries.
+  - **Phase 1**: Sub-second extraction across 28 medical feeds and clinical trial Google News queries.
   - **Phase 2**: Regional defense scraping is cleanly bypassed.
   - **Phase 3**: Specialized **Medical LLM Directives** prioritizing clinical trial results, therapeutic efficacy, and public health alerts while discarding non-health noise.
   - **Phase 4**: Fast timeline scoop extracting 5–6 top tweets across the 10 hottest health topics on X.com.
+
+#### 📈 Finance & Markets (`finance`)
+- **Target Domain**: Global stock markets, central banking (Federal Reserve, ECB, SBP), interest rate policies, CPI inflation, corporate quarterly earnings, treasury yields, forex currencies, commodities (crude oil, gold), and macroeconomic debt.
+- **Sources**: 28 premier financial publications and market news desks (Bloomberg Markets, CNBC Business, Financial Times, MarketWatch, Wall Street Journal Markets, Yahoo Finance, Fortune, Forbes, Seeking Alpha, Barron's, CoinDesk, Business Recorder Latest/Markets, Dawn Business, Express Tribune Business, Reuters Business, BBC Business, The Hindu BusinessLine, Economic Times, etc.).
+- **Execution Pipeline**:
+  - **Phase 1**: High-speed extraction across 28 financial feeds and market Google News queries.
+  - **Phase 2**: Regional defense scraping is cleanly bypassed.
+  - **Phase 3**: Specialized **Financial LLM Directives** prioritizing market indices, central bank decisions, earnings surprises, and macro policies while discarding non-financial noise.
+  - **Phase 4**: Fast timeline scoop extracting 5–6 top tweets across the 10 hottest financial topics on X.com.
+
+#### 💻 Technology & Computing (`technology`)
+- **Target Domain**: Enterprise cloud architecture, semiconductors (Nvidia, TSMC, Intel, AMD), cybersecurity incidents/breaches, consumer hardware gadgets, software developer platforms, and AI product innovation.
+- **Sources**: 28 leading tech publications and security feeds (TechCrunch, The Verge, Ars Technica, Wired, Engadget, BleepingComputer, The Hacker News, VentureBeat, ZDNet, Tom's Hardware, Tom's Guide, SiliconANGLE, 9to5Mac, The Register, CNET, BBC Technology, Reuters Technology, AP News Tech, Dawn Tech, Express Tribune Technology, NDTV Gadgets 360, etc.).
+- **Execution Pipeline**:
+  - **Phase 1**: Sub-second extraction across 28 technology feeds and computing Google News queries.
+  - **Phase 2**: Regional defense scraping is cleanly bypassed.
+  - **Phase 3**: Specialized **Technology LLM Directives** prioritizing microarchitecture releases, cloud developments, zero-day CVE disclosures, and gadget launches while discarding non-tech noise.
+  - **Phase 4**: Fast timeline scoop extracting 5–6 top tweets across the 10 hottest tech topics on X.com.
+
+#### 🎬 Entertainment & Culture (`entertainment`)
+- **Target Domain**: Cinema box office rankings, studio film premieres, streaming television series (Netflix, Disney+, HBO/Max), video gaming launches (PlayStation, Xbox, Nintendo, PC), music chart debuts (Billboard, Grammys), and pop culture trends.
+- **Sources**: 28 premier entertainment wires and culture publications (Variety, The Hollywood Reporter, Deadline Hollywood, IGN, Billboard, Rolling Stone, GameSpot, Polygon, ScreenRant, Collider, IndieWire, PC Gamer, NME, Pitchfork, Empire Online, BBC Entertainment & Arts, Reuters Lifestyle, AP Entertainment, Dawn Images, Express Tribune Entertainment, NDTV Movies, etc.).
+- **Execution Pipeline**:
+  - **Phase 1**: Sub-second extraction across 28 entertainment feeds and cinema/gaming Google News queries.
+  - **Phase 2**: Regional defense scraping is cleanly bypassed.
+  - **Phase 3**: Specialized **Entertainment LLM Directives** prioritizing box office records, streaming premieres, game releases, and music milestones while discarding non-entertainment noise.
+  - **Phase 4**: Fast timeline scoop extracting 5–6 top tweets across the 10 hottest entertainment topics on X.com.
 
 ---
 
 ### 2. User Interface Experience
 
-- **Category Switcher Pill Bar**: Located on the Dashboard directly above the "Run Pipeline" buttons. Click any category (🛡️ Defence, 🔬 Research, 🏆 Sports, 🩺 Health) to switch active profiles with instantaneous state reset (clearing prior numbers to 0).
-- **Dynamic Theming & Branding**: The Dashboard banner header dynamically adapts its branding (`DEFENCE INTEL` blue, `RESEARCH INTEL` purple, `SPORTS INTEL` emerald, `HEALTH INTEL` rose).
-- **Domain-Tailored Hot Topics**: Quick-reference topic chips automatically adjust to show domain-relevant subjects (e.g. *Premier League, Champions League, T20 World Cup, F1 Grand Prix* for Sports; *Clinical Trials, Oncology, mRNA Vaccines, FDA Approvals* for Health).
-- **Sources Management Tabs**: In the Sources page, filter tabs let you review, toggle, and add feeds across Defence (101 sources), Research (41 sources), Sports (31 sources), and Health (29 sources) independently.
+- **Category Switcher Pill Bar**: Located on the Dashboard directly above the "Run Pipeline" buttons. Click any category (🛡️ Defence, 🔬 Research, 🏆 Sports, 🩺 Health, 📈 Finance, 💻 Tech, 🎬 Entertainment) to switch active profiles with instantaneous state reset (clearing prior numbers to 0).
+- **Dynamic Theming & Branding**: The Dashboard banner header dynamically adapts its branding:
+  - `DEFENCE INTEL` (Blue accent)
+  - `RESEARCH INTEL` (Purple accent)
+  - `SPORTS INTEL` (Emerald accent)
+  - `HEALTH INTEL` (Rose accent)
+  - `FINANCE INTEL` (Amber accent)
+  - `TECH INTEL` (Cyan accent)
+  - `ENTERTAINMENT INTEL` (Fuchsia accent)
+- **Domain-Tailored Hot Topics**: Quick-reference topic chips automatically adjust to show domain-relevant subjects (e.g. *S&P 500, Federal Reserve, Interest Rates* for Finance; *Blackwell AI, Cloud Computing, Zero-Day* for Tech; *Box Office, Netflix Series, GTA VI* for Entertainment).
+- **Sources Management Tabs**: In the Sources page, filter tabs let you review, toggle, and add feeds across all 7 categories independently.
 
 ---
 
@@ -709,9 +782,12 @@ browser-agent/
 │   ├── defence/                     # Defence & Geopolitics configuration and 101 sources
 │   │   ├── config.json              # Domain keywords, noise terms, and LLM synthesis prompts
 │   │   └── sources.json             # 101 defense RSS feeds and publications
-│   └── research/                    # Science & Research configuration and 32 sources
-│       ├── config.json              # Academic keywords, noise terms, and Research LLM prompts
-│       └── sources.json             # 32 peer-reviewed science & academic journals
+│   ├── research/                    # Science & Research configuration and 41 sources
+│   ├── sports/                      # Sports & Athletics configuration and 28 sources
+│   ├── health/                      # Health & Medicine configuration and 28 sources
+│   ├── finance/                     # Finance & Markets configuration and 28 sources
+│   ├── technology/                  # Technology & Computing configuration and 28 sources
+│   └── entertainment/               # Entertainment & Culture configuration and 28 sources
 ├── category_manager.py              # Procedural category profiles management helper
 ├── sources.json                     # Active intelligence news & RSS feed sources
 ├── raw_sources.json                 # Consolidated raw intelligence snapshot from latest run

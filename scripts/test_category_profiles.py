@@ -256,6 +256,66 @@ class CategoryProfilesVerificationTests(unittest.TestCase):
         self.assertEqual(len(fallback_ent), 2)
         self.assertEqual(fallback_ent[0]["category"], "general_entertainment")
 
+    def test_08_dedicated_category_endpoints_and_domain_shortcuts(self):
+        # Verify system health check is untouched and returns status ok
+        system_health_response = self.client.get("/api/health")
+        self.assertEqual(system_health_response.status_code, 200)
+        self.assertEqual(system_health_response.json().get("status"), "ok")
+
+        all_category_slugs = ["defence", "research", "sports", "health", "finance", "technology", "entertainment"]
+
+        # 1. Test parameterized /api/categories/{category_slug}/config and /runs
+        for current_category_slug in all_category_slugs:
+            configuration_response = self.client.get(f"/api/categories/{current_category_slug}/config")
+            self.assertEqual(configuration_response.status_code, 200, f"Failed config for {current_category_slug}")
+            configuration_data = configuration_response.json()
+            self.assertIn("profile_slug", configuration_data)
+            self.assertEqual(configuration_data.get("profile_slug"), current_category_slug)
+            self.assertIn("relevance_keywords", configuration_data)
+
+            runs_response = self.client.get(f"/api/categories/{current_category_slug}/runs")
+            self.assertEqual(runs_response.status_code, 200, f"Failed runs for {current_category_slug}")
+            self.assertIsInstance(runs_response.json(), list)
+
+        # 2. Test dedicated activation endpoint
+        activate_response = self.client.post("/api/categories/technology/activate")
+        self.assertEqual(activate_response.status_code, 200)
+        self.assertEqual(activate_response.json().get("active_category"), "technology")
+        self.assertEqual(category_manager.get_active_category_slug(), "technology")
+
+        # Reset active back to defence
+        category_manager.set_active_category_slug("defence")
+
+        # 3. Test direct domain shortcut endpoints for all domains
+        shortcut_domain_list = ["sports", "finance", "technology", "entertainment", "research", "defence"]
+        for domain_slug in shortcut_domain_list:
+            profile_response = self.client.get(f"/api/{domain_slug}")
+            self.assertEqual(profile_response.status_code, 200, f"Failed profile for /api/{domain_slug}")
+
+            sources_response = self.client.get(f"/api/{domain_slug}/sources")
+            self.assertEqual(sources_response.status_code, 200, f"Failed sources for /api/{domain_slug}/sources")
+            self.assertGreaterEqual(len(sources_response.json()), 25)
+
+            config_response = self.client.get(f"/api/{domain_slug}/config")
+            self.assertEqual(config_response.status_code, 200, f"Failed config for /api/{domain_slug}/config")
+
+            runs_response = self.client.get(f"/api/{domain_slug}/runs")
+            self.assertEqual(runs_response.status_code, 200, f"Failed runs for /api/{domain_slug}/runs")
+
+        # 4. Test Health & Medicine domain shortcuts mapped to /api/health-intel
+        health_profile_response = self.client.get("/api/health-intel")
+        self.assertEqual(health_profile_response.status_code, 200)
+
+        health_sources_response = self.client.get("/api/health-intel/sources")
+        self.assertEqual(health_sources_response.status_code, 200)
+        self.assertGreaterEqual(len(health_sources_response.json()), 25)
+
+        health_config_response = self.client.get("/api/health-intel/config")
+        self.assertEqual(health_config_response.status_code, 200)
+
+        health_runs_response = self.client.get("/api/health-intel/runs")
+        self.assertEqual(health_runs_response.status_code, 200)
+
 
 if __name__ == "__main__":
     unittest.main()

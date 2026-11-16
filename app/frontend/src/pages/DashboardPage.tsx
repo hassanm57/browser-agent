@@ -386,6 +386,9 @@ export function DashboardPage(props: DashboardPageProps) {
   const isResearchCategory = activeCategorySlug === "research";
   const isSportsCategory = activeCategorySlug === "sports";
   const isHealthCategory = activeCategorySlug === "health";
+  const isFinanceCategory = activeCategorySlug === "finance";
+  const isTechCategory = activeCategorySlug === "technology";
+  const isEntertainmentCategory = activeCategorySlug === "entertainment";
 
   if (isResearchCategory) {
     // ---------------------------------------------------------------------------
@@ -619,6 +622,249 @@ export function DashboardPage(props: DashboardPageProps) {
             for (let hIndex = 0; hIndex < sourceHeadlines.length; hIndex++) {
               const beforeCount = curatedHotTopicsList.length;
               attemptAddHotTopic(candidateKey, sourceHeadlines[hIndex], "Medical Intelligence");
+              if (curatedHotTopicsList.length > beforeCount || curatedHotTopicsList.length >= 10) {
+                break;
+              }
+            }
+          }
+        }
+        if (curatedHotTopicsList.length >= 10) {
+          break;
+        }
+      }
+    }
+  } else if (isFinanceCategory) {
+    // ---------------------------------------------------------------------------
+    // Finance & Markets Top 10 Stories
+    // ---------------------------------------------------------------------------
+    // 1. Podium Rank 1: Bloomberg or CNBC
+    const bloombergKey = findMatchingSourceKey(["bloomberg", "cnbc"]);
+    if (bloombergKey.length > 0) {
+      const bloombergHeadlines = newsIntelMap[bloombergKey] || [];
+      if (bloombergHeadlines.length > 0) {
+        attemptAddHotTopic(bloombergKey, bloombergHeadlines[0], "Market Alert");
+      }
+    }
+
+    // 2. Podium Rank 2: Financial Times or Wall Street Journal
+    const ftKey = findMatchingSourceKey(["financial times", "wall street journal", "wsj"]);
+    if (ftKey.length > 0) {
+      const ftHeadlines = newsIntelMap[ftKey] || [];
+      if (ftHeadlines.length > 0) {
+        attemptAddHotTopic(ftKey, ftHeadlines[0], "Financial Intelligence");
+      }
+    }
+
+    // 3. Podium Rank 3: MarketWatch or Business Recorder
+    const mwKey = findMatchingSourceKey(["marketwatch", "business recorder", "brecorder"]);
+    if (mwKey.length > 0) {
+      const mwHeadlines = newsIntelMap[mwKey] || [];
+      if (mwHeadlines.length > 0) {
+        attemptAddHotTopic(mwKey, mwHeadlines[0], "Economic Movement");
+      }
+    }
+
+    // Fallback: If any podium position was missed, backfill from available finance feeds
+    if (curatedHotTopicsList.length < 3) {
+      for (const candidateKey in newsIntelMap) {
+        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
+          const fallbackHeadlines = newsIntelMap[candidateKey] || [];
+          for (let index = 0; index < fallbackHeadlines.length && curatedHotTopicsList.length < 3; index++) {
+            attemptAddHotTopic(candidateKey, fallbackHeadlines[index], "Market Development");
+          }
+        }
+      }
+    }
+
+    // 4. Fill Ranks 4 to 10 from other prominent financial publications
+    const priorityFinanceList = [
+      "investing.com",
+      "yahoo finance",
+      "fortune",
+      "forbes",
+      "seeking alpha",
+      "barron",
+      "coindesk",
+      "reuters business",
+      "bbc business",
+      "the hindu businessline",
+      "economic times"
+    ];
+
+    for (let pIndex = 0; pIndex < priorityFinanceList.length; pIndex++) {
+      if (curatedHotTopicsList.length >= 10) {
+        break;
+      }
+      const targetSubstring = priorityFinanceList[pIndex];
+      for (const candidateKey in newsIntelMap) {
+        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
+          if (candidateKey.toLowerCase().includes(targetSubstring)) {
+            const sourceHeadlines = newsIntelMap[candidateKey] || [];
+            for (let hIndex = 0; hIndex < sourceHeadlines.length; hIndex++) {
+              const beforeCount = curatedHotTopicsList.length;
+              attemptAddHotTopic(candidateKey, sourceHeadlines[hIndex], "Market Development");
+              if (curatedHotTopicsList.length > beforeCount || curatedHotTopicsList.length >= 10) {
+                break;
+              }
+            }
+          }
+        }
+        if (curatedHotTopicsList.length >= 10) {
+          break;
+        }
+      }
+    }
+  } else if (isTechCategory) {
+    // ---------------------------------------------------------------------------
+    // Technology & Computing Top 10 Stories
+    // ---------------------------------------------------------------------------
+    // 1. Podium Rank 1: TechCrunch or The Verge
+    const tcKey = findMatchingSourceKey(["techcrunch", "the verge"]);
+    if (tcKey.length > 0) {
+      const tcHeadlines = newsIntelMap[tcKey] || [];
+      if (tcHeadlines.length > 0) {
+        attemptAddHotTopic(tcKey, tcHeadlines[0], "Tech Innovation");
+      }
+    }
+
+    // 2. Podium Rank 2: Ars Technica or Wired
+    const arsKey = findMatchingSourceKey(["ars technica", "wired"]);
+    if (arsKey.length > 0) {
+      const arsHeadlines = newsIntelMap[arsKey] || [];
+      if (arsHeadlines.length > 0) {
+        attemptAddHotTopic(arsKey, arsHeadlines[0], "Computing Breakthrough");
+      }
+    }
+
+    // 3. Podium Rank 3: BleepingComputer or The Hacker News
+    const secKey = findMatchingSourceKey(["bleepingcomputer", "the hacker news"]);
+    if (secKey.length > 0) {
+      const secHeadlines = newsIntelMap[secKey] || [];
+      if (secHeadlines.length > 0) {
+        attemptAddHotTopic(secKey, secHeadlines[0], "Cyber Defense Alert");
+      }
+    }
+
+    // Fallback: If any podium position was missed, backfill from available tech feeds
+    if (curatedHotTopicsList.length < 3) {
+      for (const candidateKey in newsIntelMap) {
+        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
+          const fallbackHeadlines = newsIntelMap[candidateKey] || [];
+          for (let index = 0; index < fallbackHeadlines.length && curatedHotTopicsList.length < 3; index++) {
+            attemptAddHotTopic(candidateKey, fallbackHeadlines[index], "Tech Development");
+          }
+        }
+      }
+    }
+
+    // 4. Fill Ranks 4 to 10 from other prominent tech publications
+    const priorityTechList = [
+      "venturebeat",
+      "zdnet",
+      "tom's hardware",
+      "siliconangle",
+      "9to5mac",
+      "the register",
+      "cnet",
+      "bbc technology",
+      "reuters technology",
+      "ndtv gadgets",
+      "dawn tech"
+    ];
+
+    for (let pIndex = 0; pIndex < priorityTechList.length; pIndex++) {
+      if (curatedHotTopicsList.length >= 10) {
+        break;
+      }
+      const targetSubstring = priorityTechList[pIndex];
+      for (const candidateKey in newsIntelMap) {
+        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
+          if (candidateKey.toLowerCase().includes(targetSubstring)) {
+            const sourceHeadlines = newsIntelMap[candidateKey] || [];
+            for (let hIndex = 0; hIndex < sourceHeadlines.length; hIndex++) {
+              const beforeCount = curatedHotTopicsList.length;
+              attemptAddHotTopic(candidateKey, sourceHeadlines[hIndex], "Tech Development");
+              if (curatedHotTopicsList.length > beforeCount || curatedHotTopicsList.length >= 10) {
+                break;
+              }
+            }
+          }
+        }
+        if (curatedHotTopicsList.length >= 10) {
+          break;
+        }
+      }
+    }
+  } else if (isEntertainmentCategory) {
+    // ---------------------------------------------------------------------------
+    // Entertainment & Culture Top 10 Stories
+    // ---------------------------------------------------------------------------
+    // 1. Podium Rank 1: Variety or The Hollywood Reporter
+    const varietyKey = findMatchingSourceKey(["variety", "hollywood reporter"]);
+    if (varietyKey.length > 0) {
+      const varietyHeadlines = newsIntelMap[varietyKey] || [];
+      if (varietyHeadlines.length > 0) {
+        attemptAddHotTopic(varietyKey, varietyHeadlines[0], "Cinema Lead");
+      }
+    }
+
+    // 2. Podium Rank 2: Deadline Hollywood or IGN
+    const deadlineKey = findMatchingSourceKey(["deadline", "ign"]);
+    if (deadlineKey.length > 0) {
+      const deadlineHeadlines = newsIntelMap[deadlineKey] || [];
+      if (deadlineHeadlines.length > 0) {
+        attemptAddHotTopic(deadlineKey, deadlineHeadlines[0], "Entertainment Headline");
+      }
+    }
+
+    // 3. Podium Rank 3: Billboard or Rolling Stone or GameSpot
+    const billboardKey = findMatchingSourceKey(["billboard", "rolling stone", "gamespot"]);
+    if (billboardKey.length > 0) {
+      const billboardHeadlines = newsIntelMap[billboardKey] || [];
+      if (billboardHeadlines.length > 0) {
+        attemptAddHotTopic(billboardKey, billboardHeadlines[0], "Culture Feature");
+      }
+    }
+
+    // Fallback: If any podium position was missed, backfill from available entertainment feeds
+    if (curatedHotTopicsList.length < 3) {
+      for (const candidateKey in newsIntelMap) {
+        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
+          const fallbackHeadlines = newsIntelMap[candidateKey] || [];
+          for (let index = 0; index < fallbackHeadlines.length && curatedHotTopicsList.length < 3; index++) {
+            attemptAddHotTopic(candidateKey, fallbackHeadlines[index], "Showbiz Development");
+          }
+        }
+      }
+    }
+
+    // 4. Fill Ranks 4 to 10 from other prominent entertainment publications
+    const priorityEntertainmentList = [
+      "polygon",
+      "screenrant",
+      "collider",
+      "indiewire",
+      "pc gamer",
+      "nme",
+      "pitchfork",
+      "bbc entertainment",
+      "dawn images",
+      "express tribune entertainment",
+      "ndtv movies"
+    ];
+
+    for (let pIndex = 0; pIndex < priorityEntertainmentList.length; pIndex++) {
+      if (curatedHotTopicsList.length >= 10) {
+        break;
+      }
+      const targetSubstring = priorityEntertainmentList[pIndex];
+      for (const candidateKey in newsIntelMap) {
+        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
+          if (candidateKey.toLowerCase().includes(targetSubstring)) {
+            const sourceHeadlines = newsIntelMap[candidateKey] || [];
+            for (let hIndex = 0; hIndex < sourceHeadlines.length; hIndex++) {
+              const beforeCount = curatedHotTopicsList.length;
+              attemptAddHotTopic(candidateKey, sourceHeadlines[hIndex], "Showbiz Development");
               if (curatedHotTopicsList.length > beforeCount || curatedHotTopicsList.length >= 10) {
                 break;
               }
@@ -1015,6 +1261,12 @@ export function DashboardPage(props: DashboardPageProps) {
                 ? "bg-rose-500/20 text-rose-400 border border-rose-500/30 shadow-[0_0_10px_rgba(244,63,94,0.3)]"
                 : activeCategorySlug === "research"
                 ? "bg-purple-500/20 text-purple-400 border border-purple-500/30 shadow-[0_0_10px_rgba(168,85,247,0.3)]"
+                : activeCategorySlug === "finance"
+                ? "bg-amber-500/20 text-amber-400 border border-amber-500/30 shadow-[0_0_10px_rgba(245,158,11,0.3)]"
+                : activeCategorySlug === "technology"
+                ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 shadow-[0_0_10px_rgba(6,182,212,0.3)]"
+                : activeCategorySlug === "entertainment"
+                ? "bg-fuchsia-500/20 text-fuchsia-400 border border-fuchsia-500/30 shadow-[0_0_10px_rgba(217,70,239,0.3)]"
                 : "bg-primary/20 text-primary border border-primary/30 shadow-[0_0_10px_rgba(59,130,246,0.3)]")
             }
           >
@@ -1056,12 +1308,30 @@ export function DashboardPage(props: DashboardPageProps) {
                           ? "bg-rose-600 text-white shadow-md shadow-rose-500/30"
                           : cat.slug === "research"
                           ? "bg-purple-600 text-white shadow-md shadow-purple-500/30"
+                          : cat.slug === "finance"
+                          ? "bg-amber-600 text-white shadow-md shadow-amber-500/30"
+                          : cat.slug === "technology"
+                          ? "bg-cyan-600 text-white shadow-md shadow-cyan-500/30"
+                          : cat.slug === "entertainment"
+                          ? "bg-fuchsia-600 text-white shadow-md shadow-fuchsia-500/30"
                           : "bg-blue-600 text-white shadow-md shadow-blue-500/30"
                         : "text-muted-foreground hover:text-foreground hover:bg-background/60")
                     }
                   >
                     <span>
-                      {cat.slug === "sports" ? "🏆" : cat.slug === "health" ? "🩺" : cat.slug === "research" ? "🔬" : "🛡️"}
+                      {cat.slug === "sports"
+                        ? "🏆"
+                        : cat.slug === "health"
+                        ? "🩺"
+                        : cat.slug === "research"
+                        ? "🔬"
+                        : cat.slug === "finance"
+                        ? "📈"
+                        : cat.slug === "technology"
+                        ? "💻"
+                        : cat.slug === "entertainment"
+                        ? "🎬"
+                        : "🛡️"}
                     </span>
                     <span>{cat.name}</span>
                     {cat.is_default ? (
@@ -1083,6 +1353,12 @@ export function DashboardPage(props: DashboardPageProps) {
             ? "Global football, cricket, tournaments, motorsport & athletic intel"
             : activeCategorySlug === "health"
             ? "Clinical trials, disease treatments & public health intelligence"
+            : activeCategorySlug === "finance"
+            ? "Stock markets, central banking, forex & global economic intelligence"
+            : activeCategorySlug === "technology"
+            ? "Enterprise computing, cybersecurity, semiconductors & hardware"
+            : activeCategorySlug === "entertainment"
+            ? "Cinema box office, streaming television, video gaming & music"
             : "Peer-reviewed research, lab discoveries & scientific breakthroughs"}
         </div>
       </div>
@@ -1287,6 +1563,12 @@ export function DashboardPage(props: DashboardPageProps) {
                 ? "Run the pipeline to ingest live scores, match results, and global tournament intelligence."
                 : isHealthCategory
                 ? "Run the pipeline to ingest clinical trials, disease treatments, and public health bulletins."
+                : isFinanceCategory
+                ? "Run the pipeline to ingest market indexes, central banking actions, earnings, and commodity movements."
+                : isTechCategory
+                ? "Run the pipeline to ingest enterprise computing, semiconductor releases, cybersecurity alerts, and consumer tech."
+                : isEntertainmentCategory
+                ? "Run the pipeline to ingest cinema releases, box office stats, streaming premieres, and gaming news."
                 : "Run the pipeline to ingest headlines from Defense News, The News International, and global wire feeds."}
             </p>
           </div>

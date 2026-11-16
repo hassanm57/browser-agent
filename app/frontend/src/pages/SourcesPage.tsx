@@ -204,12 +204,30 @@ export function SourcesPage(props: SourcesPageProps) {
                       ? "bg-rose-600 text-white shadow-xs"
                       : cat.slug === "research"
                       ? "bg-purple-600 text-white shadow-xs"
+                      : cat.slug === "finance"
+                      ? "bg-amber-600 text-white shadow-xs"
+                      : cat.slug === "technology"
+                      ? "bg-cyan-600 text-white shadow-xs"
+                      : cat.slug === "entertainment"
+                      ? "bg-fuchsia-600 text-white shadow-xs"
                       : "bg-blue-600 text-white shadow-xs"
                     : "text-muted-foreground hover:text-foreground hover:bg-background/60")
                 }
               >
                 <span>
-                  {cat.slug === "sports" ? "🏆" : cat.slug === "health" ? "🩺" : cat.slug === "research" ? "🔬" : "🛡️"}
+                  {cat.slug === "sports"
+                    ? "🏆"
+                    : cat.slug === "health"
+                    ? "🩺"
+                    : cat.slug === "research"
+                    ? "🔬"
+                    : cat.slug === "finance"
+                    ? "📈"
+                    : cat.slug === "technology"
+                    ? "💻"
+                    : cat.slug === "entertainment"
+                    ? "🎬"
+                    : "🛡️"}
                 </span>
                 <span>{cat.name}</span>
               </button>

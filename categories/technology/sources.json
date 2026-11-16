@@ -1,0 +1,198 @@
+[
+  {
+    "name": "TechCrunch Enterprise & Startups",
+    "category": "startups_vc",
+    "type": "rss",
+    "url": "https://techcrunch.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "The Verge Tech & Gadgets",
+    "category": "consumer_tech",
+    "type": "rss",
+    "url": "https://www.theverge.com/rss/index.xml",
+    "enabled": true
+  },
+  {
+    "name": "Ars Technica Tech Feed",
+    "category": "general_tech",
+    "type": "rss",
+    "url": "https://feeds.arstechnica.com/arstechnica/index",
+    "enabled": true
+  },
+  {
+    "name": "Wired Tech & Gear",
+    "category": "consumer_tech",
+    "type": "rss",
+    "url": "https://www.wired.com/feed/category/gear/latest/rss",
+    "enabled": true
+  },
+  {
+    "name": "Engadget Hardware News",
+    "category": "consumer_tech",
+    "type": "rss",
+    "url": "https://www.engadget.com/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "BleepingComputer Cybersecurity",
+    "category": "cybersecurity",
+    "type": "rss",
+    "url": "https://www.bleepingcomputer.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "The Hacker News Cyber Defense",
+    "category": "cybersecurity",
+    "type": "rss",
+    "url": "https://feeds.feedburner.com/TheHackersNews",
+    "enabled": true
+  },
+  {
+    "name": "VentureBeat AI & Enterprise",
+    "category": "enterprise_cloud",
+    "type": "rss",
+    "url": "https://venturebeat.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "ZDNet Enterprise Tech",
+    "category": "enterprise_cloud",
+    "type": "rss",
+    "url": "https://www.zdnet.com/news/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "Tom's Hardware Chips & PC",
+    "category": "semiconductors",
+    "type": "rss",
+    "url": "https://www.tomshardware.com/feeds/all",
+    "enabled": true
+  },
+  {
+    "name": "Tom's Guide Consumer Electronics",
+    "category": "consumer_tech",
+    "type": "rss",
+    "url": "https://www.tomsguide.com/feeds/all",
+    "enabled": true
+  },
+  {
+    "name": "SiliconANGLE Enterprise Cloud",
+    "category": "enterprise_cloud",
+    "type": "rss",
+    "url": "https://siliconangle.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "9to5Mac Apple Intelligence",
+    "category": "consumer_tech",
+    "type": "rss",
+    "url": "https://9to5mac.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "The Register Enterprise Hardware",
+    "category": "semiconductors",
+    "type": "rss",
+    "url": "https://www.theregister.com/headlines.atom",
+    "enabled": true
+  },
+  {
+    "name": "CNET Technology News",
+    "category": "consumer_tech",
+    "type": "rss",
+    "url": "https://www.cnet.com/rss/news/",
+    "enabled": true
+  },
+  {
+    "name": "BBC Technology RSS",
+    "category": "general_tech",
+    "type": "rss",
+    "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "Reuters Technology Wire",
+    "category": "general_tech",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:reuters.com/technology&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "AP News Technology Hub",
+    "category": "general_tech",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:apnews.com/hub/technology&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Dawn Tech News",
+    "category": "general_tech",
+    "type": "rss",
+    "url": "https://www.dawn.com/feed/tech",
+    "enabled": true
+  },
+  {
+    "name": "The Express Tribune Technology",
+    "category": "general_tech",
+    "type": "rss",
+    "url": "https://tribune.com.pk/feed/technology",
+    "enabled": true
+  },
+  {
+    "name": "The News International Sci-Tech",
+    "category": "general_tech",
+    "type": "web",
+    "url": "https://www.thenews.com.pk/latest/category/sci-tech",
+    "enabled": true
+  },
+  {
+    "name": "Geo TV Sci-Tech",
+    "category": "general_tech",
+    "type": "web",
+    "url": "https://www.geo.tv/category/sci-tech",
+    "enabled": true
+  },
+  {
+    "name": "Al Jazeera Technology",
+    "category": "general_tech",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:aljazeera.com+technology&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "The Hindu Sci-Tech Feed",
+    "category": "general_tech",
+    "type": "rss",
+    "url": "https://www.thehindu.com/sci-tech/technology/feeder/default.rss",
+    "enabled": true
+  },
+  {
+    "name": "The Indian Express Technology",
+    "category": "general_tech",
+    "type": "rss",
+    "url": "https://indianexpress.com/section/technology/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Hindustan Times Tech",
+    "category": "consumer_tech",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:hindustantimes.com/tech&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "NDTV Gadgets 360",
+    "category": "consumer_tech",
+    "type": "rss",
+    "url": "https://feeds.feedburner.com/gadgets360-latest",
+    "enabled": true
+  },
+  {
+    "name": "India Today Technology",
+    "category": "consumer_tech",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:indiatoday.in/technology&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  }
+]

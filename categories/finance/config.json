@@ -1,0 +1,81 @@
+{
+  "profile_slug": "finance",
+  "display_name": "Finance & Markets",
+  "relevance_keywords": [
+    "stock", "stocks", "market", "markets", "wall street", "nasdaq", "s&p 500",
+    "dow jones", "nyse", "ftse", "nikkei", "kse", "psx", "federal reserve",
+    "fed", "central bank", "interest rate", "interest rates", "inflation", "cpi",
+    "gdp", "recession", "earnings", "revenue", "profit", "valuation", "quarterly results",
+    "treasury", "bond", "bonds", "yield", "yields", "forex", "exchange rate",
+    "dollar", "euro", "pound", "rupee", "yen", "yuan", "crude oil", "brent",
+    "opec", "gold", "silver", "commodities", "crypto", "bitcoin", "ethereum",
+    "hedge fund", "private equity", "venture capital", "imf", "world bank",
+    "debt", "deficit", "tariffs", "trade deficit", "merger", "acquisition",
+    "dividend", "shares", "rally", "selloff", "bull market", "bear market",
+    "monetary policy", "rate cut", "rate hike", "bankruptcy", "sec", "banking",
+    "mortgage", "liquidity", "investor", "investors", "equities"
+  ],
+  "noise_keywords": [
+    "nuclear missile", "ballistic missile", "fighter jet", "air defense", "warhead",
+    "military junta", "army chief", "ceasefire", "airstrike", "battlefield",
+    "infantry", "tank", "artillery", "warship", "submarine", "weapon system",
+    "ammunition", "espionage", "intelligence agency", "border clash", "food recipe",
+    "recipes", "biryani", "mutton kunna", "cooking show", "fashion show", "horoscope",
+    "astrology", "zodiac sign", "online nikah", "marry lover", "climbs tower",
+    "administrative circular", "posting & transfers"
+  ],
+  "trusted_domains": [
+    "bloomberg.com", "cnbc.com", "ft.com", "marketwatch.com", "wsj.com",
+    "investing.com", "finance.yahoo.com", "fortune.com", "forbes.com",
+    "brecorder.com", "coindesk.com", "seekingalpha.com", "barrons.com",
+    "thehindubusinessline.com", "economictimes.indiatimes.com", "reuters.com/business",
+    "bbc.com/news/business", "apnews.com/hub/business"
+  ],
+  "google_news_queries": [
+    "https://news.google.com/rss/search?q=stock+market+inflation+interest+rates+fed&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=nasdaq+sp500+earnings+crude+oil+gold&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=global+economy+forex+central+bank+tariffs&hl=en-US&gl=US&ceid=US:en"
+  ],
+  "priority_keyword_tiers": {
+    "tier_1_markets_central_banks": [
+      "federal reserve", "interest rate", "inflation", "cpi", "rate cut", "rate hike",
+      "wall street", "nasdaq", "s&p 500", "dow jones", "bull market", "bear market"
+    ],
+    "tier_2_corporate_earnings": [
+      "quarterly earnings", "revenue", "profit", "guidance", "merger",
+      "acquisition", "dividend", "shares rally", "ipo"
+    ],
+    "tier_3_currencies_commodities": [
+      "crude oil", "brent", "gold", "treasury yields", "forex", "dollar",
+      "crypto", "bitcoin", "opec", "bond yields"
+    ],
+    "tier_4_macroeconomics": [
+      "gdp", "recession", "imf", "tariffs", "trade deficit", "central bank", "debt ceiling"
+    ]
+  },
+  "query_settings": {
+    "fallback_query": "stock markets inflation central bank earnings",
+    "salient_nouns": [
+      "market", "stocks", "earnings", "inflation", "interest rates", "fed",
+      "dollar", "oil", "gold", "nasdaq", "s&p 500", "forex", "bonds", "revenue",
+      "central bank", "tariffs", "shares", "crypto", "bitcoin"
+    ],
+    "action_words": [
+      "surges", "drops", "rallies", "plunges", "hikes", "cuts", "reports",
+      "beats", "misses", "warns", "climbs", "slumps", "rebounds", "soars"
+    ],
+    "known_entities": [
+      "Federal Reserve", "Wall Street", "Apple", "Microsoft", "Nvidia", "Amazon",
+      "Tesla", "Alphabet", "JPMorgan", "Goldman Sachs", "IMF", "World Bank",
+      "OPEC", "SEC", "State Bank of Pakistan", "Bank of England", "ECB"
+    ]
+  },
+  "llm_settings": {
+    "persona": "You are the Senior Financial Intelligence Analyst, Global Markets Correspondent, and Macroeconomic Horizon Scanner.",
+    "domain_directive": "You must synthesize topics EXCLUSIVELY related to global stock markets, central bank interest rates, corporate earnings, commodities, forex currencies, and macroeconomic fiscal policies.",
+    "allowed_categories": ["markets_stocks", "macroeconomics", "corporate_earnings", "banking_forex", "commodities_energy", "general_finance"],
+    "part_a_label": "GLOBAL MARKETS & CENTRAL BANK DEVELOPMENTS",
+    "part_b_label": "CORPORATE EARNINGS & COMMODITY MOVEMENTS",
+    "part_b_enabled": false
+  }
+}

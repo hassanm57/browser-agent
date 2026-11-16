@@ -46,5 +46,41 @@
       "tagline": "Curating clinical medicine, disease treatments, public health & pharmaceutical intelligence",
       "accent_color": "rose"
     }
+  },
+  {
+    "slug": "finance",
+    "name": "Finance & Markets",
+    "icon": "TrendingUp",
+    "description": "Global stock markets, central banks, forex, commodities, earnings, and macroeconomic intelligence",
+    "is_default": false,
+    "ui_theme": {
+      "badge": "FINANCE INTEL",
+      "tagline": "Curating real-time stock markets, central banking, forex & global economic intelligence",
+      "accent_color": "amber"
+    }
+  },
+  {
+    "slug": "technology",
+    "name": "Technology & Computing",
+    "icon": "Cpu",
+    "description": "Enterprise cloud, cybersecurity, semiconductors, consumer gadgets, and software innovation",
+    "is_default": false,
+    "ui_theme": {
+      "badge": "TECH INTEL",
+      "tagline": "Curating enterprise technology, cybersecurity, semiconductors & digital hardware intelligence",
+      "accent_color": "cyan"
+    }
+  },
+  {
+    "slug": "entertainment",
+    "name": "Entertainment & Culture",
+    "icon": "Film",
+    "description": "Cinema box office, streaming television, video gaming, music industry, and pop culture",
+    "is_default": false,
+    "ui_theme": {
+      "badge": "ENTERTAINMENT INTEL",
+      "tagline": "Curating global cinema, streaming platforms, video gaming & music entertainment intelligence",
+      "accent_color": "fuchsia"
+    }
   }
 ]

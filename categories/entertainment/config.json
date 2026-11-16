@@ -1,0 +1,73 @@
+{
+  "profile_slug": "entertainment",
+  "display_name": "Entertainment & Culture",
+  "relevance_keywords": [
+    "movie", "movies", "film", "films", "cinema", "box office", "hollywood",
+    "bollywood", "oscars", "academy awards", "emmy", "emmys", "golden globes",
+    "trailer", "premiere", "director", "actor", "actress", "cast", "starring",
+    "streaming", "netflix", "disney", "hbo", "max", "prime video", "apple tv",
+    "paramount", "series", "season", "episode", "franchise", "marvel", "dc studios",
+    "star wars", "video game", "video games", "gaming", "playstation", "ps5",
+    "xbox", "nintendo", "nintendo switch", "steam", "gta", "grand theft auto",
+    "rpg", "esports", "gamer", "music", "album", "single", "billboard",
+    "grammy", "grammys", "concert", "tour", "vocalist", "track", "pop music",
+    "hip hop", "rock", "showbiz", "soundtrack", "celebrity", "red carpet"
+  ],
+  "noise_keywords": [
+    "nuclear warhead", "ballistic missile", "missile test", "fighter jet", "air defense",
+    "military junta", "army chief", "ceasefire", "airstrike", "battlefield",
+    "infantry", "tank", "artillery", "warship", "submarine", "weapon system",
+    "ammunition", "espionage", "intelligence agency", "sanctions", "un resolution",
+    "border clash", "administrative circular", "posting & transfers", "budget deficit"
+  ],
+  "trusted_domains": [
+    "variety.com", "hollywoodreporter.com", "deadline.com", "ign.com", "billboard.com",
+    "rollingstone.com", "indiewire.com", "screenrant.com", "gamespot.com", "polygon.com",
+    "pcgamer.com", "collider.com", "nme.com", "pitchfork.com", "empireonline.com",
+    "bbc.com/news/entertainment_and_arts", "images.dawn.com", "tribune.com.pk/entertainment",
+    "thenews.com.pk/latest/category/entertainment", "geo.tv/category/entertainment"
+  ],
+  "google_news_queries": [
+    "https://news.google.com/rss/search?q=movie+box+office+hollywood+film+premiere&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=netflix+streaming+series+disney+hbo&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=video+game+playstation+xbox+nintendo+gaming&hl=en-US&gl=US&ceid=US:en"
+  ],
+  "priority_keyword_tiers": {
+    "tier_1_cinema_box_office": [
+      "box office", "film premiere", "academy awards", "oscars", "trailer",
+      "hollywood", "blockbuster", "director", "cinema release"
+    ],
+    "tier_2_streaming_tv": [
+      "netflix", "streaming", "disney", "series premiere", "season finale", "hbo", "emmy"
+    ],
+    "tier_3_gaming": [
+      "playstation", "xbox", "nintendo", "video game", "steam", "game release", "gta"
+    ],
+    "tier_4_music_pop_culture": [
+      "grammys", "billboard", "album release", "world tour", "concert", "soundtrack"
+    ]
+  },
+  "query_settings": {
+    "fallback_query": "entertainment cinema box office streaming gaming",
+    "salient_nouns": [
+      "movie", "film", "cinema", "box office", "streaming", "netflix", "disney",
+      "gaming", "playstation", "xbox", "music", "album", "billboard", "oscars", "trailer"
+    ],
+    "action_words": [
+      "stars", "premieres", "breaks", "surpasses", "unveils", "releases",
+      "streams", "casts", "directs", "wins", "tops", "delays", "dominates"
+    ],
+    "known_entities": [
+      "Netflix", "Disney", "Warner Bros", "Universal", "Sony Pictures", "HBO",
+      "Marvel", "PlayStation", "Xbox", "Nintendo", "Academy Awards", "Grammys"
+    ]
+  },
+  "llm_settings": {
+    "persona": "You are the Senior Entertainment Intelligence Analyst, Global Cinema & Box Office Correspondent, and Pop Culture Horizon Scanner.",
+    "domain_directive": "You must synthesize topics EXCLUSIVELY related to global cinema, box office milestones, streaming television, video gaming, music industry charts, and major pop culture developments.",
+    "allowed_categories": ["cinema_movies", "streaming_tv", "video_gaming", "music_industry", "pop_culture", "general_entertainment"],
+    "part_a_label": "GLOBAL CINEMA, STREAMING & BOX OFFICE",
+    "part_b_label": "VIDEO GAMING, MUSIC & POP CULTURE",
+    "part_b_enabled": false
+  }
+}

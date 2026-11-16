@@ -1,0 +1,198 @@
+[
+  {
+    "name": "CNBC Business News",
+    "category": "macroeconomics",
+    "type": "rss",
+    "url": "https://search.cnbc.com/rs/search/combinedlist/view.xml?partnerId=wrss01&id=10001147",
+    "enabled": true
+  },
+  {
+    "name": "CNBC Real-Time Markets",
+    "category": "markets_stocks",
+    "type": "rss",
+    "url": "https://search.cnbc.com/rs/search/combinedlist/view.xml?partnerId=wrss01&id=15839069",
+    "enabled": true
+  },
+  {
+    "name": "MarketWatch Top Stories",
+    "category": "markets_stocks",
+    "type": "rss",
+    "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+    "enabled": true
+  },
+  {
+    "name": "MarketWatch Bulletins",
+    "category": "markets_stocks",
+    "type": "rss",
+    "url": "https://feeds.content.dowjones.io/public/rss/mw_bulletins",
+    "enabled": true
+  },
+  {
+    "name": "Wall Street Journal Markets",
+    "category": "markets_stocks",
+    "type": "rss",
+    "url": "https://feeds.a.dj.com/rss/RSSMarketsMain.xml",
+    "enabled": true
+  },
+  {
+    "name": "Financial Times Markets Feed",
+    "category": "markets_stocks",
+    "type": "rss",
+    "url": "https://www.ft.com/markets?format=rss",
+    "enabled": true
+  },
+  {
+    "name": "Bloomberg Markets Wire",
+    "category": "markets_stocks",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:bloomberg.com/markets&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Yahoo Finance News",
+    "category": "corporate_earnings",
+    "type": "rss",
+    "url": "https://finance.yahoo.com/news/rssindex",
+    "enabled": true
+  },
+  {
+    "name": "Fortune Business News",
+    "category": "corporate_earnings",
+    "type": "rss",
+    "url": "https://fortune.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Investing.com Markets RSS",
+    "category": "markets_stocks",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:investing.com/news&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Forbes Money & Markets",
+    "category": "macroeconomics",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:forbes.com/money&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Seeking Alpha Market Currents",
+    "category": "corporate_earnings",
+    "type": "rss",
+    "url": "https://seekingalpha.com/market_currents.xml",
+    "enabled": true
+  },
+  {
+    "name": "Barron's Financial News",
+    "category": "markets_stocks",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:barrons.com&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "CoinDesk Crypto Intelligence",
+    "category": "banking_forex",
+    "type": "rss",
+    "url": "https://www.coindesk.com/arc/outboundfeeds/rss/",
+    "enabled": true
+  },
+  {
+    "name": "Business Recorder Latest",
+    "category": "macroeconomics",
+    "type": "rss",
+    "url": "https://www.brecorder.com/feeds/latest-news",
+    "enabled": true
+  },
+  {
+    "name": "Business Recorder Markets",
+    "category": "markets_stocks",
+    "type": "rss",
+    "url": "https://www.brecorder.com/feeds/markets",
+    "enabled": true
+  },
+  {
+    "name": "Dawn Business & Economy",
+    "category": "macroeconomics",
+    "type": "rss",
+    "url": "https://www.dawn.com/feed/business",
+    "enabled": true
+  },
+  {
+    "name": "The Express Tribune Business",
+    "category": "macroeconomics",
+    "type": "rss",
+    "url": "https://tribune.com.pk/feed/business",
+    "enabled": true
+  },
+  {
+    "name": "The News International Business",
+    "category": "macroeconomics",
+    "type": "web",
+    "url": "https://www.thenews.com.pk/latest/category/business",
+    "enabled": true
+  },
+  {
+    "name": "Geo TV Business",
+    "category": "macroeconomics",
+    "type": "web",
+    "url": "https://www.geo.tv/category/business",
+    "enabled": true
+  },
+  {
+    "name": "Reuters Business News",
+    "category": "macroeconomics",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:reuters.com/business&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "BBC Business News",
+    "category": "macroeconomics",
+    "type": "rss",
+    "url": "https://feeds.bbci.co.uk/news/business/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "AP News Business Hub",
+    "category": "macroeconomics",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:apnews.com/hub/business&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Al Jazeera Economy",
+    "category": "macroeconomics",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:aljazeera.com/economy&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "The Hindu BusinessLine",
+    "category": "markets_stocks",
+    "type": "rss",
+    "url": "https://www.thehindubusinessline.com/feeder/default.rss",
+    "enabled": true
+  },
+  {
+    "name": "The Indian Express Business",
+    "category": "macroeconomics",
+    "type": "rss",
+    "url": "https://indianexpress.com/section/business/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Hindustan Times Business",
+    "category": "macroeconomics",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:hindustantimes.com/business&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "The Economic Times Top Stories",
+    "category": "markets_stocks",
+    "type": "rss",
+    "url": "https://economictimes.indiatimes.com/rssfeedstopstories.cms",
+    "enabled": true
+  }
+]

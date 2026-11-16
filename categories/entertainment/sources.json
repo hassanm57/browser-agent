@@ -1,0 +1,198 @@
+[
+  {
+    "name": "Variety Film & TV",
+    "category": "cinema_movies",
+    "type": "rss",
+    "url": "https://variety.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "The Hollywood Reporter",
+    "category": "cinema_movies",
+    "type": "rss",
+    "url": "https://www.hollywoodreporter.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Deadline Hollywood",
+    "category": "cinema_movies",
+    "type": "rss",
+    "url": "https://deadline.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "IGN Video Games & Movies",
+    "category": "video_gaming",
+    "type": "rss",
+    "url": "https://feeds.feedburner.com/ign/all",
+    "enabled": true
+  },
+  {
+    "name": "Billboard Music News",
+    "category": "music_industry",
+    "type": "rss",
+    "url": "https://www.billboard.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Rolling Stone Pop Culture",
+    "category": "music_industry",
+    "type": "rss",
+    "url": "https://www.rollingstone.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "GameSpot Gaming News",
+    "category": "video_gaming",
+    "type": "rss",
+    "url": "https://www.gamespot.com/feeds/mashup/",
+    "enabled": true
+  },
+  {
+    "name": "Polygon Gaming & Media",
+    "category": "video_gaming",
+    "type": "rss",
+    "url": "https://www.polygon.com/rss/index.xml",
+    "enabled": true
+  },
+  {
+    "name": "ScreenRant Movie News",
+    "category": "cinema_movies",
+    "type": "rss",
+    "url": "https://screenrant.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Collider Entertainment",
+    "category": "streaming_tv",
+    "type": "rss",
+    "url": "https://collider.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "IndieWire Film & TV",
+    "category": "cinema_movies",
+    "type": "rss",
+    "url": "https://www.indiewire.com/feed/",
+    "enabled": true
+  },
+  {
+    "name": "PC Gamer News",
+    "category": "video_gaming",
+    "type": "rss",
+    "url": "https://www.pcgamer.com/rss/",
+    "enabled": true
+  },
+  {
+    "name": "NME Music & Film",
+    "category": "music_industry",
+    "type": "rss",
+    "url": "https://www.nme.com/feed",
+    "enabled": true
+  },
+  {
+    "name": "Pitchfork Music News",
+    "category": "music_industry",
+    "type": "rss",
+    "url": "https://pitchfork.com/rss/news/",
+    "enabled": true
+  },
+  {
+    "name": "Empire Online Cinema",
+    "category": "cinema_movies",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:empireonline.com&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "BBC Entertainment & Arts",
+    "category": "general_entertainment",
+    "type": "rss",
+    "url": "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml",
+    "enabled": true
+  },
+  {
+    "name": "Reuters Entertainment Wire",
+    "category": "general_entertainment",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:reuters.com/lifestyle&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "AP News Entertainment Hub",
+    "category": "general_entertainment",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:apnews.com/hub/entertainment&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  },
+  {
+    "name": "Dawn Images Showbiz",
+    "category": "general_entertainment",
+    "type": "rss",
+    "url": "https://images.dawn.com/feed",
+    "enabled": true
+  },
+  {
+    "name": "The Express Tribune Entertainment",
+    "category": "general_entertainment",
+    "type": "rss",
+    "url": "https://tribune.com.pk/feed/entertainment",
+    "enabled": true
+  },
+  {
+    "name": "The News International Entertainment",
+    "category": "general_entertainment",
+    "type": "web",
+    "url": "https://www.thenews.com.pk/latest/category/entertainment",
+    "enabled": true
+  },
+  {
+    "name": "Geo TV Entertainment",
+    "category": "general_entertainment",
+    "type": "web",
+    "url": "https://www.geo.tv/category/entertainment",
+    "enabled": true
+  },
+  {
+    "name": "The Hindu Entertainment",
+    "category": "cinema_movies",
+    "type": "rss",
+    "url": "https://www.thehindu.com/entertainment/feeder/default.rss",
+    "enabled": true
+  },
+  {
+    "name": "The Indian Express Entertainment",
+    "category": "general_entertainment",
+    "type": "rss",
+    "url": "https://indianexpress.com/section/entertainment/feed/",
+    "enabled": true
+  },
+  {
+    "name": "Hindustan Times Entertainment",
+    "category": "cinema_movies",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:hindustantimes.com/entertainment&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "NDTV Movies",
+    "category": "cinema_movies",
+    "type": "rss",
+    "url": "https://feeds.feedburner.com/ndtvmovies-latest",
+    "enabled": true
+  },
+  {
+    "name": "India Today Showbiz",
+    "category": "general_entertainment",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:indiatoday.in/television&hl=en-IN&gl=IN&ceid=IN:en",
+    "enabled": true
+  },
+  {
+    "name": "Al Jazeera Culture & Film",
+    "category": "general_entertainment",
+    "type": "rss",
+    "url": "https://news.google.com/rss/search?q=site:aljazeera.com+entertainment+film&hl=en-US&gl=US&ceid=US:en",
+    "enabled": true
+  }
+]

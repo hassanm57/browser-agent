@@ -1,0 +1,76 @@
+{
+  "profile_slug": "technology",
+  "display_name": "Technology & Computing",
+  "relevance_keywords": [
+    "tech", "technology", "software", "hardware", "semiconductor", "semiconductors",
+    "microchip", "chip", "chips", "nvidia", "intel", "amd", "qualcomm", "tsmc",
+    "arm", "apple", "google", "microsoft", "amazon", "meta", "openai", "anthropic",
+    "ai", "artificial intelligence", "machine learning", "cloud", "aws", "azure",
+    "google cloud", "cybersecurity", "cyber", "malware", "ransomware", "hacker",
+    "hacking", "data breach", "vulnerability", "zero-day", "linux", "open source",
+    "github", "smartphone", "iphone", "android", "gadget", "gadgets", "startup",
+    "startups", "venture capital", "robotics", "robot", "automation",
+    "quantum computing", "api", "database", "crypto", "blockchain", "data center",
+    "gpu", "tpu", "operating system", "server", "compute"
+  ],
+  "noise_keywords": [
+    "nuclear warhead", "ballistic missile", "missile test", "fighter jet", "air defense",
+    "military junta", "defense minister", "army chief", "ceasefire", "airstrike",
+    "battlefield", "infantry", "tank", "artillery", "warship", "submarine",
+    "weapon system", "ammunition", "espionage", "sanctions", "border clash",
+    "food recipe", "recipes", "biryani", "mutton kunna", "cooking show",
+    "fashion show", "horoscope", "astrology", "zodiac sign", "online nikah",
+    "marry lover", "climbs tower", "administrative circular", "posting & transfers"
+  ],
+  "trusted_domains": [
+    "techcrunch.com", "theverge.com", "wired.com", "arstechnica.com", "engadget.com",
+    "zdnet.com", "venturebeat.com", "bleepingcomputer.com", "thehackernews.com",
+    "tomshardware.com", "tomsguide.com", "siliconangle.com", "9to5mac.com",
+    "cnet.com", "theregister.com", "bbc.com/news/technology", "reuters.com/technology",
+    "gadgets360.com", "dawn.com/tech", "tribune.com.pk/technology"
+  ],
+  "google_news_queries": [
+    "https://news.google.com/rss/search?q=technology+artificial+intelligence+semiconductor+cloud&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=cybersecurity+ransomware+hacker+data+breach&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=apple+google+microsoft+nvidia+hardware+gadgets&hl=en-US&gl=US&ceid=US:en"
+  ],
+  "priority_keyword_tiers": {
+    "tier_1_enterprise_chips_ai": [
+      "semiconductor", "nvidia", "cloud computing", "data center",
+      "artificial intelligence", "enterprise software", "microchip", "gpu"
+    ],
+    "tier_2_cybersecurity": [
+      "cyberattack", "ransomware", "data breach", "zero-day", "hacker", "malware", "vulnerability"
+    ],
+    "tier_3_consumer_tech": [
+      "smartphone", "iphone", "android", "apple", "google", "gadget", "laptop", "operating system"
+    ],
+    "tier_4_startups_open_source": [
+      "startup", "venture capital", "funding round", "open source", "developer tools", "robotics"
+    ]
+  },
+  "query_settings": {
+    "fallback_query": "technology semiconductors cloud cybersecurity gadgets",
+    "salient_nouns": [
+      "technology", "software", "semiconductor", "chip", "cloud", "cybersecurity",
+      "ai", "hardware", "gadget", "data center", "nvidia", "apple", "google", "microsoft",
+      "ransomware", "smartphone"
+    ],
+    "action_words": [
+      "launches", "releases", "unveils", "announces", "patches", "suffers",
+      "deploys", "builds", "acquires", "invests", "uncovers", "upgrades", "fixes"
+    ],
+    "known_entities": [
+      "Apple", "Google", "Microsoft", "Nvidia", "Intel", "AMD", "TSMC",
+      "Qualcomm", "Amazon Web Services", "OpenAI", "Meta", "Samsung", "CrowdStrike"
+    ]
+  },
+  "llm_settings": {
+    "persona": "You are the Senior Technology Intelligence Analyst, Enterprise Computing Correspondent, and Digital Hardware Horizon Scanner.",
+    "domain_directive": "You must synthesize topics EXCLUSIVELY related to enterprise cloud, semiconductors, cybersecurity, consumer hardware gadgets, software platforms, and commercial tech innovation.",
+    "allowed_categories": ["consumer_tech", "enterprise_cloud", "cybersecurity", "semiconductors", "startups_vc", "general_tech"],
+    "part_a_label": "ENTERPRISE COMPUTING, CHIPS & CYBERSECURITY",
+    "part_b_label": "CONSUMER GADGETS, PLATFORMS & STARTUPS",
+    "part_b_enabled": false
+  }
+}

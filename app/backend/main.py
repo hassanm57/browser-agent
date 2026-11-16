@@ -281,6 +281,178 @@ def get_specific_category_sources(category_slug: str):
     clean_slug = str(category_slug).strip().lower()
     return category_manager.load_category_sources(clean_slug)
 
+@app.get("/api/categories/{category_slug}/config")
+def get_specific_category_configuration(category_slug: str):
+    # Direct endpoint to retrieve full configuration for a specific category profile
+    if category_manager is None:
+        raise HTTPException(status_code=500, detail="Category manager unavailable")
+    clean_slug = str(category_slug).strip().lower()
+    available_categories = category_manager.get_available_categories_list()
+    is_valid = any(c.get("slug") == clean_slug for c in available_categories)
+    if not is_valid:
+        raise HTTPException(status_code=404, detail=f"Category profile '{clean_slug}' not found")
+    return category_manager.load_category_configuration(clean_slug)
+
+@app.get("/api/categories/{category_slug}/runs")
+def get_specific_category_runs(
+    category_slug: str,
+    limit: Optional[int] = Query(default=None, description="Maximum number of historical runs to return"),
+    run_type: Optional[str] = Query(default=None, description="Optional run type filter ('fresh' or 'incremental')")
+):
+    # Returns historical pipeline runs specifically executed under this category profile
+    clean_slug = str(category_slug).strip().lower()
+    available_categories = category_manager.get_available_categories_list()
+    is_valid = any(c.get("slug") == clean_slug for c in available_categories)
+    if not is_valid:
+        raise HTTPException(status_code=404, detail=f"Category profile '{clean_slug}' not found")
+    all_runs = get_all_pipeline_runs(category_profile_name=clean_slug)
+    if run_type:
+        clean_type = run_type.strip().lower()
+        all_runs = [r for r in all_runs if r.get("run_type", "").lower() == clean_type]
+    if limit is not None and limit > 0:
+        all_runs = all_runs[:limit]
+    return all_runs
+
+@app.get("/api/categories/{category_slug}/latest")
+def get_specific_category_latest_results(category_slug: str):
+    # Returns the most recent run intelligence record and synthesized outputs for this category
+    clean_slug = str(category_slug).strip().lower()
+    available_categories = category_manager.get_available_categories_list()
+    is_valid = any(c.get("slug") == clean_slug for c in available_categories)
+    if not is_valid:
+        raise HTTPException(status_code=404, detail=f"Category profile '{clean_slug}' not found")
+    return get_latest_pipeline_results(category=clean_slug)
+
+@app.get("/api/categories/{category_slug}/trends")
+def get_specific_category_trends(
+    category_slug: str,
+    limit: int = Query(default=10, ge=1, le=100, description="Number of top trends to return"),
+    source: Optional[str] = Query(default=None, description="Filter top trends by source outlet name"),
+    search: Optional[str] = Query(default=None, description="Filter top trends containing keyword"),
+    q: Optional[str] = Query(default=None, description="Alias for search query"),
+    format: str = Query(default="json", description="Output format: 'json' or 'csv'")
+):
+    # Returns top trends specifically curated for this category
+    clean_slug = str(category_slug).strip().lower()
+    available_categories = category_manager.get_available_categories_list()
+    is_valid = any(c.get("slug") == clean_slug for c in available_categories)
+    if not is_valid:
+        raise HTTPException(status_code=404, detail=f"Category profile '{clean_slug}' not found")
+    return get_top_trends_endpoint(
+        limit=limit,
+        source=source,
+        search=search,
+        q=q,
+        format=format,
+        category=clean_slug
+    )
+
+@app.get("/api/categories/{category_slug}/keywords")
+def get_specific_category_keywords(
+    category_slug: str,
+    source: Optional[str] = Query(default=None, description="Filter topics by news publisher"),
+    search: Optional[str] = Query(default=None, description="Filter topics by search query"),
+    q: Optional[str] = Query(default=None, description="Alias for search query"),
+    tier: Optional[str] = Query(default=None, description="Filter by tier"),
+    flat: bool = Query(default=False, description="If true, returns a flat list of keywords"),
+    format: str = Query(default="json", description="Output format: 'json' or 'csv'"),
+    max_terms: Optional[int] = Query(default=None, description="Max keyword terms per topic")
+):
+    # Returns synthesized topics and search terms specifically for this category
+    clean_slug = str(category_slug).strip().lower()
+    available_categories = category_manager.get_available_categories_list()
+    is_valid = any(c.get("slug") == clean_slug for c in available_categories)
+    if not is_valid:
+        raise HTTPException(status_code=404, detail=f"Category profile '{clean_slug}' not found")
+    return get_keywords_endpoint(
+        source=source,
+        search=search,
+        q=q,
+        tier=tier,
+        category=clean_slug,
+        flat=flat,
+        format=format,
+        max_terms=max_terms
+    )
+
+@app.post("/api/categories/{category_slug}/activate")
+def activate_specific_category(category_slug: str):
+    # Dedicated endpoint to set this category profile as active
+    if category_manager is None:
+        raise HTTPException(status_code=500, detail="Category manager unavailable")
+    clean_slug = str(category_slug).strip().lower()
+    success_bool, message_text = category_manager.set_active_category_slug(clean_slug)
+    if not success_bool:
+        raise HTTPException(status_code=400, detail=message_text)
+    return {
+        "message": message_text,
+        "active_category": clean_slug
+    }
+
+# ----------------- DIRECT CATEGORY DOMAIN ALIASES -----------------
+# Dedicated shortcuts for every category: /api/{domain}/sources, /api/{domain}/trends, /api/{domain}/keywords, etc.
+
+for _cat_slug in ["sports", "finance", "technology", "entertainment", "research", "defence"]:
+    def _create_category_domain_endpoints(slug: str):
+        @app.get(f"/api/{slug}", tags=[f"Category: {slug.capitalize()}"])
+        def _get_profile():
+            return get_specific_category_profile(slug)
+
+        @app.get(f"/api/{slug}/sources", tags=[f"Category: {slug.capitalize()}"])
+        def _get_sources():
+            return get_specific_category_sources(slug)
+
+        @app.get(f"/api/{slug}/config", tags=[f"Category: {slug.capitalize()}"])
+        def _get_config():
+            return get_specific_category_configuration(slug)
+
+        @app.get(f"/api/{slug}/runs", tags=[f"Category: {slug.capitalize()}"])
+        def _get_runs(limit: Optional[int] = Query(default=None), run_type: Optional[str] = Query(default=None)):
+            return get_specific_category_runs(slug, limit=limit, run_type=run_type)
+
+        @app.get(f"/api/{slug}/latest", tags=[f"Category: {slug.capitalize()}"])
+        def _get_latest():
+            return get_specific_category_latest_results(slug)
+
+        @app.get(f"/api/{slug}/trends", tags=[f"Category: {slug.capitalize()}"])
+        def _get_trends(limit: int = Query(default=10, ge=1, le=100), source: Optional[str] = Query(default=None), search: Optional[str] = Query(default=None), q: Optional[str] = Query(default=None), format: str = Query(default="json")):
+            return get_specific_category_trends(slug, limit=limit, source=source, search=search, q=q, format=format)
+
+        @app.get(f"/api/{slug}/keywords", tags=[f"Category: {slug.capitalize()}"])
+        def _get_keywords(source: Optional[str] = Query(default=None), search: Optional[str] = Query(default=None), q: Optional[str] = Query(default=None), tier: Optional[str] = Query(default=None), flat: bool = Query(default=False), format: str = Query(default="json"), max_terms: Optional[int] = Query(default=None)):
+            return get_specific_category_keywords(slug, source=source, search=search, q=q, tier=tier, flat=flat, format=format, max_terms=max_terms)
+
+    _create_category_domain_endpoints(_cat_slug)
+
+# Dedicated endpoints for Health & Medicine under /api/health-intel (to avoid colliding with /api/health server check)
+@app.get("/api/health-intel", tags=["Category: Health"])
+def get_health_category_profile():
+    return get_specific_category_profile("health")
+
+@app.get("/api/health-intel/sources", tags=["Category: Health"])
+def get_health_category_sources():
+    return get_specific_category_sources("health")
+
+@app.get("/api/health-intel/config", tags=["Category: Health"])
+def get_health_category_configuration():
+    return get_specific_category_configuration("health")
+
+@app.get("/api/health-intel/runs", tags=["Category: Health"])
+def get_health_category_runs(limit: Optional[int] = Query(default=None), run_type: Optional[str] = Query(default=None)):
+    return get_specific_category_runs("health", limit=limit, run_type=run_type)
+
+@app.get("/api/health-intel/latest", tags=["Category: Health"])
+def get_health_category_latest():
+    return get_specific_category_latest_results("health")
+
+@app.get("/api/health-intel/trends", tags=["Category: Health"])
+def get_health_category_trends(limit: int = Query(default=10, ge=1, le=100), source: Optional[str] = Query(default=None), search: Optional[str] = Query(default=None), q: Optional[str] = Query(default=None), format: str = Query(default="json")):
+    return get_specific_category_trends("health", limit=limit, source=source, search=search, q=q, format=format)
+
+@app.get("/api/health-intel/keywords", tags=["Category: Health"])
+def get_health_category_keywords(source: Optional[str] = Query(default=None), search: Optional[str] = Query(default=None), q: Optional[str] = Query(default=None), tier: Optional[str] = Query(default=None), flat: bool = Query(default=False), format: str = Query(default="json"), max_terms: Optional[int] = Query(default=None)):
+    return get_specific_category_keywords("health", source=source, search=search, q=q, tier=tier, flat=flat, format=format, max_terms=max_terms)
+
 # ----------------- SOURCES API -----------------
 
 @app.get("/api/sources")
@@ -1829,11 +2001,8 @@ def resolve_source_website_url(source_name_string: str) -> str:
 
     return "https://www.google.com"
 
-def extract_curated_top_trends(raw_intelligence_dictionary: Dict[str, Any], requested_limit: int = 10) -> List[Dict[str, Any]]:
-    # Curates top trends matching the dashboard curation:
-    # 1. Take up to 2 headlines from Defense News RSS
-    # 2. Take 1 headline from The News International World
-    # 3. Fill up to requested_limit with other news sources using dynamic categories
+def extract_curated_top_trends(raw_intelligence_dictionary: Dict[str, Any], requested_limit: int = 10, category_slug: Optional[str] = None) -> List[Dict[str, Any]]:
+    # Curates top trends tailored specifically to the active or requested category domain
     curated_trends_list = []
     seen_headlines_set = set()
 
@@ -1841,11 +2010,12 @@ def extract_curated_top_trends(raw_intelligence_dictionary: Dict[str, Any], requ
     if not news_sources_intel_map:
         return curated_trends_list
 
+    clean_category_slug = str(category_slug or (category_manager.get_active_category_slug() if category_manager else "defence")).strip().lower()
+
     def attempt_add_headline(source_title: str, candidate_headline: str, category_name: str):
         if len(curated_trends_list) >= requested_limit:
             return
-        # Completely exclude Geo News World celebrity entertainment feed
-        if "geo news world" in source_title.lower():
+        if clean_category_slug == "defence" and "geo news world" in source_title.lower():
             return
         cleaned_text = candidate_headline.strip()
         if not is_genuine_news_headline(cleaned_text):
@@ -1865,12 +2035,6 @@ def extract_curated_top_trends(raw_intelligence_dictionary: Dict[str, Any], requ
             "category": resolved_category
         })
 
-    # User Requirements for Top Trends:
-    # - Rank 1: Top headline from geo.tv (the LIVE/breaking banner headline)
-    # - Rank 2: Headline from https://nationaldefence.in/
-    # - Rank 3: Headline from https://www.geo.tv/category/world
-    # - Ranks 4 to requested_limit: Additional trending stories from other sources
-
     def find_matching_source_key(preferred_substrings: List[str], excluded_substrings: List[str] = []) -> str:
         for candidate_key in news_sources_intel_map.keys():
             lower_key = candidate_key.lower()
@@ -1886,77 +2050,162 @@ def extract_curated_top_trends(raw_intelligence_dictionary: Dict[str, Any], requ
                     return candidate_key
         return ""
 
-    # 1. Podium Rank 1: Geo TV Front Page (the LIVE / breaking headline)
-    geo_front_page_key = find_matching_source_key(
-        ["geo tv front page", "geo tv", "geo news"],
-        ["world", "rss", "news world"]
-    )
-    if len(geo_front_page_key) > 0:
-        geo_headlines = news_sources_intel_map.get(geo_front_page_key, [])
-        if len(geo_headlines) > 0:
-            attempt_add_headline(geo_front_page_key, geo_headlines[0], "Breaking News")
+    if clean_category_slug == "sports":
+        # Podium 1: ESPN or ESPNcricinfo
+        espn_key = find_matching_source_key(["espn", "cricinfo"])
+        if len(espn_key) > 0:
+            h = news_sources_intel_map.get(espn_key, [])
+            if len(h) > 0:
+                attempt_add_headline(espn_key, h[0], "Tournament Headline")
+        # Podium 2: Sky Sports or BBC Sport
+        sky_key = find_matching_source_key(["sky sports", "bbc sport"])
+        if len(sky_key) > 0:
+            h = news_sources_intel_map.get(sky_key, [])
+            if len(h) > 0:
+                attempt_add_headline(sky_key, h[0], "Match Result")
+        # Podium 3: Goal.com or The Athletic
+        goal_key = find_matching_source_key(["goal.com", "the athletic", "marca"])
+        if len(goal_key) > 0:
+            h = news_sources_intel_map.get(goal_key, [])
+            if len(h) > 0:
+                attempt_add_headline(goal_key, h[0], "League Standing")
 
-    # 2. Podium Rank 2: National Defence India (https://nationaldefence.in/)
-    national_defence_key = find_matching_source_key(["nationaldefence", "national defence"])
-    if len(national_defence_key) > 0:
-        nd_headlines = news_sources_intel_map.get(national_defence_key, [])
-        if len(nd_headlines) > 0:
-            attempt_add_headline(national_defence_key, nd_headlines[0], "Indian Defence")
+        priority_sources_list = ["formula 1", "atp tour", "wta", "nba", "cricbuzz", "dawn sport", "tribune", "reuters sports", "ap news sports"]
+    elif clean_category_slug == "health":
+        # Podium 1: WHO or CDC
+        who_key = find_matching_source_key(["who", "cdc"])
+        if len(who_key) > 0:
+            h = news_sources_intel_map.get(who_key, [])
+            if len(h) > 0:
+                attempt_add_headline(who_key, h[0], "Public Health Alert")
+        # Podium 2: The Lancet or NEJM
+        lancet_key = find_matching_source_key(["the lancet", "nejm"])
+        if len(lancet_key) > 0:
+            h = news_sources_intel_map.get(lancet_key, [])
+            if len(h) > 0:
+                attempt_add_headline(lancet_key, h[0], "Clinical Trial")
+        # Podium 3: NIH or BMJ
+        nih_key = find_matching_source_key(["nih", "bmj", "medical news today"])
+        if len(nih_key) > 0:
+            h = news_sources_intel_map.get(nih_key, [])
+            if len(h) > 0:
+                attempt_add_headline(nih_key, h[0], "Therapeutic Study")
 
-    # 3. Podium Rank 3: Geo TV World (https://www.geo.tv/category/world)
-    geo_world_key = find_matching_source_key(
-        ["geo tv world", "geo world"],
-        ["rss", "news world"]
-    )
-    if len(geo_world_key) > 0:
-        world_headlines = news_sources_intel_map.get(geo_world_key, [])
-        if len(world_headlines) > 0:
-            attempt_add_headline(geo_world_key, world_headlines[0], "World News")
+        priority_sources_list = ["stat news", "medscape", "mayo clinic", "fda", "jama", "nature medicine", "bbc news health"]
+    elif clean_category_slug == "research":
+        # Podium 1: Nature or Science
+        nature_key = find_matching_source_key(["nature"])
+        if len(nature_key) > 0:
+            h = news_sources_intel_map.get(nature_key, [])
+            if len(h) > 0:
+                attempt_add_headline(nature_key, h[0], "Breakthrough Study")
+        # Podium 2: Science Magazine or Phys.org
+        sci_key = find_matching_source_key(["science", "phys.org"])
+        if len(sci_key) > 0:
+            h = news_sources_intel_map.get(sci_key, [])
+            if len(h) > 0:
+                attempt_add_headline(sci_key, h[0], "Peer-Reviewed Paper")
+        # Podium 3: MIT Tech Review or Quanta
+        mit_key = find_matching_source_key(["mit technology review", "quanta magazine", "eurekalert"])
+        if len(mit_key) > 0:
+            h = news_sources_intel_map.get(mit_key, [])
+            if len(h) > 0:
+                attempt_add_headline(mit_key, h[0], "Scientific Innovation")
 
+        priority_sources_list = ["sciencedaily", "spacenews", "cern", "cell", "pnas", "arxiv", "biorxiv", "new scientist", "scientific american"]
+    elif clean_category_slug == "finance":
+        # Podium 1: Bloomberg or CNBC
+        bloom_key = find_matching_source_key(["bloomberg", "cnbc"])
+        if len(bloom_key) > 0:
+            h = news_sources_intel_map.get(bloom_key, [])
+            if len(h) > 0:
+                attempt_add_headline(bloom_key, h[0], "Market Alert")
+        # Podium 2: Financial Times or WSJ
+        ft_key = find_matching_source_key(["financial times", "wall street journal", "wsj"])
+        if len(ft_key) > 0:
+            h = news_sources_intel_map.get(ft_key, [])
+            if len(h) > 0:
+                attempt_add_headline(ft_key, h[0], "Financial Intelligence")
+        # Podium 3: MarketWatch or Business Recorder
+        mw_key = find_matching_source_key(["marketwatch", "business recorder", "brecorder"])
+        if len(mw_key) > 0:
+            h = news_sources_intel_map.get(mw_key, [])
+            if len(h) > 0:
+                attempt_add_headline(mw_key, h[0], "Economic Movement")
 
-    # Fallback if any podium position was missed
-    if len(curated_trends_list) < 1:
-        any_geo_key = find_matching_source_key(["geo"])
-        if len(any_geo_key) > 0:
-            any_geo_headlines = news_sources_intel_map.get(any_geo_key, [])
-            if len(any_geo_headlines) > 0:
-                attempt_add_headline(any_geo_key, any_geo_headlines[0], "Breaking News")
+        priority_sources_list = ["investing.com", "yahoo finance", "fortune", "forbes", "seeking alpha", "barron", "coindesk", "reuters business", "bbc business"]
+    elif clean_category_slug == "technology":
+        # Podium 1: TechCrunch or The Verge
+        tc_key = find_matching_source_key(["techcrunch", "the verge"])
+        if len(tc_key) > 0:
+            h = news_sources_intel_map.get(tc_key, [])
+            if len(h) > 0:
+                attempt_add_headline(tc_key, h[0], "Tech Innovation")
+        # Podium 2: Ars Technica or Wired
+        ars_key = find_matching_source_key(["ars technica", "wired"])
+        if len(ars_key) > 0:
+            h = news_sources_intel_map.get(ars_key, [])
+            if len(h) > 0:
+                attempt_add_headline(ars_key, h[0], "Computing Breakthrough")
+        # Podium 3: BleepingComputer or The Hacker News
+        sec_key = find_matching_source_key(["bleepingcomputer", "the hacker news"])
+        if len(sec_key) > 0:
+            h = news_sources_intel_map.get(sec_key, [])
+            if len(h) > 0:
+                attempt_add_headline(sec_key, h[0], "Cyber Defense Alert")
 
-    if len(curated_trends_list) < 3:
-        for candidate_source_key in news_sources_intel_map.keys():
-            lower_candidate = candidate_source_key.lower()
-            if (
-                "idrw" in lower_candidate
-                or "indiandefensenews" in lower_candidate
-                or "defencexp" in lower_candidate
-                or "livefist" in lower_candidate
-                or "defense news" in lower_candidate
-            ):
-                fallback_headlines = news_sources_intel_map.get(candidate_source_key, [])
-                for headline_item in fallback_headlines:
-                    if len(curated_trends_list) >= 3:
-                        break
-                    attempt_add_headline(candidate_source_key, headline_item, "Top Story")
+        priority_sources_list = ["venturebeat", "zdnet", "tom's hardware", "siliconangle", "9to5mac", "the register", "cnet", "bbc technology", "reuters technology"]
+    elif clean_category_slug == "entertainment":
+        # Podium 1: Variety or The Hollywood Reporter
+        var_key = find_matching_source_key(["variety", "hollywood reporter"])
+        if len(var_key) > 0:
+            h = news_sources_intel_map.get(var_key, [])
+            if len(h) > 0:
+                attempt_add_headline(var_key, h[0], "Cinema Lead")
+        # Podium 2: Deadline or IGN
+        dl_key = find_matching_source_key(["deadline", "ign"])
+        if len(dl_key) > 0:
+            h = news_sources_intel_map.get(dl_key, [])
+            if len(h) > 0:
+                attempt_add_headline(dl_key, h[0], "Entertainment Headline")
+        # Podium 3: Billboard or Rolling Stone or GameSpot
+        bb_key = find_matching_source_key(["billboard", "rolling stone", "gamespot"])
+        if len(bb_key) > 0:
+            h = news_sources_intel_map.get(bb_key, [])
+            if len(h) > 0:
+                attempt_add_headline(bb_key, h[0], "Culture Feature")
 
-    # 4. Fill Ranks 4 to requested_limit from other prominent sources in priority order
-    priority_sources_list = [
-        "defense news",
-        "idrw",
-        "indiandefensenews",
-        "dawn",
-        "tribune",
-        "the news",
-        "reuters",
-        "defencexp",
-        "livefist",
-        "alphadefense",
-        "iadnews",
-        "indiandefencereview",
-        "defencecapital",
-        "janes",
-        "csis",
-        "bbc"
-    ]
+        priority_sources_list = ["polygon", "screenrant", "collider", "indiewire", "pc gamer", "nme", "pitchfork", "bbc entertainment", "dawn images"]
+    else:
+        # Default Defence Podium
+        geo_front_page_key = find_matching_source_key(
+            ["geo tv front page", "geo tv", "geo news"],
+            ["world", "rss", "news world"]
+        )
+        if len(geo_front_page_key) > 0:
+            geo_headlines = news_sources_intel_map.get(geo_front_page_key, [])
+            if len(geo_headlines) > 0:
+                attempt_add_headline(geo_front_page_key, geo_headlines[0], "Breaking News")
+
+        national_defence_key = find_matching_source_key(["nationaldefence", "national defence"])
+        if len(national_defence_key) > 0:
+            nd_headlines = news_sources_intel_map.get(national_defence_key, [])
+            if len(nd_headlines) > 0:
+                attempt_add_headline(national_defence_key, nd_headlines[0], "Indian Defence")
+
+        geo_world_key = find_matching_source_key(
+            ["geo tv world", "geo world"],
+            ["rss", "news world"]
+        )
+        if len(geo_world_key) > 0:
+            world_headlines = news_sources_intel_map.get(geo_world_key, [])
+            if len(world_headlines) > 0:
+                attempt_add_headline(geo_world_key, world_headlines[0], "World News")
+
+        priority_sources_list = [
+            "defense news", "idrw", "indiandefensenews", "dawn", "tribune", "the news",
+            "reuters", "defencexp", "livefist", "alphadefense", "iadnews", "indiandefencereview", "janes", "bbc"
+        ]
 
     for target_substring in priority_sources_list:
         if len(curated_trends_list) >= requested_limit:
@@ -1984,7 +2233,7 @@ def extract_curated_top_trends(raw_intelligence_dictionary: Dict[str, Any], requ
 
     return curated_trends_list
 
-def load_latest_keywords_dictionary(specific_run_identifier: Optional[int] = None) -> tuple[Optional[int], Dict[str, Any]]:
+def load_latest_keywords_dictionary(specific_run_identifier: Optional[int] = None, category_profile_name: Optional[str] = None) -> tuple[Optional[int], Dict[str, Any]]:
     # Loads keywords data from SQLite by run id or latest completed run, falling back to keywords.json
     if specific_run_identifier is not None:
         run_record = get_pipeline_run_details(specific_run_identifier)
@@ -1999,28 +2248,29 @@ def load_latest_keywords_dictionary(specific_run_identifier: Optional[int] = Non
             except Exception:
                 pass
 
-    # Inspect runs from SQLite starting from the most recent
-    all_runs_list = get_all_pipeline_runs()
+    # Inspect runs from SQLite starting from the most recent, optionally matching requested category profile
+    all_runs_list = get_all_pipeline_runs(category_profile_name=category_profile_name)
     for run_summary in all_runs_list:
         run_record = get_pipeline_run_details(run_summary["id"])
         if run_record and run_record.get("keywords_json"):
             try:
                 parsed_keywords = json.loads(run_record["keywords_json"])
                 if parsed_keywords and parsed_keywords.get("topics"):
-                    run_cat = run_record.get("category_profile") or "defence"
+                    run_cat = run_record.get("category_profile") or category_profile_name or "defence"
                     parsed_keywords["topics"] = trends.sort_topics_by_editorial_importance(parsed_keywords["topics"], category_slug=run_cat)
                     parsed_keywords["total_topics"] = len(parsed_keywords["topics"])
                     return (run_summary["id"], parsed_keywords)
             except Exception:
                 pass
 
-    # Fallback to keywords.json file on disk (defence)
+    # Fallback to keywords.json file on disk (for defence or default)
     if os.path.exists(KEYWORDS_FILE_PATH):
         try:
             with open(KEYWORDS_FILE_PATH, "r", encoding="utf-8") as file_pointer:
                 file_keywords_data = json.load(file_pointer)
                 if file_keywords_data and file_keywords_data.get("topics"):
-                    file_keywords_data["topics"] = trends.sort_topics_by_editorial_importance(file_keywords_data["topics"], category_slug="defence")
+                    fallback_cat = category_profile_name or "defence"
+                    file_keywords_data["topics"] = trends.sort_topics_by_editorial_importance(file_keywords_data["topics"], category_slug=fallback_cat)
                     file_keywords_data["total_topics"] = len(file_keywords_data["topics"])
                     latest_run_id = all_runs_list[0]["id"] if len(all_runs_list) > 0 else None
                     return (latest_run_id, file_keywords_data)
@@ -2029,7 +2279,7 @@ def load_latest_keywords_dictionary(specific_run_identifier: Optional[int] = Non
 
     return (None, {})
 
-def load_latest_raw_sources_dictionary(specific_run_identifier: Optional[int] = None) -> tuple[Optional[int], Dict[str, Any]]:
+def load_latest_raw_sources_dictionary(specific_run_identifier: Optional[int] = None, category_profile_name: Optional[str] = None) -> tuple[Optional[int], Dict[str, Any]]:
     # Loads raw intelligence sources data from SQLite by run id or latest completed run, falling back to raw_sources.json
     if specific_run_identifier is not None:
         run_record = get_pipeline_run_details(specific_run_identifier)
@@ -2040,8 +2290,8 @@ def load_latest_raw_sources_dictionary(specific_run_identifier: Optional[int] = 
             except Exception:
                 pass
 
-    # Inspect runs from SQLite starting from the most recent
-    all_runs_list = get_all_pipeline_runs()
+    # Inspect runs from SQLite starting from the most recent, optionally matching requested category profile
+    all_runs_list = get_all_pipeline_runs(category_profile_name=category_profile_name)
     for run_summary in all_runs_list:
         run_record = get_pipeline_run_details(run_summary["id"])
         if run_record and run_record.get("raw_sources_json"):
@@ -2189,9 +2439,10 @@ def get_top_trends_endpoint(
     source: Optional[str] = Query(default=None, description="Filter top trends by source outlet name (e.g. 'Geo TV', 'Dawn', 'National Defence')"),
     search: Optional[str] = Query(default=None, description="Filter top trends containing keyword (e.g. 'India', 'missile')"),
     q: Optional[str] = Query(default=None, description="Alias for search query"),
-    format: str = Query(default="json", description="Output format: 'json' or 'csv'")
+    format: str = Query(default="json", description="Output format: 'json' or 'csv'"),
+    category: Optional[str] = Query(default=None, description="Filter top trends by category profile")
 ):
-    actual_run_id, raw_intelligence_data = load_latest_raw_sources_dictionary(specific_run_identifier=run_id)
+    actual_run_id, raw_intelligence_data = load_latest_raw_sources_dictionary(specific_run_identifier=run_id, category_profile_name=category)
 
     if not raw_intelligence_data or not raw_intelligence_data.get("news_sources_intel"):
         raise HTTPException(status_code=404, detail="No trends data available. Please run the pipeline first.")
@@ -2202,7 +2453,7 @@ def get_top_trends_endpoint(
     clean_source = source.strip().lower() if source else ""
 
     pool_size = max(limit * 3, 50) if (clean_search or clean_source) else limit
-    curated_trends = extract_curated_top_trends(raw_intelligence_data, requested_limit=pool_size)
+    curated_trends = extract_curated_top_trends(raw_intelligence_data, requested_limit=pool_size, category_slug=category)
 
     # Procedural filtering loop
     filtered_trends = []
@@ -2419,7 +2670,7 @@ def get_keywords_endpoint(
     format: str = Query(default="json", description="Output format: 'json' or 'csv'"),
     max_terms: Optional[int] = Query(default=None, description="If set, limits how many keyword terms are returned per topic (e.g. max_terms=2)")
 ):
-    run_identifier, keywords_data = load_latest_keywords_dictionary(specific_run_identifier=run_id)
+    run_identifier, keywords_data = load_latest_keywords_dictionary(specific_run_identifier=run_id, category_profile_name=category)
 
     if not keywords_data:
         raise HTTPException(status_code=404, detail="No keywords data found. Please run the pipeline first.")

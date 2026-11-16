@@ -199,19 +199,19 @@ export function SourcesPage(props: SourcesPageProps) {
                   "inline-flex items-center gap-2 px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer " +
                   (isSelected
                     ? cat.slug === "sports"
-                      ? "bg-emerald-600 text-white shadow-xs"
+                      ? "bg-emerald-600 text-white shadow-xs border-2 border-emerald-400 dark:border-emerald-300"
                       : cat.slug === "health"
-                      ? "bg-rose-600 text-white shadow-xs"
+                      ? "bg-rose-600 text-white shadow-xs border-2 border-rose-400 dark:border-rose-300"
                       : cat.slug === "research"
-                      ? "bg-purple-600 text-white shadow-xs"
+                      ? "bg-purple-600 text-white shadow-xs border-2 border-purple-400 dark:border-purple-300"
                       : cat.slug === "finance"
-                      ? "bg-amber-600 text-white shadow-xs"
+                      ? "bg-amber-600 text-white shadow-xs border-2 border-amber-400 dark:border-amber-300"
                       : cat.slug === "technology"
-                      ? "bg-cyan-600 text-white shadow-xs"
+                      ? "bg-cyan-600 text-white shadow-xs border-2 border-cyan-400 dark:border-cyan-300"
                       : cat.slug === "entertainment"
-                      ? "bg-fuchsia-600 text-white shadow-xs"
-                      : "bg-blue-600 text-white shadow-xs"
-                    : "text-muted-foreground hover:text-foreground hover:bg-background/60")
+                      ? "bg-fuchsia-600 text-white shadow-xs border-2 border-fuchsia-400 dark:border-fuchsia-300"
+                      : "bg-blue-600 text-white shadow-xs border-2 border-blue-400 dark:border-blue-300"
+                    : "text-muted-foreground hover:text-foreground bg-background/60 hover:bg-background border border-border/80 dark:border-zinc-700 hover:border-foreground/30 shadow-xs")
                 }
               >
                 <span>

@@ -1561,7 +1561,7 @@ async def start_twitter_scrape_endpoint(payload: Optional[TwitterScrapeStartRequ
 
     return {
         "status": "started",
-        **current_twitter_scrape_state
+        **current_twitter_scrape_state # this will show the initial state of the scrape run, including is_running=True
     }
 
 @app.get("/api/twitter/schedule/status")

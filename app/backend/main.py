@@ -1560,7 +1560,7 @@ async def execute_twitter_scrape_run(handles_to_scrape: List[str], concurrency_l
             "data": progress_data
         })
 
-    async def status_callback(status_name: str):
+    async def status_callback(status_name: str): # "running", "completed", "cancelled", "error"
         current_twitter_scrape_state["status"] = status_name
         await broadcast_websocket_message({
             "type": "twitter_scrape_status",

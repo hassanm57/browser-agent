@@ -1550,7 +1550,7 @@ async def execute_twitter_scrape_run(handles_to_scrape: List[str], concurrency_l
             "timestamp": timestamp_str,
             "message": message_text
         })
-
+#       # Also append to the SQLite run log if a run record exists
     async def progress_callback(progress_data: Dict[str, Any]):
         current_twitter_scrape_state["completed_handles"] = progress_data.get("completed_handles", 0)
         current_twitter_scrape_state["total_tweets_collected"] = progress_data.get("total_tweets_collected", 0)

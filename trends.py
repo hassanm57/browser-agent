@@ -166,7 +166,7 @@ else:
     is_real_chrome_enabled = True
 
 
-def load_countries_configuration_file():
+def load_countries_configuration_file(): # this basically loads the countries.json file and returns a list of country configurations
     # We load the country configurations from countries.json so country settings are not hardcoded
     current_script_directory = os.path.dirname(os.path.abspath(__file__))
     countries_file_path = os.path.join(current_script_directory, "countries.json")

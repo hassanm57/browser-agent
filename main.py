@@ -104,7 +104,7 @@ def sanitize_user_task_input(raw_task_string: str) -> str:
     return clean_task_string
 
 
-async def run_browser_task():
+async def run_browser_task(): # Main function to run the browser agent task executed asynchronously
     # Read the task description passed from terminal arguments
     terminal_arguments_list = sys.argv
     if len(terminal_arguments_list) > 1:

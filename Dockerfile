@@ -43,6 +43,7 @@ RUN mkdir -p /app/cookies /app/logs /app/defaults && \
     cp /app/countries.json /app/defaults/ 2>/dev/null || true && \
     cp /app/keywords.json /app/defaults/ 2>/dev/null || true && \
     cp /app/raw_sources.json /app/defaults/ 2>/dev/null || true && \
+    sed -i 's/\r$//' /app/docker-entrypoint.sh && \
     chmod +x /app/docker-entrypoint.sh
 
 # Expose backend API and WebSocket telemetry port

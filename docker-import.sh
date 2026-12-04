@@ -22,6 +22,13 @@ if [ ! -f "browser-agent.tar" ]; then
     exit 1
 fi
 
+# Stop any previously failed containers cleanly
+docker compose down > /dev/null 2>&1 || true
+
+# Clean any leftover empty mount directories created by earlier failed compose runs
+rmdir trends.db intelligence.db pipeline_database.db pipeline_runs.db 2>/dev/null || true
+rmdir sources.json countries.json keywords.json raw_sources.json 2>/dev/null || true
+
 # Initialize .env
 if [ ! -f ".env" ]; then
     if [ -f ".env.example" ]; then
@@ -49,6 +56,15 @@ echo ""
 echo "[2/4] Loading Docker images from browser-agent.tar (this may take 1-2 minutes)..."
 docker load -i browser-agent.tar
 
+# Repair /app/docker-entrypoint.sh CRLF line endings inside legacy exported images if needed
+docker rm -f tmp-fix-crlf tmp-agent-init > /dev/null 2>&1 || true
+if docker run --rm --entrypoint sh browser-agent-backend:latest -c 'test "$(tr -cd "\r" < /app/docker-entrypoint.sh | wc -c)" -gt 0' 2>/dev/null; then
+    echo "  * Repairing CRLF line endings inside loaded backend image entrypoint..."
+    docker run --name tmp-fix-crlf --entrypoint sh browser-agent-backend:latest -c "sed -i 's/\r$//' /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh"
+    docker commit --change='ENTRYPOINT ["/app/docker-entrypoint.sh"]' --change='CMD ["python","-u","-m","uvicorn","app.backend.main:app","--host","0.0.0.0","--port","8083"]' tmp-fix-crlf browser-agent-backend:latest > /dev/null
+    docker rm -f tmp-fix-crlf > /dev/null 2>&1 || true
+fi
+
 # Automatically create cookies folder and extract pre-packaged JSON datasets
 echo ""
 echo "[3/4] Initializing local files and cookies folder..."
@@ -58,24 +74,24 @@ if [ ! -d "cookies" ]; then
 fi
 
 # Extract baked JSON files from the image if they don't exist on host
-if docker create --name _tmp_agent_init browser-agent-backend:latest > /dev/null 2>&1; then
+if docker create --name tmp-agent-init browser-agent-backend:latest > /dev/null 2>&1; then
     if [ ! -f "sources.json" ]; then
-        docker cp _tmp_agent_init:/app/sources.json ./sources.json > /dev/null 2>&1 || true
+        docker cp tmp-agent-init:/app/sources.json ./sources.json > /dev/null 2>&1 || true
         echo "  + Auto-extracted sources.json from Docker image"
     fi
     if [ ! -f "countries.json" ]; then
-        docker cp _tmp_agent_init:/app/countries.json ./countries.json > /dev/null 2>&1 || true
+        docker cp tmp-agent-init:/app/countries.json ./countries.json > /dev/null 2>&1 || true
         echo "  + Auto-extracted countries.json from Docker image"
     fi
     if [ ! -f "keywords.json" ]; then
-        docker cp _tmp_agent_init:/app/keywords.json ./keywords.json > /dev/null 2>&1 || true
+        docker cp tmp-agent-init:/app/keywords.json ./keywords.json > /dev/null 2>&1 || true
         echo "  + Auto-extracted keywords.json from Docker image"
     fi
     if [ ! -f "raw_sources.json" ]; then
-        docker cp _tmp_agent_init:/app/raw_sources.json ./raw_sources.json > /dev/null 2>&1 || true
+        docker cp tmp-agent-init:/app/raw_sources.json ./raw_sources.json > /dev/null 2>&1 || true
         echo "  + Auto-extracted raw_sources.json from Docker image"
     fi
-    docker rm -f _tmp_agent_init > /dev/null 2>&1 || true
+    docker rm -f tmp-agent-init > /dev/null 2>&1 || true
 fi
 
 # Ensure database file placeholders exist

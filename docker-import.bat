@@ -63,25 +63,26 @@ if not exist "cookies" (
 )
 
 :: Extract pre-packaged datasets directly from the loaded Docker image if missing on the host
-docker create --name _tmp_agent_init browser-agent-backend:latest >nul 2>&1
+docker rm -f tmp-agent-init >nul 2>&1
+docker create --name tmp-agent-init browser-agent-backend:latest >nul 2>&1
 if %ERRORLEVEL% EQU 0 (
     if not exist "sources.json" (
-        docker cp _tmp_agent_init:/app/sources.json ./sources.json >nul 2>&1
+        docker cp tmp-agent-init:/app/sources.json ./sources.json >nul 2>&1
         echo   + Auto-extracted sources.json from Docker image
     )
     if not exist "countries.json" (
-        docker cp _tmp_agent_init:/app/countries.json ./countries.json >nul 2>&1
+        docker cp tmp-agent-init:/app/countries.json ./countries.json >nul 2>&1
         echo   + Auto-extracted countries.json from Docker image
     )
     if not exist "keywords.json" (
-        docker cp _tmp_agent_init:/app/keywords.json ./keywords.json >nul 2>&1
+        docker cp tmp-agent-init:/app/keywords.json ./keywords.json >nul 2>&1
         echo   + Auto-extracted keywords.json from Docker image
     )
     if not exist "raw_sources.json" (
-        docker cp _tmp_agent_init:/app/raw_sources.json ./raw_sources.json >nul 2>&1
+        docker cp tmp-agent-init:/app/raw_sources.json ./raw_sources.json >nul 2>&1
         echo   + Auto-extracted raw_sources.json from Docker image
     )
-    docker rm -f _tmp_agent_init >nul 2>&1
+    docker rm -f tmp-agent-init >nul 2>&1
 )
 
 :: Ensure database file placeholders exist

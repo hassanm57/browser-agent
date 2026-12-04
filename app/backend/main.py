@@ -1263,7 +1263,7 @@ def update_keywords_for_run(run_identifier: int, payload: KeywordsUpdateModel):
 @app.get("/api/runs/{run_identifier}/export")
 def export_keywords(
     run_identifier: int,
-    format: str = Query("json", enum=["json", "csv"]),
+    format: str = Query(default="json", description="Export format: 'json' or 'csv'"),
     source: Optional[str] = Query(default=None, description="Filter exported topics by news source name"),
     search: Optional[str] = Query(default=None, description="Filter exported topics containing keyword"),
     q: Optional[str] = Query(default=None, description="Alias for search query")

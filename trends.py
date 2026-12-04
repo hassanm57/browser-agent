@@ -6,6 +6,7 @@ import math
 import os
 import re
 import sys
+from typing import Optional
 
 # Force UTF-8 encoding on Windows console so non-ASCII characters (e.g. ₹ rupee symbol) do not crash prints
 if sys.platform == "win32":

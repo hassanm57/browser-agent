@@ -316,6 +316,111 @@ class CategoryProfilesVerificationTests(unittest.TestCase):
         health_runs_response = self.client.get("/api/health-intel/runs")
         self.assertEqual(health_runs_response.status_code, 200)
 
+    def test_09_defence_top_trends_excludes_vapes_cricket_and_stale_news(self):
+        from app.backend.main import extract_curated_top_trends
+
+        vape_headline = "Fact-check: Has Punjab banned the sale of vapes and nicotine pouches?"
+        cricket_headline_1 = "SRY gene test mandatory for women cricketers at Olympics 2028"
+        cricket_headline_2 = "Marco Jansen's IPL exit: why rival T20 leagues tempt overseas players"
+        dinosaur_headline = "Buried for 70 Million Years, Paleontologists Discover Hundreds of Dinosaur Eggs"
+        stale_biden_headline = "AJK president lauds Joe Biden for urging India to restore people's rights in IOJ&K"
+        portal_header = "Department of Defence - India Ministry of Defence"
+
+        # 1. Verify trends.py guardrails reject noise headlines under defence
+        self.assertTrue(trends.is_entertainment_or_lifestyle_noise(vape_headline))
+        self.assertTrue(trends.is_entertainment_or_lifestyle_noise(cricket_headline_1))
+        self.assertTrue(trends.is_entertainment_or_lifestyle_noise(cricket_headline_2))
+        self.assertTrue(trends.is_entertainment_or_lifestyle_noise(dinosaur_headline))
+        self.assertFalse(trends.is_headline_relevant_to_category(vape_headline, "defence"))
+        self.assertFalse(trends.is_headline_relevant_to_category(cricket_headline_1, "defence"))
+        self.assertFalse(trends.is_headline_relevant_to_category(cricket_headline_2, "defence"))
+
+        # 2. Verify extract_curated_top_trends dynamically ranks latest trending defence news first
+        #    and excludes vapes, cricket, stale archives, and portal headers even when placed at index 0
+        mock_raw_intel = {
+            "category_profile": "defence",
+            "collected_at": "2026-12-09T12:00:00",
+            "news_sources_intel": {
+                "Geo TV Front Page": [
+                    vape_headline,
+                    "Iran says US sanctions won't raise diplomatic leverage"
+                ],
+                "Pakistan Observer": [cricket_headline_1],
+                "The Indian Express": [cricket_headline_2],
+                "Indian Defence Review RSS": [dinosaur_headline],
+                "The Express Tribune Breaking RSS": [stale_biden_headline],
+                "Ministry of Defence India": [portal_header],
+                "Dawn News": [
+                    "Saudi Kingdom Tower damaged, 13 injured in latest Houthi attack on Riyadh landmark",
+                    "Bangladesh summons India diplomat over alleged drone incursion"
+                ]
+            },
+            "headline_sources_metadata": {
+                "Saudi Kingdom Tower damaged, 13 injured in latest Houthi attack on Riyadh landmark": {
+                    "source_name": "Dawn News",
+                    "url": "https://www.dawn.com/news/houthi-riyadh",
+                    "is_new": True,
+                    "first_seen_at": "2026-12-09T11:30:00"
+                },
+                "Bangladesh summons India diplomat over alleged drone incursion": {
+                    "source_name": "Dawn News",
+                    "url": "https://www.dawn.com/news/drone-incursion",
+                    "is_new": True,
+                    "first_seen_at": "2026-12-09T11:00:00"
+                },
+                "Iran says US sanctions won't raise diplomatic leverage": {
+                    "source_name": "Geo TV World",
+                    "url": "https://www.geo.tv/latest/iran-sanctions",
+                    "is_new": False,
+                    "first_seen_at": "2026-12-01T08:00:00"
+                }
+            },
+            "story_clusters": [
+                {
+                    "cluster_id": 1,
+                    "representative_headline": "Saudi Kingdom Tower damaged, 13 injured in latest Houthi attack on Riyadh landmark",
+                    "headline_count": 12,
+                    "multi_source": True,
+                    "is_fresh": True,
+                    "fresh_headlines_count": 12,
+                    "source_names": ["Dawn News", "Reuters", "BBC World", "Geo TV World"],
+                    "articles": [
+                        {
+                            "headline": "Saudi Kingdom Tower damaged, 13 injured in latest Houthi attack on Riyadh landmark",
+                            "source_name": "Dawn News",
+                            "url": "https://www.dawn.com/news/houthi-riyadh",
+                            "is_fresh": True,
+                            "first_seen_at": "2026-12-09T11:30:00"
+                        }
+                    ]
+                },
+                {
+                    "cluster_id": 2,
+                    "representative_headline": portal_header,
+                    "headline_count": 13,
+                    "multi_source": True,
+                    "is_fresh": True,
+                    "fresh_headlines_count": 13,
+                    "source_names": ["Ministry of Defence India"],
+                    "articles": []
+                }
+            ]
+        }
+
+        curated_results = extract_curated_top_trends(mock_raw_intel, requested_limit=10, category_slug="defence")
+        returned_headlines = [item["headline"] for item in curated_results]
+
+        # None of the off-topic, cricket, vape, dinosaur, stale, or portal items should appear
+        for banned_item in [vape_headline, cricket_headline_1, cricket_headline_2, dinosaur_headline, stale_biden_headline, portal_header]:
+            self.assertNotIn(banned_item, returned_headlines)
+
+        # The freshest multi-source breaking defence story must rank #1
+        self.assertGreaterEqual(len(curated_results), 2)
+        self.assertEqual(
+            curated_results[0]["headline"],
+            "Saudi Kingdom Tower damaged, 13 injured in latest Houthi attack on Riyadh landmark"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

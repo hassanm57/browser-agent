@@ -2177,35 +2177,255 @@ def extract_curated_top_trends(raw_intelligence_dictionary: Dict[str, Any], requ
 
         priority_sources_list = ["polygon", "screenrant", "collider", "indiewire", "pc gamer", "nme", "pitchfork", "bbc entertainment", "dawn images"]
     else:
-        # Default Defence Podium
-        geo_front_page_key = find_matching_source_key(
-            ["geo tv front page", "geo tv", "geo news"],
-            ["world", "rss", "news world"]
-        )
-        if len(geo_front_page_key) > 0:
-            geo_headlines = news_sources_intel_map.get(geo_front_page_key, [])
-            if len(geo_headlines) > 0:
-                attempt_add_headline(geo_front_page_key, geo_headlines[0], "Breaking News")
+        # Dynamic Latest Trending Defence Curation (No hardcoded podiums or stale/off-topic leaks)
+        headline_metadata_map = raw_intelligence_dictionary.get("headline_sources_metadata", {})
+        story_clusters_list = raw_intelligence_dictionary.get("story_clusters", [])
+        collected_at_iso = str(raw_intelligence_dictionary.get("collected_at", "")).strip()
 
-        national_defence_key = find_matching_source_key(["nationaldefence", "national defence"])
-        if len(national_defence_key) > 0:
-            nd_headlines = news_sources_intel_map.get(national_defence_key, [])
-            if len(nd_headlines) > 0:
-                attempt_add_headline(national_defence_key, nd_headlines[0], "Indian Defence")
+        def parse_iso_timestamp_seconds(iso_text: str) -> float:
+            if not iso_text:
+                return 0.0
+            try:
+                normalized_iso = str(iso_text).strip().replace("Z", "+00:00")
+                parsed_dt = datetime.fromisoformat(normalized_iso)
+                return parsed_dt.timestamp()
+            except Exception:
+                return 0.0
 
-        geo_world_key = find_matching_source_key(
-            ["geo tv world", "geo world"],
-            ["rss", "news world"]
-        )
-        if len(geo_world_key) > 0:
-            world_headlines = news_sources_intel_map.get(geo_world_key, [])
-            if len(world_headlines) > 0:
-                attempt_add_headline(geo_world_key, world_headlines[0], "World News")
+        reference_timestamp_seconds = parse_iso_timestamp_seconds(collected_at_iso)
+        if reference_timestamp_seconds <= 0.0:
+            reference_timestamp_seconds = time.time()
 
-        priority_sources_list = [
-            "defense news", "idrw", "indiandefensenews", "dawn", "tribune", "the news",
-            "reuters", "defencexp", "livefist", "alphadefense", "iadnews", "indiandefencereview", "janes", "bbc"
+        stale_or_portal_markers = [
+            "joe biden", "70 million years", " - india ministry of defence",
+            "department of defence -", "ministry of defence -",
+            "virus cases", "subway attack", "press secretary", "communications adviser"
         ]
+        urgent_defence_terms = [
+            "airstrike", "airstrikes", "missile", "ballistic", "hypersonic", "drone",
+            "attack", "strike", "killed", "martyred", "neutralised", "neutralized",
+            "warship", "submarine", "nuclear", "incursion", "intercepted", "ceasefire",
+            "terrorist", "terrorists", "operation", "troops", "sanctions", "houthi",
+            "escalation", "retaliation", "summons", "deployed"
+        ]
+        premier_defence_outlets = [
+            "reuters", "bbc", "ap news", "associated press", "dawn", "express tribune",
+            "tribune", "geo tv", "geo news", "defense news", "breaking defense",
+            "defense one", "war zone", "usni", "janes", "csis", "al jazeera",
+            "national defence", "livefist", "the diplomat", "the news", "idrw",
+            "indiandefensenews", "defencexp", "quwa", "firstpost", "ndtv"
+        ]
+        generic_stop_words = {
+            "the", "and", "for", "with", "from", "that", "this", "over", "into",
+            "after", "amid", "says", "said", "will", "have", "has", "are", "was",
+            "were", "its", "their", "about", "more", "than", "near", "under", "latest"
+        }
+
+        def is_valid_latest_defence_headline(candidate_text: str) -> bool:
+            cleaned_text = str(candidate_text or "").strip()
+            if not is_genuine_news_headline(cleaned_text):
+                return False
+            lower_text = cleaned_text.lower()
+            if trends.is_navigation_or_tagline_noise(cleaned_text):
+                return False
+            if trends.is_entertainment_or_lifestyle_noise(cleaned_text):
+                return False
+            if trends.is_historical_or_archival_analysis(cleaned_text):
+                return False
+            for blocked_marker in stale_or_portal_markers:
+                if blocked_marker in lower_text:
+                    return False
+            if not trends.is_headline_relevant_to_category(cleaned_text, "defence"):
+                return False
+            return True
+
+        def extract_significant_words(text_value: str) -> List[str]:
+            alphanumeric_text = re.sub(r"[^a-z0-9\s]", " ", text_value.lower())
+            words_list = []
+            for single_word in alphanumeric_text.split():
+                if len(single_word) >= 3 and single_word not in generic_stop_words:
+                    if single_word not in words_list:
+                        words_list.append(single_word)
+            return words_list
+
+        def are_headlines_near_duplicate(first_headline: str, second_headline: str) -> bool:
+            words_a = extract_significant_words(first_headline)
+            words_b = extract_significant_words(second_headline)
+            if len(words_a) == 0 or len(words_b) == 0:
+                return False
+            shared_count = 0
+            for word_item in words_a:
+                if word_item in words_b:
+                    shared_count = shared_count + 1
+            min_len = min(len(words_a), len(words_b))
+            return (shared_count / float(min_len)) >= 0.5 or shared_count >= 4
+
+        def calculate_defence_trend_score(
+            headline_text: str,
+            source_name_text: str,
+            distinct_sources_count: int,
+            is_fresh_flag: bool,
+            fresh_count: int,
+            latest_ts_seconds: float
+        ) -> int:
+            score_value = distinct_sources_count * 220
+            if is_fresh_flag:
+                score_value = score_value + 400
+            score_value = score_value + (fresh_count * 40)
+
+            if latest_ts_seconds > 0.0:
+                age_seconds = reference_timestamp_seconds - latest_ts_seconds
+                if age_seconds <= 12 * 3600:
+                    score_value = score_value + 200
+                elif age_seconds <= 24 * 3600:
+                    score_value = score_value + 100
+                elif age_seconds > 72 * 3600:
+                    score_value = score_value - 600
+
+            lower_hl = headline_text.lower()
+            for urgent_word in urgent_defence_terms:
+                if urgent_word in lower_hl:
+                    score_value = score_value + 180
+                    break
+
+            lower_src = source_name_text.lower()
+            for outlet_word in premier_defence_outlets:
+                if outlet_word in lower_src:
+                    score_value = score_value + 120
+                    break
+
+            return score_value
+
+        defence_candidates_list = []
+
+        # 1. Candidates from live multi-source story clusters
+        if isinstance(story_clusters_list, list):
+            for cluster_entry in story_clusters_list:
+                if not isinstance(cluster_entry, dict):
+                    continue
+                cluster_articles = cluster_entry.get("articles", [])
+                chosen_headline = str(cluster_entry.get("representative_headline", "")).strip()
+                chosen_source_name = ""
+                chosen_article_url = ""
+                newest_ts = 0.0
+                cluster_is_fresh = bool(cluster_entry.get("is_fresh", False))
+                distinct_sources_set = set()
+
+                if isinstance(cluster_articles, list):
+                    for art_entry in cluster_articles:
+                        if not isinstance(art_entry, dict):
+                            continue
+                        art_src = str(art_entry.get("source_name", "")).strip()
+                        if art_src:
+                            distinct_sources_set.add(art_src.lower())
+                        if art_entry.get("is_fresh"):
+                            cluster_is_fresh = True
+                        art_ts = parse_iso_timestamp_seconds(str(art_entry.get("first_seen_at", "")))
+                        if art_ts > newest_ts:
+                            newest_ts = art_ts
+                        art_hl = str(art_entry.get("headline", "")).strip()
+                        if art_hl and is_valid_latest_defence_headline(art_hl) and not chosen_source_name:
+                            if not is_valid_latest_defence_headline(chosen_headline):
+                                chosen_headline = art_hl
+                            chosen_source_name = art_src
+                            art_url_val = str(art_entry.get("url", "")).strip()
+                            if art_url_val.startswith("http"):
+                                chosen_article_url = art_url_val
+
+                if not is_valid_latest_defence_headline(chosen_headline):
+                    continue
+
+                if not chosen_source_name:
+                    raw_src_names = cluster_entry.get("source_names", [])
+                    if isinstance(raw_src_names, list) and len(raw_src_names) > 0:
+                        chosen_source_name = str(raw_src_names[0])
+                    else:
+                        chosen_source_name = "Defence Intelligence"
+
+                raw_sources_len = len(cluster_entry.get("source_names", [])) if isinstance(cluster_entry.get("source_names", []), list) else 1
+                distinct_count = max(len(distinct_sources_set), raw_sources_len, 1)
+                fresh_count = int(cluster_entry.get("fresh_headlines_count", 1 if cluster_is_fresh else 0))
+
+                candidate_score = calculate_defence_trend_score(
+                    chosen_headline,
+                    chosen_source_name,
+                    distinct_count,
+                    cluster_is_fresh,
+                    fresh_count,
+                    newest_ts
+                )
+                defence_candidates_list.append({
+                    "headline": chosen_headline,
+                    "source_name": chosen_source_name,
+                    "source_url": chosen_article_url or resolve_source_website_url(chosen_source_name),
+                    "category": "Trending Defence" if distinct_count >= 2 else "Breaking Defence",
+                    "score": candidate_score,
+                    "timestamp": newest_ts
+                })
+
+        # 2. Candidates from live news_sources_intel map
+        for source_key_name, source_headlines_list in news_sources_intel_map.items():
+            if not isinstance(source_headlines_list, list):
+                continue
+            for headline_text in source_headlines_list:
+                cleaned_hl = str(headline_text or "").strip()
+                if not is_valid_latest_defence_headline(cleaned_hl):
+                    continue
+                meta_info = headline_metadata_map.get(cleaned_hl, {}) if isinstance(headline_metadata_map, dict) else {}
+                is_hl_fresh = bool(meta_info.get("is_new", False)) if isinstance(meta_info, dict) else False
+                hl_ts = parse_iso_timestamp_seconds(str(meta_info.get("first_seen_at", ""))) if isinstance(meta_info, dict) else 0.0
+                meta_url = str(meta_info.get("url", "")).strip() if isinstance(meta_info, dict) else ""
+                candidate_score = calculate_defence_trend_score(
+                    cleaned_hl,
+                    source_key_name,
+                    1,
+                    is_hl_fresh,
+                    1 if is_hl_fresh else 0,
+                    hl_ts
+                )
+                defence_candidates_list.append({
+                    "headline": cleaned_hl,
+                    "source_name": source_key_name,
+                    "source_url": meta_url if meta_url.startswith("http") else resolve_source_website_url(source_key_name),
+                    "category": "Latest Defence",
+                    "score": candidate_score,
+                    "timestamp": hl_ts
+                })
+
+        # Procedural descending sort by trending score, then newest timestamp
+        for outer_idx in range(len(defence_candidates_list)):
+            for inner_idx in range(outer_idx + 1, len(defence_candidates_list)):
+                outer_item = defence_candidates_list[outer_idx]
+                inner_item = defence_candidates_list[inner_idx]
+                if inner_item["score"] > outer_item["score"] or (
+                    inner_item["score"] == outer_item["score"] and inner_item["timestamp"] > outer_item["timestamp"]
+                ):
+                    defence_candidates_list[outer_idx] = inner_item
+                    defence_candidates_list[inner_idx] = outer_item
+
+        for ranked_item in defence_candidates_list:
+            if len(curated_trends_list) >= requested_limit:
+                break
+            candidate_hl = ranked_item["headline"]
+            if candidate_hl in seen_headlines_set:
+                continue
+            is_near_dup = False
+            for existing_trend in curated_trends_list:
+                if are_headlines_near_duplicate(candidate_hl, existing_trend["headline"]):
+                    is_near_dup = True
+                    break
+            if is_near_dup:
+                continue
+            seen_headlines_set.add(candidate_hl)
+            curated_trends_list.append({
+                "rank": len(curated_trends_list) + 1,
+                "headline": candidate_hl,
+                "source_name": ranked_item["source_name"],
+                "source_url": ranked_item["source_url"],
+                "category": ranked_item["category"]
+            })
+
+        return curated_trends_list
 
     for target_substring in priority_sources_list:
         if len(curated_trends_list) >= requested_limit:

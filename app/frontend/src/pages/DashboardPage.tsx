@@ -320,7 +320,14 @@ export function DashboardPage(props: DashboardPageProps) {
     return true;
   }
 
-  function attemptAddHotTopic(sourceName: string, candidateHeadline: string, categoryLabel: string) {
+  function attemptAddHotTopic(
+    sourceName: string,
+    candidateHeadline: string,
+    categoryLabel: string,
+    directArticleUrl?: string,
+    explicitIsFresh?: boolean,
+    explicitFirstSeenAt?: string
+  ) {
     if (curatedHotTopicsList.length >= 10) {
       return;
     }
@@ -332,17 +339,30 @@ export function DashboardPage(props: DashboardPageProps) {
       return;
     }
     registeredHeadlinesSet.add(cleanText);
-    const resolvedSourceWebsiteUrl = getExactNewsSourceWebsiteUrl(sourceName, props.sourcesList);
 
     const metaItem = headlineMetadataMap[cleanText];
-    const isArticleFresh = metaItem ? Boolean(metaItem.is_new) : false;
-    const firstSeenTime = metaItem ? metaItem.first_seen_at : undefined;
+    const resolvedFallbackUrl = getExactNewsSourceWebsiteUrl(sourceName, props.sourcesList);
+    let finalTargetUrl = resolvedFallbackUrl;
+    if (directArticleUrl && directArticleUrl.startsWith("http")) {
+      finalTargetUrl = directArticleUrl;
+    } else if (metaItem && metaItem.url && metaItem.url.startsWith("http")) {
+      finalTargetUrl = metaItem.url;
+    }
+
+    const isArticleFresh =
+      typeof explicitIsFresh === "boolean"
+        ? explicitIsFresh
+        : metaItem
+        ? Boolean(metaItem.is_new)
+        : false;
+    const firstSeenTime =
+      explicitFirstSeenAt || (metaItem ? metaItem.first_seen_at : undefined);
 
     curatedHotTopicsList.push({
       headline_text: cleanText,
       source_name: sourceName,
       category_label: categoryLabel,
-      source_url: resolvedSourceWebsiteUrl,
+      source_url: finalTargetUrl,
       is_fresh: isArticleFresh,
       first_seen_at: firstSeenTime
     });
@@ -878,126 +898,539 @@ export function DashboardPage(props: DashboardPageProps) {
     }
   } else {
     // ---------------------------------------------------------------------------
-    // Defence & Geopolitics Top 10 Stories (Default)
+    // Defence & Geopolitics Top 10 Trending Stories (Dynamic, Latest, Non-Hardcoded)
+    // Strictly filters out sports/cricket, lifestyle/vape bans, fact-check trivia,
+    // portal headers, and stale archives, then ranks live defence stories by
+    // multi-source trending volume, freshness, and military/security urgency.
     // ---------------------------------------------------------------------------
-    // 1. Podium Rank 1: Geo TV Front Page (the LIVE / breaking headline)
-    const geoFrontPageKey = findMatchingSourceKey(
-      ["geo tv front page", "geo tv", "geo news"],
-      ["world", "rss"]
-    );
-    if (geoFrontPageKey.length > 0) {
-      const geoHeadlines = newsIntelMap[geoFrontPageKey] || [];
-      if (geoHeadlines.length > 0) {
-        attemptAddHotTopic(geoFrontPageKey, geoHeadlines[0], "Breaking News");
-      }
-    }
-
-    // 2. Podium Rank 2: National Defence India (https://nationaldefence.in/)
-    const nationalDefenceKey = findMatchingSourceKey(["nationaldefence", "national defence"]);
-    if (nationalDefenceKey.length > 0) {
-      const ndHeadlines = newsIntelMap[nationalDefenceKey] || [];
-      if (ndHeadlines.length > 0) {
-        attemptAddHotTopic(nationalDefenceKey, ndHeadlines[0], "Indian Defence");
-      }
-    }
-
-    // 3. Podium Rank 3: Geo TV World (https://www.geo.tv/category/world)
-    const geoWorldKey = findMatchingSourceKey(["geo tv world", "geo news world", "geo world"]);
-    if (geoWorldKey.length > 0) {
-      const worldHeadlines = newsIntelMap[geoWorldKey] || [];
-      if (worldHeadlines.length > 0) {
-        attemptAddHotTopic(geoWorldKey, worldHeadlines[0], "World News");
-      }
-    }
-
-    // Fallback: If any podium position was missed due to unavailable source, backfill from available sources
-    if (curatedHotTopicsList.length < 1) {
-      const anyGeoKey = findMatchingSourceKey(["geo"]);
-      if (anyGeoKey.length > 0) {
-        const anyGeoHeadlines = newsIntelMap[anyGeoKey] || [];
-        if (anyGeoHeadlines.length > 0) {
-          attemptAddHotTopic(anyGeoKey, anyGeoHeadlines[0], "Breaking News");
-        }
-      }
-    }
-
-    if (curatedHotTopicsList.length < 3) {
-      for (const candidateKey in newsIntelMap) {
-        if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
-          const lowerCandidate = candidateKey.toLowerCase();
-          if (
-            lowerCandidate.includes("idrw") ||
-            lowerCandidate.includes("indiandefensenews") ||
-            lowerCandidate.includes("defencexp") ||
-            lowerCandidate.includes("livefist") ||
-            lowerCandidate.includes("defense news")
-          ) {
-            const fallbackHeadlines = newsIntelMap[candidateKey] || [];
-            for (let index = 0; index < fallbackHeadlines.length && curatedHotTopicsList.length < 3; index++) {
-              attemptAddHotTopic(candidateKey, fallbackHeadlines[index], "Top Story");
-            }
-          }
-        }
-      }
-    }
-
-    // 4. Fill Ranks 4 to 10 from other prominent sources in priority order
-    const prioritySourcesList = [
-      "defense news",
-      "idrw",
-      "indiandefensenews",
-      "dawn",
-      "tribune",
-      "the news",
-      "reuters",
-      "defencexp",
-      "livefist",
-      "alphadefense",
-      "iadnews",
-      "indiandefencereview",
-      "defencecapital",
-      "janes",
-      "csis",
-      "bbc"
+    const defenceNoiseKeywordsList = [
+      "cricket", "cricketer", "cricketers", "ipl", "psl", "bcci", "pcb", "t20", "odi",
+      "wicket", "wickets", "bowler", "batsman", "batter", "innings", "scorecard",
+      "world cup", "worldcup", "fifa", "uefa", "olympics", "football", "soccer",
+      "tennis", "wimbledon", "premier league", "champions league", "nba", "nfl",
+      "formula 1", "f1", "badminton", "hockey", "golf", "champions trophy", "asia cup",
+      "vape", "vapes", "vaping", "nicotine", "e-cigarette", "e-cigarettes", "tobacco",
+      "smoking ban", "fact-check", "fact check", "ai-manipulated", "college days",
+      "dinosaur", "dinosaurs", "paleontologist", "paleontologists", "fossil", "fossils",
+      "coral reef", "nobel medicine", "recipe", "recipes", "cooking", "biryani",
+      "bollywood", "hollywood", "lollywood", "celebrity", "celebrities", "movie",
+      "trailer", "album", "concert", "wedding", "divorce", "horoscope", "tiktok",
+      "viral video", "virus cases", "subway attack", "press secretary",
+      "communications adviser", "department of defence -", "ministry of defence -",
+      "sry gene", "job vacancy", "admit card", "exam result"
     ];
 
-  for (let pIndex = 0; pIndex < prioritySourcesList.length; pIndex++) {
-    if (curatedHotTopicsList.length >= 10) {
-      break;
+    const staleArchiveMarkersList = [
+      "joe biden", "70 million years", "1973 arab-israeli", "1967 war",
+      "1982 falklands", "world war i", "world war ii", "cold war",
+      "in the 1970s", "in the 1980s", "in the 1990s"
+    ];
+
+    const defenceRequiredSignalsList = [
+      "defence", "defense", "military", "army", "navy", "air force", "airforce",
+      "armed forces", "missile", "ballistic", "hypersonic", "drone", "uav",
+      "airstrike", "airstrikes", "strike", "strikes", "attack", "attacks",
+      "warship", "submarine", "aircraft carrier", "destroyer", "frigate", "corvette",
+      "fighter jet", "stealth", "rafale", "f-16", "f-35", "jf-17", "j-10", "s-400",
+      "thaad", "patriot", "iron dome", "nuclear", "warhead", "uranium", "enrichment",
+      "troops", "soldier", "soldiers", "martyred", "terrorist", "terrorists",
+      "terrorism", "counterterrorism", "militant", "militants", "insurgent",
+      "ttp", "bla", "taliban", "houthi", "hamas", "hezbollah", "idf", "irgc",
+      "nato", "aukus", "unsc", "security council", "sanctions", "ceasefire",
+      "border", "incursion", "diplomat", "diplomacy", "foreign minister",
+      "foreign ministry", "summit", "brics", "treaty", "pact", "war", "warfare",
+      "conflict", "ispr", "pentagon", "drdo", "ins ", "kashmir", "gaza", "rafah",
+      "ukraine", "kyiv", "moscow", "taiwan", "hormuz", "red sea", "reko diq",
+      "radar", "artillery", "weapons", "arms deal", "combat", "escalation",
+      "retaliation", "deterrence", "corps", "general", "admiral", "commander",
+      "operation", "neutralised", "neutralized", "geopolitics", "national security",
+      "border security", "airspace", "naval", "regiment", "battalion", "brigade"
+    ];
+
+    const highUrgencyDefenceSignalsList = [
+      "airstrike", "airstrikes", "missile", "ballistic", "hypersonic", "drone",
+      "attack", "strike", "killed", "martyred", "neutralised", "neutralized",
+      "warship", "submarine", "nuclear", "incursion", "intercepted", "ceasefire",
+      "terrorist", "terrorists", "operation", "troops", "sanctions", "houthi",
+      "escalation", "retaliation", "summons", "deployed"
+    ];
+
+    const premierDefenceOutletsList = [
+      "reuters", "bbc", "ap news", "associated press", "dawn", "express tribune",
+      "tribune", "geo tv", "geo news", "defense news", "breaking defense",
+      "defense one", "war zone", "usni", "janes", "csis", "al jazeera",
+      "national defence", "livefist", "the diplomat", "the news", "idrw",
+      "indiandefensenews", "defencexp", "quwa", "firstpost", "ndtv"
+    ];
+
+    const genericStopWordsSet = new Set<string>([
+      "the", "and", "for", "with", "from", "that", "this", "over", "into",
+      "after", "amid", "says", "said", "will", "have", "has", "are", "was",
+      "were", "its", "their", "about", "more", "than", "near", "under", "latest"
+    ]);
+
+    function isValidLatestDefenceHeadline(candidateHeadlineText: string): boolean {
+      if (!isGenuineNewsHeadline(candidateHeadlineText)) {
+        return false;
+      }
+      const lowerHeadline = candidateHeadlineText.trim().toLowerCase();
+
+      // Reject generic portal/landing page titles rather than real news stories
+      if (lowerHeadline.includes(" - india ministry of defence") || lowerHeadline.includes("latest news, breaking news")) {
+        return false;
+      }
+
+      // 1. Strictly block sports/cricket, vapes/nicotine, fact-checks, and lifestyle noise
+      for (let noiseIndex = 0; noiseIndex < defenceNoiseKeywordsList.length; noiseIndex++) {
+        const noiseWord = defenceNoiseKeywordsList[noiseIndex];
+        if (noiseWord.length <= 3) {
+          const shortWordRegex = new RegExp("\\b" + noiseWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b");
+          if (shortWordRegex.test(lowerHeadline)) {
+            return false;
+          }
+        } else if (lowerHeadline.includes(noiseWord)) {
+          return false;
+        }
+      }
+
+      // 2. Reject stale archival or historical retrospective articles
+      for (let staleIndex = 0; staleIndex < staleArchiveMarkersList.length; staleIndex++) {
+        if (lowerHeadline.includes(staleArchiveMarkersList[staleIndex])) {
+          return false;
+        }
+      }
+
+      // 3. Require at least one positive defence, military, security, or geopolitical signal
+      let hasDefenceSignal = false;
+      for (let signalIndex = 0; signalIndex < defenceRequiredSignalsList.length; signalIndex++) {
+        const signalWord = defenceRequiredSignalsList[signalIndex];
+        if (signalWord.length <= 4 && !signalWord.includes(" ")) {
+          const signalRegex = new RegExp("\\b" + signalWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b");
+          if (signalRegex.test(lowerHeadline)) {
+            hasDefenceSignal = true;
+            break;
+          }
+        } else if (lowerHeadline.includes(signalWord)) {
+          hasDefenceSignal = true;
+          break;
+        }
+      }
+
+      return hasDefenceSignal;
     }
-    const targetSubstring = prioritySourcesList[pIndex];
-    for (const candidateKey in newsIntelMap) {
-      if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
-        if (candidateKey.toLowerCase().includes(targetSubstring)) {
-          const sourceHeadlines = newsIntelMap[candidateKey] || [];
-          for (let hIndex = 0; hIndex < sourceHeadlines.length; hIndex++) {
-            const beforeCount = curatedHotTopicsList.length;
-            attemptAddHotTopic(candidateKey, sourceHeadlines[hIndex], "Trending Intelligence");
-            if (curatedHotTopicsList.length > beforeCount || curatedHotTopicsList.length >= 10) {
-              break;
-            }
+
+    function extractSignificantHeadlineWords(headlineText: string): string[] {
+      const cleanedAlpha = headlineText.toLowerCase().replace(/[^a-z0-9\s]/g, " ");
+      const rawWords = cleanedAlpha.split(/\s+/);
+      const significantWords: string[] = [];
+      for (let wordIndex = 0; wordIndex < rawWords.length; wordIndex++) {
+        const currentWord = rawWords[wordIndex];
+        if (currentWord.length >= 3 && !genericStopWordsSet.has(currentWord)) {
+          if (significantWords.indexOf(currentWord) === -1) {
+            significantWords.push(currentWord);
           }
         }
       }
+      return significantWords;
+    }
+
+    function areDefenceHeadlinesNearDuplicate(headlineA: string, headlineB: string): boolean {
+      const wordsA = extractSignificantHeadlineWords(headlineA);
+      const wordsB = extractSignificantHeadlineWords(headlineB);
+      if (wordsA.length === 0 || wordsB.length === 0) {
+        return false;
+      }
+      let sharedWordsCount = 0;
+      for (let indexA = 0; indexA < wordsA.length; indexA++) {
+        if (wordsB.indexOf(wordsA[indexA]) !== -1) {
+          sharedWordsCount = sharedWordsCount + 1;
+        }
+      }
+      const smallerSetLength = Math.min(wordsA.length, wordsB.length);
+      const overlapRatio = sharedWordsCount / smallerSetLength;
+      return overlapRatio >= 0.5 || sharedWordsCount >= 4;
+    }
+
+    function parseTimestampMilliseconds(isoDateString?: string): number {
+      if (!isoDateString) {
+        return 0;
+      }
+      const parsedMs = Date.parse(isoDateString);
+      return isNaN(parsedMs) ? 0 : parsedMs;
+    }
+
+    interface DefenceTrendingCandidate {
+      headline_text: string;
+      source_name: string;
+      source_url: string;
+      category_label: string;
+      is_fresh: boolean;
+      first_seen_at?: string;
+      latest_timestamp_ms: number;
+      distinct_sources_count: number;
+      trending_score: number;
+    }
+
+    // Reference time is the run's collected_at timestamp (or current time) so staleness is evaluated accurately
+    const runReferenceTimeMs =
+      props.rawSourcesData && props.rawSourcesData.collected_at
+        ? parseTimestampMilliseconds(props.rawSourcesData.collected_at) || Date.now()
+        : Date.now();
+    const seventyTwoHoursMs = 72 * 60 * 60 * 1000;
+    const twentyFourHoursMs = 24 * 60 * 60 * 1000;
+    const twelveHoursMs = 12 * 60 * 60 * 1000;
+
+    function computeDefenceTrendingScore(
+      headlineText: string,
+      sourceNameText: string,
+      distinctSourcesCount: number,
+      isFreshStory: boolean,
+      freshArticlesCount: number,
+      latestTimestampMs: number,
+      isTierOneTopic: boolean
+    ): number {
+      let totalScore = 0;
+
+      // Multi-source confirmation is the strongest signal that a defence story is trending right now
+      totalScore = totalScore + distinctSourcesCount * 220;
+
+      // Strongly reward fresh stories discovered in the latest run
+      if (isFreshStory) {
+        totalScore = totalScore + 400;
+      }
+      totalScore = totalScore + freshArticlesCount * 40;
+
+      // Reward recency and penalize stale/out-of-date items
+      if (latestTimestampMs > 0) {
+        const ageMilliseconds = runReferenceTimeMs - latestTimestampMs;
+        if (ageMilliseconds <= twelveHoursMs) {
+          totalScore = totalScore + 200;
+        } else if (ageMilliseconds <= twentyFourHoursMs) {
+          totalScore = totalScore + 100;
+        } else if (ageMilliseconds > seventyTwoHoursMs) {
+          totalScore = totalScore - 600;
+        }
+      }
+
+      // Boost urgent military/breaking developments
+      const lowerHeadline = headlineText.toLowerCase();
+      for (let urgentIndex = 0; urgentIndex < highUrgencyDefenceSignalsList.length; urgentIndex++) {
+        if (lowerHeadline.includes(highUrgencyDefenceSignalsList[urgentIndex])) {
+          totalScore = totalScore + 180;
+          break;
+        }
+      }
+
+      // Boost reputable global wire and specialist defence publishers
+      const lowerSource = sourceNameText.toLowerCase();
+      for (let outletIndex = 0; outletIndex < premierDefenceOutletsList.length; outletIndex++) {
+        if (lowerSource.includes(premierDefenceOutletsList[outletIndex])) {
+          totalScore = totalScore + 120;
+          break;
+        }
+      }
+
+      if (isTierOneTopic) {
+        totalScore = totalScore + 100;
+      }
+
+      return totalScore;
+    }
+
+    const defenceCandidatesPool: DefenceTrendingCandidate[] = [];
+
+    // 1. Gather candidates from live Story Clusters (best real-time multi-source trending measure)
+    const liveStoryClusters =
+      props.rawSourcesData && Array.isArray(props.rawSourcesData.story_clusters)
+        ? props.rawSourcesData.story_clusters
+        : [];
+
+    for (let clusterIndex = 0; clusterIndex < liveStoryClusters.length; clusterIndex++) {
+      const clusterEntry = liveStoryClusters[clusterIndex];
+      if (!clusterEntry || typeof clusterEntry !== "object") {
+        continue;
+      }
+
+      const clusterArticles = Array.isArray(clusterEntry.articles) ? clusterEntry.articles : [];
+      let chosenHeadline = String(clusterEntry.representative_headline || "").trim();
+      let chosenSourceName = "";
+      let chosenArticleUrl = "";
+      let newestArticleTimestampMs = 0;
+      let newestArticleIsoString: string | undefined = undefined;
+      let clusterHasFreshArticle = Boolean(clusterEntry.is_fresh);
+      const distinctSourceNamesSet = new Set<string>();
+
+      for (let artIndex = 0; artIndex < clusterArticles.length; artIndex++) {
+        const singleArticle = clusterArticles[artIndex];
+        if (!singleArticle) {
+          continue;
+        }
+        const artSourceName = String(singleArticle.source_name || "").trim();
+        if (artSourceName.length > 0) {
+          distinctSourceNamesSet.add(artSourceName.toLowerCase());
+        }
+        if (singleArticle.is_fresh) {
+          clusterHasFreshArticle = true;
+        }
+        const artTimeMs = parseTimestampMilliseconds(singleArticle.first_seen_at);
+        if (artTimeMs > newestArticleTimestampMs) {
+          newestArticleTimestampMs = artTimeMs;
+          newestArticleIsoString = singleArticle.first_seen_at;
+        }
+        const artHeadline = String(singleArticle.headline || "").trim();
+        if (
+          artHeadline.length > 0 &&
+          isValidLatestDefenceHeadline(artHeadline) &&
+          chosenSourceName.length === 0
+        ) {
+          if (!isValidLatestDefenceHeadline(chosenHeadline)) {
+            chosenHeadline = artHeadline;
+          }
+          chosenSourceName = artSourceName;
+          if (singleArticle.url && String(singleArticle.url).startsWith("http")) {
+            chosenArticleUrl = String(singleArticle.url);
+          }
+        }
+      }
+
+      if (!isValidLatestDefenceHeadline(chosenHeadline)) {
+        continue;
+      }
+
+      if (chosenSourceName.length === 0) {
+        const rawSourceNames = Array.isArray(clusterEntry.source_names) ? clusterEntry.source_names : [];
+        if (rawSourceNames.length > 0) {
+          chosenSourceName = String(rawSourceNames[0]);
+        } else {
+          chosenSourceName = "Defence Intelligence";
+        }
+      }
+
+      const distinctCount = Math.max(
+        distinctSourceNamesSet.size,
+        Array.isArray(clusterEntry.source_names) ? clusterEntry.source_names.length : 1,
+        1
+      );
+      const freshCount = Number(clusterEntry.fresh_headlines_count || (clusterHasFreshArticle ? 1 : 0));
+
+      const displaySourceLabel =
+        distinctCount >= 2
+          ? `${chosenSourceName} (+${distinctCount - 1} sources)`
+          : chosenSourceName;
+
+      const candidateScore = computeDefenceTrendingScore(
+        chosenHeadline,
+        chosenSourceName,
+        distinctCount,
+        clusterHasFreshArticle,
+        freshCount,
+        newestArticleTimestampMs,
+        false
+      );
+
+      defenceCandidatesPool.push({
+        headline_text: chosenHeadline,
+        source_name: displaySourceLabel,
+        source_url: chosenArticleUrl || getExactNewsSourceWebsiteUrl(chosenSourceName, props.sourcesList),
+        category_label: distinctCount >= 2 ? "Trending Defence" : "Breaking Defence",
+        is_fresh: clusterHasFreshArticle,
+        first_seen_at: newestArticleIsoString,
+        latest_timestamp_ms: newestArticleTimestampMs,
+        distinct_sources_count: distinctCount,
+        trending_score: candidateScore
+      });
+    }
+
+    // 2. Gather candidates from synthesized Keywords Topics (Tier 1 & Tier 2)
+    const synthesizedTopics =
+      props.keywordsData && Array.isArray(props.keywordsData.topics)
+        ? props.keywordsData.topics
+        : [];
+
+    for (let topicIdx = 0; topicIdx < synthesizedTopics.length; topicIdx++) {
+      const topicItem = synthesizedTopics[topicIdx];
+      if (!topicItem || !topicItem.label) {
+        continue;
+      }
+      const topicHeadline = String(topicItem.label).trim();
+      if (!isValidLatestDefenceHeadline(topicHeadline)) {
+        continue;
+      }
+
+      const topicSources = Array.isArray(topicItem.sources) ? topicItem.sources : [];
+      const distinctTopicSources = new Set<string>();
+      let primarySourceName = String(topicItem.source_name || "").trim();
+      let primarySourceUrl = String(topicItem.source_url || "").trim();
+      let latestTopicTimeMs = parseTimestampMilliseconds(topicItem.first_seen_at);
+      let latestTopicIso = topicItem.first_seen_at;
+
+      for (let sIdx = 0; sIdx < topicSources.length; sIdx++) {
+        const srcRef = topicSources[sIdx];
+        if (!srcRef) {
+          continue;
+        }
+        const sName = String(srcRef.source_name || "").trim();
+        if (sName.length > 0) {
+          distinctTopicSources.add(sName.toLowerCase());
+          if (primarySourceName.length === 0) {
+            primarySourceName = sName;
+          }
+        }
+        if (primarySourceUrl.length === 0 && srcRef.url && String(srcRef.url).startsWith("http")) {
+          primarySourceUrl = String(srcRef.url);
+        }
+        const refMs = parseTimestampMilliseconds(srcRef.first_seen_at);
+        if (refMs > latestTopicTimeMs) {
+          latestTopicTimeMs = refMs;
+          latestTopicIso = srcRef.first_seen_at;
+        }
+      }
+
+      if (primarySourceName.length === 0) {
+        primarySourceName = "Defence Intelligence";
+      }
+
+      const distinctCount = Math.max(distinctTopicSources.size, 1);
+      const topicIsFresh = Boolean(topicItem.is_fresh);
+      const freshSourcesCount = Number(topicItem.fresh_sources_count || (topicIsFresh ? 1 : 0));
+      const isTierOne = topicItem.tier === 1;
+
+      const displaySourceLabel =
+        distinctCount >= 2
+          ? `${primarySourceName} (+${distinctCount - 1} sources)`
+          : primarySourceName;
+
+      const candidateScore = computeDefenceTrendingScore(
+        topicHeadline,
+        primarySourceName,
+        distinctCount,
+        topicIsFresh,
+        freshSourcesCount,
+        latestTopicTimeMs,
+        isTierOne
+      );
+
+      defenceCandidatesPool.push({
+        headline_text: topicHeadline,
+        source_name: displaySourceLabel,
+        source_url: primarySourceUrl || getExactNewsSourceWebsiteUrl(primarySourceName, props.sourcesList),
+        category_label: isTierOne ? "Top Defence Story" : "Trending Defence",
+        is_fresh: topicIsFresh,
+        first_seen_at: latestTopicIso,
+        latest_timestamp_ms: latestTopicTimeMs,
+        distinct_sources_count: distinctCount,
+        trending_score: candidateScore
+      });
+    }
+
+    // 3. Supplement with individual fresh defence headlines from newsIntelMap if pool is sparse
+    for (const sourceKeyName in newsIntelMap) {
+      if (Object.prototype.hasOwnProperty.call(newsIntelMap, sourceKeyName)) {
+        const headlinesForSource = newsIntelMap[sourceKeyName] || [];
+        for (let hlIdx = 0; hlIdx < headlinesForSource.length; hlIdx++) {
+          const singleHeadline = String(headlinesForSource[hlIdx] || "").trim();
+          if (!isValidLatestDefenceHeadline(singleHeadline)) {
+            continue;
+          }
+          const metaRecord = headlineMetadataMap[singleHeadline];
+          const isHeadlineFresh = metaRecord ? Boolean(metaRecord.is_new) : false;
+          const headlineFirstSeenAt = metaRecord ? metaRecord.first_seen_at : undefined;
+          const headlineTimeMs = parseTimestampMilliseconds(headlineFirstSeenAt);
+          const headlineDirectUrl =
+            metaRecord && metaRecord.url && metaRecord.url.startsWith("http")
+              ? metaRecord.url
+              : getExactNewsSourceWebsiteUrl(sourceKeyName, props.sourcesList);
+
+          const candidateScore = computeDefenceTrendingScore(
+            singleHeadline,
+            sourceKeyName,
+            1,
+            isHeadlineFresh,
+            isHeadlineFresh ? 1 : 0,
+            headlineTimeMs,
+            false
+          );
+
+          defenceCandidatesPool.push({
+            headline_text: singleHeadline,
+            source_name: sourceKeyName,
+            source_url: headlineDirectUrl,
+            category_label: "Latest Defence",
+            is_fresh: isHeadlineFresh,
+            first_seen_at: headlineFirstSeenAt,
+            latest_timestamp_ms: headlineTimeMs,
+            distinct_sources_count: 1,
+            trending_score: candidateScore
+          });
+        }
+      }
+    }
+
+    // Procedural sort descending by trending_score, then newest timestamp
+    for (let outerIndex = 0; outerIndex < defenceCandidatesPool.length; outerIndex++) {
+      for (let innerIndex = outerIndex + 1; innerIndex < defenceCandidatesPool.length; innerIndex++) {
+        const outerCandidate = defenceCandidatesPool[outerIndex];
+        const innerCandidate = defenceCandidatesPool[innerIndex];
+        const shouldSwap =
+          innerCandidate.trending_score > outerCandidate.trending_score ||
+          (innerCandidate.trending_score === outerCandidate.trending_score &&
+            innerCandidate.latest_timestamp_ms > outerCandidate.latest_timestamp_ms);
+        if (shouldSwap) {
+          defenceCandidatesPool[outerIndex] = innerCandidate;
+          defenceCandidatesPool[innerIndex] = outerCandidate;
+        }
+      }
+    }
+
+    // Select top 10 unique, non-overlapping latest trending defence stories
+    for (let candidateIndex = 0; candidateIndex < defenceCandidatesPool.length; candidateIndex++) {
       if (curatedHotTopicsList.length >= 10) {
         break;
       }
-    }
-  }
-  } // End of category branch
+      const rankedCandidate = defenceCandidatesPool[candidateIndex];
 
-  // Final fallback pass: if still under 10, add any remaining headlines
-  for (const candidateKey in newsIntelMap) {
-    if (curatedHotTopicsList.length >= 10) {
-      break;
-    }
-    if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
-      const sourceHeadlines = newsIntelMap[candidateKey] || [];
-      for (let hIndex = 0; hIndex < sourceHeadlines.length; hIndex++) {
-        if (curatedHotTopicsList.length >= 10) {
+      // Skip near-duplicate stories covering the exact same event
+      let isNearDuplicateOfSelected = false;
+      for (let selectedIndex = 0; selectedIndex < curatedHotTopicsList.length; selectedIndex++) {
+        if (
+          areDefenceHeadlinesNearDuplicate(
+            rankedCandidate.headline_text,
+            curatedHotTopicsList[selectedIndex].headline_text
+          )
+        ) {
+          isNearDuplicateOfSelected = true;
           break;
         }
-        attemptAddHotTopic(candidateKey, sourceHeadlines[hIndex], "Global Intel");
+      }
+      if (isNearDuplicateOfSelected) {
+        continue;
+      }
+
+      attemptAddHotTopic(
+        rankedCandidate.source_name,
+        rankedCandidate.headline_text,
+        rankedCandidate.category_label,
+        rankedCandidate.source_url,
+        rankedCandidate.is_fresh,
+        rankedCandidate.first_seen_at
+      );
+    }
+  } // End of category branch
+
+  // Final fallback pass for non-defence categories only (defence is strictly filtered above)
+  if (activeCategorySlug !== "defence") {
+    for (const candidateKey in newsIntelMap) {
+      if (curatedHotTopicsList.length >= 10) {
+        break;
+      }
+      if (Object.prototype.hasOwnProperty.call(newsIntelMap, candidateKey)) {
+        const sourceHeadlines = newsIntelMap[candidateKey] || [];
+        for (let hIndex = 0; hIndex < sourceHeadlines.length; hIndex++) {
+          if (curatedHotTopicsList.length >= 10) {
+            break;
+          }
+          attemptAddHotTopic(candidateKey, sourceHeadlines[hIndex], "Global Intel");
+        }
       }
     }
   }

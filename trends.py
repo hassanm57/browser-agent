@@ -1357,7 +1357,14 @@ ENTERTAINMENT_SPORTS_NOISE = [
     "culinary", "kitchen", "chef", "chefs", "baking", "bakery", "dish", "dishes",
     "mutton kunna", "kunna recipe", "biryani", "karahi", "curry", "dessert", "desserts",
     "lunch & dinner", "dinner recipe", "lunch recipe", "breakfast recipe", "tasty",
-    "delicious", "ingredients", "spices", "street food", "restaurant review"
+    "delicious", "ingredients", "spices", "street food", "restaurant review",
+
+    # Provincial consumer bans, lifestyle substances, trivia fact-checks & off-topic fluff
+    "vape", "vapes", "vaping", "nicotine", "nicotine pouches", "e-cigarette", "e-cigarettes",
+    "tobacco", "smoking ban", "fact-check:", "fact check:", "ai-manipulated", "college days",
+    "cricketer", "cricketers", "t20 league", "t20 leagues", "champions trophy", "asia cup",
+    "bbl", "cpl", "sry gene", "dinosaur", "dinosaurs", "paleontologist", "paleontologists",
+    "fossil", "fossils", "coral reef", "nobel medicine"
 ]
 
 

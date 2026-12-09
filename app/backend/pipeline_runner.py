@@ -159,11 +159,16 @@ async def extract_tweets_from_browser_dom_fallback(browser_instance_or_page, max
         return []
 
 
-def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_headers: Dict[str, str]) -> Dict[str, Any]:
+def fetch_single_source_intel(
+    source_entry: Dict[str, Any],
+    desktop_browser_headers: Dict[str, str],
+    active_category_slug: str = "defence"
+) -> Dict[str, Any]:
     # Scrapes headlines and metadata for a single news or RSS source inside a worker thread
     source_name = source_entry.get("name", "Unknown Source")
     source_url = source_entry.get("url", "")
     source_type = source_entry.get("type", "web")
+    clean_category_slug = str(active_category_slug or "defence").strip().lower()
 
     active_proxy_configuration = trends.get_configured_proxy_settings()
 
@@ -206,9 +211,9 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
                             if len(clean_title) >= 20 and not trends.is_bot_challenge_text(clean_title):
                                 if trends.is_navigation_or_tagline_noise(clean_title):
                                     continue
-                                if trends.is_entertainment_or_lifestyle_noise(clean_title):
+                                if clean_category_slug == "defence" and trends.is_entertainment_or_lifestyle_noise(clean_title):
                                     continue
-                                if not trends.is_specialized_defense_domain(source_url) and not trends.is_strategic_or_defense_trend(clean_title):
+                                if not trends.is_specialized_category_domain(source_url, clean_category_slug) and not trends.is_headline_relevant_to_category(clean_title, clean_category_slug):
                                     continue
                                 if clean_title not in headlines_for_source and len(headlines_for_source) < 25:
                                     headlines_for_source.append(clean_title)
@@ -247,18 +252,22 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
                             raw_breaking = breaking_candidate.get_text(separator=" ", strip=True)
                             clean_breaking = trends.clean_headline_for_search_term(raw_breaking)
                             if len(clean_breaking) > 25 and len(clean_breaking) < 160 and not trends.is_bot_challenge_text(clean_breaking):
-                                if not trends.is_entertainment_or_lifestyle_noise(clean_breaking):
-                                    if clean_breaking not in headlines_for_source and len(headlines_for_source) < 20:
-                                        headlines_for_source.append(clean_breaking)
-                                        b_link_href = breaking_candidate.get("href")
-                                        if not b_link_href and breaking_candidate.parent and breaking_candidate.parent.name == "a":
-                                            b_link_href = breaking_candidate.parent.get("href")
-                                        b_article_link = urllib.parse.urljoin(source_url, b_link_href) if b_link_href else source_url
-                                        headline_metadata_map[clean_breaking] = {
-                                            "source_name": source_name,
-                                            "headline": clean_breaking,
-                                            "url": b_article_link
-                                        }
+                                # Require category relevance so general Geo TV breaking items (e.g. vapes/cricket) never leak into defence
+                                if clean_category_slug == "defence" and trends.is_entertainment_or_lifestyle_noise(clean_breaking):
+                                    continue
+                                if not trends.is_headline_relevant_to_category(clean_breaking, clean_category_slug):
+                                    continue
+                                if clean_breaking not in headlines_for_source and len(headlines_for_source) < 20:
+                                    headlines_for_source.append(clean_breaking)
+                                    b_link_href = breaking_candidate.get("href")
+                                    if not b_link_href and breaking_candidate.parent and breaking_candidate.parent.name == "a":
+                                        b_link_href = breaking_candidate.parent.get("href")
+                                    b_article_link = urllib.parse.urljoin(source_url, b_link_href) if b_link_href else source_url
+                                    headline_metadata_map[clean_breaking] = {
+                                        "source_name": source_name,
+                                        "headline": clean_breaking,
+                                        "url": b_article_link
+                                    }
 
                 for header_tag in html_soup.find_all(["h1", "h2", "h3", "h4", "a"]):
                     # Skip download links for PDF documents, spreadsheets, and circular files
@@ -277,9 +286,9 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
                     if len(clean_title) >= 25 and len(clean_title) < 180 and not trends.is_bot_challenge_text(clean_title) and clean_title not in headlines_for_source:
                         if trends.is_navigation_or_tagline_noise(clean_title):
                             continue
-                        if trends.is_entertainment_or_lifestyle_noise(clean_title):
+                        if clean_category_slug == "defence" and trends.is_entertainment_or_lifestyle_noise(clean_title):
                             continue
-                        if not trends.is_specialized_defense_domain(source_url) and not trends.is_strategic_or_defense_trend(clean_title):
+                        if not trends.is_specialized_category_domain(source_url, clean_category_slug) and not trends.is_headline_relevant_to_category(clean_title, clean_category_slug):
                             continue
 
                         if len(headlines_for_source) < 25:
@@ -332,6 +341,12 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
                     if dawn_title is not None and dawn_title.text:
                         dawn_clean_title = trends.clean_dom_tags_and_markdown(dawn_title.text)
                         if len(dawn_clean_title) > 15 and not trends.is_bot_challenge_text(dawn_clean_title):
+                            if trends.is_navigation_or_tagline_noise(dawn_clean_title):
+                                continue
+                            if clean_category_slug == "defence" and trends.is_entertainment_or_lifestyle_noise(dawn_clean_title):
+                                continue
+                            if not trends.is_headline_relevant_to_category(dawn_clean_title, clean_category_slug):
+                                continue
                             if dawn_clean_title not in headlines_for_source:
                                 headlines_for_source.append(dawn_clean_title)
                                 d_url = dawn_link.text.strip() if (dawn_link is not None and dawn_link.text) else source_url
@@ -373,6 +388,13 @@ def fetch_single_source_intel(source_entry: Dict[str, Any], desktop_browser_head
                         if title_elem is not None and title_elem.text:
                             clean_rss_title = trends.clean_and_sanitize_raw_headline(title_elem.text)
                             if len(clean_rss_title) >= 20 and not trends.is_bot_challenge_text(clean_rss_title):
+                                # Apply noise and relevance checks on fallback RSS items so sports/lifestyle do not leak in
+                                if trends.is_navigation_or_tagline_noise(clean_rss_title):
+                                    continue
+                                if clean_category_slug == "defence" and trends.is_entertainment_or_lifestyle_noise(clean_rss_title):
+                                    continue
+                                if not trends.is_specialized_category_domain(source_url, clean_category_slug) and not trends.is_headline_relevant_to_category(clean_rss_title, clean_category_slug):
+                                    continue
                                 if clean_rss_title not in headlines_for_source and len(headlines_for_source) < 25:
                                     headlines_for_source.append(clean_rss_title)
                                     rss_article_link = link_elem.text.strip() if (link_elem is not None and link_elem.text) else source_url
@@ -592,23 +614,38 @@ async def run_single_country_pipeline(
             )
             if geo_live_banner_data and geo_live_banner_data.get("headline"):
                 live_headline = geo_live_banner_data["headline"]
-                if "Geo TV Front Page" not in news_sources_intel_dictionary:
-                    news_sources_intel_dictionary["Geo TV Front Page"] = []
-                if live_headline not in news_sources_intel_dictionary["Geo TV Front Page"]:
-                    news_sources_intel_dictionary["Geo TV Front Page"].insert(0, live_headline)
-                headline_sources_metadata_map[live_headline] = geo_live_banner_data
-                await log_and_record("SUCCESS", f"Captured Geo TV Live Breaking Story: '{live_headline[:70]}...' -> {geo_live_banner_data.get('url')}")
+                # Only ingest Geo TV live breaking headline into defence if it is genuinely defence/geopolitics news
+                is_live_headline_valid_defence = (
+                    not trends.is_entertainment_or_lifestyle_noise(live_headline)
+                    and trends.is_headline_relevant_to_category(live_headline, "defence")
+                )
+                if is_live_headline_valid_defence:
+                    if "Geo TV Front Page" not in news_sources_intel_dictionary:
+                        news_sources_intel_dictionary["Geo TV Front Page"] = []
+                    if live_headline not in news_sources_intel_dictionary["Geo TV Front Page"]:
+                        news_sources_intel_dictionary["Geo TV Front Page"].insert(0, live_headline)
+                    headline_sources_metadata_map[live_headline] = geo_live_banner_data
+                    await log_and_record("SUCCESS", f"Captured Geo TV Live Breaking Story: '{live_headline[:70]}...' -> {geo_live_banner_data.get('url')}")
+                else:
+                    geo_live_banner_data = None
+                    await log_and_record("INFO", f"Filtered out non-defence Geo TV live banner headline: '{live_headline[:70]}...'")
 
-                # Ingest all liveblog sub-articles with direct anchor URLs
-                liveblog_sub_articles = geo_live_banner_data.get("sub_articles", [])
+                # Ingest all relevant defence liveblog sub-articles with direct anchor URLs
+                liveblog_sub_articles = geo_live_banner_data.get("sub_articles", []) if geo_live_banner_data else []
+                ingested_sub_count = 0
                 for sub_item in liveblog_sub_articles:
                     sub_headline_title = sub_item.get("headline", "")
                     if sub_headline_title:
+                        if trends.is_entertainment_or_lifestyle_noise(sub_headline_title):
+                            continue
+                        if not trends.is_headline_relevant_to_category(sub_headline_title, "defence"):
+                            continue
                         if sub_headline_title not in news_sources_intel_dictionary["Geo TV Front Page"]:
                             news_sources_intel_dictionary["Geo TV Front Page"].append(sub_headline_title)
                         headline_sources_metadata_map[sub_headline_title] = sub_item
-                if liveblog_sub_articles:
-                    await log_and_record("SUCCESS", f"Ingested {len(liveblog_sub_articles)} live updates from Geo TV liveblog ({geo_live_banner_data.get('url')})")
+                        ingested_sub_count = ingested_sub_count + 1
+                if ingested_sub_count > 0:
+                    await log_and_record("SUCCESS", f"Ingested {ingested_sub_count} defence live updates from Geo TV liveblog ({geo_live_banner_data.get('url')})")
         except Exception as geo_live_error:
             await log_and_record("WARN", f"Geo TV live banner extraction warning: {str(geo_live_error)}")
     else:
@@ -643,7 +680,8 @@ async def run_single_country_pipeline(
                 thread_pool_executor,
                 fetch_single_source_intel,
                 source_item,
-                desktop_browser_headers
+                desktop_browser_headers,
+                active_category_slug
             )
             fetch_tasks.append(fetch_task)
 

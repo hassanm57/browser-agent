@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { RawSourcesData } from "../types";
-import { Newspaper, ChevronDown, ChevronUp, Globe } from "lucide-react";
+import { Newspaper, ChevronDown, ChevronUp, Globe, ExternalLink } from "lucide-react";
 
 interface HeadlinesPageProps {
   rawSourcesData: RawSourcesData | null;
@@ -23,6 +23,29 @@ export function HeadlinesPage(props: HeadlinesPageProps) {
   }
 
   const newsIntelMap = props.rawSourcesData.news_sources_intel;
+  const headlineMetadataMap = props.rawSourcesData.headline_sources_metadata || {};
+
+  // Build headline -> direct article URL map from canonicalized story clusters
+  const clusterDirectUrlMap: Record<string, string> = {};
+  if (Array.isArray(props.rawSourcesData.story_clusters)) {
+    for (let cIdx = 0; cIdx < props.rawSourcesData.story_clusters.length; cIdx++) {
+      const clusterObj: any = props.rawSourcesData.story_clusters[cIdx];
+      if (!clusterObj || !Array.isArray(clusterObj.articles)) {
+        continue;
+      }
+      for (let aIdx = 0; aIdx < clusterObj.articles.length; aIdx++) {
+        const artObj: any = clusterObj.articles[aIdx];
+        if (artObj && artObj.headline && artObj.url && String(artObj.url).startsWith("http")) {
+          const hlKey = String(artObj.headline).trim();
+          const artUrl = String(artObj.url).trim();
+          if (!clusterDirectUrlMap[hlKey] || (clusterDirectUrlMap[hlKey].includes("news.google.com") && !artUrl.includes("news.google.com"))) {
+            clusterDirectUrlMap[hlKey] = artUrl;
+          }
+        }
+      }
+    }
+  }
+
   const sourceKeysList = [];
   for (const sourceName in newsIntelMap) {
     if (Object.prototype.hasOwnProperty.call(newsIntelMap, sourceName)) {
@@ -59,13 +82,53 @@ export function HeadlinesPage(props: HeadlinesPageProps) {
 
     for (let headlineIndex = 0; headlineIndex < maximumHeadlines; headlineIndex++) {
       const headlineText = headlinesList[headlineIndex];
+      const cleanHeadlineKey = String(headlineText || "").trim();
+      const metaRecord = headlineMetadataMap[headlineText] || headlineMetadataMap[cleanHeadlineKey];
+      const clusterUrl = clusterDirectUrlMap[cleanHeadlineKey] || "";
+      const metaUrl = metaRecord && metaRecord.url ? String(metaRecord.url).trim() : "";
+      let directArticleUrl = "";
+      if (clusterUrl && clusterUrl.startsWith("http") && !clusterUrl.includes("news.google.com")) {
+        directArticleUrl = clusterUrl;
+      } else if (metaUrl && metaUrl.startsWith("http") && !metaUrl.includes("news.google.com")) {
+        directArticleUrl = metaUrl;
+      } else if (clusterUrl && clusterUrl.startsWith("http")) {
+        directArticleUrl = clusterUrl;
+      } else if (metaUrl && metaUrl.startsWith("http")) {
+        directArticleUrl = metaUrl;
+      }
+
       renderedHeadlineItems.push(
         <li
           key={sourceName + "_headline_" + headlineIndex}
-          className="flex items-start gap-2.5 text-xs text-foreground/90 py-1.5 border-b border-border/40 last:border-none"
+          className="flex items-start justify-between gap-2.5 text-xs text-foreground/90 py-1.5 border-b border-border/40 last:border-none"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0"></span>
-          <span className="leading-relaxed">{headlineText}</span>
+          <div className="flex items-start gap-2.5 min-w-0 flex-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 mt-1.5 shrink-0"></span>
+            {directArticleUrl ? (
+              <a
+                href={directArticleUrl}
+                target="_blank"
+                rel="noreferrer"
+                title={directArticleUrl}
+                className="leading-relaxed hover:text-blue-600 dark:hover:text-blue-400 hover:underline transition-colors"
+              >
+                {headlineText}
+              </a>
+            ) : (
+              <span className="leading-relaxed">{headlineText}</span>
+            )}
+          </div>
+          {directArticleUrl ? (
+            <a
+              href={directArticleUrl}
+              target="_blank"
+              rel="noreferrer"
+              title={"Open article: " + directArticleUrl}
+              className="p-1 text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 shrink-0"
+            >
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          ) : null}
         </li>
       );
     }

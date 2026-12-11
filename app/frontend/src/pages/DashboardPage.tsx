@@ -320,6 +320,132 @@ export function DashboardPage(props: DashboardPageProps) {
     return true;
   }
 
+  // Detect homepage or bare section URLs so we always prefer real specific article URLs
+  const genericSectionUrlSegmentsSet = new Set<string>([
+    "news", "world", "latest", "rss", "feed", "feeds", "home", "index.html", "index.php",
+    "category", "categories", "section", "sections", "topic", "topics", "tag", "tags",
+    "pakistan", "india", "international", "national", "regional", "global", "asia",
+    "defence", "defense", "military", "security", "geopolitics", "diplomacy", "politics",
+    "sports", "sport", "cricket", "football", "business", "finance", "markets", "economy",
+    "tech", "technology", "science", "research", "health", "medicine", "entertainment",
+    "culture", "lifestyle", "opinion", "editorial", "analysis", "articles", "stories",
+    "breaking", "live", "top-stories", "all", "en", "us", "uk", "middle-east", "europe"
+  ]);
+
+  function isHomepageOrSectionUrl(candidateUrl?: string): boolean {
+    if (!candidateUrl) {
+      return true;
+    }
+    const cleanUrl = String(candidateUrl).trim();
+    if (!cleanUrl.startsWith("http://") && !cleanUrl.startsWith("https://")) {
+      return true;
+    }
+    try {
+      const parsed = new URL(cleanUrl);
+      const rawPath = (parsed.pathname || "").replace(/^\/+|\/+$/g, "");
+      if (rawPath.length === 0 && parsed.search.length === 0) {
+        return true;
+      }
+      if (parsed.hostname.includes("news.google.com") && parsed.pathname.includes("/articles/")) {
+        return false;
+      }
+      const segments = rawPath.toLowerCase().split("/");
+      const nonEmptySegments: string[] = [];
+      for (let segIdx = 0; segIdx < segments.length; segIdx++) {
+        if (segments[segIdx].length > 0) {
+          nonEmptySegments.push(segments[segIdx]);
+        }
+      }
+      if (nonEmptySegments.length === 0) {
+        return true;
+      }
+      const lastSeg = nonEmptySegments[nonEmptySegments.length - 1];
+      if (lastSeg.endsWith(".xml") || lastSeg === "rss" || lastSeg === "feed") {
+        return true;
+      }
+      let allGeneric = true;
+      for (let segIdx = 0; segIdx < nonEmptySegments.length; segIdx++) {
+        if (!genericSectionUrlSegmentsSet.has(nonEmptySegments[segIdx])) {
+          allGeneric = false;
+          break;
+        }
+      }
+      if (allGeneric) {
+        return true;
+      }
+      if (nonEmptySegments.length === 1 && !/\d/.test(lastSeg) && lastSeg.split("-").length < 3 && lastSeg.length < 20) {
+        return true;
+      }
+      return false;
+    } catch {
+      return true;
+    }
+  }
+
+  // Build lookup map of headline -> canonical direct article URL from enriched story clusters
+  const clusterDirectArticleUrlMap: Record<string, string> = {};
+  if (props.rawSourcesData && Array.isArray(props.rawSourcesData.story_clusters)) {
+    for (let cIdx = 0; cIdx < props.rawSourcesData.story_clusters.length; cIdx++) {
+      const clusterObj: any = props.rawSourcesData.story_clusters[cIdx];
+      if (!clusterObj || !Array.isArray(clusterObj.articles)) {
+        continue;
+      }
+      for (let aIdx = 0; aIdx < clusterObj.articles.length; aIdx++) {
+        const artObj: any = clusterObj.articles[aIdx];
+        if (!artObj || !artObj.headline || !artObj.url) {
+          continue;
+        }
+        const artKey = String(artObj.headline).trim();
+        const artUrl = String(artObj.url).trim();
+        if (!artUrl.startsWith("http")) {
+          continue;
+        }
+        const existingMappedUrl = clusterDirectArticleUrlMap[artKey];
+        if (!existingMappedUrl) {
+          clusterDirectArticleUrlMap[artKey] = artUrl;
+        } else {
+          const existingIsWeak = isHomepageOrSectionUrl(existingMappedUrl) || existingMappedUrl.includes("news.google.com");
+          const candidateIsStrong = !isHomepageOrSectionUrl(artUrl) && !artUrl.includes("news.google.com");
+          if (existingIsWeak && candidateIsStrong) {
+            clusterDirectArticleUrlMap[artKey] = artUrl;
+          }
+        }
+      }
+    }
+  }
+
+  function resolveBestArticleUrlForHeadline(
+    headlineText: string,
+    sourceName: string,
+    explicitDirectUrl?: string
+  ): string {
+    const cleanKey = headlineText.trim();
+    const metaRecord = headlineMetadataMap[cleanKey];
+    const metaUrl = metaRecord && metaRecord.url ? String(metaRecord.url).trim() : "";
+    const clusterUrl = clusterDirectArticleUrlMap[cleanKey] || "";
+    const directUrl = explicitDirectUrl ? String(explicitDirectUrl).trim() : "";
+
+    // Pass 1: Prefer a specific, non-homepage, direct publisher URL
+    const candidateUrlsList = [directUrl, clusterUrl, metaUrl];
+    for (let uIdx = 0; uIdx < candidateUrlsList.length; uIdx++) {
+      const candidate = candidateUrlsList[uIdx];
+      if (candidate && !isHomepageOrSectionUrl(candidate) && !candidate.includes("news.google.com")) {
+        return candidate;
+      }
+    }
+
+    // Pass 2: Accept Google News article redirect links (still opens the exact article)
+    for (let uIdx = 0; uIdx < candidateUrlsList.length; uIdx++) {
+      const candidate = candidateUrlsList[uIdx];
+      if (candidate && !isHomepageOrSectionUrl(candidate)) {
+        return candidate;
+      }
+    }
+
+    // Pass 3: Last-resort fallback to source website URL
+    return getExactNewsSourceWebsiteUrl(sourceName, props.sourcesList);
+  }
+
   function attemptAddHotTopic(
     sourceName: string,
     candidateHeadline: string,
@@ -341,13 +467,7 @@ export function DashboardPage(props: DashboardPageProps) {
     registeredHeadlinesSet.add(cleanText);
 
     const metaItem = headlineMetadataMap[cleanText];
-    const resolvedFallbackUrl = getExactNewsSourceWebsiteUrl(sourceName, props.sourcesList);
-    let finalTargetUrl = resolvedFallbackUrl;
-    if (directArticleUrl && directArticleUrl.startsWith("http")) {
-      finalTargetUrl = directArticleUrl;
-    } else if (metaItem && metaItem.url && metaItem.url.startsWith("http")) {
-      finalTargetUrl = metaItem.url;
-    }
+    const finalTargetUrl = resolveBestArticleUrlForHeadline(cleanText, sourceName, directArticleUrl);
 
     const isArticleFresh =
       typeof explicitIsFresh === "boolean"
@@ -1178,17 +1298,20 @@ export function DashboardPage(props: DashboardPageProps) {
           newestArticleIsoString = singleArticle.first_seen_at;
         }
         const artHeadline = String(singleArticle.headline || "").trim();
-        if (
-          artHeadline.length > 0 &&
-          isValidLatestDefenceHeadline(artHeadline) &&
-          chosenSourceName.length === 0
-        ) {
-          if (!isValidLatestDefenceHeadline(chosenHeadline)) {
-            chosenHeadline = artHeadline;
-          }
-          chosenSourceName = artSourceName;
-          if (singleArticle.url && String(singleArticle.url).startsWith("http")) {
-            chosenArticleUrl = String(singleArticle.url);
+        const artUrlString = singleArticle.url ? String(singleArticle.url).trim() : "";
+        const artHasSpecificUrl = artUrlString.startsWith("http") && !isHomepageOrSectionUrl(artUrlString);
+        const chosenHasSpecificUrl = chosenArticleUrl.startsWith("http") && !isHomepageOrSectionUrl(chosenArticleUrl);
+
+        if (artHeadline.length > 0 && isValidLatestDefenceHeadline(artHeadline)) {
+          // Prefer an article in this cluster that links directly to the specific article page
+          if (chosenSourceName.length === 0 || (!chosenHasSpecificUrl && artHasSpecificUrl)) {
+            if (!isValidLatestDefenceHeadline(chosenHeadline) || (!chosenHasSpecificUrl && artHasSpecificUrl)) {
+              chosenHeadline = artHeadline;
+            }
+            chosenSourceName = artSourceName;
+            if (artUrlString.startsWith("http")) {
+              chosenArticleUrl = artUrlString;
+            }
           }
         }
       }
@@ -1276,8 +1399,16 @@ export function DashboardPage(props: DashboardPageProps) {
             primarySourceName = sName;
           }
         }
-        if (primarySourceUrl.length === 0 && srcRef.url && String(srcRef.url).startsWith("http")) {
-          primarySourceUrl = String(srcRef.url);
+        const refUrlString = srcRef.url ? String(srcRef.url).trim() : "";
+        if (refUrlString.startsWith("http")) {
+          const primaryIsWeak = primarySourceUrl.length === 0 || isHomepageOrSectionUrl(primarySourceUrl);
+          const refIsStrong = !isHomepageOrSectionUrl(refUrlString);
+          if (primarySourceUrl.length === 0 || (primaryIsWeak && refIsStrong)) {
+            primarySourceUrl = refUrlString;
+            if (sName.length > 0) {
+              primarySourceName = sName;
+            }
+          }
         }
         const refMs = parseTimestampMilliseconds(srcRef.first_seen_at);
         if (refMs > latestTopicTimeMs) {

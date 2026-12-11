@@ -10,9 +10,71 @@ interface TrendsPageProps {
 interface NewsHeadlineEntry {
   headline_text: string;
   source_name: string;
+  article_url: string;
   global_index: number;
   is_fresh?: boolean;
   first_seen_at?: string;
+}
+
+const GENERIC_SECTION_SEGMENTS = new Set<string>([
+  "news", "world", "latest", "rss", "feed", "feeds", "home", "index.html", "index.php",
+  "category", "categories", "section", "sections", "topic", "topics", "tag", "tags",
+  "pakistan", "india", "international", "national", "regional", "global", "asia",
+  "defence", "defense", "military", "security", "geopolitics", "diplomacy", "politics",
+  "sports", "sport", "cricket", "football", "business", "finance", "markets", "economy",
+  "tech", "technology", "science", "research", "health", "medicine", "entertainment",
+  "culture", "lifestyle", "opinion", "editorial", "analysis", "articles", "stories",
+  "breaking", "live", "top-stories", "all", "en", "us", "uk", "middle-east", "europe"
+]);
+
+function isHomepageOrSectionUrl(candidateUrl?: string): boolean {
+  if (!candidateUrl) {
+    return true;
+  }
+  const cleanUrl = String(candidateUrl).trim();
+  if (!cleanUrl.startsWith("http://") && !cleanUrl.startsWith("https://")) {
+    return true;
+  }
+  try {
+    const parsed = new URL(cleanUrl);
+    const rawPath = (parsed.pathname || "").replace(/^\/+|\/+$/g, "");
+    if (rawPath.length === 0 && parsed.search.length === 0) {
+      return true;
+    }
+    if (parsed.hostname.includes("news.google.com") && parsed.pathname.includes("/articles/")) {
+      return false;
+    }
+    const parts = rawPath.toLowerCase().split("/");
+    const nonEmpty: string[] = [];
+    for (let idx = 0; idx < parts.length; idx++) {
+      if (parts[idx].length > 0) {
+        nonEmpty.push(parts[idx]);
+      }
+    }
+    if (nonEmpty.length === 0) {
+      return true;
+    }
+    const lastSeg = nonEmpty[nonEmpty.length - 1];
+    if (lastSeg.endsWith(".xml") || lastSeg === "rss" || lastSeg === "feed") {
+      return true;
+    }
+    let allGeneric = true;
+    for (let idx = 0; idx < nonEmpty.length; idx++) {
+      if (!GENERIC_SECTION_SEGMENTS.has(nonEmpty[idx])) {
+        allGeneric = false;
+        break;
+      }
+    }
+    if (allGeneric) {
+      return true;
+    }
+    if (nonEmpty.length === 1 && !/\d/.test(lastSeg) && lastSeg.split("-").length < 3 && lastSeg.length < 20) {
+      return true;
+    }
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 function getExactNewsSourceWebsiteUrl(sourceNameString: string): string {
@@ -140,19 +202,69 @@ export function TrendsPage(props: TrendsPageProps) {
 
   const metadataLookupMap = props.rawSourcesData.headline_sources_metadata || {};
 
+  // Build direct article URL lookup from enriched story clusters (already canonicalized by backend)
+  const clusterDirectUrlMap: Record<string, string> = {};
+  if (Array.isArray(props.rawSourcesData.story_clusters)) {
+    for (let cIdx = 0; cIdx < props.rawSourcesData.story_clusters.length; cIdx++) {
+      const clusterEntry: any = props.rawSourcesData.story_clusters[cIdx];
+      if (!clusterEntry || !Array.isArray(clusterEntry.articles)) {
+        continue;
+      }
+      for (let aIdx = 0; aIdx < clusterEntry.articles.length; aIdx++) {
+        const artItem: any = clusterEntry.articles[aIdx];
+        if (!artItem || !artItem.headline || !artItem.url) {
+          continue;
+        }
+        const hlKey = String(artItem.headline).trim();
+        const artUrl = String(artItem.url).trim();
+        if (!artUrl.startsWith("http")) {
+          continue;
+        }
+        const existingUrl = clusterDirectUrlMap[hlKey];
+        if (!existingUrl) {
+          clusterDirectUrlMap[hlKey] = artUrl;
+        } else {
+          const existingIsWeak = isHomepageOrSectionUrl(existingUrl) || existingUrl.includes("news.google.com");
+          const candidateIsStrong = !isHomepageOrSectionUrl(artUrl) && !artUrl.includes("news.google.com");
+          if (existingIsWeak && candidateIsStrong) {
+            clusterDirectUrlMap[hlKey] = artUrl;
+          }
+        }
+      }
+    }
+  }
+
   for (let sourceIndex = 0; sourceIndex < newsSourceNamesList.length; sourceIndex++) {
     const currentSourceName = newsSourceNamesList[sourceIndex];
     const headlinesForCurrentSource = newsIntelMap[currentSourceName] || [];
 
     for (let headlineIndex = 0; headlineIndex < headlinesForCurrentSource.length; headlineIndex++) {
       const singleHeadlineText = headlinesForCurrentSource[headlineIndex];
-      const metaItem = metadataLookupMap[singleHeadlineText];
+      const cleanHeadlineKey = String(singleHeadlineText || "").trim();
+      const metaItem = metadataLookupMap[singleHeadlineText] || metadataLookupMap[cleanHeadlineKey];
       const isArticleFresh = metaItem ? Boolean(metaItem.is_new) : false;
       const firstSeenTime = metaItem ? metaItem.first_seen_at : undefined;
+
+      // Prefer canonical direct article URL from clusters or metadata; fall back to homepage only if absent
+      const clusterUrl = clusterDirectUrlMap[cleanHeadlineKey] || "";
+      const metaUrl = metaItem && metaItem.url ? String(metaItem.url).trim() : "";
+      let resolvedArticleUrl = "";
+      if (clusterUrl && !isHomepageOrSectionUrl(clusterUrl) && !clusterUrl.includes("news.google.com")) {
+        resolvedArticleUrl = clusterUrl;
+      } else if (metaUrl && !isHomepageOrSectionUrl(metaUrl) && !metaUrl.includes("news.google.com")) {
+        resolvedArticleUrl = metaUrl;
+      } else if (clusterUrl && !isHomepageOrSectionUrl(clusterUrl)) {
+        resolvedArticleUrl = clusterUrl;
+      } else if (metaUrl && !isHomepageOrSectionUrl(metaUrl)) {
+        resolvedArticleUrl = metaUrl;
+      } else {
+        resolvedArticleUrl = getExactNewsSourceWebsiteUrl(currentSourceName);
+      }
 
       allFlattenedHeadlinesList.push({
         headline_text: singleHeadlineText,
         source_name: currentSourceName,
+        article_url: resolvedArticleUrl,
         global_index: currentHeadlineCounter,
         is_fresh: isArticleFresh,
         first_seen_at: firstSeenTime
@@ -199,7 +311,7 @@ export function TrendsPage(props: TrendsPageProps) {
     const headlineEntry = filteredHeadlinesList[renderIndex];
     const rankNumber = renderIndex + 1;
     const isTopThree = rankNumber <= 3;
-    const exactSourceWebsiteUrl = getExactNewsSourceWebsiteUrl(headlineEntry.source_name);
+    const directArticleUrl = headlineEntry.article_url || getExactNewsSourceWebsiteUrl(headlineEntry.source_name);
 
     renderedHotNewsItems.push(
       <div
@@ -218,9 +330,15 @@ export function TrendsPage(props: TrendsPageProps) {
             {rankNumber}
           </span>
           <div className="space-y-1.5 min-w-0 flex-1">
-            <p className="text-xs font-medium text-foreground group-hover:text-amber-600 dark:group-hover:text-amber-300 transition-colors leading-relaxed">
+            <a
+              href={directArticleUrl}
+              target="_blank"
+              rel="noreferrer"
+              title={directArticleUrl}
+              className="block text-xs font-medium text-foreground group-hover:text-amber-600 dark:group-hover:text-amber-300 hover:underline transition-colors leading-relaxed"
+            >
               {headlineEntry.headline_text}
-            </p>
+            </a>
             <div className="flex items-center gap-2.5 pt-0.5 flex-wrap">
               {headlineEntry.is_fresh ? (
                 <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/20 border border-emerald-500/30 px-1.5 py-0.5 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.2)]">
@@ -235,10 +353,10 @@ export function TrendsPage(props: TrendsPageProps) {
                 </span>
               )}
               <a
-                href={exactSourceWebsiteUrl}
+                href={directArticleUrl}
                 target="_blank"
                 rel="noreferrer"
-                title={"Visit source: " + headlineEntry.source_name}
+                title={"Open article on " + headlineEntry.source_name + ": " + directArticleUrl}
                 className="group/source inline-flex items-center gap-1 text-[10px] text-cyan-600 dark:text-cyan-400 font-semibold hover:text-cyan-700 dark:hover:text-cyan-200 hover:underline transition-all"
               >
                 <Globe className="w-3 h-3 text-cyan-600 dark:text-cyan-400 shrink-0" />
@@ -250,10 +368,10 @@ export function TrendsPage(props: TrendsPageProps) {
         </div>
 
         <a
-          href={exactSourceWebsiteUrl}
+          href={directArticleUrl}
           target="_blank"
           rel="noreferrer"
-          title={"Visit " + headlineEntry.source_name}
+          title={"Open article: " + directArticleUrl}
           className="p-1.5 rounded-lg text-muted-foreground hover:text-cyan-600 dark:hover:text-cyan-300 hover:bg-cyan-500/15 transition-colors shrink-0 mt-0.5 cursor-pointer"
         >
           <ExternalLink className="w-3.5 h-3.5" />

@@ -2975,6 +2975,194 @@ def resolve_google_destination_url(raw_href_string):
     return urllib.parse.urljoin("https://www.google.com", cleaned_href_string)
 
 
+GENERIC_SECTION_URL_SEGMENTS = {
+    "news", "world", "latest", "rss", "feed", "feeds", "home", "index.html", "index.php",
+    "category", "categories", "section", "sections", "topic", "topics", "tag", "tags",
+    "pakistan", "india", "international", "national", "regional", "global", "asia",
+    "defence", "defense", "military", "security", "geopolitics", "diplomacy", "politics",
+    "sports", "sport", "cricket", "football", "business", "finance", "markets", "economy",
+    "tech", "technology", "science", "research", "health", "medicine", "entertainment",
+    "culture", "lifestyle", "opinion", "editorial", "analysis", "articles", "stories",
+    "breaking", "live", "top-stories", "all", "en", "us", "uk", "middle-east", "europe"
+}
+
+
+def is_homepage_or_section_url(candidate_url_string, source_base_url=""):
+    # Determines whether a URL points only to a publisher homepage or generic section index
+    # rather than a specific news article page.
+    if not candidate_url_string:
+        return True
+
+    cleaned_url = str(candidate_url_string).strip()
+    if not cleaned_url.startswith("http://") and not cleaned_url.startswith("https://"):
+        return True
+
+    parsed_candidate = urllib.parse.urlparse(cleaned_url)
+    candidate_netloc = (parsed_candidate.netloc or "").lower().replace("www.", "").strip()
+    candidate_path = (parsed_candidate.path or "").strip("/")
+    candidate_query = (parsed_candidate.query or "").strip()
+
+    # Empty path with no article query parameter is definitely a homepage
+    if len(candidate_path) == 0 and len(candidate_query) == 0:
+        return True
+
+    # Google News article redirect URLs are article-level links (resolved separately)
+    if "news.google.com" in candidate_netloc and "/articles/" in (parsed_candidate.path or ""):
+        return False
+
+    # Compare normalized URL against the source listing page URL
+    if source_base_url:
+        parsed_source = urllib.parse.urlparse(str(source_base_url).strip())
+        source_netloc = (parsed_source.netloc or "").lower().replace("www.", "").strip()
+        source_path = (parsed_source.path or "").strip("/")
+        if candidate_netloc == source_netloc and candidate_path == source_path and len(candidate_query) == 0:
+            return True
+
+    # Inspect path segments to distinguish generic section URLs from specific article slugs/IDs
+    raw_segments = candidate_path.split("/")
+    cleaned_segments = []
+    for seg in raw_segments:
+        seg_clean = seg.strip().lower()
+        if len(seg_clean) > 0:
+            cleaned_segments.append(seg_clean)
+
+    if len(cleaned_segments) == 0:
+        return True
+
+    # RSS/XML feed URLs are never individual articles
+    last_segment = cleaned_segments[-1]
+    if last_segment.endswith(".xml") or last_segment == "rss" or last_segment == "feed":
+        return True
+
+    # If every segment in the path is a generic section keyword (e.g. /latest/category/world), it's a section page
+    all_segments_generic = True
+    for seg_item in cleaned_segments:
+        if seg_item not in GENERIC_SECTION_URL_SEGMENTS:
+            all_segments_generic = False
+            break
+    if all_segments_generic:
+        return True
+
+    # Single-segment paths with no digits and short length are usually category/topic pages
+    if len(cleaned_segments) == 1:
+        has_digits = re.search(r'\d', last_segment) is not None
+        hyphen_count = last_segment.count("-")
+        if not has_digits and hyphen_count < 2 and len(last_segment) < 20:
+            return True
+
+    # Two-segment category/tag/topic paths like /category/defence-news or /topics/defense-military
+    if len(cleaned_segments) == 2 and cleaned_segments[0] in ["category", "categories", "topic", "topics", "tag", "tags", "section", "sections", "author", "authors"]:
+        has_digits = re.search(r'\d', last_segment) is not None
+        if not has_digits and last_segment.count("-") < 3:
+            return True
+
+    return False
+
+
+def _is_usable_raw_href(raw_href_value):
+    # Filters out empty links, anchors, javascript pseudo-links, mailto, and document downloads
+    if not raw_href_value:
+        return False
+    href_clean = str(raw_href_value).strip()
+    if len(href_clean) == 0:
+        return False
+    href_lower = href_clean.lower()
+    if href_lower.startswith("#") or href_lower.startswith("javascript:") or href_lower.startswith("mailto:") or href_lower.startswith("tel:"):
+        return False
+    if re.search(r'\.(pdf|docx?|xlsx?|pptx?|jpg|jpeg|png|gif|webp|mp4|mp3)($|\?)', href_lower):
+        return False
+    return True
+
+
+def extract_best_article_url_for_html_tag(html_tag_element, source_base_url, headline_text=""):
+    # Procedurally locates the specific article URL associated with a scraped HTML heading or link.
+    # Handles <h2><a href="...">, <a href="..."><div><h2>, and enclosing article/card containers.
+    if html_tag_element is None:
+        return source_base_url
+
+    # Step 1: Check the element's own href attribute
+    own_href = html_tag_element.get("href")
+    if _is_usable_raw_href(own_href):
+        resolved_own_url = urllib.parse.urljoin(source_base_url, str(own_href).strip())
+        if not is_homepage_or_section_url(resolved_own_url, source_base_url):
+            return resolved_own_url
+
+    # Step 2: Check child <a> links inside the heading (e.g. <h2><a href="/article/...">Title</a></h2>)
+    child_links_list = html_tag_element.find_all("a", href=True)
+    for child_link_tag in child_links_list:
+        child_href = child_link_tag.get("href")
+        if _is_usable_raw_href(child_href):
+            resolved_child_url = urllib.parse.urljoin(source_base_url, str(child_href).strip())
+            if not is_homepage_or_section_url(resolved_child_url, source_base_url):
+                return resolved_child_url
+
+    # Step 3: Walk up ancestors for a wrapping <a href="..."> (e.g. <a href="..."><div><h2>Title</h2></div></a>)
+    parent_anchor_tag = html_tag_element.find_parent("a", href=True)
+    if parent_anchor_tag is not None:
+        parent_href = parent_anchor_tag.get("href")
+        if _is_usable_raw_href(parent_href):
+            resolved_parent_url = urllib.parse.urljoin(source_base_url, str(parent_href).strip())
+            if not is_homepage_or_section_url(resolved_parent_url, source_base_url):
+                return resolved_parent_url
+
+    # Step 4: Inspect enclosing card/article container (up to 4 ancestor levels) for sibling article links
+    headline_words_list = []
+    if headline_text:
+        alpha_hl = re.sub(r'[^a-z0-9\s]', ' ', str(headline_text).lower())
+        for w_token in alpha_hl.split():
+            if len(w_token) >= 4 and w_token not in headline_words_list:
+                headline_words_list.append(w_token)
+
+    current_ancestor = html_tag_element.parent
+    for _depth_step in range(4):
+        if current_ancestor is None or getattr(current_ancestor, "name", None) in ["body", "html", "[document]"]:
+            break
+
+        ancestor_links = current_ancestor.find_all("a", href=True)
+        unique_article_urls_in_container = []
+        best_matching_url = ""
+        best_match_overlap = 0
+
+        for container_link in ancestor_links:
+            c_href = container_link.get("href")
+            if not _is_usable_raw_href(c_href):
+                continue
+            resolved_c_url = urllib.parse.urljoin(source_base_url, str(c_href).strip())
+            if is_homepage_or_section_url(resolved_c_url, source_base_url):
+                continue
+
+            if resolved_c_url not in unique_article_urls_in_container:
+                unique_article_urls_in_container.append(resolved_c_url)
+
+            # Score link by matching headline words in the URL slug or anchor text
+            if len(headline_words_list) > 0:
+                link_combined_lower = (resolved_c_url + " " + container_link.get_text(separator=" ", strip=True)).lower()
+                overlap_hits = 0
+                for hl_word in headline_words_list:
+                    if hl_word in link_combined_lower:
+                        overlap_hits = overlap_hits + 1
+                if overlap_hits > best_match_overlap:
+                    best_match_overlap = overlap_hits
+                    best_matching_url = resolved_c_url
+
+        # Prefer a link whose URL slug or text directly matches words from the headline
+        if best_match_overlap >= 2 and len(best_matching_url) > 0:
+            return best_matching_url
+
+        # If this container is a single-story card (only 1 distinct article URL), use that URL
+        if len(unique_article_urls_in_container) == 1:
+            return unique_article_urls_in_container[0]
+
+        # Stop climbing once we reach a wide multi-story container
+        if len(unique_article_urls_in_container) > 6:
+            break
+
+        current_ancestor = current_ancestor.parent
+
+    # Fallback: return source_base_url only if no specific article link was found anywhere around the heading
+    return source_base_url
+
+
 def resolve_canonical_article_url(raw_article_url_string, timeout_seconds=6.0):
     # Resolves Google News RSS redirect links (news.google.com/rss/articles/...)
     # into the direct canonical publisher article URL (e.g. https://www.firstpost.com/...)
@@ -10404,10 +10592,21 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                     })
 
             if len(cleaned_tier_2_sources_list) > 0:
-                topic_item["sources"] = cleaned_tier_2_sources_list
-                topic_item["source_url"] = cleaned_tier_2_sources_list[0]["url"]
-                topic_item["source_name"] = cleaned_tier_2_sources_list[0]["source_name"]
-                topic_item["source_headline"] = cleaned_tier_2_sources_list[0]["title"]
+                # Place specific article URLs ahead of homepage/section URLs so primary links go straight to the article
+                specific_tier_2_sources = []
+                generic_tier_2_sources = []
+                for tier_2_source_entry in cleaned_tier_2_sources_list:
+                    entry_url_str = str(tier_2_source_entry.get("url", "")).strip()
+                    if not is_homepage_or_section_url(entry_url_str):
+                        specific_tier_2_sources.append(tier_2_source_entry)
+                    else:
+                        generic_tier_2_sources.append(tier_2_source_entry)
+                ordered_tier_2_sources = specific_tier_2_sources + generic_tier_2_sources
+
+                topic_item["sources"] = ordered_tier_2_sources
+                topic_item["source_url"] = ordered_tier_2_sources[0]["url"]
+                topic_item["source_name"] = ordered_tier_2_sources[0]["source_name"]
+                topic_item["source_headline"] = ordered_tier_2_sources[0]["title"]
 
             tier_2_fresh_count = 0
             for single_tier_2_source in cleaned_tier_2_sources_list:
@@ -11358,6 +11557,18 @@ def correlate_topics_with_sources(topics_list, headline_sources_metadata_map, cu
                 fallback_source["is_fresh"] = False
                 fallback_source["first_seen_at"] = ""
             deduplicated_final_sources.append(fallback_source)
+
+        # Prioritize specific article URLs ahead of homepage/section URLs for primary topic links
+        if len(deduplicated_final_sources) > 1:
+            specific_final_sources = []
+            generic_final_sources = []
+            for final_source_entry in deduplicated_final_sources:
+                final_entry_url = str(final_source_entry.get("url", "")).strip()
+                if not is_homepage_or_section_url(final_entry_url):
+                    specific_final_sources.append(final_source_entry)
+                else:
+                    generic_final_sources.append(final_source_entry)
+            deduplicated_final_sources = specific_final_sources + generic_final_sources
 
         topic_item["sources"] = deduplicated_final_sources
         if len(deduplicated_final_sources) > 0:

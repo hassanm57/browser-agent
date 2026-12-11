@@ -202,33 +202,55 @@ def fetch_single_source_intel(
                 channel_element = xml_root.find("channel")
                 if channel_element is not None:
                     feed_items_slice = channel_element.findall("item")[:25]
-                    for feed_item in feed_items_slice:
-                        title_element = feed_item.find("title")
-                        link_element = feed_item.find("link")
-                        desc_element = feed_item.find("description")
-                        if title_element is not None and title_element.text:
-                            clean_title = trends.clean_and_sanitize_raw_headline(title_element.text)
-                            if len(clean_title) >= 20 and not trends.is_bot_challenge_text(clean_title):
-                                if trends.is_navigation_or_tagline_noise(clean_title):
-                                    continue
-                                if clean_category_slug == "defence" and trends.is_entertainment_or_lifestyle_noise(clean_title):
-                                    continue
-                                if not trends.is_specialized_category_domain(source_url, clean_category_slug) and not trends.is_headline_relevant_to_category(clean_title, clean_category_slug):
-                                    continue
-                                if clean_title not in headlines_for_source and len(headlines_for_source) < 25:
-                                    headlines_for_source.append(clean_title)
-                                    article_link = source_url
-                                    if link_element is not None and link_element.text and len(link_element.text.strip()) > 0:
+                else:
+                    # Support Atom feeds (<entry> elements with optional XML namespace)
+                    feed_items_slice = xml_root.findall("{http://www.w3.org/2005/Atom}entry")[:25]
+                    if len(feed_items_slice) == 0:
+                        feed_items_slice = xml_root.findall("entry")[:25]
+
+                for feed_item in feed_items_slice:
+                    title_element = feed_item.find("title")
+                    if title_element is None:
+                        title_element = feed_item.find("{http://www.w3.org/2005/Atom}title")
+                    link_element = feed_item.find("link")
+                    if link_element is None:
+                        link_element = feed_item.find("{http://www.w3.org/2005/Atom}link")
+                    guid_element = feed_item.find("guid")
+                    desc_element = feed_item.find("description")
+                    if desc_element is None:
+                        desc_element = feed_item.find("{http://www.w3.org/2005/Atom}summary")
+
+                    if title_element is not None and title_element.text:
+                        clean_title = trends.clean_and_sanitize_raw_headline(title_element.text)
+                        if len(clean_title) >= 20 and not trends.is_bot_challenge_text(clean_title):
+                            if trends.is_navigation_or_tagline_noise(clean_title):
+                                continue
+                            if clean_category_slug == "defence" and trends.is_entertainment_or_lifestyle_noise(clean_title):
+                                continue
+                            if not trends.is_specialized_category_domain(source_url, clean_category_slug) and not trends.is_headline_relevant_to_category(clean_title, clean_category_slug):
+                                continue
+                            if clean_title not in headlines_for_source and len(headlines_for_source) < 25:
+                                headlines_for_source.append(clean_title)
+                                article_link = source_url
+                                if link_element is not None:
+                                    if link_element.text and len(link_element.text.strip()) > 0:
                                         article_link = link_element.text.strip()
-                                    summary_snippet_text = ""
-                                    if desc_element is not None and desc_element.text:
-                                        summary_snippet_text = trends.clean_dom_tags_and_markdown(desc_element.text)
-                                    headline_metadata_map[clean_title] = {
-                                        "source_name": source_name,
-                                        "headline": clean_title,
-                                        "url": article_link,
-                                        "summary": summary_snippet_text
-                                    }
+                                    elif link_element.get("href") and len(str(link_element.get("href")).strip()) > 0:
+                                        article_link = urllib.parse.urljoin(source_url, str(link_element.get("href")).strip())
+                                # Fallback to <guid> when it holds a direct HTTP permalink
+                                if trends.is_homepage_or_section_url(article_link, source_url) and guid_element is not None and guid_element.text:
+                                    guid_candidate = guid_element.text.strip()
+                                    if guid_candidate.startswith("http://") or guid_candidate.startswith("https://"):
+                                        article_link = guid_candidate
+                                summary_snippet_text = ""
+                                if desc_element is not None and desc_element.text:
+                                    summary_snippet_text = trends.clean_dom_tags_and_markdown(desc_element.text)
+                                headline_metadata_map[clean_title] = {
+                                    "source_name": source_name,
+                                    "headline": clean_title,
+                                    "url": article_link,
+                                    "summary": summary_snippet_text
+                                }
         else:
             response = trends.requests.get(
                 source_url,
@@ -257,23 +279,30 @@ def fetch_single_source_intel(
                                     continue
                                 if not trends.is_headline_relevant_to_category(clean_breaking, clean_category_slug):
                                     continue
+                                b_article_link = trends.extract_best_article_url_for_html_tag(
+                                    breaking_candidate,
+                                    source_url,
+                                    clean_breaking
+                                )
                                 if clean_breaking not in headlines_for_source and len(headlines_for_source) < 20:
                                     headlines_for_source.append(clean_breaking)
-                                    b_link_href = breaking_candidate.get("href")
-                                    if not b_link_href and breaking_candidate.parent and breaking_candidate.parent.name == "a":
-                                        b_link_href = breaking_candidate.parent.get("href")
-                                    b_article_link = urllib.parse.urljoin(source_url, b_link_href) if b_link_href else source_url
                                     headline_metadata_map[clean_breaking] = {
                                         "source_name": source_name,
                                         "headline": clean_breaking,
                                         "url": b_article_link
                                     }
+                                elif clean_breaking in headline_metadata_map:
+                                    existing_b_url = headline_metadata_map[clean_breaking].get("url", "")
+                                    if trends.is_homepage_or_section_url(existing_b_url, source_url) and not trends.is_homepage_or_section_url(b_article_link, source_url):
+                                        headline_metadata_map[clean_breaking]["url"] = b_article_link
 
                 for header_tag in html_soup.find_all(["h1", "h2", "h3", "h4", "a"]):
                     # Skip download links for PDF documents, spreadsheets, and circular files
                     tag_href = header_tag.get("href", "")
-                    if not tag_href and header_tag.parent and header_tag.parent.name == "a":
-                        tag_href = header_tag.parent.get("href", "")
+                    if not tag_href:
+                        wrapping_anchor = header_tag.find_parent("a", href=True)
+                        if wrapping_anchor is not None:
+                            tag_href = wrapping_anchor.get("href", "")
                     if tag_href and re.search(r'\.(pdf|docx?|xlsx?|pptx?)($|\?)', str(tag_href), flags=re.IGNORECASE):
                         continue
 
@@ -283,7 +312,7 @@ def fetch_single_source_intel(
                     if re.match(r'^(yesterday|today|tomorrow)\s+at\s+', clean_title, flags=re.IGNORECASE):
                         continue
 
-                    if len(clean_title) >= 25 and len(clean_title) < 180 and not trends.is_bot_challenge_text(clean_title) and clean_title not in headlines_for_source:
+                    if len(clean_title) >= 25 and len(clean_title) < 180 and not trends.is_bot_challenge_text(clean_title):
                         if trends.is_navigation_or_tagline_noise(clean_title):
                             continue
                         if clean_category_slug == "defence" and trends.is_entertainment_or_lifestyle_noise(clean_title):
@@ -291,12 +320,20 @@ def fetch_single_source_intel(
                         if not trends.is_specialized_category_domain(source_url, clean_category_slug) and not trends.is_headline_relevant_to_category(clean_title, clean_category_slug):
                             continue
 
-                        if len(headlines_for_source) < 25:
+                        article_link = trends.extract_best_article_url_for_html_tag(
+                            header_tag,
+                            source_url,
+                            clean_title
+                        )
+
+                        if clean_title in headlines_for_source:
+                            # Upgrade previously stored homepage/section URL if this matching DOM node has a direct article URL
+                            if clean_title in headline_metadata_map:
+                                existing_stored_url = headline_metadata_map[clean_title].get("url", "")
+                                if trends.is_homepage_or_section_url(existing_stored_url, source_url) and not trends.is_homepage_or_section_url(article_link, source_url):
+                                    headline_metadata_map[clean_title]["url"] = article_link
+                        elif len(headlines_for_source) < 25:
                             headlines_for_source.append(clean_title)
-                            link_href = header_tag.get("href")
-                            if not link_href and header_tag.parent and header_tag.parent.name == "a":
-                                link_href = header_tag.parent.get("href")
-                            article_link = urllib.parse.urljoin(source_url, link_href) if link_href else source_url
                             headline_metadata_map[clean_title] = {
                                 "source_name": source_name,
                                 "headline": clean_title,
@@ -1305,6 +1342,35 @@ async def run_single_country_pipeline(
     # PHASE 5: Consolidate raw data and save raw_sources.json and keywords.json
     await log_and_record("STEP", "[5/5] Consolidating and saving intelligence artifacts...")
     current_iso_time = datetime.datetime.now().isoformat()
+
+    # Batch-resolve all Google News redirect URLs in headline_sources_metadata_map so saved
+    # metadata and UI hyperlinks point straight to the canonical publisher article pages.
+    if len(headline_sources_metadata_map) > 0:
+        google_news_urls_to_decode = []
+        for single_meta_record in headline_sources_metadata_map.values():
+            if isinstance(single_meta_record, dict):
+                candidate_meta_url = str(single_meta_record.get("url", "")).strip()
+                if "news.google.com" in candidate_meta_url:
+                    google_news_urls_to_decode.append(candidate_meta_url)
+
+        if len(google_news_urls_to_decode) > 0:
+            await log_and_record("INFO", f"Resolving {len(google_news_urls_to_decode)} Google News article links to direct publisher URLs...")
+            loop_for_urls = asyncio.get_event_loop()
+            await loop_for_urls.run_in_executor(
+                None,
+                trends.batch_resolve_canonical_article_urls,
+                google_news_urls_to_decode,
+                16,
+                4.0
+            )
+            for meta_headline_key, single_meta_record in headline_sources_metadata_map.items():
+                if isinstance(single_meta_record, dict):
+                    raw_meta_url = str(single_meta_record.get("url", "")).strip()
+                    if "news.google.com" in raw_meta_url:
+                        decoded_direct_url = trends.resolve_canonical_article_url(raw_meta_url, timeout_seconds=4.0)
+                        if decoded_direct_url and "news.google.com" not in decoded_direct_url:
+                            single_meta_record["url"] = decoded_direct_url
+
     # Build detailed story clusters enriched with direct URLs for deep analysis
     raw_story_clusters = []
     enriched_story_clusters_list = []

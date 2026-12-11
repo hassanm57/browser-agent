@@ -2728,25 +2728,50 @@ async def create_resilient_browser_instance(
     # Persistent dedicated profile path used when no explicit JSON cookies are provided
     dedicated_profile_path = get_persistent_profile_path(profile_directory_name)
 
-    # Resolve active cookie storage state file if configured
+    # Resolve active cookie storage state file cross-platform (handles Windows paths on Linux
+    # and auto-discovers copied cookie files inside cookies/)
     resolved_storage_state_path = ""
-    if storage_state_file_path and os.path.exists(storage_state_file_path):
-        resolved_storage_state_path = storage_state_file_path
-    else:
-        env_cookie_path = os.getenv("X_COOKIE_FILE_PATH", "")
-        if env_cookie_path and os.path.exists(env_cookie_path):
-            resolved_storage_state_path = env_cookie_path
-        elif os.path.exists(os.path.join("cookies", "account_default.json")):
-            resolved_storage_state_path = os.path.join("cookies", "account_default.json")
+    normalized_storage_state_dict = None
+    try:
+        from app.backend import cookie_manager as _cookie_manager_module
+        resolved_storage_state_path = _cookie_manager_module.resolve_existing_cookie_file_path(
+            storage_state_file_path or ""
+        )
+        if resolved_storage_state_path:
+            normalized_storage_state_dict = _cookie_manager_module.load_normalized_storage_state_from_file(
+                resolved_storage_state_path
+            )
+    except Exception:
+        if storage_state_file_path and os.path.exists(storage_state_file_path):
+            resolved_storage_state_path = storage_state_file_path
+        else:
+            env_cookie_path = os.getenv("X_COOKIE_FILE_PATH", "")
+            if env_cookie_path and os.path.exists(env_cookie_path):
+                resolved_storage_state_path = env_cookie_path
+            elif os.path.exists(os.path.join("cookies", "account_default.json")):
+                resolved_storage_state_path = os.path.join("cookies", "account_default.json")
 
     browser_configuration_parameters = {
         "headless": is_headless_mode
     }
 
-    # When JSON cookies are available, pass storage_state so cookies are injected cleanly via CDP
-    # without profile locking collisions. When no JSON cookies are present, use the dedicated profile directory.
-    if resolved_storage_state_path:
+    # When JSON cookies are available, pass the normalized in-memory storage_state dict so CDP
+    # never rejects extension fields (like partitionKey: null) and shutdown never overwrites
+    # the user's cookie file with guest cookies.
+    if normalized_storage_state_dict and len(normalized_storage_state_dict.get("cookies", [])) > 0:
+        browser_configuration_parameters["storage_state"] = normalized_storage_state_dict
+        browser_configuration_parameters["user_data_dir"] = None
+        if log_callback_function is not None:
+            try:
+                await log_callback_function(
+                    "INFO",
+                    f"Loaded normalized X.com session cookies ({len(normalized_storage_state_dict['cookies'])} cookies) from: {resolved_storage_state_path}"
+                )
+            except Exception:
+                pass
+    elif resolved_storage_state_path:
         browser_configuration_parameters["storage_state"] = resolved_storage_state_path
+        browser_configuration_parameters["user_data_dir"] = None
         if log_callback_function is not None:
             try:
                 await log_callback_function("INFO", f"Injected authenticated X.com session cookies from: {resolved_storage_state_path}")
@@ -4022,12 +4047,17 @@ async def check_is_x_logged_in(browser_instance: Browser) -> bool:
                 }
 
                 const has_logged_in_nav = !!post_button || !!home_tab || !!account_switcher || !!tweet_box;
+                const has_guest_login_wall = !!(
+                    document.querySelector('[data-testid="loginButton"]') ||
+                    document.querySelector('a[href="/login"]') ||
+                    document.querySelector('a[href="/i/flow/login"]')
+                );
                 
                 if (!is_login_flow && has_logged_in_nav) {
                     return true;
                 }
                 
-                if (!is_login_flow && !!primary_column && (current_url.includes('/home') || current_url.includes('/explore'))) {
+                if (!is_login_flow && !has_guest_login_wall && !!primary_column && (current_url.includes('/home') || current_url.includes('/explore'))) {
                     return true;
                 }
                 
@@ -4189,55 +4219,101 @@ def open_system_browser_to_url(target_url: str = "https://x.com/login") -> None:
 
 async def inject_storage_state_into_browser_instance(
     browser_instance: Browser,
-    storage_state_file_path: str
+    storage_state_file_path: str,
+    log_callback_function = None
 ) -> bool:
-    # Injects cookies and session state from a storage_state JSON file into an active Browser instance
-    if not os.path.exists(storage_state_file_path):
-        return False
+    # Normalizes cookies from a storage_state JSON file (supporting Playwright, Chrome, Firefox,
+    # and Cookie-Editor formats) and injects them directly into Chromium via CDP Storage.setCookies.
+    resolved_cookie_path = storage_state_file_path
+    normalized_storage_data = None
 
     try:
-        with open(storage_state_file_path, "r", encoding="utf-8") as file_pointer:
-            storage_data = json.load(file_pointer)
+        from app.backend import cookie_manager as _cookie_manager_module
+        resolved_cookie_path = _cookie_manager_module.resolve_existing_cookie_file_path(storage_state_file_path or "")
+        if resolved_cookie_path:
+            normalized_storage_data = _cookie_manager_module.load_normalized_storage_state_from_file(resolved_cookie_path)
     except Exception:
+        normalized_storage_data = None
+
+    if normalized_storage_data is None:
+        if not resolved_cookie_path or not os.path.exists(resolved_cookie_path):
+            return False
+        try:
+            with open(resolved_cookie_path, "r", encoding="utf-8") as file_pointer:
+                raw_storage_data = json.load(file_pointer)
+            raw_cookies = raw_storage_data.get("cookies", []) if isinstance(raw_storage_data, dict) else raw_storage_data
+            normalized_storage_data = {"cookies": raw_cookies if isinstance(raw_cookies, list) else [], "origins": []}
+        except Exception:
+            return False
+
+    cookies_to_inject = normalized_storage_data.get("cookies", [])
+    if not cookies_to_inject:
         return False
 
-    cookies_list = storage_data.get("cookies", [])
-    if not cookies_list:
-        return False
-
-    # Dispatch LoadStorageStateEvent if watchdog is active
+    # Inject directly using CDP Storage.setCookies so we bypass Playwright-only page.context
+    # and never fail silently if agent_focus_target_id is not set yet.
+    batch_injection_succeeded = False
     try:
-        from browser_use.browser.events import LoadStorageStateEvent
-        await browser_instance.event_bus.dispatch(
-            LoadStorageStateEvent(path=storage_state_file_path)
+        cdp_session = await browser_instance.get_or_create_cdp_session(target_id=None)
+        await cdp_session.cdp_client.send.Storage.setCookies(
+            params={"cookies": cookies_to_inject},
+            session_id=cdp_session.session_id
         )
-    except Exception:
-        pass
+        batch_injection_succeeded = True
+    except Exception as batch_cdp_error:
+        print(f"Notice: batch CDP Storage.setCookies failed ({batch_cdp_error}); retrying cookie-by-cookie...")
 
-    # Directly inject cookies via Playwright context
+    # If the batch call rejected any single cookie, inject valid cookies individually so
+    # essential X.com auth cookies (auth_token, ct0) still load reliably.
+    if not batch_injection_succeeded:
+        try:
+            cdp_session = await browser_instance.get_or_create_cdp_session(target_id=None)
+            for single_cookie_item in cookies_to_inject:
+                try:
+                    await cdp_session.cdp_client.send.Storage.setCookies(
+                        params={"cookies": [single_cookie_item]},
+                        session_id=cdp_session.session_id
+                    )
+                except Exception:
+                    try:
+                        await cdp_session.cdp_client.send.Network.setCookie(
+                            params=single_cookie_item,
+                            session_id=cdp_session.session_id
+                        )
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
+    # Verify that X.com cookies actually landed inside Chromium's cookie jar
+    loaded_x_cookie_count = 0
+    has_loaded_auth_token = False
+    has_loaded_ct0 = False
     try:
-        current_page = await browser_instance.get_current_page()
-        if current_page is not None and hasattr(current_page, "context"):
-            cleaned_playwright_cookies = []
-            for raw_cookie in cookies_list:
-                if not isinstance(raw_cookie, dict):
-                    continue
-                cookie_entry = dict(raw_cookie)
-                cookie_expires = cookie_entry.get("expires")
-                if cookie_expires is not None and cookie_expires <= 0:
-                    cookie_entry.pop("expires", None)
-                raw_same_site = str(cookie_entry.get("sameSite", "")).strip().capitalize()
-                if raw_same_site in ["Strict", "Lax", "None"]:
-                    cookie_entry["sameSite"] = raw_same_site
-                else:
-                    cookie_entry.pop("sameSite", None)
-                cleaned_playwright_cookies.append(cookie_entry)
-
-            await current_page.context.add_cookies(cleaned_playwright_cookies)
+        live_browser_cookies = await browser_instance._cdp_get_cookies()
+        for live_cookie in live_browser_cookies:
+            live_domain = str(live_cookie.get("domain", "")).lower()
+            live_name = str(live_cookie.get("name", ""))
+            if "x.com" in live_domain:
+                loaded_x_cookie_count = loaded_x_cookie_count + 1
+                if live_name == "auth_token":
+                    has_loaded_auth_token = True
+                elif live_name == "ct0":
+                    has_loaded_ct0 = True
     except Exception:
         pass
 
-    return True
+    if log_callback_function is not None:
+        try:
+            await log_callback_function(
+                "INFO",
+                f"CDP cookie verification: {loaded_x_cookie_count} .x.com cookie(s) active in browser "
+                f"(auth_token: {'YES' if has_loaded_auth_token else 'NO'}, ct0: {'YES' if has_loaded_ct0 else 'NO'})."
+            )
+        except Exception:
+            pass
+
+    return (loaded_x_cookie_count > 0) or batch_injection_succeeded
 
 
 async def ensure_x_logged_in_or_prompt_user(
@@ -4245,12 +4321,13 @@ async def ensure_x_logged_in_or_prompt_user(
     log_callback_function,
     cancellation_event = None,
     maximum_wait_seconds: int = 300,
-    ask_for_login_enabled: bool = False
+    ask_for_login_enabled: bool = False,
+    storage_state_file_path: str = ""
 ) -> bool:
     # Verifies if X.com is logged in inside this browser instance.
-    # If not logged in, automatically opens the visible 'Add Account' headful window
-    # on the user's interactive desktop prompting them to log in, regardless of whether
-    # headless mode is on or off, ensuring a smooth user experience.
+    # If cookies were provided but X redirected before they settled, re-injects via CDP and retries once.
+    # On headless Linux servers (or when ask_for_login_enabled is False), logs actionable diagnostics
+    # instead of hanging on an invisible interactive GUI browser window.
     await log_callback_function("INFO", "Checking if X.com is logged in...")
 
     try:
@@ -4263,6 +4340,37 @@ async def ensure_x_logged_in_or_prompt_user(
     if is_already_authenticated:
         await log_callback_function("SUCCESS", "X.com login verified. Session is active.")
         return True
+
+    # Retry once with explicit CDP re-injection in case cookies had not settled before initial navigation
+    resolved_retry_cookie_path = ""
+    try:
+        from app.backend import cookie_manager as _retry_cookie_manager
+        resolved_retry_cookie_path = _retry_cookie_manager.resolve_existing_cookie_file_path(storage_state_file_path or "")
+    except Exception:
+        resolved_retry_cookie_path = storage_state_file_path or ""
+
+    if resolved_retry_cookie_path and os.path.exists(resolved_retry_cookie_path):
+        await log_callback_function(
+            "INFO",
+            f"Initial X.com check was not authenticated yet; re-injecting normalized cookies from {os.path.basename(resolved_retry_cookie_path)} and reloading..."
+        )
+        await inject_storage_state_into_browser_instance(
+            browser_instance,
+            resolved_retry_cookie_path,
+            log_callback_function=log_callback_function
+        )
+        try:
+            await browser_instance.navigate_to("https://x.com/home")
+        except Exception:
+            pass
+
+        # Wait up to 6 seconds in 2-second ticks for X's React SPA to finish rendering on headless servers
+        for hydration_tick in range(3):
+            await asyncio.sleep(2)
+            is_already_authenticated = await check_is_x_logged_in(browser_instance)
+            if is_already_authenticated:
+                await log_callback_function("SUCCESS", "X.com login verified after CDP cookie refresh. Session is active.")
+                return True
 
     # Check if X landed on an onboarding flow or intermediate dialog
     current_page = await browser_instance.get_current_page()
@@ -4343,7 +4451,53 @@ async def ensure_x_logged_in_or_prompt_user(
             except Exception:
                 pass
 
-    # User is not logged in: automatically open the headful 'Add Account' login window
+    # Inspect live cookies in Chromium to give clear diagnostics when X shows a login wall
+    live_x_count = 0
+    live_has_auth_token = False
+    live_has_ct0 = False
+    try:
+        final_browser_cookies = await browser_instance._cdp_get_cookies()
+        for final_cookie in final_browser_cookies:
+            final_domain = str(final_cookie.get("domain", "")).lower()
+            final_name = str(final_cookie.get("name", ""))
+            if "x.com" in final_domain:
+                live_x_count = live_x_count + 1
+                if final_name == "auth_token":
+                    live_has_auth_token = True
+                elif final_name == "ct0":
+                    live_has_ct0 = True
+    except Exception:
+        pass
+
+    # Check whether an interactive GUI login prompt is both enabled AND physically possible on this host
+    is_gui_display_available = True
+    try:
+        from app.backend import cookie_manager as _gui_check_cookie_manager
+        is_gui_display_available = _gui_check_cookie_manager.is_interactive_gui_display_available()
+    except Exception:
+        if sys.platform.startswith("linux") and not os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
+            is_gui_display_available = False
+
+    if not is_gui_display_available or not ask_for_login_enabled:
+        if live_has_auth_token:
+            await log_callback_function(
+                "WARN",
+                f"X.com rejected the loaded session cookies (URL: {current_url_text or 'unknown'}, "
+                f".x.com cookies: {live_x_count}, auth_token: YES, ct0: {'YES' if live_has_ct0 else 'NO'}). "
+                "The copied auth_token may be expired, revoked, or locked to another IP/session. "
+                "Please export fresh cookies from an active X.com login and import via Settings -> Import JSON."
+            )
+        else:
+            await log_callback_function(
+                "WARN",
+                f"X.com is not logged in (URL: {current_url_text or 'unknown'}, "
+                f".x.com cookies: {live_x_count}, auth_token: NO). "
+                "Please import valid X.com cookies (containing 'auth_token' and 'ct0') via Settings -> Import JSON "
+                "or copy your cookie JSON file into ./cookies/."
+            )
+        return False
+
+    # User is not logged in on a desktop with 'Ask for Login' enabled: open visible 'Add Account' window
     await log_callback_function(
         "WARN",
         "X.com account is not logged in. Automatically opening 'Add Account' visible window on your screen to log in..."

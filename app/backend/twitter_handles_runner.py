@@ -734,7 +734,10 @@ async def parallel_scraper_worker(
     browser_instance = None
     try:
         app_settings = get_all_settings()
-        configured_cookie_path = app_settings.get("x_cookie_file_path", "")
+        from app.backend import cookie_manager
+        configured_cookie_path = cookie_manager.resolve_existing_cookie_file_path(
+            app_settings.get("x_cookie_file_path", "")
+        )
 
         # Prepare dedicated worker profile so parallel workers never lock against each other
         worker_profile_name = f"worker_profile_{worker_index}"
@@ -752,6 +755,12 @@ async def parallel_scraper_worker(
             log_callback_function=log_callback
         )
         await browser_instance.start()
+        if configured_cookie_path and os.path.exists(configured_cookie_path):
+            await trends.inject_storage_state_into_browser_instance(
+                browser_instance,
+                configured_cookie_path,
+                log_callback_function=log_callback
+            )
         shared_progress_dictionary["active_workers"][str(worker_index)] = "Browser ready"
         await progress_callback(shared_progress_dictionary)
         await log_callback("SUCCESS", f"[Worker {worker_index}] Chrome ready.")
@@ -900,7 +909,10 @@ async def run_parallel_twitter_handles_pipeline(
     await actual_log("STEP", "Checking X.com authentication status before starting handle scraping...")
 
     app_settings = get_all_settings()
-    configured_cookie_path = app_settings.get("x_cookie_file_path", "")
+    from app.backend import cookie_manager
+    configured_cookie_path = cookie_manager.resolve_existing_cookie_file_path(
+        app_settings.get("x_cookie_file_path", "")
+    )
     is_ask_for_login_enabled = (app_settings.get("ask_for_login_enabled", "false").lower() == "true")
 
     auth_check_browser = await trends.create_resilient_browser_instance(
@@ -917,13 +929,18 @@ async def run_parallel_twitter_handles_pipeline(
 
         # Guarantee session cookies are injected into browser context before authentication check
         if configured_cookie_path and os.path.exists(configured_cookie_path):
-            await trends.inject_storage_state_into_browser_instance(auth_check_browser, configured_cookie_path)
+            await trends.inject_storage_state_into_browser_instance(
+                auth_check_browser,
+                configured_cookie_path,
+                log_callback_function=actual_log
+            )
 
         is_x_authenticated = await trends.ensure_x_logged_in_or_prompt_user(
             browser_instance=auth_check_browser,
             log_callback_function=actual_log,
             cancellation_event=cancellation_event,
-            ask_for_login_enabled=is_ask_for_login_enabled
+            ask_for_login_enabled=is_ask_for_login_enabled,
+            storage_state_file_path=configured_cookie_path
         )
     finally:
         try:

@@ -1,5 +1,7 @@
+import json
 import os
 import sys
+import tempfile
 import unittest
 from fastapi.testclient import TestClient
 
@@ -647,6 +649,127 @@ class CategoryProfilesVerificationTests(unittest.TestCase):
             sports_top[0]["source_url"],
             "https://www.espn.com/soccer/story/_/id/44556677/real-madrid-man-city"
         )
+
+    def test_12_x_cookie_normalization_mirroring_and_headless_guards(self):
+        from app.backend import cookie_manager
+        from unittest.mock import patch
+
+        # 1. Cookie-Editor / Firefox extension export format must normalize cleanly for CDP
+        #    (strips partitionKey: null, storeId, hostOnly, firstPartyDomain; maps expirationDate -> expires;
+        #     maps sameSite no_restriction -> None with secure=True; drops sameSite=unspecified)
+        raw_extension_cookies = [
+            {
+                "name": "auth_token",
+                "value": "dummy_auth_token_value",
+                "domain": ".twitter.com",
+                "path": "/",
+                "expirationDate": 1893456000.5,
+                "hostOnly": False,
+                "httpOnly": True,
+                "secure": False,
+                "session": False,
+                "sameSite": "no_restriction",
+                "storeId": "0",
+                "firstPartyDomain": "",
+                "partitionKey": None
+            },
+            {
+                "name": "ct0",
+                "value": "dummy_ct0_value",
+                "domain": ".twitter.com",
+                "path": "/",
+                "expirationDate": 1893456000.5,
+                "httpOnly": False,
+                "secure": True,
+                "session": False,
+                "sameSite": "lax",
+                "partitionKey": None
+            },
+            {
+                "name": "guest_id",
+                "value": "v1%3A123456",
+                "domain": ".x.com",
+                "path": "/",
+                "expires": -1,
+                "httpOnly": False,
+                "secure": True,
+                "sameSite": "unspecified",
+                "partitionKey": None
+            }
+        ]
+
+        normalized_state = cookie_manager.normalize_storage_state_payload(raw_extension_cookies)
+        normalized_cookies = normalized_state["cookies"]
+
+        # Verify zero banned CDP keys remain and values are strictly valid
+        for normalized_item in normalized_cookies:
+            self.assertNotIn("partitionKey", normalized_item)
+            self.assertNotIn("expirationDate", normalized_item)
+            self.assertNotIn("storeId", normalized_item)
+            self.assertNotIn("hostOnly", normalized_item)
+            self.assertNotIn("firstPartyDomain", normalized_item)
+            if "sameSite" in normalized_item:
+                self.assertIn(normalized_item["sameSite"], ["Strict", "Lax", "None"])
+            if "expires" in normalized_item:
+                self.assertGreater(normalized_item["expires"], 0)
+
+        # Verify .twitter.com auth_token and ct0 were automatically mirrored onto .x.com
+        x_auth_cookies = []
+        x_ct0_cookies = []
+        guest_cookies = []
+        for normalized_item in normalized_cookies:
+            if normalized_item["name"] == "auth_token" and normalized_item["domain"] == ".x.com":
+                x_auth_cookies.append(normalized_item)
+            if normalized_item["name"] == "ct0" and normalized_item["domain"] == ".x.com":
+                x_ct0_cookies.append(normalized_item)
+            if normalized_item["name"] == "guest_id":
+                guest_cookies.append(normalized_item)
+
+        self.assertEqual(len(x_auth_cookies), 1)
+        self.assertEqual(x_auth_cookies[0]["sameSite"], "None")
+        self.assertTrue(x_auth_cookies[0]["secure"])
+        self.assertAlmostEqual(x_auth_cookies[0]["expires"], 1893456000.5)
+
+        self.assertEqual(len(x_ct0_cookies), 1)
+        self.assertEqual(x_ct0_cookies[0]["sameSite"], "Lax")
+
+        self.assertEqual(len(guest_cookies), 1)
+        self.assertNotIn("sameSite", guest_cookies[0])
+        self.assertNotIn("expires", guest_cookies[0])
+
+        # 2. Portable relative path always uses POSIX forward slashes (safe across Windows -> Linux)
+        self.assertEqual(
+            cookie_manager.build_portable_relative_cookie_path("cookies\\account_2.json"),
+            "cookies/account_2.json"
+        )
+
+        # 3. Cross-platform resolution handles Windows backslashes and auto-discovers copied files
+        with tempfile.TemporaryDirectory() as temporary_cookies_dir:
+            copied_cookie_file = os.path.join(temporary_cookies_dir, "my_copied_twitter_cookies.json")
+            with open(copied_cookie_file, "w", encoding="utf-8") as cookie_writer:
+                json.dump(raw_extension_cookies, cookie_writer)
+
+            with patch.object(cookie_manager, "COOKIES_DIRECTORY_PATH", temporary_cookies_dir):
+                with patch.dict(os.environ, {"X_COOKIE_FILE_PATH": ""}, clear=False):
+                    # Resolving a Windows-style backslash path finds the file by basename inside cookies/
+                    resolved_from_win_path = cookie_manager.resolve_existing_cookie_file_path(
+                        "cookies\\my_copied_twitter_cookies.json"
+                    )
+                    self.assertEqual(os.path.abspath(resolved_from_win_path), os.path.abspath(copied_cookie_file))
+
+                    # Auto-discovery finds the copied file even when account_default.json does not exist
+                    auto_discovered_path = cookie_manager.resolve_existing_cookie_file_path(
+                        "cookies/account_default.json"
+                    )
+                    self.assertEqual(os.path.abspath(auto_discovered_path), os.path.abspath(copied_cookie_file))
+
+        # 4. Interactive GUI login fails fast on headless Linux without DISPLAY (never hangs 300s)
+        with patch.object(sys, "platform", "linux"):
+            with patch.dict(os.environ, {"DISPLAY": "", "WAYLAND_DISPLAY": ""}, clear=False):
+                self.assertFalse(cookie_manager.is_interactive_gui_display_available())
+                headless_login_result = cookie_manager._sync_interactive_login_worker("test_headless_acc", timeout_seconds=5)
+                self.assertFalse(headless_login_result.get("success", True))
+                self.assertIn("headless server", headless_login_result.get("error", "").lower())
 
 
 if __name__ == "__main__":

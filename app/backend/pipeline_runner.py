@@ -474,38 +474,55 @@ async def launch_and_initialize_browser_session(
     configured_cookie_file_path = application_settings.get("x_cookie_file_path", "")
     is_ask_for_login_enabled = (application_settings.get("ask_for_login_enabled", "false").lower() == "true")
 
-    is_cookie_file_present = False
-    if configured_cookie_file_path and os.path.exists(configured_cookie_file_path):
-        is_cookie_file_present = True
-    elif os.path.exists(os.path.join("cookies", "account_default.json")):
-        is_cookie_file_present = True
+    # Resolve configured path cross-platform (handles Windows backslashes on Linux)
+    # and auto-discover any copied cookie JSON file inside ./cookies/
+    resolved_cookie_file_path = cookie_manager.resolve_existing_cookie_file_path(configured_cookie_file_path)
+    is_cookie_file_present = bool(resolved_cookie_file_path and os.path.exists(resolved_cookie_file_path))
+
+    if is_cookie_file_present:
+        configured_cookie_file_path = resolved_cookie_file_path
+        portable_relative_path = cookie_manager.build_portable_relative_cookie_path(
+            os.path.basename(resolved_cookie_file_path)
+        )
+        if portable_relative_path != application_settings.get("x_cookie_file_path", ""):
+            update_setting_value("x_cookie_file_path", portable_relative_path)
+            sync_settings_to_env_file({"x_cookie_file_path": portable_relative_path})
+            await log_and_record("INFO", f"Auto-selected X.com cookie file: {portable_relative_path}")
 
     if not is_cookie_file_present:
-        await log_and_record(
-            "WARN",
-            "No X.com session cookies found on this system. Automatically opening 'Add Account' visible window to prompt for login..."
-        )
-        suggested_account_name = cookie_manager.get_suggested_next_account_name()
-        login_result = await cookie_manager.capture_interactive_login_session(
-            raw_account_name=suggested_account_name,
-            timeout_seconds=300,
-            cancellation_event=cancellation_event
-        )
+        is_gui_available = cookie_manager.is_interactive_gui_display_available()
+        if is_gui_available and is_ask_for_login_enabled:
+            await log_and_record(
+                "WARN",
+                "No X.com session cookies found on this system. Automatically opening 'Add Account' visible window to prompt for login..."
+            )
+            suggested_account_name = cookie_manager.get_suggested_next_account_name()
+            login_result = await cookie_manager.capture_interactive_login_session(
+                raw_account_name=suggested_account_name,
+                timeout_seconds=300,
+                cancellation_event=cancellation_event
+            )
 
-        if cancellation_event.is_set():
-            await log_and_record("WARN", "Pipeline execution cancelled by user during X.com authentication.")
-            update_pipeline_run_status(run_identifier, "cancelled", "Cancelled by user during login")
-            return None
+            if cancellation_event.is_set():
+                await log_and_record("WARN", "Pipeline execution cancelled by user during X.com authentication.")
+                update_pipeline_run_status(run_identifier, "cancelled", "Cancelled by user during login")
+                return None
 
-        if login_result.get("success"):
-            new_cookie_relative_path = login_result.get("relative_path", "")
-            update_setting_value("x_cookie_file_path", new_cookie_relative_path)
-            sync_settings_to_env_file({"x_cookie_file_path": new_cookie_relative_path})
-            configured_cookie_file_path = new_cookie_relative_path
-            detected_label = login_result.get("detected_account", "") or suggested_account_name
-            await log_and_record("SUCCESS", f"X.com login completed! Saved authenticated session for {detected_label}.")
+            if login_result.get("success"):
+                new_cookie_relative_path = login_result.get("relative_path", "")
+                update_setting_value("x_cookie_file_path", new_cookie_relative_path)
+                sync_settings_to_env_file({"x_cookie_file_path": new_cookie_relative_path})
+                configured_cookie_file_path = login_result.get("file_path", "") or new_cookie_relative_path
+                detected_label = login_result.get("detected_account", "") or suggested_account_name
+                await log_and_record("SUCCESS", f"X.com login completed! Saved authenticated session for {detected_label}.")
+            else:
+                await log_and_record("WARN", f"Interactive login note: {login_result.get('error', 'Timed out')}")
         else:
-            await log_and_record("WARN", f"Interactive login note: {login_result.get('error', 'Timed out')}")
+            await log_and_record(
+                "WARN",
+                "No X.com cookie JSON file found in ./cookies/. Proceeding without interactive GUI login "
+                "(upload cookies via Settings -> Import JSON or copy a cookie .json file into ./cookies/)."
+            )
 
     browser_instance = await trends.create_resilient_browser_instance(
         is_headless_mode=is_headless,
@@ -518,7 +535,11 @@ async def launch_and_initialize_browser_session(
     await browser_instance.start()
 
     if configured_cookie_file_path and os.path.exists(configured_cookie_file_path):
-        await trends.inject_storage_state_into_browser_instance(browser_instance, configured_cookie_file_path)
+        await trends.inject_storage_state_into_browser_instance(
+            browser_instance,
+            configured_cookie_file_path,
+            log_callback_function=log_and_record
+        )
 
     if not is_headless:
         agent_browser_process_id = trends.get_browser_process_id(browser_instance)
@@ -528,7 +549,8 @@ async def launch_and_initialize_browser_session(
         browser_instance=browser_instance,
         log_callback_function=log_and_record,
         cancellation_event=cancellation_event,
-        ask_for_login_enabled=is_ask_for_login_enabled
+        ask_for_login_enabled=is_ask_for_login_enabled,
+        storage_state_file_path=configured_cookie_file_path
     )
 
     if not is_x_authenticated and cancellation_event.is_set():

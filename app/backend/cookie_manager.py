@@ -21,6 +21,288 @@ def get_cookies_directory_path() -> str:
     return COOKIES_DIRECTORY_PATH
 
 
+def build_portable_relative_cookie_path(file_name: str) -> str:
+    # Always store POSIX forward slashes so databases and .env files copied from Windows work on Linux servers
+    clean_file_name = os.path.basename(str(file_name).replace("\\", "/").strip())
+    return "cookies/" + clean_file_name
+
+
+def is_interactive_gui_display_available() -> bool:
+    # Checks whether the current machine can actually display a visible interactive browser window
+    if sys.platform.startswith("linux"):
+        has_x11_display = bool(os.environ.get("DISPLAY", "").strip())
+        has_wayland_display = bool(os.environ.get("WAYLAND_DISPLAY", "").strip())
+        if not has_x11_display and not has_wayland_display:
+            return False
+    if os.environ.get("DOCKER_CONTAINER", "").strip().lower() == "true":
+        if not os.environ.get("DISPLAY", "").strip() and not os.environ.get("WAYLAND_DISPLAY", "").strip():
+            return False
+    return True
+
+
+def normalize_single_cookie_for_cdp(raw_cookie_dict: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    # Converts a raw cookie from any browser/extension export (Cookie-Editor, Firefox, Chrome, Playwright)
+    # into a strictly valid Chrome DevTools Protocol (CDP) CookieParam dictionary.
+    # Invalid fields such as partitionKey: null or sameSite: "no_restriction" cause CDP Storage.setCookies
+    # to reject the entire cookie batch with code -32602.
+    if not isinstance(raw_cookie_dict, dict):
+        return None
+
+    cookie_name = str(raw_cookie_dict.get("name", "")).strip()
+    if len(cookie_name) == 0:
+        return None
+
+    raw_value = raw_cookie_dict.get("value", "")
+    if raw_value is None:
+        cookie_value = ""
+    else:
+        cookie_value = str(raw_value)
+
+    cookie_domain = str(raw_cookie_dict.get("domain", "")).strip()
+    cookie_url = str(raw_cookie_dict.get("url", "")).strip()
+    if len(cookie_domain) == 0 and len(cookie_url) > 0:
+        from urllib.parse import urlparse
+        parsed_cookie_url = urlparse(cookie_url)
+        if parsed_cookie_url.hostname:
+            cookie_domain = parsed_cookie_url.hostname
+
+    if len(cookie_domain) == 0:
+        return None
+
+    cookie_path = str(raw_cookie_dict.get("path", "/")).strip()
+    if len(cookie_path) == 0:
+        cookie_path = "/"
+
+    # Normalize SameSite values from Cookie-Editor / Firefox / Chrome into CDP CookieSameSite enum
+    raw_same_site_value = raw_cookie_dict.get("sameSite")
+    normalized_same_site = ""
+    if raw_same_site_value is not None:
+        same_site_lower = str(raw_same_site_value).strip().lower()
+        if same_site_lower in ["none", "no_restriction"]:
+            normalized_same_site = "None"
+        elif same_site_lower == "lax":
+            normalized_same_site = "Lax"
+        elif same_site_lower == "strict":
+            normalized_same_site = "Strict"
+
+    is_secure_cookie = bool(raw_cookie_dict.get("secure", False))
+    is_http_only_cookie = bool(raw_cookie_dict.get("httpOnly", False))
+
+    # Chromium silently drops cookies with SameSite=None unless Secure=True is also set
+    if normalized_same_site == "None":
+        is_secure_cookie = True
+
+    # Ensure core X.com authentication cookies are always marked Secure
+    lower_domain = cookie_domain.lower()
+    if ("x.com" in lower_domain or "twitter.com" in lower_domain) and cookie_name in ["auth_token", "ct0", "twid", "kdt"]:
+        is_secure_cookie = True
+
+    cleaned_cookie_dict: Dict[str, Any] = {
+        "name": cookie_name,
+        "value": cookie_value,
+        "domain": cookie_domain,
+        "path": cookie_path,
+        "secure": is_secure_cookie,
+        "httpOnly": is_http_only_cookie
+    }
+
+    if len(normalized_same_site) > 0:
+        cleaned_cookie_dict["sameSite"] = normalized_same_site
+
+    # Support both standard Playwright/CDP 'expires' and Cookie-Editor/Firefox 'expirationDate'
+    is_session_only = bool(raw_cookie_dict.get("session", False))
+    raw_expiration = raw_cookie_dict.get("expires")
+    if raw_expiration is None:
+        raw_expiration = raw_cookie_dict.get("expirationDate")
+
+    if not is_session_only and raw_expiration is not None:
+        try:
+            expiration_float = float(raw_expiration)
+            # Only include positive timestamps; negative or zero values represent session cookies in CDP
+            if expiration_float > 0:
+                cleaned_cookie_dict["expires"] = expiration_float
+        except Exception:
+            pass
+
+    return cleaned_cookie_dict
+
+
+def normalize_storage_state_payload(parsed_json_payload: Any) -> Dict[str, Any]:
+    # Normalizes any cookie JSON payload (Playwright storage_state dict or flat Cookie-Editor array)
+    # into a clean CDP-safe storage_state dict, and mirrors essential X/Twitter auth cookies
+    # between .twitter.com and .x.com so legacy Twitter cookie exports work seamlessly on x.com.
+    raw_cookies_list = []
+    origins_list = []
+    preserved_detected_account = ""
+
+    if isinstance(parsed_json_payload, dict):
+        if isinstance(parsed_json_payload.get("cookies"), list):
+            raw_cookies_list = parsed_json_payload.get("cookies", [])
+        if isinstance(parsed_json_payload.get("origins"), list):
+            origins_list = parsed_json_payload.get("origins", [])
+        preserved_detected_account = str(parsed_json_payload.get("detected_account", "")).strip()
+    elif isinstance(parsed_json_payload, list):
+        raw_cookies_list = parsed_json_payload
+
+    deduplicated_cookies_map: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
+    ordered_cookie_keys: List[Tuple[str, str, str]] = []
+
+    for raw_cookie_item in raw_cookies_list:
+        cleaned_cookie = normalize_single_cookie_for_cdp(raw_cookie_item)
+        if cleaned_cookie is None:
+            continue
+
+        cookie_key = (
+            cleaned_cookie["name"],
+            cleaned_cookie["domain"].lower(),
+            cleaned_cookie["path"]
+        )
+        if cookie_key not in deduplicated_cookies_map:
+            ordered_cookie_keys.append(cookie_key)
+        deduplicated_cookies_map[cookie_key] = cleaned_cookie
+
+    normalized_cookies_list: List[Dict[str, Any]] = []
+    for cookie_key in ordered_cookie_keys:
+        normalized_cookies_list.append(deduplicated_cookies_map[cookie_key])
+
+    # Track which essential auth cookies exist on .x.com vs .twitter.com
+    essential_auth_cookie_names = ["auth_token", "ct0", "twid", "kdt"]
+    x_domain_cookie_names = set()
+    twitter_domain_cookie_names = set()
+    twitter_domain_cookies_by_name: Dict[str, Dict[str, Any]] = {}
+    x_domain_cookies_by_name: Dict[str, Dict[str, Any]] = {}
+
+    for cookie_item in normalized_cookies_list:
+        cookie_name = cookie_item["name"]
+        cookie_domain_lower = cookie_item["domain"].lower()
+        if cookie_domain_lower == ".x.com" or cookie_domain_lower == "x.com":
+            x_domain_cookie_names.add(cookie_name)
+            if cookie_name in essential_auth_cookie_names:
+                x_domain_cookies_by_name[cookie_name] = cookie_item
+        elif cookie_domain_lower == ".twitter.com" or cookie_domain_lower == "twitter.com":
+            twitter_domain_cookie_names.add(cookie_name)
+            if cookie_name in essential_auth_cookie_names:
+                twitter_domain_cookies_by_name[cookie_name] = cookie_item
+
+    # Mirror missing essential auth cookies from .twitter.com -> .x.com so https://x.com/home receives them
+    for auth_cookie_name in essential_auth_cookie_names:
+        if auth_cookie_name not in x_domain_cookie_names and auth_cookie_name in twitter_domain_cookies_by_name:
+            mirrored_x_cookie = dict(twitter_domain_cookies_by_name[auth_cookie_name])
+            mirrored_x_cookie["domain"] = ".x.com"
+            mirrored_x_cookie["secure"] = True
+            normalized_cookies_list.append(mirrored_x_cookie)
+            x_domain_cookie_names.add(auth_cookie_name)
+
+    # Also mirror auth_token/ct0 from .x.com -> .twitter.com for legacy twitter.com redirect flows
+    for auth_cookie_name in ["auth_token", "ct0"]:
+        if auth_cookie_name not in twitter_domain_cookie_names and auth_cookie_name in x_domain_cookies_by_name:
+            mirrored_twitter_cookie = dict(x_domain_cookies_by_name[auth_cookie_name])
+            mirrored_twitter_cookie["domain"] = ".twitter.com"
+            mirrored_twitter_cookie["secure"] = True
+            normalized_cookies_list.append(mirrored_twitter_cookie)
+            twitter_domain_cookie_names.add(auth_cookie_name)
+
+    normalized_result: Dict[str, Any] = {
+        "cookies": normalized_cookies_list,
+        "origins": origins_list
+    }
+    if len(preserved_detected_account) > 0:
+        normalized_result["detected_account"] = preserved_detected_account
+
+    return normalized_result
+
+
+def _resolve_single_candidate_cookie_path(raw_candidate_path: str) -> str:
+    # Resolves a single configured cookie path across Windows/Linux separator differences
+    if not raw_candidate_path or not str(raw_candidate_path).strip():
+        return ""
+
+    raw_text = str(raw_candidate_path).strip()
+    posix_text = raw_text.replace("\\", "/")
+    candidate_paths_to_check = [
+        raw_text,
+        posix_text,
+        os.path.join(PROJECT_ROOT_DIRECTORY, posix_text)
+    ]
+
+    # Also check by filename inside the cookies/ directory (handles Windows absolute paths copied to Linux)
+    candidate_basename = os.path.basename(posix_text)
+    if candidate_basename and candidate_basename.lower().endswith(".json"):
+        candidate_paths_to_check.append(os.path.join(get_cookies_directory_path(), candidate_basename))
+
+    for path_option in candidate_paths_to_check:
+        if path_option and os.path.isfile(path_option):
+            return os.path.abspath(path_option)
+
+    return ""
+
+
+def resolve_existing_cookie_file_path(configured_cookie_path: str = "") -> str:
+    # Finds the best available X.com cookie file on disk, handling Windows-to-Linux path migration
+    # and auto-discovering copied cookie JSON files inside cookies/ when account_default.json is absent.
+    direct_match = _resolve_single_candidate_cookie_path(configured_cookie_path)
+    if direct_match:
+        return direct_match
+
+    env_cookie_path = os.getenv("X_COOKIE_FILE_PATH", "")
+    env_match = _resolve_single_candidate_cookie_path(env_cookie_path)
+    if env_match:
+        return env_match
+
+    default_cookie_path = os.path.join(get_cookies_directory_path(), "account_default.json")
+    if os.path.isfile(default_cookie_path):
+        return os.path.abspath(default_cookie_path)
+
+    # Auto-discover any copied cookie JSON file in cookies/, preferring files that have auth_token + ct0
+    discovered_accounts = list_all_cookie_accounts()
+    best_auth_account_path = ""
+    best_auth_mtime = -1.0
+    fallback_x_account_path = ""
+    fallback_x_mtime = -1.0
+
+    for account_record in discovered_accounts:
+        candidate_full_path = account_record.get("file_path", "")
+        if not candidate_full_path or not os.path.isfile(candidate_full_path):
+            continue
+
+        file_mtime = 0.0
+        try:
+            file_mtime = os.path.getmtime(candidate_full_path)
+        except Exception:
+            file_mtime = 0.0
+
+        if account_record.get("has_auth_token"):
+            if file_mtime > best_auth_mtime:
+                best_auth_mtime = file_mtime
+                best_auth_account_path = os.path.abspath(candidate_full_path)
+        elif account_record.get("x_cookies_count", 0) > 0:
+            if file_mtime > fallback_x_mtime:
+                fallback_x_mtime = file_mtime
+                fallback_x_account_path = os.path.abspath(candidate_full_path)
+
+    if best_auth_account_path:
+        return best_auth_account_path
+    if fallback_x_account_path:
+        return fallback_x_account_path
+
+    return ""
+
+
+def load_normalized_storage_state_from_file(cookie_file_path: str) -> Optional[Dict[str, Any]]:
+    # Reads a cookie file from disk and returns a normalized, CDP-ready storage_state dictionary
+    resolved_path = _resolve_single_candidate_cookie_path(cookie_file_path)
+    if not resolved_path:
+        return None
+
+    try:
+        with open(resolved_path, "r", encoding="utf-8") as file_pointer:
+            raw_json_payload = json.load(file_pointer)
+        return normalize_storage_state_payload(raw_json_payload)
+    except Exception as load_error:
+        print(f"Notice: unable to load normalized storage state from {resolved_path}: {load_error}")
+        return None
+
+
 def sanitize_account_name_for_filename(raw_account_name: str) -> str:
     # Cleans the user-provided account name into a safe, valid file name
     clean_name = str(raw_account_name).strip()
@@ -44,7 +326,11 @@ def list_all_cookie_accounts(active_cookie_file_path: str = "") -> List[Dict[str
 
     normalized_active_path = ""
     if active_cookie_file_path:
-        normalized_active_path = os.path.normpath(os.path.abspath(active_cookie_file_path))
+        resolved_active_candidate = _resolve_single_candidate_cookie_path(active_cookie_file_path)
+        if resolved_active_candidate:
+            normalized_active_path = os.path.normpath(os.path.abspath(resolved_active_candidate))
+        else:
+            normalized_active_path = os.path.normpath(os.path.abspath(active_cookie_file_path.replace("\\", "/")))
 
     for entry_name in sorted(os.listdir(cookies_folder)):
         # Skip non-JSON files and the template example file
@@ -118,7 +404,7 @@ def list_all_cookie_accounts(active_cookie_file_path: str = "") -> List[Dict[str
             "account_name": account_name,
             "file_name": entry_name,
             "file_path": full_file_path,
-            "relative_path": os.path.join("cookies", entry_name),
+            "relative_path": build_portable_relative_cookie_path(entry_name),
             "is_active": is_this_file_active,
             "total_cookies": total_cookies_count,
             "x_cookies_count": x_cookies_count,
@@ -145,20 +431,9 @@ def import_cookie_json_payload(raw_account_name: str, payload_data: Any) -> Dict
     else:
         parsed_content = payload_data
 
-    # Standardize to Playwright storage_state format: {"cookies": [...], "origins": []}
-    standardized_storage_state = {
-        "cookies": [],
-        "origins": []
-    }
-
-    if isinstance(parsed_content, dict):
-        if "cookies" in parsed_content and isinstance(parsed_content["cookies"], list):
-            standardized_storage_state["cookies"] = parsed_content["cookies"]
-        if "origins" in parsed_content and isinstance(parsed_content["origins"], list):
-            standardized_storage_state["origins"] = parsed_content["origins"]
-    elif isinstance(parsed_content, list):
-        # User pasted a flat array of cookies exported from a browser extension
-        standardized_storage_state["cookies"] = parsed_content
+    # Standardize and normalize all cookies so Cookie-Editor / Firefox / Chrome exports
+    # never fail CDP Storage.setCookies validation on headless Chromium
+    standardized_storage_state = normalize_storage_state_payload(parsed_content)
 
     # Save to file
     with open(target_file_path, "w", encoding="utf-8") as file_pointer:
@@ -186,7 +461,7 @@ def import_cookie_json_payload(raw_account_name: str, payload_data: Any) -> Dict
         "account_name": safe_account_name,
         "file_name": f"{safe_account_name}.json",
         "file_path": target_file_path,
-        "relative_path": os.path.join("cookies", f"{safe_account_name}.json"),
+        "relative_path": build_portable_relative_cookie_path(f"{safe_account_name}.json"),
         "total_cookies": total_cookies_count,
         "x_cookies_count": x_cookies_count,
         "has_auth_token": has_auth_token,
@@ -325,7 +600,7 @@ def _sync_export_worker(
             "account_name": safe_account_name,
             "file_name": f"{safe_account_name}.json",
             "file_path": target_output_file,
-            "relative_path": os.path.join("cookies", f"{safe_account_name}.json"),
+            "relative_path": build_portable_relative_cookie_path(f"{safe_account_name}.json"),
             "used_source": used_source,
             "total_cookies": total_cookies_count,
             "x_cookies_count": x_cookies_count,
@@ -380,6 +655,17 @@ def _sync_interactive_login_worker(
     import asyncio
     import trends
     from browser_use import Browser
+
+    # Fail fast on headless Linux servers without a GUI display instead of hanging for minutes
+    if not is_interactive_gui_display_available():
+        return {
+            "success": False,
+            "error": (
+                "Interactive browser login cannot open a visible window on a headless server (no DISPLAY available). "
+                "Please export your X.com cookies from your desktop browser and upload them via Settings -> Import JSON, "
+                "or copy your cookie JSON file into the ./cookies/ folder."
+            )
+        }
 
     if sys.platform == "win32":
         trends.apply_windows_browser_launcher_patch()
@@ -512,7 +798,7 @@ def _sync_interactive_login_worker(
             "account_name": safe_account_name,
             "file_name": f"{safe_account_name}.json",
             "file_path": target_output_file,
-            "relative_path": os.path.join("cookies", f"{safe_account_name}.json"),
+            "relative_path": build_portable_relative_cookie_path(f"{safe_account_name}.json"),
             "detected_account": login_result.get("detected_account", ""),
             "total_cookies": len(all_cookies),
             "x_cookies_count": x_cookies_count,
@@ -558,10 +844,23 @@ def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
 
     asyncio.set_event_loop(worker_event_loop)
 
+    normalized_storage_dict = load_normalized_storage_state_from_file(target_cookie_path)
+    if not normalized_storage_dict or len(normalized_storage_dict.get("cookies", [])) == 0:
+        worker_event_loop.close()
+        return {
+            "success": False,
+            "is_authenticated": False,
+            "detected_account": "",
+            "detected_handle": "",
+            "detected_display_name": "",
+            "error": "Cookie file contains no valid cookies after CDP normalization.",
+            "file_path": target_cookie_path
+        }
+
     async def _async_inner():
         clean_browser_arguments = {
             "headless": True,
-            "storage_state": target_cookie_path,
+            "storage_state": normalized_storage_dict,
             "user_data_dir": None,
             "args": [
                 "--disable-blink-features=AutomationControlled",
@@ -583,12 +882,22 @@ def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
         try:
             await browser_instance.start()
 
-            # Inject storage state cookies directly into browser context
+            # Inject normalized storage state cookies directly via CDP and verify they are loaded
             if target_cookie_path and os.path.exists(target_cookie_path):
                 await trends.inject_storage_state_into_browser_instance(browser_instance, target_cookie_path)
 
             page = await browser_instance.get_current_page()
             await page.goto("https://x.com/home")
+
+            # If X redirected to login on initial navigation before cookies settled, re-inject once and retry
+            await asyncio.sleep(2)
+            try:
+                first_check_url = str(await page.evaluate("() => window.location.href")).lower()
+                if "/login" in first_check_url or "/i/flow/login" in first_check_url or first_check_url.rstrip("/") == "https://x.com":
+                    await trends.inject_storage_state_into_browser_instance(browser_instance, target_cookie_path)
+                    await page.goto("https://x.com/home")
+            except Exception:
+                pass
 
             # Check if landed on onboarding and attempt dismissal
             try:
@@ -670,6 +979,7 @@ def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
                 try:
                     with open(target_cookie_path, "r", encoding="utf-8") as f_read:
                         saved_cookie_doc = json.load(f_read)
+                    saved_cookie_doc = normalize_storage_state_payload(saved_cookie_doc)
                     if saved_cookie_doc.get("detected_account") != detected_account_info:
                         saved_cookie_doc["detected_account"] = detected_account_info
                         with open(target_cookie_path, "w", encoding="utf-8") as f_write:
@@ -718,7 +1028,8 @@ async def verify_cookie_session_authenticity(cookie_file_path: str) -> Dict[str,
     # and checks if X.com recognizes the user as logged in.
     import asyncio
 
-    if not os.path.exists(cookie_file_path):
+    resolved_cookie_path = _resolve_single_candidate_cookie_path(cookie_file_path)
+    if not resolved_cookie_path:
         return {
             "success": False,
             "is_authenticated": False,
@@ -727,5 +1038,5 @@ async def verify_cookie_session_authenticity(cookie_file_path: str) -> Dict[str,
         }
 
     # Execute in a dedicated thread with its own ProactorEventLoop so Uvicorn's event loop is not blocked
-    return await asyncio.to_thread(_sync_verify_worker, cookie_file_path)
+    return await asyncio.to_thread(_sync_verify_worker, resolved_cookie_path)
 

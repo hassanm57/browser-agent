@@ -694,6 +694,13 @@ def test_proxy_connectivity_endpoint(payload: ProxyTestRequestModel):
 def list_cookie_accounts():
     current_settings = get_all_settings()
     active_path = current_settings.get("x_cookie_file_path", "")
+    resolved_active_path = cookie_manager.resolve_existing_cookie_file_path(active_path)
+    if resolved_active_path:
+        portable_active_path = cookie_manager.build_portable_relative_cookie_path(os.path.basename(resolved_active_path))
+        if portable_active_path != active_path:
+            active_path = portable_active_path
+            update_setting_value("x_cookie_file_path", portable_active_path)
+            sync_settings_to_env_file({"x_cookie_file_path": portable_active_path})
     accounts = cookie_manager.list_all_cookie_accounts(active_cookie_file_path=active_path)
     return {
         "accounts": accounts,
@@ -750,13 +757,10 @@ def import_cookies(request_payload: CookieImportRequest):
         request_payload.cookies_data
     )
 
-    # Set as active if no active cookie file is configured
-    current_settings = get_all_settings()
-    active_path = current_settings.get("x_cookie_file_path", "")
-    if not active_path or not os.path.exists(active_path):
-        new_active_path = result["relative_path"]
-        update_setting_value("x_cookie_file_path", new_active_path)
-        sync_settings_to_env_file({"x_cookie_file_path": new_active_path})
+    # Always activate the newly imported cookies ("Save & Activate") using a portable POSIX path
+    new_active_path = result["relative_path"]
+    update_setting_value("x_cookie_file_path", new_active_path)
+    sync_settings_to_env_file({"x_cookie_file_path": new_active_path})
 
     return {
         "message": f"Successfully imported cookies for '{request_payload.account_name}'",
@@ -767,7 +771,7 @@ def import_cookies(request_payload: CookieImportRequest):
 @app.post("/api/cookies/select")
 def select_active_cookie_account(request_payload: CookieSelectRequest):
     safe_name = cookie_manager.sanitize_account_name_for_filename(request_payload.account_name)
-    relative_path = os.path.join("cookies", f"{safe_name}.json")
+    relative_path = cookie_manager.build_portable_relative_cookie_path(f"{safe_name}.json")
     full_path = os.path.join(cookie_manager.get_cookies_directory_path(), f"{safe_name}.json")
 
     if not os.path.exists(full_path):
@@ -883,11 +887,9 @@ async def verify_cookie_account(request_payload: CookieVerifyRequest):
         target_path = os.path.join(cookie_manager.get_cookies_directory_path(), f"{safe_name}.json")
     else:
         active_path = current_settings.get("x_cookie_file_path", "")
-        if active_path:
-            if os.path.isabs(active_path):
-                target_path = active_path
-            else:
-                target_path = os.path.join(PROJECT_ROOT_DIRECTORY, active_path)
+        resolved_active_path = cookie_manager.resolve_existing_cookie_file_path(active_path)
+        if resolved_active_path:
+            target_path = resolved_active_path
         else:
             target_path = os.path.join(cookie_manager.get_cookies_directory_path(), "account_default.json")
 

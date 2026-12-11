@@ -1005,37 +1005,92 @@ def list_incremental_pipeline_runs():
 
 @app.get("/api/runs/latest")
 def get_latest_pipeline_results(category: Optional[str] = Query(default=None)):
-    # If a run exists in SQLite, return the most recent one for the requested category
+    # Return the most recent successful run with valid data for the requested category.
+    # If the newest run failed, crashed, or was cancelled, automatically fall back to the
+    # last completed run so the dashboard never resets to 0 everything.
     all_runs = get_all_pipeline_runs(category_profile_name=category)
     if len(all_runs) > 0:
-        latest_run_id = all_runs[0]["id"]
-        run_record = get_pipeline_run_details(latest_run_id)
-        if run_record:
-            # Parse raw_sources and keywords if they are strings
-            raw_sources = None
-            keywords = None
-            run_cat = run_record.get("category_profile") or category or "defence"
-            if run_record["raw_sources_json"]:
+        newest_run_summary = all_runs[0]
+        newest_run_status = str(newest_run_summary.get("status", "")).strip().lower()
+        newest_run_id = newest_run_summary.get("id")
+
+        selected_run_record = None
+        selected_raw_sources = None
+        selected_keywords = None
+
+        # Pass 1: Prefer the most recent completed run that actually saved data
+        for candidate_summary in all_runs:
+            candidate_status = str(candidate_summary.get("status", "")).strip().lower()
+            if candidate_status != "completed":
+                continue
+            candidate_record = get_pipeline_run_details(candidate_summary["id"])
+            if not candidate_record:
+                continue
+
+            parsed_raw = None
+            parsed_kw = None
+            run_cat = candidate_record.get("category_profile") or category or "defence"
+            if candidate_record.get("raw_sources_json"):
                 try:
-                    raw_sources = json.loads(run_record["raw_sources_json"])
+                    parsed_raw = json.loads(candidate_record["raw_sources_json"])
                 except Exception:
-                    pass
-            if run_record["keywords_json"]:
+                    parsed_raw = None
+            if candidate_record.get("keywords_json"):
                 try:
-                    keywords = json.loads(run_record["keywords_json"])
-                    if keywords and keywords.get("topics"):
-                        keywords["topics"] = trends.sort_topics_by_editorial_importance(keywords["topics"], category_slug=run_cat)
-                        keywords["total_topics"] = len(keywords["topics"])
+                    parsed_kw = json.loads(candidate_record["keywords_json"])
+                    if parsed_kw and parsed_kw.get("topics"):
+                        parsed_kw["topics"] = trends.sort_topics_by_editorial_importance(parsed_kw["topics"], category_slug=run_cat)
+                        parsed_kw["total_topics"] = len(parsed_kw["topics"])
                 except Exception:
-                    pass
+                    parsed_kw = None
+
+            if parsed_raw is not None or parsed_kw is not None:
+                selected_run_record = candidate_record
+                selected_raw_sources = parsed_raw
+                selected_keywords = parsed_kw
+                break
+
+        # Pass 2: If no completed run exists, accept the most recent run with any saved artifacts
+        if selected_run_record is None:
+            for candidate_summary in all_runs:
+                candidate_record = get_pipeline_run_details(candidate_summary["id"])
+                if not candidate_record:
+                    continue
+                parsed_raw = None
+                parsed_kw = None
+                run_cat = candidate_record.get("category_profile") or category or "defence"
+                if candidate_record.get("raw_sources_json"):
+                    try:
+                        parsed_raw = json.loads(candidate_record["raw_sources_json"])
+                    except Exception:
+                        parsed_raw = None
+                if candidate_record.get("keywords_json"):
+                    try:
+                        parsed_kw = json.loads(candidate_record["keywords_json"])
+                        if parsed_kw and parsed_kw.get("topics"):
+                            parsed_kw["topics"] = trends.sort_topics_by_editorial_importance(parsed_kw["topics"], category_slug=run_cat)
+                            parsed_kw["total_topics"] = len(parsed_kw["topics"])
+                    except Exception:
+                        parsed_kw = None
+                if parsed_raw is not None or parsed_kw is not None:
+                    selected_run_record = candidate_record
+                    selected_raw_sources = parsed_raw
+                    selected_keywords = parsed_kw
+                    break
+
+        if selected_run_record is not None:
+            is_fallback = (selected_run_record["id"] != newest_run_id)
             return {
-                "run_id": run_record["id"],
-                "country_name": run_record["country_name"],
-                "started_at": run_record["started_at"],
-                "finished_at": run_record["finished_at"],
-                "status": run_record["status"],
-                "raw_sources": raw_sources,
-                "keywords": keywords
+                "run_id": selected_run_record["id"],
+                "country_name": selected_run_record["country_name"],
+                "started_at": selected_run_record["started_at"],
+                "finished_at": selected_run_record["finished_at"],
+                "status": selected_run_record["status"],
+                "is_fallback_to_last_successful": is_fallback,
+                "latest_attempted_run_id": newest_run_id,
+                "latest_attempted_status": newest_run_status,
+                "raw_sources": selected_raw_sources,
+                "keywords": selected_keywords
             }
             
     # Fallback: If no DB runs yet, ONLY read from disk files if category is None or defence
@@ -1090,17 +1145,32 @@ def get_clusters_visualization_data(run_id: Optional[int] = None, category: Opti
             except Exception:
                 target_raw_sources_dictionary = None
     else:
-        # Check SQLite latest run filtered by category
+        # Check SQLite runs filtered by category, preferring the latest completed run with valid data
         all_runs = get_all_pipeline_runs(category_profile_name=category)
-        if len(all_runs) > 0:
-            latest_run_id = all_runs[0]["id"]
-            run_record = get_pipeline_run_details(latest_run_id)
+        for run_summary_entry in all_runs:
+            run_status_str = str(run_summary_entry.get("status", "")).strip().lower()
+            if run_status_str != "completed":
+                continue
+            run_record = get_pipeline_run_details(run_summary_entry["id"])
             if run_record and run_record.get("raw_sources_json"):
                 try:
                     target_raw_sources_dictionary = json.loads(run_record["raw_sources_json"])
-                    cache_lookup_key = f"run_{latest_run_id}"
+                    cache_lookup_key = f"run_{run_summary_entry['id']}"
+                    break
                 except Exception:
                     target_raw_sources_dictionary = None
+
+        # Fallback to any run with raw_sources_json if no completed run found
+        if target_raw_sources_dictionary is None:
+            for run_summary_entry in all_runs:
+                run_record = get_pipeline_run_details(run_summary_entry["id"])
+                if run_record and run_record.get("raw_sources_json"):
+                    try:
+                        target_raw_sources_dictionary = json.loads(run_record["raw_sources_json"])
+                        cache_lookup_key = f"run_{run_summary_entry['id']}"
+                        break
+                    except Exception:
+                        target_raw_sources_dictionary = None
 
     # Check file modification time if reading from disk (defence only)
     if target_raw_sources_dictionary is None and (category is None or category == "defence") and os.path.exists(RAW_SOURCES_FILE_PATH):
@@ -2011,6 +2081,50 @@ def extract_curated_top_trends(raw_intelligence_dictionary: Dict[str, Any], requ
         return curated_trends_list
 
     clean_category_slug = str(category_slug or (category_manager.get_active_category_slug() if category_manager else "defence")).strip().lower()
+    headline_metadata_lookup = raw_intelligence_dictionary.get("headline_sources_metadata", {})
+    raw_clusters_lookup = raw_intelligence_dictionary.get("story_clusters", [])
+
+    # Build a fast headline -> direct article URL map preferring specific article URLs over homepages
+    cluster_article_url_map: Dict[str, str] = {}
+    if isinstance(raw_clusters_lookup, list):
+        for cluster_rec in raw_clusters_lookup:
+            if not isinstance(cluster_rec, dict):
+                continue
+            for art_rec in cluster_rec.get("articles", []):
+                if not isinstance(art_rec, dict):
+                    continue
+                art_title_key = str(art_rec.get("headline", "")).strip()
+                art_url_candidate = str(art_rec.get("url", "")).strip()
+                if not art_title_key or not art_url_candidate.startswith("http"):
+                    continue
+                if art_title_key not in cluster_article_url_map:
+                    cluster_article_url_map[art_title_key] = art_url_candidate
+                else:
+                    existing_url = cluster_article_url_map[art_title_key]
+                    if trends.is_homepage_or_section_url(existing_url) and not trends.is_homepage_or_section_url(art_url_candidate):
+                        cluster_article_url_map[art_title_key] = art_url_candidate
+
+    def resolve_specific_article_url_for_headline(headline_text: str, fallback_source_title: str) -> str:
+        # 1. Check enriched cluster article map first (already canonicalized)
+        cluster_url = cluster_article_url_map.get(headline_text, "")
+        if cluster_url and not trends.is_homepage_or_section_url(cluster_url) and "news.google.com" not in cluster_url:
+            return cluster_url
+
+        # 2. Check headline_sources_metadata
+        meta_url = ""
+        if isinstance(headline_metadata_lookup, dict):
+            meta_entry = headline_metadata_lookup.get(headline_text)
+            if isinstance(meta_entry, dict):
+                meta_url = str(meta_entry.get("url", "")).strip()
+                if meta_url and "news.google.com" in meta_url:
+                    meta_url = trends.resolve_canonical_article_url(meta_url, timeout_seconds=3.0)
+        if meta_url and not trends.is_homepage_or_section_url(meta_url):
+            return meta_url
+
+        if cluster_url and not trends.is_homepage_or_section_url(cluster_url):
+            return cluster_url
+
+        return resolve_source_website_url(fallback_source_title)
 
     def attempt_add_headline(source_title: str, candidate_headline: str, category_name: str):
         if len(curated_trends_list) >= requested_limit:
@@ -2024,14 +2138,14 @@ def extract_curated_top_trends(raw_intelligence_dictionary: Dict[str, Any], requ
             return
         seen_headlines_set.add(cleaned_text)
 
-        target_website_url = resolve_source_website_url(source_title)
+        target_article_url = resolve_specific_article_url_for_headline(cleaned_text, source_title)
         resolved_category = get_source_category_label(source_title, fallback_label=category_name)
         current_rank_number = len(curated_trends_list) + 1
         curated_trends_list.append({
             "rank": current_rank_number,
             "headline": cleaned_text,
             "source_name": source_title,
-            "source_url": target_website_url,
+            "source_url": target_article_url,
             "category": resolved_category
         })
 
@@ -2324,13 +2438,18 @@ def extract_curated_top_trends(raw_intelligence_dictionary: Dict[str, Any], requ
                         if art_ts > newest_ts:
                             newest_ts = art_ts
                         art_hl = str(art_entry.get("headline", "")).strip()
-                        if art_hl and is_valid_latest_defence_headline(art_hl) and not chosen_source_name:
-                            if not is_valid_latest_defence_headline(chosen_headline):
-                                chosen_headline = art_hl
-                            chosen_source_name = art_src
-                            art_url_val = str(art_entry.get("url", "")).strip()
-                            if art_url_val.startswith("http"):
-                                chosen_article_url = art_url_val
+                        art_url_val = str(art_entry.get("url", "")).strip()
+                        is_specific_art_url = art_url_val.startswith("http") and not trends.is_homepage_or_section_url(art_url_val)
+
+                        if art_hl and is_valid_latest_defence_headline(art_hl):
+                            # Prefer an article in the cluster that carries a direct, non-homepage article URL
+                            chosen_has_specific_url = chosen_article_url.startswith("http") and not trends.is_homepage_or_section_url(chosen_article_url)
+                            if not chosen_source_name or (not chosen_has_specific_url and is_specific_art_url):
+                                if not is_valid_latest_defence_headline(chosen_headline) or (not chosen_has_specific_url and is_specific_art_url):
+                                    chosen_headline = art_hl
+                                chosen_source_name = art_src
+                                if art_url_val.startswith("http"):
+                                    chosen_article_url = art_url_val
 
                 if not is_valid_latest_defence_headline(chosen_headline):
                     continue
@@ -2354,10 +2473,13 @@ def extract_curated_top_trends(raw_intelligence_dictionary: Dict[str, Any], requ
                     fresh_count,
                     newest_ts
                 )
+                resolved_cluster_url = chosen_article_url
+                if not resolved_cluster_url or trends.is_homepage_or_section_url(resolved_cluster_url):
+                    resolved_cluster_url = resolve_specific_article_url_for_headline(chosen_headline, chosen_source_name)
                 defence_candidates_list.append({
                     "headline": chosen_headline,
                     "source_name": chosen_source_name,
-                    "source_url": chosen_article_url or resolve_source_website_url(chosen_source_name),
+                    "source_url": resolved_cluster_url,
                     "category": "Trending Defence" if distinct_count >= 2 else "Breaking Defence",
                     "score": candidate_score,
                     "timestamp": newest_ts
@@ -2383,10 +2505,11 @@ def extract_curated_top_trends(raw_intelligence_dictionary: Dict[str, Any], requ
                     1 if is_hl_fresh else 0,
                     hl_ts
                 )
+                resolved_hl_url = meta_url if (meta_url.startswith("http") and not trends.is_homepage_or_section_url(meta_url)) else resolve_specific_article_url_for_headline(cleaned_hl, source_key_name)
                 defence_candidates_list.append({
                     "headline": cleaned_hl,
                     "source_name": source_key_name,
-                    "source_url": meta_url if meta_url.startswith("http") else resolve_source_website_url(source_key_name),
+                    "source_url": resolved_hl_url,
                     "category": "Latest Defence",
                     "score": candidate_score,
                     "timestamp": hl_ts
@@ -2806,6 +2929,7 @@ def get_headlines_endpoint(
             collected_headlines.append({
                 "source_name": current_source_name,
                 "headline": headline_text,
+                "url": metadata_entry.get("url", ""),
                 "first_seen_at": first_seen_timestamp,
                 "is_fresh": is_article_fresh
             })

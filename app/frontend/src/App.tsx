@@ -242,8 +242,19 @@ export default function App() {
     is_in_quiet_hours: false
   });
 
-  // WebSocket reference
+  // WebSocket reference and crash-recovery snapshot refs
   const websocketRef = useRef<WebSocket | null>(null);
+  const pipelineStatusRef = useRef<string>("idle");
+  const lastSuccessfulRunSnapshotRef = useRef<{
+    category: string;
+    runId: number | null;
+    rawSources: RawSourcesData | null;
+    keywords: KeywordsData | null;
+  } | null>(null);
+
+  useEffect(function () {
+    pipelineStatusRef.current = pipelineStatus;
+  }, [pipelineStatus]);
 
   // Helper to append a log message
   function addLogMessage(
@@ -275,6 +286,24 @@ export default function App() {
 
         socketInstance.onopen = function () {
           addLogMessage("SUCCESS", "Connected to live WebSocket telemetry stream.");
+          // If the backend restarted after a crash while a run was active, sync status and restore last successful run
+          if (pipelineStatusRef.current === "running") {
+            fetch(BACKEND_API_BASE_URL + "/api/pipeline/status")
+              .then(function (res) {
+                return res.json();
+              })
+              .then(function (statusPayload) {
+                const liveBackendStatus = statusPayload && statusPayload.status ? String(statusPayload.status) : "idle";
+                if (liveBackendStatus !== "running") {
+                  setPipelineStatus(liveBackendStatus === "completed" ? "completed" : "error");
+                  setActivePipelineCountry(null);
+                  restoreLastSuccessfulRun(activeCategoryRef.current);
+                }
+              })
+              .catch(function () {
+                restoreLastSuccessfulRun(activeCategoryRef.current);
+              });
+          }
         };
 
         socketInstance.onmessage = function (event) {
@@ -306,6 +335,13 @@ export default function App() {
                 fetchSources(currentCategorySlug);
               } else if (data.status === "cancelled" || data.status === "error") {
                 setActivePipelineCountry(null);
+                // Automatically restore the last successful run so the dashboard never stays at 0 everything
+                const currentCategorySlug = activeCategoryRef.current;
+                addLogMessage(
+                  "INFO",
+                  "Run did not complete (" + data.status + "). Restoring last successful run on dashboard..."
+                );
+                restoreLastSuccessfulRun(currentCategorySlug);
               }
             } else if (data.type === "pipeline_schedule_status") {
               setPipelineScheduleStatus(data.data);
@@ -440,7 +476,14 @@ export default function App() {
       });
   }
 
-  function fetchLatestData(targetCategory?: string) {
+  function restoreLastSuccessfulRun(targetCategory?: string) {
+    // Reloads the latest completed run from SQLite; falls back to in-memory snapshot if backend returns empty or errors
+    const resolvedCategory = targetCategory !== undefined ? targetCategory : activeCategoryRef.current;
+    fetchRuns(resolvedCategory);
+    fetchLatestData(resolvedCategory, true);
+  }
+
+  function fetchLatestData(targetCategory?: string, allowSnapshotFallback?: boolean) {
     const catParam = targetCategory !== undefined ? targetCategory : activeCategoryRef.current;
     const requestUrl = catParam ? BACKEND_API_BASE_URL + "/api/runs/latest?category=" + catParam : BACKEND_API_BASE_URL + "/api/runs/latest";
     fetch(requestUrl)
@@ -448,14 +491,26 @@ export default function App() {
         return res.json();
       })
       .then(function (result) {
-        if (result && result.run_id) {
-          setActiveRunId(result.run_id);
+        if (result && (result.raw_sources || result.keywords)) {
+          const resolvedRunId = result.run_id || null;
+          setActiveRunId(resolvedRunId);
           setRawSourcesData(result.raw_sources || null);
           setKeywordsData(result.keywords || null);
-        } else if (result && (result.raw_sources || result.keywords)) {
-          setActiveRunId(null);
-          setRawSourcesData(result.raw_sources || null);
-          setKeywordsData(result.keywords || null);
+          lastSuccessfulRunSnapshotRef.current = {
+            category: catParam,
+            runId: resolvedRunId,
+            rawSources: result.raw_sources || null,
+            keywords: result.keywords || null
+          };
+        } else if (
+          allowSnapshotFallback &&
+          lastSuccessfulRunSnapshotRef.current &&
+          lastSuccessfulRunSnapshotRef.current.category === catParam &&
+          (lastSuccessfulRunSnapshotRef.current.rawSources || lastSuccessfulRunSnapshotRef.current.keywords)
+        ) {
+          setActiveRunId(lastSuccessfulRunSnapshotRef.current.runId);
+          setRawSourcesData(lastSuccessfulRunSnapshotRef.current.rawSources);
+          setKeywordsData(lastSuccessfulRunSnapshotRef.current.keywords);
         } else {
           setActiveRunId(null);
           setRawSourcesData(null);
@@ -464,6 +519,15 @@ export default function App() {
       })
       .catch(function (err) {
         console.error("Failed to load latest results", err);
+        if (
+          allowSnapshotFallback &&
+          lastSuccessfulRunSnapshotRef.current &&
+          lastSuccessfulRunSnapshotRef.current.category === catParam
+        ) {
+          setActiveRunId(lastSuccessfulRunSnapshotRef.current.runId);
+          setRawSourcesData(lastSuccessfulRunSnapshotRef.current.rawSources);
+          setKeywordsData(lastSuccessfulRunSnapshotRef.current.keywords);
+        }
       });
   }
 
@@ -503,6 +567,7 @@ export default function App() {
         return res.json();
       })
       .then(function () {
+        lastSuccessfulRunSnapshotRef.current = null;
         setActiveRunId(null);
         setRawSourcesData(null);
         setKeywordsData(null);
@@ -614,6 +679,16 @@ export default function App() {
       setCurrentPipelineStepMessage("Initializing incremental intelligence pipeline run...");
       setIsLogPanelOpen(true); // Open live log drawer so user sees everything transparently
 
+      // Snapshot current successful run data before clearing UI so any crash/error can restore it cleanly
+      if (rawSourcesData || keywordsData) {
+        lastSuccessfulRunSnapshotRef.current = {
+          category: activeCategory,
+          runId: activeRunId,
+          rawSources: rawSourcesData,
+          keywords: keywordsData
+        };
+      }
+
       // Immediately reset dashboard metrics and previous run data to clean 0 state
       setActiveRunId(null);
       setRawSourcesData(null);
@@ -642,6 +717,16 @@ export default function App() {
       setActivePipelineCountry(null);
       setCurrentPipelineStepMessage("Initializing NEW standalone pipeline run (preserving previous runs)...");
       setIsLogPanelOpen(true); // Open live log drawer so user sees everything transparently
+
+      // Snapshot current successful run data before clearing UI so any crash/error can restore it cleanly
+      if (rawSourcesData || keywordsData) {
+        lastSuccessfulRunSnapshotRef.current = {
+          category: activeCategory,
+          runId: activeRunId,
+          rawSources: rawSourcesData,
+          keywords: keywordsData
+        };
+      }
 
       // Immediately reset dashboard metrics and previous run data to clean 0 state
       setActiveRunId(null);

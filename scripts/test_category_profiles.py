@@ -420,6 +420,233 @@ class CategoryProfilesVerificationTests(unittest.TestCase):
             curated_results[0]["headline"],
             "Saudi Kingdom Tower damaged, 13 injured in latest Houthi attack on Riyadh landmark"
         )
+        self.assertEqual(
+            curated_results[0]["source_url"],
+            "https://www.dawn.com/news/houthi-riyadh"
+        )
+
+    def test_10_latest_run_falls_back_to_last_successful_after_failed_run(self):
+        import json as json_module
+        from app.backend.database import (
+            create_new_pipeline_run,
+            complete_pipeline_run_with_data,
+            update_pipeline_run_status,
+            delete_pipeline_run_by_id
+        )
+
+        # Use an isolated synthetic category name so real runs are untouched
+        test_category_name = "_test_ux_fallback_cat"
+        good_run_id = None
+        failed_run_id = None
+
+        try:
+            good_run_id = create_new_pipeline_run(
+                "Worldwide",
+                run_type_name="fresh",
+                category_profile_name=test_category_name
+            )
+            sample_raw_payload = {
+                "category_profile": test_category_name,
+                "country": "Worldwide",
+                "news_sources_intel": {
+                    "Dawn News": ["Pakistan Navy conducts missile firing drill in Arabian Sea"]
+                },
+                "headline_sources_metadata": {
+                    "Pakistan Navy conducts missile firing drill in Arabian Sea": {
+                        "source_name": "Dawn News",
+                        "url": "https://www.dawn.com/news/9999991/pakistan-navy-missile-drill",
+                        "is_new": True
+                    }
+                },
+                "story_clusters": []
+            }
+            sample_keywords_payload = {
+                "category_profile": test_category_name,
+                "country": "Worldwide",
+                "total_topics": 1,
+                "topics": [
+                    {
+                        "label": "Pakistan Navy conducts missile firing drill in Arabian Sea",
+                        "category": "defense",
+                        "tier": 1,
+                        "terms": ["Pakistan Navy missile firing drill Arabian Sea"],
+                        "boolean_query": "Pakistan Navy missile drill",
+                        "sources": [
+                            {
+                                "title": "Pakistan Navy conducts missile firing drill in Arabian Sea",
+                                "source_name": "Dawn News",
+                                "url": "https://www.dawn.com/news/9999991/pakistan-navy-missile-drill"
+                            }
+                        ]
+                    }
+                ]
+            }
+            complete_pipeline_run_with_data(
+                good_run_id,
+                json_module.dumps(sample_raw_payload),
+                json_module.dumps(sample_keywords_payload),
+                "Completed run log"
+            )
+
+            # Now create a newer run that crashes/fails with zero saved artifacts
+            failed_run_id = create_new_pipeline_run(
+                "Worldwide",
+                run_type_name="incremental",
+                category_profile_name=test_category_name
+            )
+            update_pipeline_run_status(failed_run_id, "error", "Simulated pipeline crash")
+
+            latest_response = self.client.get(f"/api/runs/latest?category={test_category_name}")
+            self.assertEqual(latest_response.status_code, 200)
+            latest_body = latest_response.json()
+
+            # Must automatically fall back to good_run_id instead of returning empty/null data
+            self.assertEqual(latest_body.get("run_id"), good_run_id)
+            self.assertEqual(latest_body.get("status"), "completed")
+            self.assertTrue(latest_body.get("is_fallback_to_last_successful"))
+            self.assertEqual(latest_body.get("latest_attempted_run_id"), failed_run_id)
+            self.assertEqual(latest_body.get("latest_attempted_status"), "error")
+            self.assertIsNotNone(latest_body.get("raw_sources"))
+            self.assertIsNotNone(latest_body.get("keywords"))
+            self.assertEqual(len(latest_body["keywords"]["topics"]), 1)
+        finally:
+            if failed_run_id is not None:
+                delete_pipeline_run_by_id(failed_run_id)
+            if good_run_id is not None:
+                delete_pipeline_run_by_id(good_run_id)
+
+    def test_11_article_url_extraction_handles_nested_dom_and_prefers_direct_article_links(self):
+        from bs4 import BeautifulSoup
+        from app.backend.main import extract_curated_top_trends
+
+        # 1. Verify homepage/section detection vs specific article URLs
+        self.assertTrue(trends.is_homepage_or_section_url("https://www.csis.org/"))
+        self.assertTrue(trends.is_homepage_or_section_url("https://www.geo.tv/category/world"))
+        self.assertTrue(trends.is_homepage_or_section_url("https://www.thenews.com.pk/latest/category/world"))
+        self.assertTrue(trends.is_homepage_or_section_url("https://www.defencexp.com/"))
+        self.assertTrue(trends.is_homepage_or_section_url("https://feeds.bbci.co.uk/news/world/rss.xml"))
+
+        self.assertFalse(trends.is_homepage_or_section_url("https://www.csis.org/analysis/starlink-restrictions-ukraine-explained"))
+        self.assertFalse(trends.is_homepage_or_section_url("https://www.geo.tv/latest/598712-houthi-attack-riyadh-landmark"))
+        self.assertFalse(trends.is_homepage_or_section_url("https://www.thenews.com.pk/latest/1289456-china-russia-strategic-ties"))
+        self.assertFalse(trends.is_homepage_or_section_url("https://www.dawn.com/news/1984321"))
+
+        # 2. Test child <a> inside <h2> (CSIS / DefenceXP / Atlantic Council pattern)
+        child_link_html = """
+        <div class="card">
+            <h2><a href="/analysis/starlink-restrictions-ukraine-explained">Starlink Restrictions in Ukraine, Explained</a></h2>
+        </div>
+        """
+        soup_child = BeautifulSoup(child_link_html, "html.parser")
+        h2_tag = soup_child.find("h2")
+        extracted_child_url = trends.extract_best_article_url_for_html_tag(
+            h2_tag,
+            "https://www.csis.org/",
+            "Starlink Restrictions in Ukraine, Explained"
+        )
+        self.assertEqual(extracted_child_url, "https://www.csis.org/analysis/starlink-restrictions-ukraine-explained")
+
+        # 3. Test multi-level ancestor <a> wrapping <div><h3> (The News / Geo TV card pattern)
+        ancestor_link_html = """
+        <a href="/latest/1289456-china-russia-strategic-ties">
+            <div class="story-box">
+                <h3>China, Russia outline next steps in their strategic partnership</h3>
+            </div>
+        </a>
+        """
+        soup_ancestor = BeautifulSoup(ancestor_link_html, "html.parser")
+        h3_tag = soup_ancestor.find("h3")
+        extracted_ancestor_url = trends.extract_best_article_url_for_html_tag(
+            h3_tag,
+            "https://www.thenews.com.pk/latest/category/world",
+            "China, Russia outline next steps in their strategic partnership"
+        )
+        self.assertEqual(extracted_ancestor_url, "https://www.thenews.com.pk/latest/1289456-china-russia-strategic-ties")
+
+        # 4. Test sibling stretched-link <a> inside an <article> card
+        sibling_link_html = """
+        <article class="post-card">
+            <a href="/2026/12/hangor-class-vs-kalvari-class-submarines/" class="card-overlay"></a>
+            <div class="card-body">
+                <h2>Hangor-Class vs Kalvari-Class: Submarine Capability Comparison</h2>
+            </div>
+        </article>
+        """
+        soup_sibling = BeautifulSoup(sibling_link_html, "html.parser")
+        h2_sibling = soup_sibling.find("h2")
+        extracted_sibling_url = trends.extract_best_article_url_for_html_tag(
+            h2_sibling,
+            "https://www.defencexp.com/",
+            "Hangor-Class vs Kalvari-Class: Submarine Capability Comparison"
+        )
+        self.assertEqual(
+            extracted_sibling_url,
+            "https://www.defencexp.com/2026/12/hangor-class-vs-kalvari-class-submarines/"
+        )
+
+        # 5. Verify extract_curated_top_trends prefers specific article URLs over homepage URLs in clusters and non-defence
+        cluster_with_mixed_urls = {
+            "category_profile": "defence",
+            "collected_at": "2026-12-11T10:00:00",
+            "news_sources_intel": {
+                "Geo TV World": ["At least 13 injured in Houthi attack on Riyadh landmark"]
+            },
+            "headline_sources_metadata": {
+                "At least 13 injured in Houthi attack on Riyadh landmark": {
+                    "source_name": "Geo TV World",
+                    "url": "https://www.geo.tv/category/world",
+                    "is_new": True
+                }
+            },
+            "story_clusters": [
+                {
+                    "cluster_id": 1,
+                    "representative_headline": "At least 13 injured in Houthi attack on Riyadh landmark",
+                    "headline_count": 2,
+                    "multi_source": True,
+                    "is_fresh": True,
+                    "fresh_headlines_count": 2,
+                    "source_names": ["Geo TV World", "Dawn News"],
+                    "articles": [
+                        {
+                            "headline": "At least 13 injured in Houthi attack on Riyadh landmark",
+                            "source_name": "Geo TV World",
+                            "url": "https://www.geo.tv/category/world",
+                            "is_fresh": True
+                        },
+                        {
+                            "headline": "Saudi Kingdom Tower damaged, 13 injured in latest Houthi attack on Riyadh landmark",
+                            "source_name": "Dawn News",
+                            "url": "https://www.dawn.com/news/1984500/houthi-attack-riyadh",
+                            "is_fresh": True
+                        }
+                    ]
+                }
+            ]
+        }
+        defence_top = extract_curated_top_trends(cluster_with_mixed_urls, requested_limit=5, category_slug="defence")
+        self.assertEqual(len(defence_top), 1)
+        self.assertEqual(defence_top[0]["source_url"], "https://www.dawn.com/news/1984500/houthi-attack-riyadh")
+
+        sports_raw = {
+            "category_profile": "sports",
+            "news_sources_intel": {
+                "ESPN Top Headlines": ["Real Madrid defeats Manchester City in Champions League thriller"]
+            },
+            "headline_sources_metadata": {
+                "Real Madrid defeats Manchester City in Champions League thriller": {
+                    "source_name": "ESPN Top Headlines",
+                    "url": "https://www.espn.com/soccer/story/_/id/44556677/real-madrid-man-city"
+                }
+            },
+            "story_clusters": []
+        }
+        sports_top = extract_curated_top_trends(sports_raw, requested_limit=5, category_slug="sports")
+        self.assertEqual(len(sports_top), 1)
+        self.assertEqual(
+            sports_top[0]["source_url"],
+            "https://www.espn.com/soccer/story/_/id/44556677/real-madrid-man-city"
+        )
 
 
 if __name__ == "__main__":

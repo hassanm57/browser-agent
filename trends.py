@@ -9700,10 +9700,12 @@ def generate_extended_topics_from_remaining_clusters(
     existing_topics_list,
     headline_sources_metadata_map=None,
     news_sources_intel_dictionary=None,
-    category_slug=None
+    category_slug=None,
+    max_tier2_topics=250
 ):
-    # Generates Tier 2 topics procedurally from all remaining headline clusters
-    # that were not already covered by Tier 1 LLM-synthesized topics.
+    # Generates Tier 2 topics procedurally from the highest-priority remaining headline clusters
+    # in the CURRENT run that were not already covered by Tier 1 LLM-synthesized topics.
+    # Capped cleanly (default 250) so low-signal archive links never bloat keyword counts.
     if category_slug is None and category_manager is not None:
         try:
             category_slug = category_manager.get_active_category_slug()
@@ -9835,6 +9837,8 @@ def generate_extended_topics_from_remaining_clusters(
     registered_tier_2_normalized_set = set()
 
     for scored_record in scored_clusters_list:
+        if max_tier2_topics is not None and len(generated_tier_2_topics_list) >= max_tier2_topics:
+            break
         cluster_data = scored_record["cluster"]
         representative_headline = str(cluster_data.get("representative_headline", "")).strip()
         cleaned_topic_label = clean_headline_for_topic_label(representative_headline)
@@ -12865,16 +12869,188 @@ Respond ONLY with a valid JSON array of objects starting with [ and ending with 
     return validated_fresh_topics
 
 
-def merge_fresh_topics_with_cached_topics(fresh_topics_list, cached_topics_list):
-    # Merges freshly synthesized topics with cached topics from a previous pipeline run.
-    # - If a fresh topic covers the same event as an existing cached topic, the cached topic
-    #   is updated with the fresh topic's details and marked is_fresh = True.
-    # - Completely brand new breaking topics are added to the list and marked is_fresh = True.
-    # - Older cached topics that have no new activity remain in the list with is_fresh = False.
-    merged_topics_list = []
+def count_unique_keywords_in_topics(topics_list):
+    # Counts distinct non-empty keyword terms across all topics (case-insensitive)
+    # so backend endpoints, database payloads, and UI badges always match exactly.
+    seen_terms_lowercase_set = set()
+    if not isinstance(topics_list, list):
+        return 0
+
+    for topic_item in topics_list:
+        if not isinstance(topic_item, dict):
+            continue
+        terms_list = topic_item.get("terms", [])
+        if not isinstance(terms_list, list):
+            continue
+        for raw_term_value in terms_list:
+            cleaned_term_text = str(raw_term_value or "").strip()
+            if len(cleaned_term_text) == 0:
+                continue
+            lowercased_term_key = cleaned_term_text.lower()
+            if lowercased_term_key not in seen_terms_lowercase_set:
+                seen_terms_lowercase_set.add(lowercased_term_key)
+
+    return len(seen_terms_lowercase_set)
+
+
+def filter_cached_topics_present_in_current_run(
+    cached_topics_list,
+    current_headline_sources_metadata_map,
+    current_news_sources_intel_dictionary,
+    current_curated_x_sources_tweets=None
+):
+    # Prunes stale cached topics from prior incremental runs whose underlying headlines
+    # have rotated off the live feeds. This keeps incremental caching fast without
+    # accumulating expired topics and inflating keyword counts run after run.
+    if not isinstance(cached_topics_list, list) or len(cached_topics_list) == 0:
+        return []
+
+    current_exact_headlines_set = set()
+    current_normalized_headlines_set = set()
+    current_article_urls_set = set()
+
+    if isinstance(current_news_sources_intel_dictionary, dict):
+        for source_name_key, headlines_for_source in current_news_sources_intel_dictionary.items():
+            if not isinstance(headlines_for_source, list):
+                continue
+            for raw_headline_text in headlines_for_source:
+                cleaned_headline_lower = str(raw_headline_text or "").strip().lower()
+                if len(cleaned_headline_lower) > 0:
+                    current_exact_headlines_set.add(cleaned_headline_lower)
+                normalized_headline_key = clean_headline_text_for_similarity(str(raw_headline_text or ""))
+                if len(normalized_headline_key) > 0:
+                    current_normalized_headlines_set.add(normalized_headline_key)
+
+    if isinstance(current_headline_sources_metadata_map, dict):
+        for headline_key, metadata_entry in current_headline_sources_metadata_map.items():
+            cleaned_meta_headline_lower = str(headline_key or "").strip().lower()
+            if len(cleaned_meta_headline_lower) > 0:
+                current_exact_headlines_set.add(cleaned_meta_headline_lower)
+            normalized_meta_headline_key = clean_headline_text_for_similarity(str(headline_key or ""))
+            if len(normalized_meta_headline_key) > 0:
+                current_normalized_headlines_set.add(normalized_meta_headline_key)
+            if isinstance(metadata_entry, dict):
+                raw_meta_url = str(metadata_entry.get("url", "")).strip()
+                if raw_meta_url and not is_homepage_or_section_url(raw_meta_url):
+                    current_article_urls_set.add(raw_meta_url)
+
+    current_x_tweets_lower_set = set()
+    if isinstance(current_curated_x_sources_tweets, dict):
+        for account_name_key, tweets_for_account in current_curated_x_sources_tweets.items():
+            if not isinstance(tweets_for_account, list):
+                continue
+            for raw_tweet_text in tweets_for_account:
+                cleaned_tweet_lower = str(raw_tweet_text or "").strip().lower()
+                if len(cleaned_tweet_lower) > 0:
+                    current_x_tweets_lower_set.add(cleaned_tweet_lower)
+
+    active_cached_topics_list = []
+    for cached_topic in cached_topics_list:
+        if not isinstance(cached_topic, dict):
+            continue
+
+        matched_current_sources_list = []
+        existing_sources_list = cached_topic.get("sources", [])
+        if isinstance(existing_sources_list, list):
+            for source_entry in existing_sources_list:
+                if not isinstance(source_entry, dict):
+                    continue
+                source_title_text = str(source_entry.get("title", "")).strip()
+                source_title_lower = source_title_text.lower()
+                source_title_normalized = clean_headline_text_for_similarity(source_title_text)
+                source_url_text = str(source_entry.get("url", "")).strip()
+
+                is_source_present_now = False
+                if source_title_lower and source_title_lower in current_exact_headlines_set:
+                    is_source_present_now = True
+                elif source_title_normalized and source_title_normalized in current_normalized_headlines_set:
+                    is_source_present_now = True
+                elif source_url_text and source_url_text in current_article_urls_set:
+                    is_source_present_now = True
+                elif source_title_lower and source_title_lower in current_x_tweets_lower_set:
+                    is_source_present_now = True
+
+                if is_source_present_now:
+                    updated_source_copy = dict(source_entry)
+                    updated_source_copy["is_fresh"] = False
+                    matched_current_sources_list.append(updated_source_copy)
+
+        primary_headline_text = str(cached_topic.get("source_headline", "")).strip()
+        primary_headline_lower = primary_headline_text.lower()
+        primary_headline_normalized = clean_headline_text_for_similarity(primary_headline_text)
+        is_primary_headline_present_now = (
+            (len(primary_headline_lower) > 0 and primary_headline_lower in current_exact_headlines_set)
+            or (len(primary_headline_normalized) > 0 and primary_headline_normalized in current_normalized_headlines_set)
+        )
+
+        # Keep this cached topic only if at least one of its underlying headlines/sources
+        # is still present in the current run's scraped feeds.
+        if len(matched_current_sources_list) > 0 or is_primary_headline_present_now:
+            retained_topic_copy = dict(cached_topic)
+            retained_topic_copy["is_fresh"] = False
+            retained_topic_copy["sources"] = matched_current_sources_list
+            if len(matched_current_sources_list) > 0:
+                retained_topic_copy["source_headline"] = matched_current_sources_list[0].get("title", retained_topic_copy.get("source_headline", ""))
+                retained_topic_copy["source_name"] = matched_current_sources_list[0].get("source_name", retained_topic_copy.get("source_name", ""))
+                retained_topic_copy["source_url"] = matched_current_sources_list[0].get("url", retained_topic_copy.get("source_url", ""))
+            active_cached_topics_list.append(retained_topic_copy)
+
+    return active_cached_topics_list
+
+
+def extract_tier1_topics_only(topics_list, max_tier1_count=15):
+    # Filters a topic list to keep only curated Tier 1 topics (excluding procedural Tier 2 backfill).
+    # Prevents incremental runs from carrying forward and snowballing hundreds of old Tier 2 topics.
+    if not isinstance(topics_list, list):
+        return []
+
+    tier1_topics_only = []
+    for topic_index in range(len(topics_list)):
+        topic_item = topics_list[topic_index]
+        if not isinstance(topic_item, dict):
+            continue
+        topic_tier = topic_item.get("tier")
+        if topic_tier == 2:
+            continue
+        tier1_topics_only.append(dict(topic_item))
+        if max_tier1_count is not None and len(tier1_topics_only) >= max_tier1_count:
+            break
+
+    return tier1_topics_only
+
+
+def count_unique_keywords_in_topics(topics_list):
+    # Single canonical case-insensitive unique keyword counter shared across pipeline, API, and UI.
+    if not isinstance(topics_list, list):
+        return 0
+
+    seen_keywords_lower_set = set()
+    for topic_item in topics_list:
+        if not isinstance(topic_item, dict):
+            continue
+        terms_list = topic_item.get("terms", [])
+        if not isinstance(terms_list, list):
+            continue
+        for term_value in terms_list:
+            cleaned_term_lower = str(term_value).strip().lower()
+            if len(cleaned_term_lower) > 0:
+                seen_keywords_lower_set.add(cleaned_term_lower)
+
+    return len(seen_keywords_lower_set)
+
+
+def merge_fresh_topics_with_cached_topics(fresh_topics_list, cached_topics_list, max_retained_tier1_topics=15):
+    # Merges freshly synthesized Tier 1 topics with cached Tier 1 topics from a previous pipeline run.
+    # - Tier 2 topics from previous runs are intentionally NOT carried forward because Phase 5
+    #   regenerates Tier 2 cleanly from the current run's scraped story clusters (preventing snowball growth).
+    # - If a fresh topic covers the same event as an existing cached Tier 1 topic, it is updated and marked is_fresh = True.
+    # - Total merged Tier 1 topics are capped cleanly (fresh topics prioritized first).
+    tier1_cached_only = extract_tier1_topics_only(cached_topics_list, max_tier1_count=max_retained_tier1_topics)
+    updated_fresh_topics_list = []
+    continuing_cached_topics_list = []
     claimed_fresh_indices = set()
 
-    for cached_topic in cached_topics_list:
+    for cached_topic in tier1_cached_only:
         cached_label = str(cached_topic.get("label", ""))
         matched_fresh_topic = None
 
@@ -12892,14 +13068,16 @@ def merge_fresh_topics_with_cached_topics(fresh_topics_list, cached_topics_list)
 
         if matched_fresh_topic is not None:
             updated_topic = dict(cached_topic)
+            updated_topic["tier"] = 1
             updated_topic["label"] = matched_fresh_topic.get("label", cached_topic.get("label"))
             updated_topic["boolean_query"] = matched_fresh_topic.get("boolean_query", cached_topic.get("boolean_query"))
             updated_topic["terms"] = matched_fresh_topic.get("terms", cached_topic.get("terms"))
             updated_topic["category"] = matched_fresh_topic.get("category", cached_topic.get("category"))
             updated_topic["is_fresh"] = True
-            merged_topics_list.append(updated_topic)
+            updated_fresh_topics_list.append(updated_topic)
         else:
             continuing_topic = dict(cached_topic)
+            continuing_topic["tier"] = 1
             continuing_topic["is_fresh"] = False
             continuing_sources_list = []
             for existing_source_item in continuing_topic.get("sources", []):
@@ -12910,14 +13088,28 @@ def merge_fresh_topics_with_cached_topics(fresh_topics_list, cached_topics_list)
                 else:
                     continuing_sources_list.append(existing_source_item)
             continuing_topic["sources"] = continuing_sources_list
-            merged_topics_list.append(continuing_topic)
+            continuing_cached_topics_list.append(continuing_topic)
 
     # Any remaining fresh topics that did not match an existing topic are brand new breaking stories
     for fresh_idx in range(len(fresh_topics_list)):
         if fresh_idx not in claimed_fresh_indices:
             new_breaking_topic = dict(fresh_topics_list[fresh_idx])
+            new_breaking_topic["tier"] = 1
             new_breaking_topic["is_fresh"] = True
-            merged_topics_list.append(new_breaking_topic)
+            updated_fresh_topics_list.append(new_breaking_topic)
+
+    # Prioritize fresh breaking Tier 1 topics first, then fill up to the Tier 1 cap with continuing topics
+    merged_topics_list = []
+    for fresh_topic_item in updated_fresh_topics_list:
+        merged_topics_list.append(fresh_topic_item)
+        if max_retained_tier1_topics is not None and len(merged_topics_list) >= max_retained_tier1_topics:
+            break
+
+    if max_retained_tier1_topics is None or len(merged_topics_list) < max_retained_tier1_topics:
+        for continuing_topic_item in continuing_cached_topics_list:
+            merged_topics_list.append(continuing_topic_item)
+            if max_retained_tier1_topics is not None and len(merged_topics_list) >= max_retained_tier1_topics:
+                break
 
     return merged_topics_list
 

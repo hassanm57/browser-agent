@@ -1,5 +1,14 @@
 import { useEffect } from "react";
-import type { RawSourcesData, KeywordsData, PipelineRunRecord, NavigationTabType, CountryItem, SourceItem, CategoryProfileItem } from "../types";
+import {
+  countUniqueKeywordsFromTopics,
+  type RawSourcesData,
+  type KeywordsData,
+  type PipelineRunRecord,
+  type NavigationTabType,
+  type CountryItem,
+  type SourceItem,
+  type CategoryProfileItem
+} from "../types";
 import {
   Globe,
   Flame,
@@ -253,14 +262,15 @@ export function DashboardPage(props: DashboardPageProps) {
     }
   }
 
-  // Count total keywords count and sample terms
-  let totalKeywordsCount = 0;
+  // Count unique keywords consistently with Sidebar badge, Keywords page, and backend API
+  const totalKeywordsCount = countUniqueKeywordsFromTopics(
+    props.keywordsData ? props.keywordsData.topics : null
+  );
   const sampleKeywordTerms: string[] = [];
   if (props.keywordsData && props.keywordsData.topics) {
     for (let i = 0; i < props.keywordsData.topics.length; i++) {
       const topic = props.keywordsData.topics[i];
       if (topic.terms && topic.terms.length > 0) {
-        totalKeywordsCount += topic.terms.length;
         for (let j = 0; j < topic.terms.length; j++) {
           if (sampleKeywordTerms.length < 10 && !sampleKeywordTerms.includes(topic.terms[j])) {
             sampleKeywordTerms.push(topic.terms[j]);

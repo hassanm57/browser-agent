@@ -23,18 +23,19 @@ import {
   User,
   LogOut
 } from "lucide-react";
-import type {
-  NavigationTabType,
-  CountryItem,
-  SourceItem,
-  KeywordsData,
-  RawSourcesData,
-  PipelineRunRecord,
-  LogMessageItem,
-  ApplicationSettings,
-  PipelineScheduleStatus,
-  CategoryProfileItem,
-  CategoriesApiResponse
+import {
+  countUniqueKeywordsFromTopics,
+  type NavigationTabType,
+  type CountryItem,
+  type SourceItem,
+  type KeywordsData,
+  type RawSourcesData,
+  type PipelineRunRecord,
+  type LogMessageItem,
+  type ApplicationSettings,
+  type PipelineScheduleStatus,
+  type CategoryProfileItem,
+  type CategoriesApiResponse
 } from "./types";
 import { SidebarNav, type NavGroupData, type NavItemData } from "./components/ui/dashboard-sidebar";
 import { LogPanel } from "./components/LogPanel";
@@ -333,13 +334,14 @@ export default function App() {
                 fetchLatestData(currentCategorySlug);
                 fetchRuns(currentCategorySlug);
                 fetchSources(currentCategorySlug);
-              } else if (data.status === "cancelled" || data.status === "error") {
+                fetchScrapedTweetsCount();
+              } else if (data.status === "cancelled" || data.status === "error" || data.status === "failed") {
                 setActivePipelineCountry(null);
                 // Automatically restore the last successful run so the dashboard never stays at 0 everything
                 const currentCategorySlug = activeCategoryRef.current;
                 addLogMessage(
                   "INFO",
-                  "Run did not complete (" + data.status + "). Restoring last successful run on dashboard..."
+                  "Run did not complete (" + data.status + "). Keeping last successful run displayed on dashboard."
                 );
                 restoreLastSuccessfulRun(currentCategorySlug);
               }
@@ -679,7 +681,8 @@ export default function App() {
       setCurrentPipelineStepMessage("Initializing incremental intelligence pipeline run...");
       setIsLogPanelOpen(true); // Open live log drawer so user sees everything transparently
 
-      // Snapshot current successful run data before clearing UI so any crash/error can restore it cleanly
+      // Snapshot current successful run data and keep it displayed cleanly while the new run executes.
+      // When the new run completes, fetchLatestData atomically swaps in the new data; if it fails, the last successful run remains intact.
       if (rawSourcesData || keywordsData) {
         lastSuccessfulRunSnapshotRef.current = {
           category: activeCategory,
@@ -688,11 +691,6 @@ export default function App() {
           keywords: keywordsData
         };
       }
-
-      // Immediately reset dashboard metrics and previous run data to clean 0 state
-      setActiveRunId(null);
-      setRawSourcesData(null);
-      setKeywordsData(null);
 
       const targetCountriesList = selectedCountries.length > 0 ? selectedCountries : ["Worldwide"];
 
@@ -718,7 +716,8 @@ export default function App() {
       setCurrentPipelineStepMessage("Initializing NEW standalone pipeline run (preserving previous runs)...");
       setIsLogPanelOpen(true); // Open live log drawer so user sees everything transparently
 
-      // Snapshot current successful run data before clearing UI so any crash/error can restore it cleanly
+      // Snapshot current successful run data and keep it displayed cleanly while the new run executes.
+      // When the new run completes, fetchLatestData atomically swaps in the new data; if it fails, the last successful run remains intact.
       if (rawSourcesData || keywordsData) {
         lastSuccessfulRunSnapshotRef.current = {
           category: activeCategory,
@@ -727,11 +726,6 @@ export default function App() {
           keywords: keywordsData
         };
       }
-
-      // Immediately reset dashboard metrics and previous run data to clean 0 state
-      setActiveRunId(null);
-      setRawSourcesData(null);
-      setKeywordsData(null);
 
       const targetCountriesList = selectedCountries.length > 0 ? selectedCountries : ["Worldwide"];
 
@@ -903,12 +897,34 @@ export default function App() {
 
   // Save Keywords Handler
   function handleSaveKeywords(updatedKeywords: KeywordsData) {
-    setKeywordsData(updatedKeywords);
-    const targetRunId = activeRunId || (recentRunsList.length > 0 ? recentRunsList[0].id : 1);
+    const normalizedKeywordsPayload: KeywordsData = {
+      ...updatedKeywords,
+      total_topics: updatedKeywords.topics ? updatedKeywords.topics.length : 0,
+      total_keywords: countUniqueKeywordsFromTopics(updatedKeywords.topics)
+    };
+    setKeywordsData(normalizedKeywordsPayload);
+
+    // Target the currently loaded successful run ID (avoid accidentally writing to a failed newest run)
+    let targetRunId = activeRunId;
+    if (!targetRunId) {
+      for (let runIndex = 0; runIndex < recentRunsList.length; runIndex++) {
+        if (recentRunsList[runIndex].status === "completed") {
+          targetRunId = recentRunsList[runIndex].id;
+          break;
+        }
+      }
+    }
+    if (!targetRunId && recentRunsList.length > 0) {
+      targetRunId = recentRunsList[0].id;
+    }
+    if (!targetRunId) {
+      return;
+    }
+
     fetch(BACKEND_API_BASE_URL + "/api/runs/" + targetRunId + "/keywords", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ keywords_data: updatedKeywords })
+      body: JSON.stringify({ keywords_data: normalizedKeywordsPayload })
     }).catch(function (err) {
       console.error("Failed to persist keywords update", err);
     });
@@ -921,13 +937,16 @@ export default function App() {
         return res.json();
       })
       .then(function (data) {
+        if (!data || (!data.raw_sources && !data.keywords)) {
+          addLogMessage(
+            "WARN",
+            "Run #" + runId + " (" + (data && data.status ? data.status : "incomplete") + ") has no saved artifacts. Keeping the last successful run displayed."
+          );
+          return;
+        }
         setActiveRunId(data.id);
-        if (data.raw_sources) {
-          setRawSourcesData(data.raw_sources);
-        }
-        if (data.keywords) {
-          setKeywordsData(data.keywords);
-        }
+        setRawSourcesData(data.raw_sources || null);
+        setKeywordsData(data.keywords || null);
         setCurrentActiveTab("keywords");
       })
       .catch(function (err) {
@@ -940,7 +959,11 @@ export default function App() {
       method: "DELETE"
     })
       .then(function () {
-        fetchRuns();
+        const currentCategorySlug = activeCategoryRef.current;
+        fetchRuns(currentCategorySlug);
+        if (activeRunId === runId) {
+          fetchLatestData(currentCategorySlug);
+        }
       })
       .catch(function (err) {
         console.error("Failed to delete historical run", err);
@@ -990,15 +1013,8 @@ export default function App() {
     }
   }
 
-  // Count total keywords
-  let totalKeywordsCount = 0;
-  if (keywordsData && keywordsData.topics) {
-    for (let i = 0; i < keywordsData.topics.length; i++) {
-      if (keywordsData.topics[i].terms) {
-        totalKeywordsCount += keywordsData.topics[i].terms.length;
-      }
-    }
-  }
+  // Count unique keywords consistently with Dashboard, Keywords page, and backend API
+  const totalKeywordsCount = countUniqueKeywordsFromTopics(keywordsData ? keywordsData.topics : null);
 
   // Count total past runs
   const totalRunsCount = recentRunsList.length;

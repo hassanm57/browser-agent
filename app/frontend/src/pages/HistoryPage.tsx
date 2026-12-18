@@ -72,13 +72,25 @@ export function HistoryPage(props: HistoryPageProps) {
           <div className="flex items-center justify-end gap-2">
             <button
               onClick={function () {
-                props.onSelectRun(runItem.id);
+                if (isSuccess) {
+                  props.onSelectRun(runItem.id);
+                }
               }}
-              className="flex items-center gap-1 px-2.5 py-1 rounded bg-muted hover:bg-muted/80 text-foreground border border-border/60 text-[11px] font-medium transition-colors cursor-pointer"
-              title="Load full data from this run"
+              disabled={!isSuccess}
+              className={
+                "flex items-center gap-1 px-2.5 py-1 rounded border text-[11px] font-medium transition-colors " +
+                (isSuccess
+                  ? "bg-muted hover:bg-muted/80 text-foreground border-border/60 cursor-pointer"
+                  : "bg-muted/30 text-muted-foreground/60 border-border/40 cursor-not-allowed")
+              }
+              title={
+                isSuccess
+                  ? "Load full data from this run"
+                  : "Incomplete or failed run has no saved dashboard artifacts"
+              }
             >
               <Eye className="w-3 h-3" />
-              <span>{isCurrentActiveRun ? "Active" : "Inspect"}</span>
+              <span>{isCurrentActiveRun ? "Active" : isSuccess ? "Inspect" : "No Data"}</span>
             </button>
             <button
               onClick={function () {

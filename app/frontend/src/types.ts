@@ -220,7 +220,29 @@ export interface KeywordsData {
   country: string;
   sources_consulted: string[];
   total_topics: number;
+  total_keywords?: number;
   topics: KeywordTopicItem[];
+}
+
+export function countUniqueKeywordsFromTopics(topicsList?: KeywordTopicItem[] | null): number {
+  // Single canonical case-insensitive unique keyword counter shared across Sidebar, Dashboard, and Keywords page
+  if (!topicsList || !Array.isArray(topicsList)) {
+    return 0;
+  }
+  const seenKeywordsLowerSet = new Set<string>();
+  for (let topicIndex = 0; topicIndex < topicsList.length; topicIndex++) {
+    const topicItem = topicsList[topicIndex];
+    if (!topicItem || !Array.isArray(topicItem.terms)) {
+      continue;
+    }
+    for (let termIndex = 0; termIndex < topicItem.terms.length; termIndex++) {
+      const cleanedTermLower = String(topicItem.terms[termIndex] || "").trim().toLowerCase();
+      if (cleanedTermLower.length > 0) {
+        seenKeywordsLowerSet.add(cleanedTermLower);
+      }
+    }
+  }
+  return seenKeywordsLowerSet.size;
 }
 
 export interface RawSourcesData {

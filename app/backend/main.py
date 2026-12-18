@@ -1005,6 +1005,40 @@ def list_incremental_pipeline_runs():
             incremental_runs_list.append(single_run)
     return incremental_runs_list
 
+def has_meaningful_run_artifacts(parsed_raw_sources: Optional[Dict[str, Any]], parsed_keywords_data: Optional[Dict[str, Any]]) -> bool:
+    # Verifies a run actually produced topics or headlines rather than an empty shell from a failed/aborted run
+    if isinstance(parsed_keywords_data, dict):
+        topics_list = parsed_keywords_data.get("topics", [])
+        if isinstance(topics_list, list) and len(topics_list) > 0:
+            return True
+    if isinstance(parsed_raw_sources, dict):
+        news_map = parsed_raw_sources.get("news_sources_intel", {})
+        if isinstance(news_map, dict):
+            for outlet_headlines in news_map.values():
+                if isinstance(outlet_headlines, list) and len(outlet_headlines) > 0:
+                    return True
+        clusters_list = parsed_raw_sources.get("story_clusters", [])
+        if isinstance(clusters_list, list) and len(clusters_list) > 0:
+            return True
+    return False
+
+
+def enrich_keywords_counts_consistently(keywords_payload: Optional[Dict[str, Any]], category_slug: str = "defence") -> Optional[Dict[str, Any]]:
+    # Sorts topics and attaches canonical total_topics and unique total_keywords counts so every endpoint matches the UI
+    if not isinstance(keywords_payload, dict):
+        return keywords_payload
+    topics_list = keywords_payload.get("topics")
+    if isinstance(topics_list, list):
+        if len(topics_list) > 0:
+            keywords_payload["topics"] = trends.sort_topics_by_editorial_importance(topics_list, category_slug=category_slug)
+        keywords_payload["total_topics"] = len(keywords_payload["topics"])
+        keywords_payload["total_keywords"] = trends.count_unique_keywords_in_topics(keywords_payload["topics"])
+    else:
+        keywords_payload["total_topics"] = 0
+        keywords_payload["total_keywords"] = 0
+    return keywords_payload
+
+
 @app.get("/api/runs/latest")
 def get_latest_pipeline_results(category: Optional[str] = Query(default=None)):
     # Return the most recent successful run with valid data for the requested category.
@@ -1020,7 +1054,7 @@ def get_latest_pipeline_results(category: Optional[str] = Query(default=None)):
         selected_raw_sources = None
         selected_keywords = None
 
-        # Pass 1: Prefer the most recent completed run that actually saved data
+        # Pass 1: Prefer the most recent completed run that actually saved non-empty data
         for candidate_summary in all_runs:
             candidate_status = str(candidate_summary.get("status", "")).strip().lower()
             if candidate_status != "completed":
@@ -1040,19 +1074,17 @@ def get_latest_pipeline_results(category: Optional[str] = Query(default=None)):
             if candidate_record.get("keywords_json"):
                 try:
                     parsed_kw = json.loads(candidate_record["keywords_json"])
-                    if parsed_kw and parsed_kw.get("topics"):
-                        parsed_kw["topics"] = trends.sort_topics_by_editorial_importance(parsed_kw["topics"], category_slug=run_cat)
-                        parsed_kw["total_topics"] = len(parsed_kw["topics"])
+                    parsed_kw = enrich_keywords_counts_consistently(parsed_kw, category_slug=run_cat)
                 except Exception:
                     parsed_kw = None
 
-            if parsed_raw is not None or parsed_kw is not None:
+            if has_meaningful_run_artifacts(parsed_raw, parsed_kw):
                 selected_run_record = candidate_record
                 selected_raw_sources = parsed_raw
                 selected_keywords = parsed_kw
                 break
 
-        # Pass 2: If no completed run exists, accept the most recent run with any saved artifacts
+        # Pass 2: If no completed run exists, accept the most recent run with any meaningful saved artifacts
         if selected_run_record is None:
             for candidate_summary in all_runs:
                 candidate_record = get_pipeline_run_details(candidate_summary["id"])
@@ -1069,12 +1101,10 @@ def get_latest_pipeline_results(category: Optional[str] = Query(default=None)):
                 if candidate_record.get("keywords_json"):
                     try:
                         parsed_kw = json.loads(candidate_record["keywords_json"])
-                        if parsed_kw and parsed_kw.get("topics"):
-                            parsed_kw["topics"] = trends.sort_topics_by_editorial_importance(parsed_kw["topics"], category_slug=run_cat)
-                            parsed_kw["total_topics"] = len(parsed_kw["topics"])
+                        parsed_kw = enrich_keywords_counts_consistently(parsed_kw, category_slug=run_cat)
                     except Exception:
                         parsed_kw = None
-                if parsed_raw is not None or parsed_kw is not None:
+                if has_meaningful_run_artifacts(parsed_raw, parsed_kw):
                     selected_run_record = candidate_record
                     selected_raw_sources = parsed_raw
                     selected_keywords = parsed_kw
@@ -1109,9 +1139,7 @@ def get_latest_pipeline_results(category: Optional[str] = Query(default=None)):
             try:
                 with open(KEYWORDS_FILE_PATH, "r", encoding="utf-8") as file_pointer:
                     keywords_disk = json.load(file_pointer)
-                    if keywords_disk and keywords_disk.get("topics"):
-                        keywords_disk["topics"] = trends.sort_topics_by_editorial_importance(keywords_disk["topics"], category_slug="defence")
-                        keywords_disk["total_topics"] = len(keywords_disk["topics"])
+                    keywords_disk = enrich_keywords_counts_consistently(keywords_disk, category_slug="defence")
             except Exception:
                 pass
             
@@ -1210,10 +1238,8 @@ def get_single_run_details(run_identifier: int):
     if record["keywords_json"]:
         try:
             keywords = json.loads(record["keywords_json"])
-            if keywords and keywords.get("topics"):
-                run_cat = record.get("category_profile") or "defence"
-                keywords["topics"] = trends.sort_topics_by_editorial_importance(keywords["topics"], category_slug=run_cat)
-                keywords["total_topics"] = len(keywords["topics"])
+            run_cat = record.get("category_profile") or "defence"
+            keywords = enrich_keywords_counts_consistently(keywords, category_slug=run_cat)
         except Exception:
             pass
 
@@ -1323,14 +1349,24 @@ def delete_single_run(run_identifier: int):
 
 @app.put("/api/runs/{run_identifier}/keywords")
 def update_keywords_for_run(run_identifier: int, payload: KeywordsUpdateModel):
-    new_json_str = json.dumps(payload.keywords_data, indent=2, ensure_ascii=False)
+    updated_keywords_dict = dict(payload.keywords_data) if isinstance(payload.keywords_data, dict) else {}
+    topics_list = updated_keywords_dict.get("topics", [])
+    if isinstance(topics_list, list):
+        updated_keywords_dict["total_topics"] = len(topics_list)
+        updated_keywords_dict["total_keywords"] = trends.count_unique_keywords_in_topics(topics_list)
+
+    new_json_str = json.dumps(updated_keywords_dict, indent=2, ensure_ascii=False)
     update_run_keywords_data(run_identifier, new_json_str)
     
     # Also update keywords.json on disk so downstream consumers see the latest
     with open(KEYWORDS_FILE_PATH, "w", encoding="utf-8") as file_pointer:
         file_pointer.write(new_json_str)
         
-    return {"message": "Keywords updated"}
+    return {
+        "message": "Keywords updated",
+        "total_topics": updated_keywords_dict.get("total_topics", 0),
+        "total_keywords": updated_keywords_dict.get("total_keywords", 0)
+    }
 
 @app.get("/api/runs/{run_identifier}/export")
 def export_keywords(
@@ -2579,44 +2615,55 @@ def extract_curated_top_trends(raw_intelligence_dictionary: Dict[str, Any], requ
     return curated_trends_list
 
 def load_latest_keywords_dictionary(specific_run_identifier: Optional[int] = None, category_profile_name: Optional[str] = None) -> tuple[Optional[int], Dict[str, Any]]:
-    # Loads keywords data from SQLite by run id or latest completed run, falling back to keywords.json
+    # Loads keywords data from SQLite by run id or latest completed run with non-empty topics, falling back to keywords.json
     if specific_run_identifier is not None:
         run_record = get_pipeline_run_details(specific_run_identifier)
         if run_record and run_record.get("keywords_json"):
             try:
                 parsed_keywords = json.loads(run_record["keywords_json"])
-                if parsed_keywords and parsed_keywords.get("topics"):
-                    run_cat = run_record.get("category_profile") or "defence"
-                    parsed_keywords["topics"] = trends.sort_topics_by_editorial_importance(parsed_keywords["topics"], category_slug=run_cat)
-                    parsed_keywords["total_topics"] = len(parsed_keywords["topics"])
+                run_cat = run_record.get("category_profile") or "defence"
+                parsed_keywords = enrich_keywords_counts_consistently(parsed_keywords, category_slug=run_cat)
                 return (specific_run_identifier, parsed_keywords)
             except Exception:
                 pass
 
-    # Inspect runs from SQLite starting from the most recent, optionally matching requested category profile
+    # Pass 1: Strictly prefer the most recent COMPLETED run with non-empty topics
     all_runs_list = get_all_pipeline_runs(category_profile_name=category_profile_name)
+    for run_summary in all_runs_list:
+        if str(run_summary.get("status", "")).strip().lower() != "completed":
+            continue
+        run_record = get_pipeline_run_details(run_summary["id"])
+        if run_record and run_record.get("keywords_json"):
+            try:
+                parsed_keywords = json.loads(run_record["keywords_json"])
+                if parsed_keywords and isinstance(parsed_keywords.get("topics"), list) and len(parsed_keywords["topics"]) > 0:
+                    run_cat = run_record.get("category_profile") or category_profile_name or "defence"
+                    parsed_keywords = enrich_keywords_counts_consistently(parsed_keywords, category_slug=run_cat)
+                    return (run_summary["id"], parsed_keywords)
+            except Exception:
+                pass
+
+    # Pass 2: Fallback to any run with non-empty topics if zero completed runs exist
     for run_summary in all_runs_list:
         run_record = get_pipeline_run_details(run_summary["id"])
         if run_record and run_record.get("keywords_json"):
             try:
                 parsed_keywords = json.loads(run_record["keywords_json"])
-                if parsed_keywords and parsed_keywords.get("topics"):
+                if parsed_keywords and isinstance(parsed_keywords.get("topics"), list) and len(parsed_keywords["topics"]) > 0:
                     run_cat = run_record.get("category_profile") or category_profile_name or "defence"
-                    parsed_keywords["topics"] = trends.sort_topics_by_editorial_importance(parsed_keywords["topics"], category_slug=run_cat)
-                    parsed_keywords["total_topics"] = len(parsed_keywords["topics"])
+                    parsed_keywords = enrich_keywords_counts_consistently(parsed_keywords, category_slug=run_cat)
                     return (run_summary["id"], parsed_keywords)
             except Exception:
                 pass
 
     # Fallback to keywords.json file on disk (for defence or default)
-    if os.path.exists(KEYWORDS_FILE_PATH):
+    if (category_profile_name is None or category_profile_name == "defence") and os.path.exists(KEYWORDS_FILE_PATH):
         try:
             with open(KEYWORDS_FILE_PATH, "r", encoding="utf-8") as file_pointer:
                 file_keywords_data = json.load(file_pointer)
-                if file_keywords_data and file_keywords_data.get("topics"):
+                if file_keywords_data and isinstance(file_keywords_data.get("topics"), list) and len(file_keywords_data["topics"]) > 0:
                     fallback_cat = category_profile_name or "defence"
-                    file_keywords_data["topics"] = trends.sort_topics_by_editorial_importance(file_keywords_data["topics"], category_slug=fallback_cat)
-                    file_keywords_data["total_topics"] = len(file_keywords_data["topics"])
+                    file_keywords_data = enrich_keywords_counts_consistently(file_keywords_data, category_slug=fallback_cat)
                     latest_run_id = all_runs_list[0]["id"] if len(all_runs_list) > 0 else None
                     return (latest_run_id, file_keywords_data)
         except Exception:
@@ -2635,20 +2682,33 @@ def load_latest_raw_sources_dictionary(specific_run_identifier: Optional[int] = 
             except Exception:
                 pass
 
-    # Inspect runs from SQLite starting from the most recent, optionally matching requested category profile
+    # Pass 1: Strictly prefer the most recent COMPLETED run with non-empty news/clusters
     all_runs_list = get_all_pipeline_runs(category_profile_name=category_profile_name)
+    for run_summary in all_runs_list:
+        if str(run_summary.get("status", "")).strip().lower() != "completed":
+            continue
+        run_record = get_pipeline_run_details(run_summary["id"])
+        if run_record and run_record.get("raw_sources_json"):
+            try:
+                candidate_data = json.loads(run_record["raw_sources_json"])
+                if has_meaningful_run_artifacts(candidate_data, None):
+                    return (run_summary["id"], candidate_data)
+            except Exception:
+                pass
+
+    # Pass 2: Fallback to any run with non-empty news/clusters
     for run_summary in all_runs_list:
         run_record = get_pipeline_run_details(run_summary["id"])
         if run_record and run_record.get("raw_sources_json"):
             try:
                 candidate_data = json.loads(run_record["raw_sources_json"])
-                if candidate_data and candidate_data.get("news_sources_intel"):
+                if has_meaningful_run_artifacts(candidate_data, None):
                     return (run_summary["id"], candidate_data)
             except Exception:
                 pass
 
-    # Fallback to raw_sources.json file on disk
-    if os.path.exists(RAW_SOURCES_FILE_PATH):
+    # Fallback to raw_sources.json file on disk (only for defence or default)
+    if (category_profile_name is None or category_profile_name == "defence") and os.path.exists(RAW_SOURCES_FILE_PATH):
         try:
             with open(RAW_SOURCES_FILE_PATH, "r", encoding="utf-8") as file_pointer:
                 file_raw_data = json.load(file_pointer)
@@ -2760,17 +2820,19 @@ def check_topic_matches_filters(
     return True
 
 def build_flat_keywords_list(keywords_dictionary: Dict[str, Any]) -> List[str]:
-    # Gathers all keyword terms from all topics without duplicate strings
+    # Gathers all unique keyword terms across topics using case-insensitive deduplication
+    # so API total_keywords matches count_unique_keywords_in_topics() and the UI 100%.
     flat_keywords_list = []
-    seen_keywords_set = set()
+    seen_keywords_lower_set = set()
 
     topics_list = keywords_dictionary.get("topics", [])
     for topic_item in topics_list:
         terms_list = topic_item.get("terms", [])
         for term_string in terms_list:
-            clean_term = term_string.strip()
-            if len(clean_term) > 0 and clean_term not in seen_keywords_set:
-                seen_keywords_set.add(clean_term)
+            clean_term = str(term_string).strip()
+            clean_term_lower = clean_term.lower()
+            if len(clean_term_lower) > 0 and clean_term_lower not in seen_keywords_lower_set:
+                seen_keywords_lower_set.add(clean_term_lower)
                 flat_keywords_list.append(clean_term)
 
     return flat_keywords_list

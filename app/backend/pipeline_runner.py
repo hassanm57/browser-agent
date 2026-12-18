@@ -1058,7 +1058,11 @@ async def run_single_country_pipeline(
                 if isinstance(single_metadata_dict, dict):
                     single_metadata_dict["is_new"] = True
         else:
-            cached_previous_topics = get_latest_completed_run_topics(category_profile_name=active_category_slug)
+            # Load only Tier 1 curated topics from the previous completed run.
+            # Old Tier 2 topics are excluded here because Phase 5 rebuilds Tier 2 cleanly from
+            # the current run's scraped story clusters, preventing run-over-run keyword snowballing.
+            raw_cached_topics = get_latest_completed_run_topics(category_profile_name=active_category_slug)
+            cached_previous_topics = trends.extract_tier1_topics_only(raw_cached_topics, max_tier1_count=15)
 
         # PHASE 3: Synthesize news-derived topics & Boolean X queries with Strategic AI Model
         # Passing curated_x_sources_tweets and X explore topics so ground truth and correspondent scoops are fully accounted for!
@@ -1523,6 +1527,7 @@ async def run_single_country_pipeline(
             terms_list=current_topic_terms
         )
 
+    final_total_keywords_count = trends.count_unique_keywords_in_topics(synthesized_topics_list)
     final_keywords_payload = {
         "category_profile": active_category_slug,
         "generated_at": current_iso_time,
@@ -1531,6 +1536,7 @@ async def run_single_country_pipeline(
             "x.com_native_explore_and_tweets"
         ] + [s.get("name", "") for s in configured_sources_list if s.get("enabled", True)],
         "total_topics": len(synthesized_topics_list),
+        "total_keywords": final_total_keywords_count,
         "topics": synthesized_topics_list
     }
 

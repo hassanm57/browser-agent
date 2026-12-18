@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
-import type { KeywordsData, KeywordTopicItem, TopicSourceReference } from "../types";
+import {
+  countUniqueKeywordsFromTopics,
+  type KeywordsData,
+  type KeywordTopicItem,
+  type TopicSourceReference
+} from "../types";
 import { Tags, Plus, X, Trash2, Download, Check, Copy, ExternalLink, Globe, Newspaper, Flame, Search, Sparkles, Link as LinkIcon } from "lucide-react";
 
 function XLogoIcon(props: { className?: string }) {
@@ -437,12 +442,11 @@ export function KeywordsPage(props: KeywordsPageProps) {
     URL.revokeObjectURL(url);
   }
 
-  // Calculate total terms count and tier breakdown
-  let totalTermsSum = 0;
+  // Calculate canonical unique keywords count and tier breakdown
+  const totalTermsSum = countUniqueKeywordsFromTopics(topicsList);
   let tier1Count = 0;
   let tier2Count = 0;
   for (let topicIndex = 0; topicIndex < topicsList.length; topicIndex++) {
-    totalTermsSum = totalTermsSum + topicsList[topicIndex].terms.length;
     if (topicsList[topicIndex].tier === 1 || topicIndex < 13) {
       tier1Count = tier1Count + 1;
     } else {
@@ -1005,7 +1009,7 @@ export function KeywordsPage(props: KeywordsPageProps) {
             <span>Synthesized Keywords</span>
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {topicsList.length} topics generated · {totalTermsSum} total keywords. Click any chip to edit inline.
+            {topicsList.length} topics generated · {totalTermsSum} unique keywords. Click any chip to edit inline.
           </p>
         </div>
 

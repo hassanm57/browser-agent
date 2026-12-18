@@ -771,6 +771,101 @@ class CategoryProfilesVerificationTests(unittest.TestCase):
                 self.assertFalse(headless_login_result.get("success", True))
                 self.assertIn("headless server", headless_login_result.get("error", "").lower())
 
+    def test_13_keyword_count_consistency_no_run_accumulation_and_failed_run_fallback(self):
+        from app.backend.database import (
+            create_new_pipeline_run,
+            complete_pipeline_run_with_data,
+            update_pipeline_run_status,
+            delete_pipeline_run_by_id,
+        )
+        from app.backend.main import build_flat_keywords_list
+
+        # 1. Verify incremental merging NEVER carries forward old Tier 2 topics across runs (no 7,000+ snowball)
+        previous_run_topics = [
+            {"label": "US Navy Carrier Group Enters Red Sea", "category": "defense", "tier": 1, "terms": ["US Navy Red Sea", "Carrier group Red Sea"]},
+            {"label": "India Tests Agni Prime Ballistic Missile", "category": "defense", "tier": 1, "terms": ["India Agni Prime test", "Agni Prime missile"]},
+        ]
+        # Simulate 400 old Tier 2 topics from a prior run
+        for stale_index in range(400):
+            previous_run_topics.append({
+                "label": f"Old Archive Tier 2 Story {stale_index}",
+                "category": "defense",
+                "tier": 2,
+                "terms": [f"old archive term {stale_index} a", f"old archive term {stale_index} b"]
+            })
+
+        fresh_run_topics = [
+            {"label": "NATO Conducts Baltic Air Defense Exercise", "category": "defense", "tier": 1, "terms": ["NATO Baltic air defense", "Baltic air defense drill"]},
+        ]
+
+        merged_after_run = trends.merge_fresh_topics_with_cached_topics(fresh_run_topics, previous_run_topics)
+        self.assertLessEqual(len(merged_after_run), 15)
+        for merged_item in merged_after_run:
+            self.assertNotEqual(merged_item.get("tier"), 2)
+            self.assertFalse(str(merged_item.get("label", "")).startswith("Old Archive Tier 2 Story"))
+
+        # 2. Verify canonical unique keyword count matches build_flat_keywords_list case-insensitively
+        duplicate_topics_fixture = [
+            {"label": "Topic One", "category": "defense", "tier": 1, "terms": ["F-35 Fighter Sale", "f-35 fighter sale", "Saudi F-35 Deal"]},
+            {"label": "Topic Two", "category": "defense", "tier": 2, "terms": ["Saudi F-35 Deal", "Red Sea Naval Patrol", "  "]}
+        ]
+        canonical_count = trends.count_unique_keywords_in_topics(duplicate_topics_fixture)
+        flat_list = build_flat_keywords_list({"topics": duplicate_topics_fixture})
+        self.assertEqual(canonical_count, 3)
+        self.assertEqual(len(flat_list), canonical_count)
+
+        # 3. Verify /api/runs/latest, /api/runs/{id}, and /api/keywords report identical total_keywords
+        #    and fall back to the last completed run when a newer run fails OR completes with empty data
+        test_cat_slug = "_test_kw_consistency_cat"
+        good_run_id = None
+        empty_completed_id = None
+        failed_run_id = None
+        try:
+            good_run_id = create_new_pipeline_run("Worldwide", run_type_name="fresh", category_profile_name=test_cat_slug)
+            good_raw = {
+                "category_profile": test_cat_slug,
+                "news_sources_intel": {"Defense News": ["US Navy deploys destroyer to Red Sea"]},
+                "headline_sources_metadata": {},
+                "story_clusters": []
+            }
+            good_kw = {
+                "category_profile": test_cat_slug,
+                "generated_at": "2026-12-18T10:00:00",
+                "country": "Worldwide",
+                "sources_consulted": ["Defense News"],
+                "total_topics": len(duplicate_topics_fixture),
+                "total_keywords": canonical_count,
+                "topics": duplicate_topics_fixture
+            }
+            complete_pipeline_run_with_data(good_run_id, json.dumps(good_raw), json.dumps(good_kw), "good run log")
+
+            # Add an empty shell completed run + a failed run after it
+            empty_completed_id = create_new_pipeline_run("Worldwide", run_type_name="incremental", category_profile_name=test_cat_slug)
+            complete_pipeline_run_with_data(empty_completed_id, json.dumps({"news_sources_intel": {}}), json.dumps({"topics": []}), "empty run")
+
+            failed_run_id = create_new_pipeline_run("Worldwide", run_type_name="incremental", category_profile_name=test_cat_slug)
+            update_pipeline_run_status(failed_run_id, "error", "Simulated crash")
+
+            latest_resp = self.client.get(f"/api/runs/latest?category={test_cat_slug}")
+            self.assertEqual(latest_resp.status_code, 200)
+            latest_body = latest_resp.json()
+            self.assertEqual(latest_body["run_id"], good_run_id)
+            self.assertTrue(latest_body["is_fallback_to_last_successful"])
+            self.assertEqual(latest_body["keywords"]["total_keywords"], 3)
+            self.assertEqual(latest_body["keywords"]["total_topics"], 2)
+
+            single_resp = self.client.get(f"/api/runs/{good_run_id}")
+            self.assertEqual(single_resp.status_code, 200)
+            self.assertEqual(single_resp.json()["keywords"]["total_keywords"], 3)
+
+            kw_endpoint_resp = self.client.get(f"/api/keywords?run_id={good_run_id}")
+            self.assertEqual(kw_endpoint_resp.status_code, 200)
+            self.assertEqual(kw_endpoint_resp.json()["total_keywords"], 3)
+        finally:
+            for cleanup_id in [failed_run_id, empty_completed_id, good_run_id]:
+                if cleanup_id is not None:
+                    delete_pipeline_run_by_id(cleanup_id)
+
 
 if __name__ == "__main__":
     unittest.main()

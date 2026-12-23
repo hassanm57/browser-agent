@@ -27,8 +27,10 @@ services:
       - ANONYMIZED_TELEMETRY=false
       - DISPLAY=${DISPLAY:-:0}
     volumes:
-      # Forward host X11 display socket so 'Add X Account' opens a real browser window on Linux desktop
+      # Forward host X11 display socket so native browser windows can open on Linux desktop
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # Read-only mount of Linux /home so backend can automatically fetch X.com cookies from open Firefox tabs
+      - /home:/host_home:ro
       # Persistent SQLite databases (keeps run history and embeddings cached)
       - ./trends.db:/app/trends.db
       - ./intelligence.db:/app/intelligence.db

@@ -933,6 +933,84 @@ class CategoryProfilesVerificationTests(unittest.TestCase):
             update_setting_value("x_cookie_file_path", previous_active_cookie_path)
             sync_settings_to_env_file({"x_cookie_file_path": previous_active_cookie_path})
 
+    def test_15_firefox_cookies_sqlite_wal_extraction_and_sync_endpoint(self):
+        import sqlite3
+        import time as time_module
+        from unittest.mock import patch
+        from app.backend import cookie_manager
+        from app.backend.database import get_all_settings, update_setting_value, sync_settings_to_env_file
+
+        previous_active_cookie_path = get_all_settings().get("x_cookie_file_path", "")
+        test_account_name = "_test_firefox_sync_acc"
+
+        with tempfile.TemporaryDirectory() as fake_firefox_profile_dir:
+            fake_cookies_db = os.path.join(fake_firefox_profile_dir, "cookies.sqlite")
+            # Keep connection open in WAL mode just like a live running Firefox browser!
+            live_ff_conn = sqlite3.connect(fake_cookies_db)
+            try:
+                live_ff_conn.execute("PRAGMA journal_mode=WAL")
+                live_ff_conn.execute("""
+                    CREATE TABLE moz_cookies (
+                        id INTEGER PRIMARY KEY,
+                        name TEXT,
+                        value TEXT,
+                        host TEXT,
+                        path TEXT,
+                        expiry INTEGER,
+                        isSecure INTEGER,
+                        isHttpOnly INTEGER,
+                        sameSite INTEGER
+                    )
+                """)
+                future_exp = int(time_module.time() + 3600)
+                live_ff_conn.execute(
+                    "INSERT INTO moz_cookies (name, value, host, path, expiry, isSecure, isHttpOnly, sameSite) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    ("auth_token", "ff_live_auth_token_9876543210", ".x.com", "/", future_exp, 1, 1, 0)
+                )
+                live_ff_conn.execute(
+                    "INSERT INTO moz_cookies (name, value, host, path, expiry, isSecure, isHttpOnly, sameSite) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    ("ct0", "ff_live_ct0_token_9876543210", ".x.com", "/", future_exp, 1, 0, 1)
+                )
+                live_ff_conn.execute(
+                    "INSERT INTO moz_cookies (name, value, host, path, expiry, isSecure, isHttpOnly, sameSite) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    ("twid", "u%3D123456789", ".x.com", "/", future_exp, 1, 0, 0)
+                )
+                live_ff_conn.commit()
+
+                # 1. Direct read while Firefox WAL connection is still open must succeed
+                extracted = cookie_manager.read_x_cookies_from_firefox_sqlite(fake_cookies_db)
+                names_found = [c["name"] for c in extracted]
+                self.assertIn("auth_token", names_found)
+                self.assertIn("ct0", names_found)
+                self.assertIn("twid", names_found)
+
+                # 2. Both /api/cookies/sync-firefox and /api/cookies/interactive-login capture it seamlessly
+                with patch.object(cookie_manager, "find_firefox_cookie_databases", return_value=[fake_cookies_db]):
+                    sync_resp = self.client.post(
+                        "/api/cookies/sync-firefox",
+                        json={"account_name": test_account_name}
+                    )
+                    self.assertEqual(sync_resp.status_code, 200)
+                    sync_body = sync_resp.json()
+                    self.assertTrue(sync_body["result"]["success"])
+                    self.assertTrue(sync_body["result"]["has_auth_token"])
+                    self.assertTrue(sync_body["result"]["has_ct0"])
+                    self.assertEqual(sync_body["result"]["source"], "firefox")
+
+                    login_resp = self.client.post(
+                        "/api/cookies/interactive-login",
+                        json={"account_name": test_account_name, "timeout_seconds": 10, "prefer_firefox_tab": True}
+                    )
+                    self.assertEqual(login_resp.status_code, 200)
+                    login_body = login_resp.json()
+                    self.assertTrue(login_body["result"]["success"])
+                    self.assertTrue(login_body["result"]["captured_existing"])
+            finally:
+                live_ff_conn.close()
+                cookie_manager.delete_cookie_account(test_account_name)
+                update_setting_value("x_cookie_file_path", previous_active_cookie_path)
+                sync_settings_to_env_file({"x_cookie_file_path": previous_active_cookie_path})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -141,6 +141,8 @@ class CookieVerifyRequest(BaseModel):
 
 class CookieInteractiveLoginRequest(BaseModel):
     account_name: Optional[str] = "account_default"
+    timeout_seconds: Optional[int] = 180
+    prefer_firefox_tab: Optional[bool] = True
 
 class CookieTokenImportRequest(BaseModel):
     account_name: Optional[str] = "account_default"
@@ -735,16 +737,54 @@ async def export_browser_cookies(request_payload: CookieExportRequest):
         "settings": get_all_settings()
     }
 
+@app.post("/api/cookies/sync-firefox")
+def sync_cookies_from_open_firefox(request_payload: CookieExportRequest):
+    # Immediately extracts active X.com login cookies from an already open Firefox browser
+    # (including another logged-in x.com tab) without closing Firefox.
+    account_name = request_payload.account_name or cookie_manager.get_suggested_next_account_name()
+    result = cookie_manager.extract_x_cookies_from_open_firefox(raw_account_name=account_name)
+
+    if not result.get("success"):
+        raise HTTPException(
+            status_code=400,
+            detail=result.get("error", "Could not find an active X.com login in Firefox.")
+        )
+
+    new_active_path = result["relative_path"]
+    update_setting_value("x_cookie_file_path", new_active_path)
+    sync_settings_to_env_file({"x_cookie_file_path": new_active_path})
+
+    return {
+        "message": f"Successfully captured X.com cookies from open Firefox for '{result['account_name']}'",
+        "result": result,
+        "settings": get_all_settings()
+    }
+
 @app.post("/api/cookies/interactive-login")
 async def start_interactive_cookie_login(request_payload: CookieInteractiveLoginRequest):
-    account_name = request_payload.account_name or "account_default"
-    result = await cookie_manager.capture_interactive_login_session(account_name)
+    account_name = request_payload.account_name or cookie_manager.get_suggested_next_account_name()
+    timeout_secs = int(request_payload.timeout_seconds or 180)
+    prefer_firefox = True if request_payload.prefer_firefox_tab is None else bool(request_payload.prefer_firefox_tab)
+
+    # If Firefox is accessible (Linux desktop or Docker with /home:/host_home:ro mounted),
+    # watch Firefox's live cookies.sqlite so the user logs in directly in their own Firefox tab
+    # (or instantly capture an already logged-in x.com tab in Firefox).
+    firefox_dbs = cookie_manager.find_firefox_cookie_databases()
+    if prefer_firefox and len(firefox_dbs) > 0:
+        result = await cookie_manager.watch_firefox_for_x_login_session(
+            raw_account_name=account_name,
+            timeout_seconds=timeout_secs
+        )
+    else:
+        result = await cookie_manager.capture_interactive_login_session(
+            raw_account_name=account_name,
+            timeout_seconds=timeout_secs
+        )
 
     if not result.get("success"):
         raise HTTPException(status_code=400, detail=result.get("error", "Interactive login failed or timed out"))
 
     # If successful, set this account as active in settings
-    current_settings = get_all_settings()
     new_active_path = result["relative_path"]
     update_setting_value("x_cookie_file_path", new_active_path)
     sync_settings_to_env_file({"x_cookie_file_path": new_active_path})

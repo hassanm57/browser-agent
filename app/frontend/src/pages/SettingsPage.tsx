@@ -65,6 +65,8 @@ export function SettingsPage(props: SettingsPageProps) {
   const [loginAccountNameInput, setLoginAccountNameInput] = useState("account_2");
   const [isLoggingInViaBrowser, setIsLoggingInViaBrowser] = useState(false);
   const [loginFeedbackMessage, setLoginFeedbackMessage] = useState<string | null>(null);
+  const [isSyncingFirefox, setIsSyncingFirefox] = useState(false);
+  const [firefoxSyncMessage, setFirefoxSyncMessage] = useState<string | null>(null);
 
   // Proxy connectivity test state
   const [proxyTestTargetUrl, setProxyTestTargetUrl] = useState("https://www.google.com");
@@ -327,25 +329,94 @@ export function SettingsPage(props: SettingsPageProps) {
       });
   }
 
+  function handleSyncFromOpenFirefox() {
+    setIsSyncingFirefox(true);
+    setFirefoxSyncMessage(null);
+    const suggestedName = "firefox_account";
+
+    fetch(apiBaseUrl + "/api/cookies/sync-firefox", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ account_name: suggestedName })
+    })
+      .then(function (response) {
+        return response.json().then(function (body) {
+          return { ok: response.ok, body: body };
+        });
+      })
+      .then(function (outcome) {
+        setIsSyncingFirefox(false);
+        if (outcome.ok && outcome.body && outcome.body.result && outcome.body.result.success) {
+          setFirefoxSyncMessage(
+            "Fetched " +
+              outcome.body.result.x_cookies_count +
+              " X.com cookies from your open Firefox browser and activated " +
+              outcome.body.result.file_name +
+              "!"
+          );
+          if (outcome.body.settings) {
+            props.onSaveSettings(outcome.body.settings);
+          }
+          fetchCookieAccounts();
+        } else {
+          setFirefoxSyncMessage(
+            "Firefox sync note: " +
+              ((outcome.body && outcome.body.detail) || "No logged-in X.com session found in Firefox yet.")
+          );
+        }
+      })
+      .catch(function (err) {
+        setIsSyncingFirefox(false);
+        setFirefoxSyncMessage("Firefox sync error: " + String(err));
+      });
+  }
+
   function handleInteractiveLoginSubmit(event: React.FormEvent) {
     event.preventDefault();
+    const isFirefoxBrowser =
+      typeof navigator !== "undefined" &&
+      navigator.userAgent.toLowerCase().indexOf("firefox") !== -1;
+
+    // Immediately open a real native X.com login tab inside the user's browser on click
+    // so it ALWAYS opens visibly right next to the app tab (never hidden or blocked).
+    let openedXLoginTab: Window | null = null;
+    if (isFirefoxBrowser) {
+      openedXLoginTab = window.open("https://x.com/i/flow/login", "_blank");
+    }
+
     setIsLoggingInViaBrowser(true);
-    setLoginFeedbackMessage("Browser window opened! Please log in to your X.com account in the browser window...");
+    setLoginFeedbackMessage(
+      isFirefoxBrowser
+        ? "Opened x.com in a new tab! Sign in there (or if you are already signed in on another Firefox tab, cookies will be detected automatically and the tab will close)..."
+        : "Opening browser window to x.com/login... Sign in to automatically capture and save cookies."
+    );
 
     fetch(apiBaseUrl + "/api/cookies/interactive-login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         account_name: loginAccountNameInput.trim() || "account_2",
-        timeout_seconds: 180
+        timeout_seconds: 180,
+        prefer_firefox_tab: isFirefoxBrowser
       })
     })
       .then(function (response) {
-        return response.json();
+        return response.json().then(function (body) {
+          return { ok: response.ok, body: body };
+        });
       })
-      .then(function (data) {
+      .then(function (outcome) {
+        const data = outcome.body;
         setIsLoggingInViaBrowser(false);
-        if (data && data.result && data.result.success) {
+        if (outcome.ok && data && data.result && data.result.success) {
+          // Automatically close the opened x.com tab once cookies are captured and saved
+          try {
+            if (openedXLoginTab && !openedXLoginTab.closed) {
+              openedXLoginTab.close();
+            }
+          } catch (_closeErr) {
+            // Ignore if browser prevented scripted close
+          }
           const detectedInfo = data.result.detected_account ? " as " + data.result.detected_account : "";
           setLoginFeedbackMessage(
             "Successfully logged in" +
@@ -497,10 +568,21 @@ export function SettingsPage(props: SettingsPageProps) {
                 setIsLoginModalOpen(true);
               }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors cursor-pointer shadow-xs"
-              title="Add a new X.com account by logging in via a dedicated browser window"
+              title="Open X.com login tab to sign in and automatically capture cookies"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>Add X Account</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSyncFromOpenFirefox}
+              disabled={isSyncingFirefox}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+              title="Automatically fetch X.com cookies from your already logged-in Firefox tab"
+            >
+              <RefreshCw className={"w-3.5 h-3.5 " + (isSyncingFirefox ? "animate-spin" : "")} />
+              <span>{isSyncingFirefox ? "Syncing..." : "Sync from Firefox"}</span>
             </button>
 
             <button
@@ -531,6 +613,21 @@ export function SettingsPage(props: SettingsPageProps) {
             </button>
           </div>
         </div>
+
+        {firefoxSyncMessage && (
+          <div className="p-2.5 rounded-md bg-muted/60 border border-border text-xs font-medium text-foreground flex items-center justify-between gap-2">
+            <span>{firefoxSyncMessage}</span>
+            <button
+              type="button"
+              onClick={function () {
+                setFirefoxSyncMessage(null);
+              }}
+              className="p-0.5 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* Available Accounts List */}
         <div className="space-y-2">
@@ -1297,8 +1394,8 @@ export function SettingsPage(props: SettingsPageProps) {
             </div>
 
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Opens a dedicated, visible browser window navigated directly to <strong>https://x.com/login</strong>.
-              Log into your X account — once signed in, your long-lived session cookies are automatically extracted, saved, and the window closes.
+              Opens <strong>https://x.com/i/flow/login</strong> directly in a new browser tab.
+              If you are already logged into X.com in another Firefox tab (or once you finish signing in), your long-lived cookies are automatically captured, saved, and the tab closes.
             </p>
 
             <form onSubmit={handleInteractiveLoginSubmit} className="space-y-4">
@@ -1353,7 +1450,7 @@ export function SettingsPage(props: SettingsPageProps) {
                   ) : (
                     <>
                       <Plus className="w-4 h-4 stroke-[2.5]" />
-                      <span>Open Browser Window</span>
+                      <span>Open X.com Login Tab</span>
                     </>
                   )}
                 </button>

@@ -4,7 +4,11 @@ import json
 import re
 import time
 import datetime
+import glob
 import io
+import shutil
+import sqlite3
+import tempfile
 import zipfile
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Tuple
@@ -46,9 +50,350 @@ def build_portable_relative_cookie_path(file_name: str) -> str:
     return "cookies/" + clean_file_name
 
 
+def find_firefox_cookie_databases() -> List[str]:
+    # Locates all Firefox cookies.sqlite files across Linux desktop, Linux Docker host mounts
+    # (standard .mozilla, Ubuntu Snap, Flatpak), Windows, and macOS, ordered newest-modified first.
+    search_patterns_list: List[str] = []
+
+    home_dir = os.path.expanduser("~")
+    if home_dir:
+        search_patterns_list.append(os.path.join(home_dir, ".mozilla", "firefox", "*", "cookies.sqlite"))
+        search_patterns_list.append(os.path.join(home_dir, "snap", "firefox", "common", ".mozilla", "firefox", "*", "cookies.sqlite"))
+        search_patterns_list.append(os.path.join(home_dir, ".var", "app", "org.mozilla.firefox", ".mozilla", "firefox", "*", "cookies.sqlite"))
+        search_patterns_list.append(os.path.join(home_dir, "Library", "Application Support", "Firefox", "Profiles", "*", "cookies.sqlite"))
+
+    # Linux Docker read-only host mounts (/home -> /host_home, /root -> /host_root)
+    for host_mount_root in ["/host_home", "/home"]:
+        if os.path.isdir(host_mount_root):
+            search_patterns_list.append(os.path.join(host_mount_root, "*", ".mozilla", "firefox", "*", "cookies.sqlite"))
+            search_patterns_list.append(os.path.join(host_mount_root, "*", "snap", "firefox", "common", ".mozilla", "firefox", "*", "cookies.sqlite"))
+            search_patterns_list.append(os.path.join(host_mount_root, "*", ".var", "app", "org.mozilla.firefox", ".mozilla", "firefox", "*", "cookies.sqlite"))
+
+    if os.path.isdir("/host_root"):
+        search_patterns_list.append(os.path.join("/host_root", ".mozilla", "firefox", "*", "cookies.sqlite"))
+        search_patterns_list.append(os.path.join("/host_root", "snap", "firefox", "common", ".mozilla", "firefox", "*", "cookies.sqlite"))
+
+    # Windows Firefox profiles
+    appdata_dir = os.environ.get("APPDATA", "")
+    if appdata_dir:
+        search_patterns_list.append(os.path.join(appdata_dir, "Mozilla", "Firefox", "Profiles", "*", "cookies.sqlite"))
+
+    discovered_paths_with_mtime: List[Tuple[float, str]] = []
+    seen_real_paths = set()
+
+    for glob_pattern in search_patterns_list:
+        try:
+            matched_files = glob.glob(glob_pattern)
+        except Exception:
+            matched_files = []
+        for candidate_db_path in matched_files:
+            if not os.path.isfile(candidate_db_path):
+                continue
+            real_db_path = os.path.realpath(candidate_db_path)
+            if real_db_path in seen_real_paths:
+                continue
+            seen_real_paths.add(real_db_path)
+
+            # Check both cookies.sqlite and cookies.sqlite-wal mtime so the actively open Firefox profile wins
+            latest_mtime = 0.0
+            for suffix_name in ["", "-wal", "-shm"]:
+                companion_path = candidate_db_path + suffix_name
+                if os.path.isfile(companion_path):
+                    try:
+                        file_mtime = os.path.getmtime(companion_path)
+                        if file_mtime > latest_mtime:
+                            latest_mtime = file_mtime
+                    except Exception:
+                        pass
+            discovered_paths_with_mtime.append((latest_mtime, candidate_db_path))
+
+    # Procedural descending sort by most recently modified Firefox profile
+    for outer_idx in range(len(discovered_paths_with_mtime)):
+        for inner_idx in range(outer_idx + 1, len(discovered_paths_with_mtime)):
+            if discovered_paths_with_mtime[inner_idx][0] > discovered_paths_with_mtime[outer_idx][0]:
+                swap_item = discovered_paths_with_mtime[outer_idx]
+                discovered_paths_with_mtime[outer_idx] = discovered_paths_with_mtime[inner_idx]
+                discovered_paths_with_mtime[inner_idx] = swap_item
+
+    ordered_db_paths: List[str] = []
+    for _, db_path in discovered_paths_with_mtime:
+        ordered_db_paths.append(db_path)
+    return ordered_db_paths
+
+
+def read_x_cookies_from_firefox_sqlite(sqlite_db_path: str) -> List[Dict[str, Any]]:
+    # Reads live X.com / Twitter.com cookies from a Firefox cookies.sqlite database safely even while
+    # Firefox is running by copying the DB + WAL/SHM journal files into an isolated temporary folder.
+    if not sqlite_db_path or not os.path.isfile(sqlite_db_path):
+        return []
+
+    extracted_cookies: List[Dict[str, Any]] = []
+    temp_dir_path = tempfile.mkdtemp(prefix="firefox_cookies_read_")
+    try:
+        temp_db_file = os.path.join(temp_dir_path, "cookies.sqlite")
+        shutil.copy2(sqlite_db_path, temp_db_file)
+
+        # Copy WAL/SHM companion files so newly written login cookies not yet checkpointed are included
+        for journal_suffix in ["-wal", "-shm"]:
+            source_journal = sqlite_db_path + journal_suffix
+            if os.path.isfile(source_journal):
+                try:
+                    shutil.copy2(source_journal, temp_db_file + journal_suffix)
+                except Exception:
+                    pass
+
+        connection = sqlite3.connect(temp_db_file, timeout=5.0)
+        try:
+            cursor = connection.cursor()
+            table_columns_rows = cursor.execute("PRAGMA table_info(moz_cookies)").fetchall()
+            available_columns = set()
+            for col_info in table_columns_rows:
+                if len(col_info) > 1:
+                    available_columns.add(str(col_info[1]))
+
+            if "name" not in available_columns or "value" not in available_columns or "host" not in available_columns:
+                return []
+
+            has_same_site_col = "sameSite" in available_columns
+            has_expiry_col = "expiry" in available_columns
+            has_is_secure_col = "isSecure" in available_columns
+            has_is_http_only_col = "isHttpOnly" in available_columns
+            has_path_col = "path" in available_columns
+
+            select_fields = [
+                "name",
+                "value",
+                "host",
+                "path" if has_path_col else "'/'",
+                "expiry" if has_expiry_col else "0",
+                "isSecure" if has_is_secure_col else "1",
+                "isHttpOnly" if has_is_http_only_col else "0",
+                "sameSite" if has_same_site_col else "0"
+            ]
+            query_sql = (
+                "SELECT " + ", ".join(select_fields) + " FROM moz_cookies "
+                "WHERE lower(host) LIKE '%x.com%' OR lower(host) LIKE '%twitter.com%'"
+            )
+            rows = cursor.execute(query_sql).fetchall()
+
+            now_epoch = time.time()
+            firefox_same_site_map = {
+                0: "None",
+                1: "Lax",
+                2: "Strict"
+            }
+
+            for row_tuple in rows:
+                c_name = str(row_tuple[0] or "").strip()
+                c_value = str(row_tuple[1] or "")
+                c_host = str(row_tuple[2] or "").strip()
+                c_path = str(row_tuple[3] or "/").strip() or "/"
+                c_expiry_raw = row_tuple[4]
+                c_is_secure = bool(row_tuple[5])
+                c_is_http_only = bool(row_tuple[6])
+                c_same_site_int = row_tuple[7]
+
+                if len(c_name) == 0 or len(c_host) == 0:
+                    continue
+
+                # Skip clearly expired cookies (except core auth tokens which we still inspect if valid)
+                c_expiry_float: Optional[float] = None
+                try:
+                    if c_expiry_raw is not None:
+                        exp_num = float(c_expiry_raw)
+                        # Some Firefox builds store expiry in milliseconds; normalize to seconds
+                        if exp_num > 100000000000:
+                            exp_num = exp_num / 1000.0
+                        if exp_num > 0:
+                            if exp_num < now_epoch - 60:
+                                continue
+                            c_expiry_float = exp_num
+                except Exception:
+                    c_expiry_float = None
+
+                mapped_same_site = firefox_same_site_map.get(int(c_same_site_int) if c_same_site_int is not None else 0, "None")
+
+                cookie_record: Dict[str, Any] = {
+                    "name": c_name,
+                    "value": c_value,
+                    "domain": c_host,
+                    "path": c_path,
+                    "secure": c_is_secure,
+                    "httpOnly": c_is_http_only,
+                    "sameSite": mapped_same_site
+                }
+                if c_expiry_float is not None:
+                    cookie_record["expires"] = c_expiry_float
+                extracted_cookies.append(cookie_record)
+        finally:
+            connection.close()
+    except Exception:
+        return []
+    finally:
+        try:
+            shutil.rmtree(temp_dir_path, ignore_errors=True)
+        except Exception:
+            pass
+
+    return extracted_cookies
+
+
+def _inspect_x_cookie_tokens_in_list(cookies_list: List[Dict[str, Any]]) -> Tuple[str, str, str]:
+    # Returns (auth_token_value, ct0_value, twid_user_id) for x.com/twitter.com cookies
+    auth_token_val = ""
+    ct0_val = ""
+    twid_user_id = ""
+    for item in cookies_list:
+        if not isinstance(item, dict):
+            continue
+        dom = str(item.get("domain", "")).lower()
+        name = str(item.get("name", ""))
+        val = str(item.get("value", "")).strip()
+        if ("x.com" in dom or "twitter.com" in dom) and len(val) > 0:
+            if name == "auth_token" and (not auth_token_val or "x.com" in dom):
+                auth_token_val = val
+            elif name == "ct0" and (not ct0_val or "x.com" in dom):
+                ct0_val = val
+            elif name == "twid":
+                cleaned_twid = val.replace("u%3D", "").replace("u=", "").strip()
+                if cleaned_twid:
+                    twid_user_id = cleaned_twid
+    return (auth_token_val, ct0_val, twid_user_id)
+
+
+def extract_x_cookies_from_open_firefox(raw_account_name: str = "account_default") -> Dict[str, Any]:
+    # Automatically reads active X.com login cookies directly from the user's open Firefox browser
+    # without needing to close Firefox or copy cookies manually.
+    firefox_db_paths = find_firefox_cookie_databases()
+    if len(firefox_db_paths) == 0:
+        return {
+            "success": False,
+            "firefox_found": False,
+            "error": (
+                "No Firefox profile cookies.sqlite was found. If running inside Docker on Linux, "
+                "ensure /home:/host_home:ro is mounted in docker-compose.yml."
+            )
+        }
+
+    for db_path in firefox_db_paths:
+        x_cookies = read_x_cookies_from_firefox_sqlite(db_path)
+        auth_token_val, ct0_val, twid_user_id = _inspect_x_cookie_tokens_in_list(x_cookies)
+        if len(auth_token_val) > 0 and len(ct0_val) > 0:
+            detected_label = f"User ID: {twid_user_id}" if twid_user_id else ""
+            save_result = save_normalized_cookies_atomically(
+                raw_account_name=raw_account_name,
+                cookies_list=x_cookies,
+                detected_account=detected_label
+            )
+            save_result["firefox_found"] = True
+            save_result["source"] = "firefox"
+            return save_result
+
+    return {
+        "success": False,
+        "firefox_found": True,
+        "error": (
+            "Firefox profile was detected, but no active X.com login session (auth_token + ct0) was found yet. "
+            "Sign in to https://x.com in Firefox and try again."
+        )
+    }
+
+
+def _sync_watch_firefox_login_worker(
+    raw_account_name: str,
+    timeout_seconds: int = 180,
+    cancellation_checker = None
+) -> Dict[str, Any]:
+    # Watches the user's open Firefox profile(s) for a logged-in X.com session.
+    # If X.com is already logged in in another Firefox tab, captures and saves its cookies immediately.
+    # Otherwise polls every 2 seconds while the user signs in on the newly opened x.com Firefox tab.
+    firefox_db_paths = find_firefox_cookie_databases()
+    if len(firefox_db_paths) == 0:
+        return {
+            "success": False,
+            "firefox_found": False,
+            "error": "No Firefox cookies.sqlite database found on this machine."
+        }
+
+    # Immediate check: capture existing logged-in X.com session from Firefox right away
+    immediate_result = extract_x_cookies_from_open_firefox(raw_account_name=raw_account_name)
+    if immediate_result.get("success"):
+        immediate_result["captured_existing"] = True
+        return immediate_result
+
+    # Poll every 2 seconds until user completes X.com sign-in in the opened Firefox tab
+    max_polls = max(1, int(timeout_seconds // 2))
+    for _ in range(max_polls):
+        if cancellation_checker is not None and cancellation_checker():
+            return {
+                "success": False,
+                "firefox_found": True,
+                "error": "Cancelled while waiting for X.com sign-in in Firefox."
+            }
+        time.sleep(2)
+        poll_result = extract_x_cookies_from_open_firefox(raw_account_name=raw_account_name)
+        if poll_result.get("success"):
+            poll_result["captured_existing"] = False
+            return poll_result
+
+    return {
+        "success": False,
+        "firefox_found": True,
+        "error": (
+            f"Timed out after {timeout_seconds}s waiting for X.com login cookies to appear in Firefox. "
+            "Finish signing in on the x.com tab and click 'Sync from Firefox'."
+        )
+    }
+
+
+async def watch_firefox_for_x_login_session(
+    raw_account_name: str,
+    timeout_seconds: int = 180,
+    cancellation_event = None
+) -> Dict[str, Any]:
+    import asyncio
+
+    def check_cancelled() -> bool:
+        return bool(cancellation_event is not None and cancellation_event.is_set())
+
+    return await asyncio.to_thread(
+        _sync_watch_firefox_login_worker,
+        raw_account_name,
+        timeout_seconds,
+        check_cancelled
+    )
+
+
+def _auto_configure_linux_x11_environment() -> None:
+    # Auto-detects active Linux X11 display socket (/tmp/.X11-unix/X*) and host .Xauthority
+    # when running inside Docker so visible browser windows can appear on the host desktop.
+    if not sys.platform.startswith("linux"):
+        return
+
+    x11_sockets = sorted(glob.glob("/tmp/.X11-unix/X*"))
+    if len(x11_sockets) > 0:
+        current_display = os.environ.get("DISPLAY", "").strip()
+        expected_socket = ""
+        if current_display.startswith(":"):
+            display_num = current_display[1:].split(".")[0]
+            expected_socket = f"/tmp/.X11-unix/X{display_num}"
+        if not expected_socket or not os.path.exists(expected_socket):
+            first_socket_name = os.path.basename(x11_sockets[0])
+            if first_socket_name.startswith("X"):
+                os.environ["DISPLAY"] = ":" + first_socket_name[1:]
+
+    if not os.environ.get("XAUTHORITY") or not os.path.isfile(os.environ.get("XAUTHORITY", "")):
+        xauth_candidates = glob.glob("/host_home/*/.Xauthority") + glob.glob("/home/*/.Xauthority")
+        for xauth_path in xauth_candidates:
+            if os.path.isfile(xauth_path):
+                os.environ["XAUTHORITY"] = xauth_path
+                break
+
+
 def is_interactive_gui_display_available() -> bool:
     # Checks whether the current machine can actually display a visible interactive browser window
     if sys.platform.startswith("linux"):
+        _auto_configure_linux_x11_environment()
         has_x11_display = bool(os.environ.get("DISPLAY", "").strip())
         has_wayland_display = bool(os.environ.get("WAYLAND_DISPLAY", "").strip())
         if not has_x11_display and not has_wayland_display:

@@ -2755,26 +2755,28 @@ async def create_resilient_browser_instance(
         "headless": is_headless_mode
     }
 
-    # When JSON cookies are available, pass the normalized in-memory storage_state dict so CDP
-    # never rejects extension fields (like partitionKey: null) and shutdown never overwrites
+    # When JSON cookies are available, use an isolated ephemeral browser session (user_data_dir=None,
+    # storage_state=None) and inject the normalized cookies cleanly via CDP in
+    # inject_storage_state_into_browser_instance(). This avoids StorageStateWatchdog printing raw
+    # cookie dicts to logs, avoids CDP -32602 batch errors, and prevents shutdown from overwriting
     # the user's cookie file with guest cookies.
     if normalized_storage_state_dict and len(normalized_storage_state_dict.get("cookies", [])) > 0:
-        browser_configuration_parameters["storage_state"] = normalized_storage_state_dict
+        browser_configuration_parameters["storage_state"] = None
         browser_configuration_parameters["user_data_dir"] = None
         if log_callback_function is not None:
             try:
                 await log_callback_function(
                     "INFO",
-                    f"Loaded normalized X.com session cookies ({len(normalized_storage_state_dict['cookies'])} cookies) from: {resolved_storage_state_path}"
+                    f"Prepared isolated browser for normalized X.com cookies ({len(normalized_storage_state_dict['cookies'])} cookies) from: {resolved_storage_state_path}"
                 )
             except Exception:
                 pass
     elif resolved_storage_state_path:
-        browser_configuration_parameters["storage_state"] = resolved_storage_state_path
+        browser_configuration_parameters["storage_state"] = None
         browser_configuration_parameters["user_data_dir"] = None
         if log_callback_function is not None:
             try:
-                await log_callback_function("INFO", f"Injected authenticated X.com session cookies from: {resolved_storage_state_path}")
+                await log_callback_function("INFO", f"Prepared isolated browser for X.com cookies from: {resolved_storage_state_path}")
             except Exception:
                 pass
     else:

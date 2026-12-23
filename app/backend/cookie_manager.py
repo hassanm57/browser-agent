@@ -1035,7 +1035,7 @@ def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
     async def _async_inner():
         clean_browser_arguments = {
             "headless": True,
-            "storage_state": normalized_storage_dict,
+            "storage_state": None,
             "user_data_dir": None,
             "args": [
                 "--disable-blink-features=AutomationControlled",

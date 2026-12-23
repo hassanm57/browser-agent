@@ -4271,6 +4271,31 @@ async def live_x_cookie_login_websocket_endpoint(
                             session_id=cdp_session.session_id
                         )
 
+                elif action_type == "select_all":
+                    await cdp_session.cdp_client.send.Input.dispatchKeyEvent(
+                        params={
+                            "type": "rawKeyDown",
+                            "key": "a",
+                            "code": "KeyA",
+                            "modifiers": 2,
+                            "windowsVirtualKeyCode": 65,
+                            "nativeVirtualKeyCode": 65,
+                            "commands": ["selectAll"]
+                        },
+                        session_id=cdp_session.session_id
+                    )
+                    await cdp_session.cdp_client.send.Input.dispatchKeyEvent(
+                        params={
+                            "type": "keyUp",
+                            "key": "a",
+                            "code": "KeyA",
+                            "modifiers": 2,
+                            "windowsVirtualKeyCode": 65,
+                            "nativeVirtualKeyCode": 65
+                        },
+                        session_id=cdp_session.session_id
+                    )
+
                 elif action_type == "reload":
                     await browser_instance.navigate_to("https://x.com/i/flow/login")
 

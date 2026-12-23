@@ -235,6 +235,14 @@ export function LiveXLoginTab(props: LiveXLoginTabProps) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "v") {
       return;
     }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") {
+      event.preventDefault();
+      sendWsCommand({ type: "select_all" });
+      return;
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
     if (
       event.key === "Shift" ||
       event.key === "Control" ||

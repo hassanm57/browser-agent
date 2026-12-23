@@ -40,6 +40,7 @@ import {
 import { SidebarNav, type NavGroupData, type NavItemData } from "./components/ui/dashboard-sidebar";
 import { LogPanel } from "./components/LogPanel";
 import { AppLoginGate } from "./components/AppLoginGate";
+import { LiveXLoginTab } from "./components/LiveXLoginTab";
 import { DashboardPage } from "./pages/DashboardPage";
 import { PipelinePage } from "./pages/PipelinePage";
 import { TrendsPage } from "./pages/TrendsPage";
@@ -64,8 +65,26 @@ const BACKEND_API_BASE_URL = (isProductionBuild && typeof window !== "undefined"
 const BACKEND_WEBSOCKET_URL = (isProductionBuild && typeof window !== "undefined")
   ? `${websocketProtocol}://${window.location.host}/ws/pipeline`
   : `${websocketProtocol}://${backendHost}:8083/ws/pipeline`;
+const BACKEND_WS_ORIGIN_BASE_URL = (isProductionBuild && typeof window !== "undefined")
+  ? `${websocketProtocol}://${window.location.host}`
+  : `${websocketProtocol}://${backendHost}:8083`;
 
 export default function App() {
+  // Check if this browser tab was opened specifically as the interactive X.com sign-in tab
+  const xLoginAccountQueryParam =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("x_login_account")
+      : null;
+
+  if (xLoginAccountQueryParam && xLoginAccountQueryParam.trim().length > 0) {
+    return (
+      <LiveXLoginTab
+        accountName={xLoginAccountQueryParam.trim()}
+        apiBaseUrl={BACKEND_API_BASE_URL}
+        wsOriginBaseUrl={BACKEND_WS_ORIGIN_BASE_URL}
+      />
+    );
+  }
   // Navigation & Shell State
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [activeWorkspace, setActiveWorkspace] = useState("Trendline");

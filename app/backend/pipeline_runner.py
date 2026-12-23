@@ -1354,6 +1354,17 @@ async def run_single_country_pipeline(
 
     finally:
         if browser_instance is not None:
+            # Persist any rotated authenticated X.com cookies (ct0, twid) before closing so sessions stay fresh
+            try:
+                active_cookie_setting = get_all_settings().get("x_cookie_file_path", "")
+                resolved_cookie_save_path = cookie_manager.resolve_existing_cookie_file_path(active_cookie_setting)
+                if resolved_cookie_save_path:
+                    await cookie_manager.refresh_and_persist_authenticated_cookies(
+                        browser_instance,
+                        resolved_cookie_save_path
+                    )
+            except Exception:
+                pass
             try:
                 await browser_instance.close()
                 await log_and_record("BROWSER", "Chrome browser session cleanly closed.")

@@ -866,6 +866,73 @@ class CategoryProfilesVerificationTests(unittest.TestCase):
                 if cleanup_id is not None:
                     delete_pipeline_run_by_id(cleanup_id)
 
+    def test_14_long_lived_cookie_persistence_and_token_import(self):
+        import time as time_module
+        from app.backend import cookie_manager
+        from app.backend.database import get_all_settings, update_setting_value, sync_settings_to_env_file
+
+        # 1. Verify session-only or short-lived auth_token/ct0 are upgraded to long-lived persistent cookies (>= 90 days)
+        short_lived_cookies = [
+            {
+                "name": "auth_token",
+                "value": "dummy_long_auth_token_value_123456",
+                "domain": ".x.com",
+                "path": "/",
+                "session": True,
+                "httpOnly": True,
+                "secure": True,
+                "sameSite": "None"
+            },
+            {
+                "name": "ct0",
+                "value": "dummy_long_ct0_value_1234567890",
+                "domain": ".x.com",
+                "path": "/",
+                "expires": time_module.time() + 3600,
+                "httpOnly": False,
+                "secure": True,
+                "sameSite": "Lax"
+            }
+        ]
+        normalized = cookie_manager.normalize_storage_state_payload(short_lived_cookies)
+        min_expected_expiry = time_module.time() + (90 * 24 * 60 * 60)
+        x_auth_found = False
+        x_ct0_found = False
+        for item in normalized["cookies"]:
+            if item["domain"] == ".x.com" and item["name"] == "auth_token":
+                x_auth_found = True
+                self.assertIn("expires", item)
+                self.assertGreaterEqual(item["expires"], min_expected_expiry)
+            if item["domain"] == ".x.com" and item["name"] == "ct0":
+                x_ct0_found = True
+                self.assertIn("expires", item)
+                self.assertGreaterEqual(item["expires"], min_expected_expiry)
+        self.assertTrue(x_auth_found)
+        self.assertTrue(x_ct0_found)
+
+        # 2. Verify POST /api/cookies/import-tokens creates dual-domain long-lived cookies & restores previous active setting
+        previous_active_cookie_path = get_all_settings().get("x_cookie_file_path", "")
+        test_account_name = "_test_token_import_acc"
+        try:
+            resp = self.client.post(
+                "/api/cookies/import-tokens",
+                json={
+                    "account_name": test_account_name,
+                    "auth_token": "test_auth_token_abcdef1234567890",
+                    "ct0": "test_ct0_token_abcdef1234567890"
+                }
+            )
+            self.assertEqual(resp.status_code, 200)
+            body = resp.json()
+            self.assertTrue(body["result"]["success"])
+            self.assertTrue(body["result"]["has_auth_token"])
+            self.assertTrue(body["result"]["has_ct0"])
+            self.assertGreaterEqual(body["result"]["x_cookies_count"], 4)
+        finally:
+            cookie_manager.delete_cookie_account(test_account_name)
+            update_setting_value("x_cookie_file_path", previous_active_cookie_path)
+            sync_settings_to_env_file({"x_cookie_file_path": previous_active_cookie_path})
+
 
 if __name__ == "__main__":
     unittest.main()

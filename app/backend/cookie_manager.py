@@ -2,6 +2,7 @@ import os
 import sys
 import json
 import re
+import time
 import datetime
 import io
 import zipfile
@@ -12,6 +13,24 @@ from typing import Dict, List, Any, Optional, Tuple
 BACKEND_DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT_DIRECTORY = os.path.dirname(os.path.dirname(BACKEND_DIRECTORY))
 COOKIES_DIRECTORY_PATH = os.path.join(PROJECT_ROOT_DIRECTORY, "cookies")
+
+# Use the exact same realistic Chrome User-Agent across login, verification, and scraping
+# so X.com never invalidates or challenges sessions due to a sudden browser fingerprint change.
+CONSISTENT_X_BROWSER_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/134.0.0.0 Safari/537.36"
+)
+
+# Core X.com session authentication cookies that must stay persistent across browser restarts (minimum 180 days)
+ESSENTIAL_PERSISTENT_X_COOKIE_NAMES = [
+    "auth_token",
+    "ct0",
+    "twid",
+    "kdt"
+]
+LONG_LIVED_COOKIE_MINIMUM_SECONDS = 90 * 24 * 60 * 60
+LONG_LIVED_COOKIE_TARGET_SECONDS = 180 * 24 * 60 * 60
 
 
 def get_cookies_directory_path() -> str:
@@ -115,14 +134,30 @@ def normalize_single_cookie_for_cdp(raw_cookie_dict: Dict[str, Any]) -> Optional
     if raw_expiration is None:
         raw_expiration = raw_cookie_dict.get("expirationDate")
 
+    parsed_expiration_float: Optional[float] = None
     if not is_session_only and raw_expiration is not None:
         try:
-            expiration_float = float(raw_expiration)
+            candidate_float = float(raw_expiration)
             # Only include positive timestamps; negative or zero values represent session cookies in CDP
-            if expiration_float > 0:
-                cleaned_cookie_dict["expires"] = expiration_float
+            if candidate_float > 0:
+                parsed_expiration_float = candidate_float
         except Exception:
-            pass
+            parsed_expiration_float = None
+
+    # Never allow core X.com authentication cookies (auth_token, ct0, twid, kdt) to become
+    # ephemeral session-only or short-lived cookies inside Chromium, which causes premature logout.
+    is_essential_x_cookie = (
+        ("x.com" in lower_domain or "twitter.com" in lower_domain)
+        and cookie_name in ESSENTIAL_PERSISTENT_X_COOKIE_NAMES
+    )
+    if is_essential_x_cookie:
+        current_epoch_seconds = time.time()
+        minimum_desired_expiry = current_epoch_seconds + LONG_LIVED_COOKIE_MINIMUM_SECONDS
+        if parsed_expiration_float is None or parsed_expiration_float < minimum_desired_expiry:
+            parsed_expiration_float = round(current_epoch_seconds + LONG_LIVED_COOKIE_TARGET_SECONDS, 3)
+
+    if parsed_expiration_float is not None:
+        cleaned_cookie_dict["expires"] = parsed_expiration_float
 
     return cleaned_cookie_dict
 
@@ -435,9 +470,11 @@ def import_cookie_json_payload(raw_account_name: str, payload_data: Any) -> Dict
     # never fail CDP Storage.setCookies validation on headless Chromium
     standardized_storage_state = normalize_storage_state_payload(parsed_content)
 
-    # Save to file
-    with open(target_file_path, "w", encoding="utf-8") as file_pointer:
+    # Save atomically so interrupted writes never corrupt the cookie JSON file
+    temp_target_path = target_file_path + ".tmp"
+    with open(temp_target_path, "w", encoding="utf-8") as file_pointer:
         json.dump(standardized_storage_state, file_pointer, indent=2, ensure_ascii=False)
+    os.replace(temp_target_path, target_file_path)
 
     # Count X cookies and check auth token
     total_cookies_count = len(standardized_storage_state["cookies"])
@@ -467,6 +504,144 @@ def import_cookie_json_payload(raw_account_name: str, payload_data: Any) -> Dict
         "has_auth_token": has_auth_token,
         "has_ct0": has_ct0
     }
+
+
+def save_normalized_cookies_atomically(
+    raw_account_name: str,
+    cookies_list: List[Dict[str, Any]],
+    detected_account: str = "",
+    origins_list: Optional[List[Any]] = None
+) -> Dict[str, Any]:
+    # Normalizes raw CDP/browser cookies, enforces long-lived expiry on X auth cookies,
+    # mirrors .x.com <-> .twitter.com auth cookies, and persists atomically to cookies/<name>.json.
+    payload_to_normalize: Dict[str, Any] = {
+        "cookies": cookies_list if isinstance(cookies_list, list) else [],
+        "origins": origins_list if isinstance(origins_list, list) else []
+    }
+    if detected_account and str(detected_account).strip():
+        payload_to_normalize["detected_account"] = str(detected_account).strip()
+
+    result = import_cookie_json_payload(raw_account_name, payload_to_normalize)
+    if detected_account and str(detected_account).strip():
+        result["detected_account"] = str(detected_account).strip()
+    return result
+
+
+def import_x_tokens_directly(
+    raw_account_name: str,
+    auth_token_value: str,
+    ct0_value: str
+) -> Dict[str, Any]:
+    # Builds a complete, long-lived, dual-domain storage_state from just auth_token and ct0
+    # copied from Firefox/Chrome DevTools -> Storage -> Cookies on https://x.com.
+    clean_auth_token = str(auth_token_value or "").strip().strip('"').strip("'")
+    clean_ct0 = str(ct0_value or "").strip().strip('"').strip("'")
+
+    if len(clean_auth_token) < 10:
+        return {
+            "success": False,
+            "error": "auth_token is missing or too short. Please copy the full auth_token value from x.com cookies."
+        }
+    if len(clean_ct0) < 10:
+        return {
+            "success": False,
+            "error": "ct0 is missing or too short. Please copy the full ct0 value from x.com cookies."
+        }
+
+    long_lived_expiry = round(time.time() + LONG_LIVED_COOKIE_TARGET_SECONDS, 3)
+    constructed_cookies = [
+        {
+            "name": "auth_token",
+            "value": clean_auth_token,
+            "domain": ".x.com",
+            "path": "/",
+            "secure": True,
+            "httpOnly": True,
+            "sameSite": "None",
+            "expires": long_lived_expiry
+        },
+        {
+            "name": "ct0",
+            "value": clean_ct0,
+            "domain": ".x.com",
+            "path": "/",
+            "secure": True,
+            "httpOnly": False,
+            "sameSite": "Lax",
+            "expires": long_lived_expiry
+        }
+    ]
+    return save_normalized_cookies_atomically(raw_account_name, constructed_cookies)
+
+
+async def refresh_and_persist_authenticated_cookies(
+    browser_instance: Any,
+    cookie_file_path: str,
+    detected_account: str = ""
+) -> bool:
+    # Safely persists rotated session cookies (such as refreshed ct0 and twid) from a live Chromium
+    # instance back to disk so sessions stay fresh and do not expire mid-run.
+    # SAFETY GATE: Only writes if the browser is genuinely logged in AND live cookies still contain
+    # both a valid auth_token and ct0 — never overwrites valid cookies with logged-out guest cookies.
+    import trends
+
+    resolved_target_path = _resolve_single_candidate_cookie_path(cookie_file_path)
+    if not resolved_target_path:
+        return False
+
+    try:
+        is_logged_in = await trends.check_is_x_logged_in(browser_instance)
+        if not is_logged_in:
+            return False
+
+        live_cdp_cookies = await browser_instance._cdp_get_cookies()
+        if not isinstance(live_cdp_cookies, list) or len(live_cdp_cookies) == 0:
+            return False
+
+        has_valid_auth_token = False
+        has_valid_ct0 = False
+        for live_cookie in live_cdp_cookies:
+            if not isinstance(live_cookie, dict):
+                continue
+            cookie_domain = str(live_cookie.get("domain", "")).lower()
+            cookie_name = str(live_cookie.get("name", ""))
+            cookie_value = str(live_cookie.get("value", "")).strip()
+            if ("x.com" in cookie_domain or "twitter.com" in cookie_domain) and len(cookie_value) > 0:
+                if cookie_name == "auth_token":
+                    has_valid_auth_token = True
+                elif cookie_name == "ct0":
+                    has_valid_ct0 = True
+
+        if not has_valid_auth_token or not has_valid_ct0:
+            return False
+
+        # Preserve any existing detected_account label and origins already on disk
+        existing_detected_account = str(detected_account or "").strip()
+        existing_origins = []
+        try:
+            with open(resolved_target_path, "r", encoding="utf-8") as existing_reader:
+                existing_doc = json.load(existing_reader)
+            if isinstance(existing_doc, dict):
+                if not existing_detected_account:
+                    existing_detected_account = str(existing_doc.get("detected_account", "")).strip()
+                if isinstance(existing_doc.get("origins"), list):
+                    existing_origins = existing_doc.get("origins", [])
+        except Exception:
+            pass
+
+        refreshed_payload = normalize_storage_state_payload({
+            "cookies": live_cdp_cookies,
+            "origins": existing_origins,
+            "detected_account": existing_detected_account
+        })
+
+        temp_save_path = resolved_target_path + ".tmp"
+        with open(temp_save_path, "w", encoding="utf-8") as temp_writer:
+            json.dump(refreshed_payload, temp_writer, indent=2, ensure_ascii=False)
+        os.replace(temp_save_path, resolved_target_path)
+        return True
+    except Exception:
+        return False
 
 
 def delete_cookie_account(account_name: str) -> bool:
@@ -867,11 +1042,7 @@ def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
                 "--no-sandbox",
                 "--disable-infobars"
             ],
-            "user_agent": (
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/131.0.0.0 Safari/537.36"
-            )
+            "user_agent": CONSISTENT_X_BROWSER_USER_AGENT
         }
         browser_instance = Browser(**clean_browser_arguments)
         is_authenticated = False
@@ -974,18 +1145,25 @@ def _sync_verify_worker(target_cookie_path: str) -> Dict[str, Any]:
                 except Exception:
                     pass
 
-            # Store detected account in cookie file so subsequent account listings know the exact handle
-            if is_authenticated and detected_account_info and os.path.exists(target_cookie_path):
-                try:
-                    with open(target_cookie_path, "r", encoding="utf-8") as f_read:
-                        saved_cookie_doc = json.load(f_read)
-                    saved_cookie_doc = normalize_storage_state_payload(saved_cookie_doc)
-                    if saved_cookie_doc.get("detected_account") != detected_account_info:
-                        saved_cookie_doc["detected_account"] = detected_account_info
-                        with open(target_cookie_path, "w", encoding="utf-8") as f_write:
-                            json.dump(saved_cookie_doc, f_write, indent=2, ensure_ascii=False)
-                except Exception:
-                    pass
+            # Persist refreshed/rotated authenticated cookies (ct0, twid, detected_account) back to disk
+            # so verified sessions remain long-lived and never expire prematurely.
+            if is_authenticated and os.path.exists(target_cookie_path):
+                refreshed_ok = await refresh_and_persist_authenticated_cookies(
+                    browser_instance,
+                    target_cookie_path,
+                    detected_account=detected_account_info
+                )
+                if not refreshed_ok and detected_account_info:
+                    try:
+                        with open(target_cookie_path, "r", encoding="utf-8") as f_read:
+                            saved_cookie_doc = json.load(f_read)
+                        saved_cookie_doc = normalize_storage_state_payload(saved_cookie_doc)
+                        if saved_cookie_doc.get("detected_account") != detected_account_info:
+                            saved_cookie_doc["detected_account"] = detected_account_info
+                            with open(target_cookie_path, "w", encoding="utf-8") as f_write:
+                                json.dump(saved_cookie_doc, f_write, indent=2, ensure_ascii=False)
+                    except Exception:
+                        pass
         finally:
             try:
                 await browser_instance.close()

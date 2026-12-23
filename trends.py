@@ -2805,11 +2805,17 @@ async def create_resilient_browser_instance(
         browser_launch_arguments.append("--new-window")
 
     browser_configuration_parameters["args"] = browser_launch_arguments
-    browser_configuration_parameters["user_agent"] = (
+    consistent_user_agent_string = (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/131.0.0.0 Safari/537.36"
+        "Chrome/134.0.0.0 Safari/537.36"
     )
+    try:
+        from app.backend import cookie_manager as _ua_cookie_manager
+        consistent_user_agent_string = _ua_cookie_manager.CONSISTENT_X_BROWSER_USER_AGENT
+    except Exception:
+        pass
+    browser_configuration_parameters["user_agent"] = consistent_user_agent_string
 
     if sys.platform == "darwin":
         browser_configuration_parameters["device_scale_factor"] = 1.0
@@ -4338,6 +4344,13 @@ async def ensure_x_logged_in_or_prompt_user(
 
     is_already_authenticated = await check_is_x_logged_in(browser_instance)
     if is_already_authenticated:
+        try:
+            from app.backend import cookie_manager as _refresh_cm
+            resolved_save_path = _refresh_cm.resolve_existing_cookie_file_path(storage_state_file_path or "")
+            if resolved_save_path:
+                await _refresh_cm.refresh_and_persist_authenticated_cookies(browser_instance, resolved_save_path)
+        except Exception:
+            pass
         await log_callback_function("SUCCESS", "X.com login verified. Session is active.")
         return True
 
@@ -4369,6 +4382,11 @@ async def ensure_x_logged_in_or_prompt_user(
             await asyncio.sleep(2)
             is_already_authenticated = await check_is_x_logged_in(browser_instance)
             if is_already_authenticated:
+                try:
+                    from app.backend import cookie_manager as _refresh_cm_retry
+                    await _refresh_cm_retry.refresh_and_persist_authenticated_cookies(browser_instance, resolved_retry_cookie_path)
+                except Exception:
+                    pass
                 await log_callback_function("SUCCESS", "X.com login verified after CDP cookie refresh. Session is active.")
                 return True
 

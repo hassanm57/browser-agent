@@ -989,6 +989,175 @@ async def refresh_and_persist_authenticated_cookies(
         return False
 
 
+def import_cookie_file_from_path(raw_account_name: str, file_path: str) -> Dict[str, Any]:
+    # Imports X.com cookies from a manually selected file path on disk (supports both .json and Firefox cookies.sqlite)
+    clean_path = str(file_path or "").strip()
+    if not clean_path or not os.path.isfile(clean_path):
+        return {
+            "success": False,
+            "error": f"Selected cookie file does not exist: {clean_path}"
+        }
+
+    lower_name = os.path.basename(clean_path).lower()
+    if lower_name.endswith(".sqlite") or "cookies.sqlite" in lower_name:
+        extracted_cookies = read_x_cookies_from_firefox_sqlite(clean_path)
+        auth_token_val, ct0_val, twid_user_id = _inspect_x_cookie_tokens_in_list(extracted_cookies)
+        if not auth_token_val or not ct0_val:
+            return {
+                "success": False,
+                "error": (
+                    f"Read {len(extracted_cookies)} X.com cookie(s) from {os.path.basename(clean_path)}, "
+                    "but active auth_token + ct0 were not found. Make sure you are logged into x.com in that Firefox profile."
+                )
+            }
+        detected_label = f"User ID: {twid_user_id}" if twid_user_id else ""
+        save_res = save_normalized_cookies_atomically(
+            raw_account_name=raw_account_name,
+            cookies_list=extracted_cookies,
+            detected_account=detected_label
+        )
+        save_res["source"] = "firefox_file"
+        return save_res
+
+    try:
+        with open(clean_path, "r", encoding="utf-8") as json_reader:
+            parsed_json = json.load(json_reader)
+        save_res = import_cookie_json_payload(raw_account_name, parsed_json)
+        save_res["source"] = "json_file"
+        return save_res
+    except Exception as read_err:
+        return {
+            "success": False,
+            "error": f"Failed to parse JSON cookie file '{os.path.basename(clean_path)}': {str(read_err)}"
+        }
+
+
+def import_cookie_file_from_base64(
+    raw_account_name: str,
+    file_name: str,
+    content_base64: str
+) -> Dict[str, Any]:
+    # Imports a cookie file uploaded from the user's browser file picker (.json or Firefox cookies.sqlite)
+    import base64
+
+    clean_file_name = os.path.basename(str(file_name or "cookies.json").strip())
+    if not content_base64:
+        return {"success": False, "error": "Uploaded file content is empty."}
+
+    try:
+        raw_bytes = base64.b64decode(content_base64)
+    except Exception as decode_err:
+        return {"success": False, "error": f"Invalid file encoding: {str(decode_err)}"}
+
+    temp_upload_dir = tempfile.mkdtemp(prefix="cookie_upload_")
+    try:
+        temp_file_path = os.path.join(temp_upload_dir, clean_file_name)
+        with open(temp_file_path, "wb") as bin_writer:
+            bin_writer.write(raw_bytes)
+        return import_cookie_file_from_path(raw_account_name, temp_file_path)
+    finally:
+        try:
+            shutil.rmtree(temp_upload_dir, ignore_errors=True)
+        except Exception:
+            pass
+
+
+def browse_linux_cookie_directory(directory_path: str = "") -> Dict[str, Any]:
+    # Lists directories (including hidden folders like .mozilla) and cookie files (.json / .sqlite)
+    # so the user can manually browse to their Linux cookie location from the UI.
+    default_start_dir = "/host_home" if os.path.isdir("/host_home") else os.path.expanduser("~")
+    if not default_start_dir or not os.path.isdir(default_start_dir):
+        default_start_dir = get_cookies_directory_path()
+
+    requested_dir = str(directory_path or "").strip()
+    if len(requested_dir) == 0:
+        current_dir = default_start_dir
+    else:
+        current_dir = os.path.abspath(requested_dir)
+
+    if not os.path.isdir(current_dir):
+        return {
+            "success": False,
+            "error": f"Directory not found: {current_dir}",
+            "current_path": current_dir,
+            "parent_path": os.path.dirname(current_dir),
+            "directories": [],
+            "cookie_files": [],
+            "quick_paths": []
+        }
+
+    subdirectories_list: List[Dict[str, str]] = []
+    cookie_files_list: List[Dict[str, Any]] = []
+
+    try:
+        all_entries = sorted(os.listdir(current_dir), key=lambda entry_str: entry_str.lower())
+    except Exception as list_err:
+        return {
+            "success": False,
+            "error": f"Cannot read directory '{current_dir}': {str(list_err)}",
+            "current_path": current_dir,
+            "parent_path": os.path.dirname(current_dir),
+            "directories": [],
+            "cookie_files": [],
+            "quick_paths": []
+        }
+
+    for entry_name in all_entries:
+        full_entry_path = os.path.join(current_dir, entry_name)
+        try:
+            if os.path.isdir(full_entry_path):
+                subdirectories_list.append({
+                    "name": entry_name,
+                    "path": full_entry_path
+                })
+            elif os.path.isfile(full_entry_path):
+                lower_entry = entry_name.lower()
+                if lower_entry.endswith(".json") or lower_entry.endswith(".sqlite"):
+                    file_size = 0
+                    try:
+                        file_size = os.path.getsize(full_entry_path)
+                    except Exception:
+                        file_size = 0
+                    cookie_files_list.append({
+                        "name": entry_name,
+                        "path": full_entry_path,
+                        "kind": "sqlite" if lower_entry.endswith(".sqlite") else "json",
+                        "size_bytes": file_size
+                    })
+        except Exception:
+            continue
+
+    # Build quick-jump shortcuts (detected Firefox profiles + /host_home + cookies/)
+    quick_paths_list: List[Dict[str, str]] = []
+    if os.path.isdir("/host_home"):
+        quick_paths_list.append({"label": "Linux /home (/host_home)", "path": "/host_home"})
+    user_home_path = os.path.expanduser("~")
+    if user_home_path and os.path.isdir(user_home_path) and user_home_path != "/host_home":
+        quick_paths_list.append({"label": "Home Directory", "path": user_home_path})
+    quick_paths_list.append({"label": "Project cookies/", "path": get_cookies_directory_path()})
+
+    detected_ff_dbs = find_firefox_cookie_databases()
+    for ff_idx in range(min(3, len(detected_ff_dbs))):
+        ff_profile_dir = os.path.dirname(detected_ff_dbs[ff_idx])
+        quick_paths_list.append({
+            "label": "Firefox: " + os.path.basename(ff_profile_dir),
+            "path": ff_profile_dir
+        })
+
+    parent_dir = os.path.dirname(current_dir)
+    if parent_dir == current_dir:
+        parent_dir = ""
+
+    return {
+        "success": True,
+        "current_path": current_dir,
+        "parent_path": parent_dir,
+        "directories": subdirectories_list[:200],
+        "cookie_files": cookie_files_list[:200],
+        "quick_paths": quick_paths_list
+    }
+
+
 def delete_cookie_account(account_name: str) -> bool:
     # Safely deletes the specified cookie file from the cookies directory
     safe_account_name = sanitize_account_name_for_filename(account_name)

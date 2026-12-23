@@ -329,6 +329,57 @@ export function SettingsPage(props: SettingsPageProps) {
       });
   }
 
+  // Auto-refresh cookie accounts list when "Stream X Window" tab finishes saving cookies
+  useEffect(function () {
+    function handleWindowMessage(event: MessageEvent) {
+      if (event.origin !== window.location.origin) {
+        return;
+      }
+      const messageData = event.data;
+      if (messageData && messageData.type === "x_account_added") {
+        const savedResult = messageData.result || {};
+        setFirefoxSyncMessage(
+          "Connected via Stream X Window! Saved " +
+            (savedResult.x_cookies_count || 0) +
+            " long-lived X.com cookies to " +
+            (savedResult.file_name || "cookies") +
+            "."
+        );
+        if (messageData.settings) {
+          props.onSaveSettings(messageData.settings);
+        }
+        fetchCookieAccounts();
+      }
+    }
+
+    function handleStorageUpdate(event: StorageEvent) {
+      if (event.key === "x_account_last_saved_ts") {
+        fetchCookieAccounts();
+      }
+    }
+
+    window.addEventListener("message", handleWindowMessage);
+    window.addEventListener("storage", handleStorageUpdate);
+    return function () {
+      window.removeEventListener("message", handleWindowMessage);
+      window.removeEventListener("storage", handleStorageUpdate);
+    };
+  }, []);
+
+  function handleOpenStreamXWindow() {
+    const nextSuggestedName = "account_" + String(cookieAccountsList.length + 1);
+    const streamTabUrl =
+      window.location.origin +
+      "/?x_login_account=" +
+      encodeURIComponent(nextSuggestedName);
+    const openedStreamTab = window.open(streamTabUrl, "_blank");
+    if (!openedStreamTab) {
+      setFirefoxSyncMessage(
+        "Popup blocked by your browser. Please allow popups for this site and click 'Stream X Window' again."
+      );
+    }
+  }
+
   function handleSyncFromOpenFirefox() {
     setIsSyncingFirefox(true);
     setFirefoxSyncMessage(null);
@@ -583,6 +634,16 @@ export function SettingsPage(props: SettingsPageProps) {
             >
               <RefreshCw className={"w-3.5 h-3.5 " + (isSyncingFirefox ? "animate-spin" : "")} />
               <span>{isSyncingFirefox ? "Syncing..." : "Sync from Firefox"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleOpenStreamXWindow}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition-colors cursor-pointer shadow-xs"
+              title="Fallback: open streamed interactive X.com window or browse Linux files for cookies manually"
+            >
+              <Globe className="w-3.5 h-3.5" />
+              <span>Stream X Window</span>
             </button>
 
             <button

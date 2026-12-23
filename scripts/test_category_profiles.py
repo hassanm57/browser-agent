@@ -1011,6 +1011,65 @@ class CategoryProfilesVerificationTests(unittest.TestCase):
                 update_setting_value("x_cookie_file_path", previous_active_cookie_path)
                 sync_settings_to_env_file({"x_cookie_file_path": previous_active_cookie_path})
 
+    def test_16_browse_linux_cookie_directory_and_import_path_and_upload(self):
+        import base64
+        from app.backend import cookie_manager
+        from app.backend.database import get_all_settings, update_setting_value, sync_settings_to_env_file
+
+        previous_active_cookie_path = get_all_settings().get("x_cookie_file_path", "")
+        test_acc_path = "_test_browse_path_acc"
+        test_acc_upload = "_test_browse_upload_acc"
+
+        with tempfile.TemporaryDirectory() as mock_linux_home:
+            hidden_mozilla_dir = os.path.join(mock_linux_home, ".mozilla")
+            os.makedirs(hidden_mozilla_dir, exist_ok=True)
+            sample_json_file = os.path.join(hidden_mozilla_dir, "exported_x_cookies.json")
+            sample_cookie_array = [
+                {"name": "auth_token", "value": "browse_auth_token_1234567890", "domain": ".x.com", "path": "/", "secure": True, "httpOnly": True, "sameSite": "no_restriction"},
+                {"name": "ct0", "value": "browse_ct0_token_1234567890", "domain": ".x.com", "path": "/", "secure": True, "httpOnly": False, "sameSite": "lax"}
+            ]
+            with open(sample_json_file, "w", encoding="utf-8") as writer:
+                json.dump(sample_cookie_array, writer)
+
+            try:
+                # 1. Browse parent directory shows hidden .mozilla folder
+                browse_parent_resp = self.client.get(f"/api/cookies/browse-files?path={mock_linux_home}")
+                self.assertEqual(browse_parent_resp.status_code, 200)
+                browse_parent_body = browse_parent_resp.json()
+                self.assertTrue(browse_parent_body["success"])
+                dir_names = [d["name"] for d in browse_parent_body["directories"]]
+                self.assertIn(".mozilla", dir_names)
+
+                # 2. Browse inside .mozilla shows exported_x_cookies.json
+                browse_sub_resp = self.client.get(f"/api/cookies/browse-files?path={hidden_mozilla_dir}")
+                self.assertEqual(browse_sub_resp.status_code, 200)
+                file_names = [f["name"] for f in browse_sub_resp.json()["cookie_files"]]
+                self.assertIn("exported_x_cookies.json", file_names)
+
+                # 3. Import by manual server path
+                path_import_resp = self.client.post(
+                    "/api/cookies/import-path",
+                    json={"account_name": test_acc_path, "file_path": sample_json_file}
+                )
+                self.assertEqual(path_import_resp.status_code, 200)
+                self.assertTrue(path_import_resp.json()["result"]["has_auth_token"])
+                self.assertTrue(path_import_resp.json()["result"]["has_ct0"])
+
+                # 4. Import by browser file upload (base64)
+                encoded_b64 = base64.b64encode(json.dumps(sample_cookie_array).encode("utf-8")).decode("ascii")
+                upload_import_resp = self.client.post(
+                    "/api/cookies/import-file",
+                    json={"account_name": test_acc_upload, "file_name": "exported_x_cookies.json", "content_base64": encoded_b64}
+                )
+                self.assertEqual(upload_import_resp.status_code, 200)
+                self.assertTrue(upload_import_resp.json()["result"]["has_auth_token"])
+                self.assertTrue(upload_import_resp.json()["result"]["has_ct0"])
+            finally:
+                cookie_manager.delete_cookie_account(test_acc_path)
+                cookie_manager.delete_cookie_account(test_acc_upload)
+                update_setting_value("x_cookie_file_path", previous_active_cookie_path)
+                sync_settings_to_env_file({"x_cookie_file_path": previous_active_cookie_path})
+
 
 if __name__ == "__main__":
     unittest.main()

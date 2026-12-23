@@ -327,72 +327,56 @@ export function SettingsPage(props: SettingsPageProps) {
       });
   }
 
-  // Listen for live X.com login completion messages posted from the opened X sign-in tab
-  useEffect(function () {
-    function handleWindowMessage(event: MessageEvent) {
-      if (event.origin !== window.location.origin) {
-        return;
-      }
-      const messageData = event.data;
-      if (messageData && messageData.type === "x_account_added") {
-        setIsLoggingInViaBrowser(false);
-        const savedResult = messageData.result || {};
-        const detectedInfo = savedResult.detected_account ? " as " + savedResult.detected_account : "";
-        setLoginFeedbackMessage(
-          "Successfully signed in" +
-            detectedInfo +
-            "! Saved " +
-            (savedResult.x_cookies_count || 0) +
-            " long-lived X.com cookies to " +
-            (savedResult.file_name || "cookies") +
-            "."
-        );
-        if (messageData.settings) {
-          props.onSaveSettings(messageData.settings);
-        }
-        fetchCookieAccounts();
-        setTimeout(function () {
-          setIsLoginModalOpen(false);
-          setLoginFeedbackMessage(null);
-        }, 2500);
-      }
-    }
-
-    function handleStorageUpdate(event: StorageEvent) {
-      if (event.key === "x_account_last_saved_ts") {
-        setIsLoggingInViaBrowser(false);
-        fetchCookieAccounts();
-      }
-    }
-
-    window.addEventListener("message", handleWindowMessage);
-    window.addEventListener("storage", handleStorageUpdate);
-    return function () {
-      window.removeEventListener("message", handleWindowMessage);
-      window.removeEventListener("storage", handleStorageUpdate);
-    };
-  }, []);
-
   function handleInteractiveLoginSubmit(event: React.FormEvent) {
     event.preventDefault();
-    const targetAccountName = loginAccountNameInput.trim() || "account_2";
-    const signInTabUrl =
-      window.location.origin +
-      "/?x_login_account=" +
-      encodeURIComponent(targetAccountName);
-
-    const openedSignInTab = window.open(signInTabUrl, "_blank");
-    if (!openedSignInTab) {
-      setLoginFeedbackMessage(
-        "Popup blocked by your browser. Please allow popups for this site and click again."
-      );
-      return;
-    }
-
     setIsLoggingInViaBrowser(true);
-    setLoginFeedbackMessage(
-      "X.com sign-in tab opened! Sign in to your X account in the new tab — your cookies will be captured and saved automatically once logged in."
-    );
+    setLoginFeedbackMessage("Browser window opened! Please log in to your X.com account in the browser window...");
+
+    fetch(apiBaseUrl + "/api/cookies/interactive-login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        account_name: loginAccountNameInput.trim() || "account_2",
+        timeout_seconds: 180
+      })
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        setIsLoggingInViaBrowser(false);
+        if (data && data.result && data.result.success) {
+          const detectedInfo = data.result.detected_account ? " as " + data.result.detected_account : "";
+          setLoginFeedbackMessage(
+            "Successfully logged in" +
+              detectedInfo +
+              "! Saved " +
+              data.result.total_cookies +
+              " cookies (" +
+              data.result.x_cookies_count +
+              " X.com cookies) to " +
+              data.result.file_name
+          );
+          if (data.settings) {
+            props.onSaveSettings(data.settings);
+          }
+          fetchCookieAccounts();
+          setTimeout(function () {
+            setIsLoginModalOpen(false);
+            setLoginFeedbackMessage(null);
+          }, 2500);
+        } else {
+          const failureDetail =
+            (data && data.detail) ||
+            (data && data.result && data.result.error) ||
+            "Interactive login was not completed before the timeout.";
+          setLoginFeedbackMessage("Interactive login failed: " + failureDetail);
+        }
+      })
+      .catch(function (error) {
+        setIsLoggingInViaBrowser(false);
+        setLoginFeedbackMessage("Error during interactive login: " + String(error));
+      });
   }
 
   const isDarkModeActive = props.currentTheme === "dark";
@@ -1313,8 +1297,8 @@ export function SettingsPage(props: SettingsPageProps) {
             </div>
 
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Opens an interactive <strong>X.com Sign-In tab</strong> right inside your browser (works on Linux Firefox, Docker, and remote desktops).
-              Once signed in, your session cookies are automatically captured, saved with 180-day persistence, and refreshed during every run.
+              Opens a dedicated, visible browser window navigated directly to <strong>https://x.com/login</strong>.
+              Log into your X account — once signed in, your long-lived session cookies are automatically extracted, saved, and the window closes.
             </p>
 
             <form onSubmit={handleInteractiveLoginSubmit} className="space-y-4">
@@ -1369,7 +1353,7 @@ export function SettingsPage(props: SettingsPageProps) {
                   ) : (
                     <>
                       <Plus className="w-4 h-4 stroke-[2.5]" />
-                      <span>Open X.com Sign-In Tab</span>
+                      <span>Open Browser Window</span>
                     </>
                   )}
                 </button>

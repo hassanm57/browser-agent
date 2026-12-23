@@ -855,17 +855,23 @@ def _sync_interactive_login_worker(
     target_output_file = os.path.join(cookies_folder, f"{safe_account_name}.json")
 
     async def _async_inner():
+        from browser_use.browser.profile import ProxySettings
         login_profile_path = trends.get_persistent_profile_path(f"login_session_{safe_account_name}")
         chrome_exe = trends.find_system_chrome_executable_path()
 
-        browser_arguments = {
+        browser_arguments: Dict[str, Any] = {
             "headless": False,
             "user_data_dir": login_profile_path,
+            "user_agent": CONSISTENT_X_BROWSER_USER_AGENT,
             "ignore_default_args": [
                 "--disable-window-activation",
                 "--disable-focus-on-load"
             ],
             "args": [
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+                "--disable-blink-features=AutomationControlled",
+                "--disable-infobars",
                 "--start-maximized",
                 "--new-window"
             ]
@@ -873,9 +879,17 @@ def _sync_interactive_login_worker(
         if chrome_exe and os.path.exists(chrome_exe):
             browser_arguments["executable_path"] = chrome_exe
 
+        active_proxy_cfg = trends.get_configured_proxy_settings()
+        if active_proxy_cfg.get("is_enabled"):
+            browser_arguments["proxy"] = ProxySettings(
+                server=active_proxy_cfg["proxy_server"],
+                bypass=active_proxy_cfg["proxy_bypass"]
+            )
+
         browser_instance = Browser(**browser_arguments)
         is_authenticated = False
         detected_account_info = ""
+        saved_cookie_result: Optional[Dict[str, Any]] = None
 
         try:
             await browser_instance.start()
@@ -885,14 +899,48 @@ def _sync_interactive_login_worker(
 
             await browser_instance.navigate_to("https://x.com/login")
 
-            # Poll for successful login
-            for second_tick in range(timeout_seconds):
+            # Poll every 2 seconds until X.com authentication completes
+            max_poll_cycles = max(1, int(timeout_seconds // 2))
+            for poll_tick in range(max_poll_cycles):
                 if cancellation_checker is not None and cancellation_checker():
                     break
                 await asyncio.sleep(2)
-                is_authenticated = await trends.check_is_x_logged_in(browser_instance)
+
+                # Check BOTH live CDP cookies (auth_token + ct0) AND DOM login indicators
+                live_cdp_cookies = []
+                has_live_auth_token = False
+                has_live_ct0 = False
+                try:
+                    live_cdp_cookies = await browser_instance._cdp_get_cookies()
+                    for c_item in live_cdp_cookies:
+                        if not isinstance(c_item, dict):
+                            continue
+                        c_domain = str(c_item.get("domain", "")).lower()
+                        c_name = str(c_item.get("name", ""))
+                        c_val = str(c_item.get("value", "")).strip()
+                        if ("x.com" in c_domain or "twitter.com" in c_domain) and len(c_val) > 0:
+                            if c_name == "auth_token":
+                                has_live_auth_token = True
+                            elif c_name == "ct0":
+                                has_live_ct0 = True
+                except Exception:
+                    live_cdp_cookies = []
+
+                is_dom_logged_in = await trends.check_is_x_logged_in(browser_instance)
+                if is_dom_logged_in and has_live_auth_token:
+                    is_authenticated = True
+                elif has_live_auth_token and has_live_ct0:
+                    # Also confirm user has moved past the login page
+                    try:
+                        current_page = await browser_instance.get_current_page()
+                        page_url_lower = str(await current_page.evaluate("() => window.location.href")).lower() if current_page else ""
+                        if "x.com" in page_url_lower and "/login" not in page_url_lower and "/i/flow/login" not in page_url_lower and "mode=login" not in page_url_lower:
+                            is_authenticated = True
+                    except Exception:
+                        pass
+
                 if is_authenticated:
-                    # Give the DOM 2 extra seconds to populate profile elements
+                    # Give X.com 2 extra seconds to populate profile DOM and finish setting cookies
                     await asyncio.sleep(2)
                     try:
                         current_page = await browser_instance.get_current_page()
@@ -922,18 +970,30 @@ def _sync_interactive_login_worker(
                     except Exception:
                         pass
 
-                    await browser_instance.export_storage_state(output_path=target_output_file)
+                    # Capture final live CDP cookies and save normalized long-lived (180-day) cookies atomically
+                    final_cookies_list = []
+                    try:
+                        final_cookies_list = await browser_instance._cdp_get_cookies()
+                    except Exception:
+                        final_cookies_list = live_cdp_cookies
 
-                    # Also persist detected_account directly inside the JSON file
-                    if detected_account_info and os.path.exists(target_output_file):
-                        try:
-                            with open(target_output_file, "r", encoding="utf-8") as f_save:
-                                json_doc = json.load(f_save)
-                            json_doc["detected_account"] = detected_account_info
-                            with open(target_output_file, "w", encoding="utf-8") as f_save:
-                                json.dump(json_doc, f_save, indent=2, ensure_ascii=False)
-                        except Exception:
-                            pass
+                    if len(final_cookies_list) > 0:
+                        saved_cookie_result = save_normalized_cookies_atomically(
+                            raw_account_name=safe_account_name,
+                            cookies_list=final_cookies_list,
+                            detected_account=detected_account_info
+                        )
+                    else:
+                        await browser_instance.export_storage_state(output_path=target_output_file)
+                        if os.path.exists(target_output_file):
+                            with open(target_output_file, "r", encoding="utf-8") as f_read:
+                                raw_exported_doc = json.load(f_read)
+                            exported_cookies = raw_exported_doc.get("cookies", []) if isinstance(raw_exported_doc, dict) else []
+                            saved_cookie_result = save_normalized_cookies_atomically(
+                                raw_account_name=safe_account_name,
+                                cookies_list=exported_cookies,
+                                detected_account=detected_account_info
+                            )
                     break
         finally:
             try:
@@ -943,7 +1003,8 @@ def _sync_interactive_login_worker(
 
         return {
             "is_authenticated": is_authenticated,
-            "detected_account": detected_account_info
+            "detected_account": detected_account_info,
+            "saved_result": saved_cookie_result
         }
 
     try:
@@ -954,6 +1015,11 @@ def _sync_interactive_login_worker(
                 "error": f"Interactive login timed out after {timeout_seconds} seconds without detecting a completed login."
             }
 
+        saved_res = login_result.get("saved_result")
+        if isinstance(saved_res, dict) and saved_res.get("success"):
+            saved_res["detected_account"] = login_result.get("detected_account", "") or saved_res.get("detected_account", "")
+            return saved_res
+
         all_cookies = []
         if os.path.exists(target_output_file):
             try:
@@ -963,10 +1029,18 @@ def _sync_interactive_login_worker(
             except Exception:
                 pass
 
-        x_cookies_count = len([
-            c for c in all_cookies
-            if "x.com" in str(c.get("domain", "")).lower() or "twitter.com" in str(c.get("domain", "")).lower()
-        ])
+        x_cookies_count = 0
+        has_auth_token = False
+        has_ct0 = False
+        for c_item in all_cookies:
+            if isinstance(c_item, dict):
+                c_dom = str(c_item.get("domain", "")).lower()
+                if "x.com" in c_dom or "twitter.com" in c_dom:
+                    x_cookies_count = x_cookies_count + 1
+                    if c_item.get("name") == "auth_token":
+                        has_auth_token = True
+                    elif c_item.get("name") == "ct0":
+                        has_ct0 = True
 
         return {
             "success": True,
@@ -977,13 +1051,19 @@ def _sync_interactive_login_worker(
             "detected_account": login_result.get("detected_account", ""),
             "total_cookies": len(all_cookies),
             "x_cookies_count": x_cookies_count,
-            "has_auth_token": any(c.get("name") == "auth_token" for c in all_cookies),
-            "has_ct0": any(c.get("name") == "ct0" for c in all_cookies)
+            "has_auth_token": has_auth_token,
+            "has_ct0": has_ct0
         }
     except Exception as login_err:
+        err_text = str(login_err)
+        if "missing x server" in err_text.lower() or "authorization required" in err_text.lower() or "cannot open display" in err_text.lower():
+            err_text = (
+                f"{err_text} — On Linux with Docker, run 'xhost +local:docker' in your Linux terminal "
+                "once so the container can open the visible X.com browser window on your desktop."
+            )
         return {
             "success": False,
-            "error": str(login_err)
+            "error": err_text
         }
     finally:
         worker_event_loop.close()

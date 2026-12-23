@@ -25,7 +25,10 @@ services:
       - HEADLESS=true
       - USE_REAL_CHROME=false
       - ANONYMIZED_TELEMETRY=false
+      - DISPLAY=${DISPLAY:-:0}
     volumes:
+      # Forward host X11 display socket so 'Add X Account' opens a real browser window on Linux desktop
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
       # Persistent SQLite databases (keeps run history and embeddings cached)
       - ./trends.db:/app/trends.db
       - ./intelligence.db:/app/intelligence.db

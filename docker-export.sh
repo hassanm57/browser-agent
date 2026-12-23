@@ -17,7 +17,7 @@ fi
 
 # Build images
 echo "[1/3] Building backend and frontend Docker images..."
-docker compose build
+docker compose build --no-cache --pull
 
 # Save images to tarball
 echo ""

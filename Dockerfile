@@ -29,6 +29,9 @@ RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
 # Install Playwright Chromium browser engine inside the container
+# Install Playwright Chromium browser engine inside the container
+RUN pip install --no-cache-dir --upgrade pip
+RUN pip install --no-cache-dir playwright
 RUN playwright install chromium
 
 # Pre-download the default SentenceTransformer model so offline deployment needs no internet access
